@@ -1,5 +1,7 @@
 # BriefReady
 
+Live app: <https://briefready-yzpl.onrender.com> (free hosting, so the first visit can take about a minute)
+
 **From a messy client message to a scope the client said yes to.**
 
 Freelancers paste a client's message or WhatsApp chat. BriefReady:

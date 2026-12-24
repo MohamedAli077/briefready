@@ -14,3 +14,4 @@ submission/
 __pycache__/
 .venv/
 .claude/
+.serena/

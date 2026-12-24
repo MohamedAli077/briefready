@@ -94,10 +94,10 @@ function Row({ v, open, peek }: { v: View; open: () => void; peek: () => void })
 
 const STEPS = ["Read", "Ask", "Approve", "Track"];
 
-export default function Projects({ email, guest, onHome, onSignIn, projects, load, retry, resume, onTour, device, addDevice, open, remove, signOut, exportAll, importFile, composer, theme, toggleTheme, onAbout }: {
+export default function Projects({ email, guest, onHome, onSignIn, projects, load, retry, resume, onTour, device, addDevice, open, remove, signOut, exportAll, importFile, composer, theme, toggleTheme }: {
   email: string; /** Signed out: the list is the one kept in this browser. */ guest: boolean; onHome: () => void; onSignIn: () => void; projects: Project[]; resume: React.ReactNode; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; addDevice: (ids: string[]) => Promise<void>; open: (id: string) => void; remove: (p: Project) => void;
   signOut: () => void; exportAll: () => void; importFile: (f?: File) => void; composer: ComposerProps;
-  theme: "light" | "dark"; toggleTheme: () => void; onAbout: () => void;
+  theme: "light" | "dark"; toggleTheme: () => void; 
 }) {
   const [f, setF] = useState<Filter>("all");
   const [q, setQ] = useState("");
@@ -153,7 +153,7 @@ export default function Projects({ email, guest, onHome, onSignIn, projects, loa
   })();
 
   return (<div className="inbox">
-    <Rail onTour={onTour} active="clients" onHome={onHome} onSignIn={onSignIn} onClients={() => setSel(null)} onNew={() => setComposing(true)} onAbout={onAbout} theme={theme} toggleTheme={toggleTheme} account={guest ? undefined : <Account email={email} onSignOut={signOut} compact />} />
+    <Rail onTour={onTour} active="clients" onHome={onHome} onSignIn={onSignIn} onClients={() => setSel(null)} onNew={() => setComposing(true)} theme={theme} toggleTheme={toggleTheme} account={guest ? undefined : <Account email={email} onSignOut={signOut} compact />} />
     <main className="desk">
       <header className="dkh"><div><h1>Clients</h1>{!loading && projects.length > 0 && <p>{counts.open ? `${counts.open} waiting for answers` : "Nothing is waiting for answers"}, {counts.ready} ready to approve, {counts.approved} locked</p>}</div>
         <button className="ib dark" onClick={() => setComposing(true)}>+ New review</button></header>
