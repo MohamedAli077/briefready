@@ -1,0 +1,117 @@
+/* ══ Refinements on top of vivid.css: named menu, one colour per step, fewer boxes ══ */
+
+/* ── Side menu with names ── */
+.wsx{grid-template-columns:92px minmax(0,1fr)}.inbox{grid-template-columns:92px minmax(0,1fr)}
+.irail{gap:4px;padding:16px 8px}
+.ilogo{margin-bottom:14px}
+.irail .ir{width:100%;height:auto;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 2px;border-radius:10px;font-size:18px;line-height:1}
+.irail .ir small{font-size:12px;font-weight:550;line-height:1.15;text-align:center}
+.irail .ir .pl{height:20px;line-height:18px;font-size:25px}
+
+/* ── Project header: colour lives on the active step only ── */
+.wsx .main{background:var(--white)}
+.wsx .wside{background:#EEF3FE;padding-top:16px;box-shadow:inset 0 -4px var(--sc)}
+:root[data-theme=dark] .wsx .wside{background:var(--paper)}
+.wsx .wside .vsteps{gap:4px;margin-top:6px}
+.wsx .vstep{background:none;padding:12px 16px 14px}
+.wsx .vstep:hover{background:color-mix(in srgb,var(--vc) 12%,transparent)}
+.wsx .vstep small{color:var(--ink2)}
+.wsx .vstep.on,.wsx .vstep.on:hover{background:var(--vc)}
+.wsx .mhead{background:none;color:var(--ink);margin:0 0 20px;padding:28px 0 0;align-items:flex-end}
+.wsx .mhead h1{color:var(--ink);font-size:38px;line-height:1.05}
+.wsx .mhead .sintro{color:var(--ink2);font-size:16px;margin:8px 0 0;max-width:68ch}
+.wsx .mhead .tools>button,.wsx .mhead .exp>summary{color:var(--ink);border-color:var(--line);background:var(--white)}
+.wsx .mhead .tools>button:hover,.wsx .mhead .exp>summary:hover{background:var(--paper)}
+.wsx .mhead :focus-visible{outline-color:var(--btn)}
+
+/* view switch and tabs read as text, not as more buttons */
+.vswitch{display:flex;gap:26px;padding:0;margin:0 0 20px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+.vswitch button{border-radius:0;padding:10px 0;margin-bottom:-1px;border-bottom:3px solid transparent}
+.vswitch button:hover{color:var(--ink)}
+.vswitch button[aria-pressed=true]{background:none;color:var(--ink);border-color:var(--sc)}
+.rtabs{gap:22px;padding:0 4px}
+.rtabs button{flex:none;border-radius:0;padding:8px 0 11px;font-size:14.5px;margin-bottom:-1px;border-bottom:3px solid transparent}
+.wsx .rtabs button.on{background:none;color:var(--ink);border-color:var(--sc)}
+
+/* ── Step 1: the list sits on the page, one main action per point ── */
+.wsx .rpanel{border:0;border-radius:0;background:none;overflow:visible}
+.wsx .rd{gap:32px}
+.rf{padding:16px 4px;scroll-margin:16px}
+.rf.on{background:color-mix(in srgb,var(--btn) 6%,var(--white));box-shadow:-10px 0 0 color-mix(in srgb,var(--btn) 6%,var(--white)),10px 0 0 color-mix(in srgb,var(--btn) 6%,var(--white))}
+.rlist{padding:0 10px;margin:0 -10px}
+.rfh b{font-size:16px}
+.rf .chip.c-m,.rf .chip.c-v,.rf .chip.c-c{background:none!important;padding:0;font-size:13px;line-height:1.7;display:inline-flex;align-items:center;gap:7px}
+.rf .chip.c-m{color:var(--bad)!important}.rf .chip.c-v{color:var(--mid)!important}.rf .chip.c-c{color:var(--ok)!important}
+.rf .chip.c-m::before,.rf .chip.c-v::before,.rf .chip.c-c::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.rf .chip.c-m::before{background:none;box-shadow:inset 0 0 0 2px currentColor}
+.rq{padding:0;margin:4px 0 0;background:none;font-size:14.5px;color:var(--ink2)}
+.racts{margin-top:8px}.rnote{padding:0;font-size:13.5px}
+.rmiss,.wsx .rmiss{border-width:1.5px}
+.live{padding:22px}
+.lvbig{gap:0;margin:0 0 6px;border-bottom:1px solid var(--navy2);padding-bottom:14px}
+.lvbig div,.lvbig .gap{background:none;box-shadow:none;padding:0}
+.lvbig dt{color:#C3C9D4}.lvbig dd{font-size:21px;font-family:var(--disp);letter-spacing:-.02em}
+
+/* ── Steps 2 to 4 ── */
+.wsx .stairs,.wsx .life{border:0;border-radius:0;padding:0;background:none;margin-bottom:34px}
+.wsx .apanel{border:0;border-radius:0;background:none;overflow:visible}
+.wsx .aq li,.wsx .aqh{padding-left:4px;padding-right:4px}
+.wsx .next{border:0;border-radius:10px;background:#EEF3FE}
+:root[data-theme=dark] .wsx .next{background:var(--paper)}
+.wsx .xpaste{border:0;padding:0;background:none;margin-bottom:30px}
+.wsx .agr{border-radius:12px}
+
+/* ── Client cards: straight, so the names line up and read quickly ── */
+.paper:nth-child(n){--r:0deg}
+
+@media (max-width:820px){
+  .wsx{grid-template-columns:minmax(0,1fr)}
+  .irail{padding:8px 14px}.irail .ir{width:42px;min-height:42px;flex:none}.irail .ir small{display:none}.ilogo{margin:0 6px 0 0}
+}
+@media (max-width:760px){
+  .inbox{grid-template-columns:minmax(0,1fr)}
+  .wsx .mhead{padding-top:22px}.wsx .mhead h1{font-size:30px}.vswitch{gap:20px}
+}
+
+/* ── Room to breathe: two wide columns, the agreement across the full width, no scrolling inside the list ── */
+@media (min-width:1101px){
+  .wsx .wside{padding:22px 56px 0;gap:16px 20px}
+  .wsx .wside .vsteps{margin-top:10px}.wsx .vstep{padding:16px 20px 18px}
+  .wsx .main{padding:0 56px 96px}
+  .wsx .mhead{padding-top:40px;margin-bottom:30px}
+  .vswitch{margin-bottom:30px}
+}
+/* the chat stays in view only beside the list, so it never covers the agreement */
+.wsx .rd{grid-template-columns:minmax(0,1fr);gap:48px}
+.rdtop{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:start}
+.wsx .rlist{max-height:none;overflow:visible}
+@media (min-width:821px){
+  .rdtop{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+  .wsx .rthread{padding:24px 26px 26px}
+  .rb{padding:14px 18px 10px;margin-bottom:14px;font-size:16px}
+  .rf{padding:22px 4px}.rfh b{font-size:17px}.racts{margin-top:12px;gap:12px}
+  .rbtn{padding:9px 15px;font-size:14px}.rnote{font-size:14px}
+  .wsx .live{grid-column:1/-1;position:static;max-height:none;display:grid;grid-template-columns:minmax(240px,1fr) 2.4fr;gap:0 56px;padding:36px 40px}
+  .wsx .live .lvs{grid-column:2;grid-row:1/5;overflow:visible;margin:0}
+  .wsx .live .lvs ul{columns:2;column-gap:36px}.wsx .live .lvs li{break-inside:avoid}
+  .wsx .live .lvs li button{padding:12px 8px;font-size:15px}
+  .wsx .live .lvh h2{font-size:26px}.wsx .live .lvbar{margin:16px 0 22px}
+  .wsx .live .lvbig{border-bottom:0}.wsx .live .lvgo{align-self:end}
+  .wsx .ask{gap:48px}
+}
+
+/* ── Lettering: one font everywhere ── */
+:root{--sans:"Hanken Grotesk Variable",system-ui,sans-serif;--disp:var(--sans);--serif:var(--sans)}
+body{font-size:16.5px;font-feature-settings:normal}
+.land h2,.dkh h1,.wsx .mhead h1,.live h2,.ifirst h2,.s2h,.land .side h3,.land .facts,.land .band .meanings li,.pph b{letter-spacing:-.022em;font-weight:700}
+.s2h{letter-spacing:-.035em}
+.land .steps li .n,.land .steps li:hover .n{font-weight:700}
+.lvh b,.lvbig dd,.ppf strong{font-variant-numeric:tabular-nums;font-weight:700}
+.rq,.trd q,.cld q,blockquote{font-style:normal}
+.cld q{font-family:var(--sans)}
+.stamp{text-transform:none;letter-spacing:0;font-size:18px}
+.rb small,.wsx .vstep small,.phn small,.irail .ir small,.rth{font-size:13px}
+.lvbig dt,.live li i,.rf .chip.c-m,.rf .chip.c-v,.rf .chip.c-c{font-size:14px}
+button,input,select,textarea{font-family:inherit}
+.wsx .mhead .sintro,.stairs header p,.life header p{text-wrap:pretty;max-width:78ch}
+pre{font-family:var(--sans)}

@@ -1,0 +1,8 @@
+[
+ {"id":"budget-up-and-extra","original":"Hi, I run a clothing store and need an e-commerce website with five pages. Customers should browse products and pay online. My budget is ₹30,000. I will provide product images.","reply":"Razorpay. Need it by 20 Jan 2027.","msg":"Thanks! Can you also add a blog section? My budget is now ₹40,000.","expect":[["new","blog"],["changed","40,000"]]},
+ {"id":"date-change","original":"I need a website for my cafe with five pages, online table booking. Budget is ₹25,000. I will provide the photos.","reply":"Delivery by 15 Feb 2027.","msg":"Sorry, I need it by 1 Feb 2027 instead.","expect":[["changed","1 Feb 2027"]]},
+ {"id":"restated-only","original":"I need a website for my cafe with five pages, online table booking. Budget is ₹25,000. I will provide the photos.","reply":"","msg":"Just checking, the budget is ₹25,000 right?","expect":[["within","25,000"]],"noKinds":["changed","new"]},
+ {"id":"drops-feature","original":"I need an e-commerce website for my shop. Customers should browse products and pay online with five pages. My budget is ₹30,000.","reply":"","msg":"Actually we don't need online payments for now.","expect":[["removed","payments"]]},
+ {"id":"nothing-new","original":"I need a website for my cafe with five pages, online table booking. Budget is ₹25,000.","reply":"","msg":"Thanks, looks good! Waiting for the first design.","expect":[],"noKinds":["changed","new","removed"]},
+ {"id":"switch-decision","original":"I need an e-commerce website for my shop. Customers should browse products and pay online with five pages. My budget is ₹30,000.","reply":"Razorpay. Need it by 20 Jan 2027.","msg":"Let's switch to Stripe instead of Razorpay.","expect":[["changed","stripe"]]}
+]

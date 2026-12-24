@@ -1,0 +1,18 @@
+# Render Blueprint: the website and the API as one free web service (see Dockerfile).
+services:
+  - type: web
+    name: briefready
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-flash-latest
+      - key: RATE_LIMIT_PER_MIN
+        value: "20"
+      # Accounts, saved projects and approval links are one file. The free plan has no permanent disk, so they are
+      # cleared when the service restarts. On a paid plan, add a disk and point DATABASE_PATH at it.

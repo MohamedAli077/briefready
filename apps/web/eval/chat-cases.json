@@ -1,0 +1,137 @@
+[
+ {
+  "id": "android-basic",
+  "raw": "12/01/2027, 10:02 am - Ramesh: Hi, I need a website\n12/01/2027, 10:03 am - Ali: Sure\n12/01/2027, 10:05 am - Ramesh: Budget is ₹30,000.",
+  "msgs": 3,
+  "me": "Ali",
+  "client": 2,
+  "history": []
+ },
+ {
+  "id": "ios-basic",
+  "raw": "[12/01/27, 10:02:11 AM] Ramesh: Hi, I need a website\n[12/01/27, 10:03:40 AM] Ali: Sure\n[12/01/27, 10:05:02 AM] Ramesh: Budget is ₹30,000.",
+  "msgs": 3,
+  "me": "Ali",
+  "client": 2,
+  "history": []
+ },
+ {
+  "id": "multiline-and-media",
+  "raw": "12/01/2027, 10:02 am - Ramesh: Hi, I need a website\nwith five pages\n12/01/2027, 10:03 am - Ramesh: <Media omitted>\n12/01/2027, 10:04 am - Ali: ok\n12/01/2027, 10:05 am - Ramesh: This message was deleted",
+  "msgs": 2,
+  "me": "Ali",
+  "client": 1,
+  "history": [],
+  "contains": "with five pages"
+ },
+ {
+  "id": "latest-wins",
+  "raw": "12/01/2027, 10:02 am - Ramesh: I need an online store website. Customers pay online. Budget is ₹30,000.\n12/01/2027, 10:03 am - Ali: ok\n15/01/2027, 9:12 am - Ramesh: Sorry, budget is now ₹40,000",
+  "msgs": 3,
+  "me": "Ali",
+  "client": 2,
+  "history": [
+   [
+    "changed",
+    "40,000"
+   ]
+  ],
+  "final": [
+   "Budget: ₹40,000"
+  ]
+ },
+ {
+  "id": "hinglish-chat",
+  "raw": "12/01/2027, 10:02 am - Suresh: Bhai website chahiye dukaan ke liye, online payment chahiye\n12/01/2027, 10:03 am - Ali: budget?\n12/01/2027, 10:04 am - Suresh: Budget 20k hai. Photos main dunga",
+  "msgs": 3,
+  "me": "Ali",
+  "client": 2,
+  "history": [
+   [
+    "settled",
+    "Budget: 20k"
+   ]
+  ],
+  "final": [
+   "Budget: 20k"
+  ]
+ },
+ {
+  "id": "haan-confirms-question",
+  "raw": "12/01/2027, 10:02 am - Ramesh: I need an online store website, customers pay online. Budget is ₹30,000.\n12/01/2027, 10:03 am - Ali: Razorpay okay for payments?\n12/01/2027, 10:05 am - Ramesh: haan",
+  "msgs": 3,
+  "me": "Ali",
+  "client": 2,
+  "history": [
+   [
+    "settled",
+    "Razorpay"
+   ]
+  ],
+  "final": [
+   "Payment gateway: Razorpay"
+  ]
+ },
+ {
+  "id": "no-question-no-pairing",
+  "raw": "12/01/2027, 10:02 am - Ramesh: I need an online store website, customers pay online.\n12/01/2027, 10:03 am - Ali: I can use Razorpay.\n12/01/2027, 10:05 am - Ramesh: ok",
+  "msgs": 3,
+  "me": "Ali",
+  "client": 2,
+  "history": [],
+  "notFinal": [
+   "Payment gateway: Razorpay"
+  ]
+ },
+ {
+  "id": "group-exclude",
+  "raw": "12/01/2027, 10:02 am - Ramesh: I need a website. Budget is ₹30,000.\n12/01/2027, 10:03 am - Ali: ok\n12/01/2027, 10:04 am - Designer Ravi: budget is ₹90,000 for design alone",
+  "msgs": 3,
+  "me": "Ali",
+  "exclude": [
+   "Designer Ravi"
+  ],
+  "client": 1,
+  "history": [],
+  "final": [
+   "Budget: ₹30,000"
+  ]
+ },
+ {
+  "id": "start-date",
+  "raw": "10/01/2027, 9:00 am - Ramesh: Old project: logo only\n12/01/2027, 10:02 am - Ramesh: New: I need a website. Budget is ₹30,000.\n12/01/2027, 10:03 am - Ali: ok",
+  "msgs": 3,
+  "me": "Ali",
+  "from": "12/01/2027",
+  "client": 1,
+  "history": []
+ },
+ {
+  "id": "24h-and-iso",
+  "raw": "2027-01-12, 22:15 - Ramesh: I need a website\n2027-01-12, 22:16 - Ali: ok\n2027-01-13, 08:05 - Ramesh: Budget is ₹30,000.",
+  "msgs": 3,
+  "me": "Ali",
+  "client": 2,
+  "history": [
+   [
+    "settled",
+    "₹30,000"
+   ]
+  ]
+ },
+ {
+  "id": "voice-note-attachments",
+  "raw": "12/01/2027, 10:02 am - Ramesh: I need a website\n12/01/2027, 10:03 am - Ramesh: PTT-20270112-WA0003.opus (file attached)\n12/01/2027, 10:04 am - Ramesh: IMG-20270112-WA0004.jpg (file attached)\n[12/01/27, 10:05:00 AM] Ramesh: <attached: 00000012-AUDIO-2027-01-12.opus>",
+  "msgs": 3,
+  "me": "Ali",
+  "client": 1,
+  "history": [],
+  "transcripts": {
+   "PTT-20270112-WA0003.opus": "Budget 25k hai, jaldi chahiye"
+  },
+  "clientAfter": 2,
+  "finalAfter": [
+   "Budget: 25k"
+  ]
+ }
+]

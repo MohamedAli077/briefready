@@ -1,0 +1,180 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { isDemo, type Project } from "./store";
+import { askFor } from "./questions";
+import { fullText, isConflict, SEP, STATUS_WORD } from "./details";
+import type { Requirement } from "./types";
+import { agreementOf } from "./approval/agreement";
+import { analyze, questionsFor, TYPES } from "./analyze";
+const TYPE_LABEL: Record<string, string> = Object.fromEntries(TYPES.map(([k, l]) => [k, l]));
+import { clientText, guessMe, isChat, parseChat } from "./chat";
+import { Dots, Spark } from "./icons";
+import Account from "./Account";
+import Rail from "./Rail";
+import { clientColor } from "./colors";
+import Composer, { type ComposerProps } from "./Composer";
+import { projectName, looksLikeSentence } from "./names";
+
+type Stage = "open" | "ready" | "approved";
+type Filter = "all" | Stage;
+const stageOf = (p: Project): Stage => (p.signed ? "approved" : p.score >= 75 ? "ready" : "open");
+const TAB: Record<Filter, string> = { all: "All", open: "Waiting", ready: "Ready", approved: "Locked" };
+
+interface View { p: Project; title: string; kind: string; who: string; bubbles: { text: string; at?: string; reply?: boolean }[]; reqs: Requirement[]; ask: Map<string, string>; last: string }
+
+/** Re-reads a saved project with the built-in rules, so the dashboard can show its decisions without opening it. */
+function read(p: Project): View {
+  let text = p.raw, who = p.name.split(/[,·]/)[0].trim() || "Client";
+  let bubbles: View["bubbles"] = [];
+  if (isChat(p.raw)) {
+    const msgs = parseChat(p.raw); const me = p.me || guessMe(msgs);
+    const ct = clientText(msgs, { me, exclude: p.exclude, from: p.from, max: 20000 });
+    text = ct.text; who = ct.spans[0]?.msg.sender ?? who;
+    bubbles = ct.spans.map(s => ({ text: s.msg.text, at: `${s.msg.date === ct.spans[ct.spans.length - 1]?.msg.date ? "" : s.msg.date + " · "}${s.msg.time}` }));
+  } else bubbles = p.raw.split(/\n{2,}/).map(t => ({ text: t.trim() })).filter(b => b.text);
+  bubbles = bubbles.concat(p.replies.map(r => ({ text: r, reply: true })));
+  const combined = text + p.replies.map(r => SEP + r).join("");
+  const a = analyze(combined, text.length + (p.replies.length ? SEP.length - 1 : 0), p.typeOv);
+  const reqs = p.reqs ?? (p.signed?.reqs?.length ? p.signed.reqs : a.reqs); // the same findings the project page opens with
+  const client = isChat(p.raw) ? who.replace(/\s+(client|customer)$/i, "") : undefined;
+  const title = looksLikeSentence(p.name) ? projectName(text, a.projectType, client) : p.name;
+  const kind = TYPE_LABEL[a.projectType] ?? "Project";
+  return { p, title, kind, who, bubbles, reqs, ask: new Map(questionsFor(reqs, a.projectType).map(q => [q.id.slice(2), q.text])), last: bubbles[bubbles.length - 1]?.text ?? "" };
+}
+
+/** Wraps the client's vague phrases in a highlight. */
+function Marked({ text, reqs }: { text: string; reqs: Requirement[] }) {
+  const words = [...new Set(reqs.filter(r => r.status === "Unclear" && r.evidence && r.evidence.length < 40).map(r => r.evidence!.trim()))].sort((a, b) => b.length - a.length);
+  if (!words.length) return <>{text}</>;
+  const re = new RegExp("(" + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+  return <>{text.split(re).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : <span key={i}>{part}</span>))}</>;
+}
+
+function ago(t: number) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 60) return m < 1 ? "now" : `${m}m`;
+  const h = Math.round(m / 60); if (h < 24) return `${h}h`;
+  const d = Math.round(h / 24); return d < 7 ? `${d}d` : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+/** A modal that closes on Escape, keeps Tab inside, and gives focus back when it closes. */
+function Dialog({ label, onClose, children, side }: { label: string; onClose: () => void; children: React.ReactNode; side?: boolean }) {
+  const box = useRef<HTMLDivElement>(null), close = useRef(onClose); close.current = onClose;
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    const items = () => [...box.current!.querySelectorAll<HTMLElement>("button:not(:disabled),input,select,textarea,a[href]")].filter(e => e.offsetParent !== null);
+    if (!box.current!.contains(document.activeElement)) items()[0]?.focus();
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close.current();
+      if (e.key !== "Tab") return;
+      const f = items(), a = document.activeElement;
+      if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    };
+    window.addEventListener("keydown", k);
+    return () => { window.removeEventListener("keydown", k); back?.focus?.(); };
+  }, []);
+  return <div className={"cpanel" + (side ? " side2" : "")} role="dialog" aria-modal="true" aria-label={label} onMouseDown={e => e.target === e.currentTarget && onClose()}><div className="cbox" ref={box}>{children}</div></div>;
+}
+
+/** One client in the list, like a chat: who, their last words, how far the agreement is. */
+function Row({ v, open, peek }: { v: View; open: () => void; peek: () => void }) {
+  const st = stageOf(v.p), gaps = v.reqs.filter(r => r.status !== "Confirmed").length, done = v.reqs.length - gaps;
+  const price = agreementOf(v.reqs, "", "", "").price;
+  const tag = st === "approved" ? "Approved" : st === "ready" ? "Ready to approve" : `${gaps} to ask`;
+  return (<li className="crow" style={{ ["--h" as string]: clientColor(v.title) }}>
+    <button className="crb" onClick={open} aria-label={`Open ${v.title}, ${tag}`}>
+      <span className="crav" aria-hidden="true">{v.title[0]?.toUpperCase()}</span>
+      <span className="crt"><b>{v.title}{isDemo(v.p.raw) && <em className="tagd">Sample</em>}</b><span><Marked text={v.last} reqs={v.reqs} /></span></span>
+      <span className="crp"><i><i style={{ width: `${v.reqs.length ? (done / v.reqs.length) * 100 : 0}%` }} /></i><small>{done} of {v.reqs.length} settled</small></span>
+      <strong className={price ? "" : "np"}>{price || "No price yet"}</strong>
+      <span className="cre"><time>{ago(v.p.updated)}</time><span className={"crs " + st}>{tag}</span></span>
+    </button>
+    <button className="rbtn" onClick={peek} aria-label={`Quick look at ${v.title}`}>Quick look</button>
+  </li>);
+}
+
+const STEPS = ["Read", "Ask", "Approve", "Track"];
+
+export default function Projects({ email, guest, onHome, onSignIn, projects, load, retry, resume, onTour, device, addDevice, open, remove, signOut, exportAll, importFile, composer, theme, toggleTheme, onAbout }: {
+  email: string; /** Signed out: the list is the one kept in this browser. */ guest: boolean; onHome: () => void; onSignIn: () => void; projects: Project[]; resume: React.ReactNode; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; addDevice: (ids: string[]) => Promise<void>; open: (id: string) => void; remove: (p: Project) => void;
+  signOut: () => void; exportAll: () => void; importFile: (f?: File) => void; composer: ComposerProps;
+  theme: "light" | "dark"; toggleTheme: () => void; onAbout: () => void;
+}) {
+  const [f, setF] = useState<Filter>("all");
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState<string | null>(null);
+  const [composing, setComposing] = useState(false);
+  const [later, setLater] = useState(false);
+  const [pick, setPick] = useState<Set<string> | null>(null);
+  const [adding, setAdding] = useState(false);
+  const views = useMemo(() => projects.map(read), [projects]);
+  const counts = useMemo(() => { const c = { all: views.length, open: 0, ready: 0, approved: 0 }; views.forEach(v => c[stageOf(v.p)]++); return c; }, [views]);
+  const list = views.filter(v => (f === "all" || stageOf(v.p) === f) && (v.title + " " + v.p.raw).toLowerCase().includes(q.trim().toLowerCase()));
+  const cur = sel ? views.find(v => v.p.id === sel) : undefined;
+  const loading = load === "loading";
+  const empty = load === "ready" && projects.length === 0;
+
+  const pane = cur && (() => {
+    const st = stageOf(cur.p);
+    const step = st === "approved" ? 3 : st === "ready" ? 2 : cur.p.replies.length ? 1 : 1;
+    const done = cur.reqs.filter(r => r.status === "Confirmed");
+    const openR = cur.reqs.filter(r => r.status !== "Confirmed").sort((a, b) => (a.status === b.status ? 0 : a.status === "Unclear" ? -1 : 1));
+    const vagueN = openR.filter(r => r.status === "Unclear").length, missN = openR.length - vagueN;
+    return (<div className="ipane" key={cur.p.id}>
+      <header className="iph">
+        <span className="iav big" style={{ background: clientColor(cur.title) }}>{cur.title[0]?.toUpperCase()}</span>
+        <div className="ipt"><h2>{cur.title}</h2><p>{cur.kind} · {isChat(cur.p.raw) ? `WhatsApp chat with ${cur.who}` : "Pasted message"} · {cur.bubbles.filter(b => !b.reply).length} message{cur.bubbles.filter(b => !b.reply).length === 1 ? "" : "s"}{cur.p.replies.length ? ` · ${cur.p.replies.length} repl${cur.p.replies.length > 1 ? "ies" : "y"} added` : ""} · updated {ago(cur.p.updated) === "now" ? "just now" : ago(cur.p.updated).match(/^\d+[mhd]$/) ? ago(cur.p.updated) + " ago" : ago(cur.p.updated)}</p></div>
+        <div className="ipa">
+          {st === "open" && <button className="ib lime" onClick={() => open(cur.p.id)}>Ask the client</button>}
+          {st === "ready" && <button className="ib lime" onClick={() => open(cur.p.id)}>Get approval</button>}
+          <button className="ib dark" onClick={() => open(cur.p.id)}>Open project</button>
+          <details className="exp more" onClick={e => e.stopPropagation()}><summary aria-label="More options"><Dots /></summary>
+            <div className="menu" onClick={e => e.currentTarget.parentElement?.removeAttribute("open")}><button className="danger" onClick={() => remove(cur.p)}>Delete project</button></div></details>
+        </div>
+      </header>
+      <ol className="track" aria-label="Project stage">{STEPS.map((s, i) => <li key={s} className={i < step ? "done" : i === step ? "now" : ""}><i />{s}</li>)}</ol>
+      <section className="chat2">
+        <div className="chl"><span>What the client said</span><span className="lg"><mark>vague</mark> words are highlighted</span></div>
+        {cur.bubbles.slice(-4).map((b, i) => <div key={i} className={"bub" + (b.reply ? " rep" : "")} style={{ ["--i" as string]: i }}><Marked text={b.text} reqs={cur.reqs} />{(b.at || b.reply) && <small>{b.reply ? "Client reply" : b.at}</small>}</div>)}
+        {cur.bubbles.length > 4 && <button className="more4" onClick={() => open(cur.p.id)}>+ {cur.bubbles.length - 4} earlier messages</button>}
+      </section>
+      <div className="cols2">
+        <section className="lc"><h3>Decided <b>{done.length}</b></h3>
+          {done.slice(0, 5).map(r => <div key={r.id} className="lr"><span className="ck on">✓</span><div>{fullText(r)}{r.evidence && <em>“{r.evidence.trim()}”</em>}</div></div>)}
+          {done.length === 0 && <p className="none">Nothing confirmed yet.</p>}
+          {done.length > 5 && <button className="lmore" onClick={() => open(cur.p.id)}>+ {done.length - 5} more</button>}
+        </section>
+        <section className="lc"><h3>{st === "approved" ? "Left open at approval" : "Still open"} <b className="o">{openR.length}</b>{openR.length > 0 && <small>{[vagueN && `${vagueN} vague`, missN && `${missN} missing`].filter(Boolean).join(", ")}</small>}</h3>
+          {openR.slice(0, 5).map(r => { const q = isConflict(r) ? askFor(r) : r.weightKey && cur.ask.get(r.weightKey); return <div key={r.id} className="lr"><span className="ck" /><div>{r.text} <span className={"chip " + (isConflict(r) ? "c-x" : r.status === "Unclear" ? "c-v" : "c-m")}>{isConflict(r) ? "Conflict" : STATUS_WORD[r.status]}</span>{q && <em>Ask: {q}</em>}</div></div>; })}
+          {openR.length === 0 && <p className="none">Every key decision is answered.</p>}
+          {openR.length > 5 && <button className="lmore" onClick={() => open(cur.p.id)}>+ {openR.length - 5} more open point{openR.length === 6 ? "" : "s"}</button>}
+        </section>
+      </div>
+    </div>);
+  })();
+
+  return (<div className="inbox">
+    <Rail onTour={onTour} active="clients" onHome={onHome} onSignIn={onSignIn} onClients={() => setSel(null)} onNew={() => setComposing(true)} onAbout={onAbout} theme={theme} toggleTheme={toggleTheme} account={guest ? undefined : <Account email={email} onSignOut={signOut} compact />} />
+    <main className="desk">
+      <header className="dkh"><div><h1>Clients</h1>{!loading && projects.length > 0 && <p>{counts.open ? `${counts.open} waiting for answers` : "Nothing is waiting for answers"}, {counts.ready} ready to approve, {counts.approved} locked</p>}</div>
+        <button className="ib dark" onClick={() => setComposing(true)}>+ New review</button></header>
+      <div className="dkbar"><div className="itabs" role="tablist">{(["all", "open", "ready", "approved"] as Filter[]).map(k => <button key={k} role="tab" aria-selected={f === k} className={f === k ? "on" : ""} onClick={() => setF(k)}>{TAB[k]} {!loading && <span>{counts[k]}</span>}</button>)}</div><input className="isearch" type="search" placeholder={load === "ready" ? `Search ${projects.length} project${projects.length === 1 ? "" : "s"}` : "Search projects"} disabled={loading} value={q} onChange={e => setQ(e.target.value)} aria-label="Search projects" /></div>
+      {guest && projects.length > 0 && <p className="gnote">Saved in this browser. <button className="link" onClick={onSignIn}>Sign in</button> to keep them in your account.</p>}
+      {load === "error" && <div className="ibar warn" role="alert"><p>Could not reach your account. {projects.length ? "Showing the copies saved on this device." : "Your projects are safe online."}</p><button className="rbtn" onClick={retry}>Try again</button></div>}
+      {!loading && device.length > 0 && !later && <div className="ibar"><p><b>{device.length} project{device.length === 1 ? "" : "s"} on this device</b> {device.length === 1 ? "is" : "are"} not in your account.</p><span><button className="rbtn p" onClick={() => setPick(new Set(device.filter(p => !isDemo(p.raw)).map(p => p.id)))}>Choose what to add</button><button className="rbtn" onClick={() => setLater(true)}>Not now</button></span></div>}
+      {!loading && resume}
+      {empty ? <div className="ifirst"><span className="frb"><Spark /></span><h2>Your first client</h2><p>Paste what a client sent you, import a WhatsApp chat, or try the demo.</p><Composer {...composer} autoFocus /></div>
+      : <ul className="clist" aria-busy={loading}>
+        {loading ? <><li className="vh" role="status">Loading your projects</li>{[0, 1, 2, 3].map(i => <li key={i} className="isk" />)}</>
+          : list.length === 0 ? <li className="inone">{projects.length ? <><p>{q.trim() ? `Nothing matches “${q.trim()}”${f === "all" ? "" : ` in ${TAB[f]}`}.` : `No ${TAB[f].toLowerCase()} projects.`}</p><button className="rbtn" onClick={() => { setQ(""); setF("all"); }}>Show all projects</button></> : <p>{load === "error" ? "No copies on this device." : "No projects yet."}</p>}</li>
+          : list.map(v => <Row key={v.p.id} v={v} open={() => open(v.p.id)} peek={() => setSel(v.p.id)} />)}
+      </ul>}
+      <p className="ifoot"><button className="link" onClick={exportAll}>Backup</button> · <label className="link file">Restore<input type="file" accept=".json,application/json" aria-label="Restore projects from a backup file" onChange={e => { importFile(e.target.files?.[0]); e.target.value = ""; }} /></label></p>
+    </main>
+    {pane && <Dialog side label={`Quick look at ${cur!.title}`} onClose={() => setSel(null)}><button className="close" aria-label="Close" onClick={() => setSel(null)}>×</button>{pane}</Dialog>}
+    {composing && <Dialog label="New review" onClose={() => setComposing(false)}><div className="cbh"><div><h2>New review</h2><p className="muted">Paste the client’s message, import a WhatsApp chat, or speak it.</p></div><button className="close" aria-label="Close" onClick={() => setComposing(false)}>×</button></div>
+        <Composer {...composer} autoFocus /></Dialog>}
+    {pick && <Dialog label="Add projects from this device" onClose={() => setPick(null)}><div className="cbh"><div><h2>Add projects from this device</h2><p className="muted">Tick what belongs in your account. The rest stays on this device.</p></div><button className="close" aria-label="Close" onClick={() => setPick(null)}>×</button></div>
+      <ul className="dlist">{device.map(p => <li key={p.id}><label><input type="checkbox" checked={pick.has(p.id)} onChange={() => setPick(s => { const n = new Set(s); n.has(p.id) ? n.delete(p.id) : n.add(p.id); return n; })} /><span><b>{p.name}</b>{isDemo(p.raw) && <em className="tagd">Demo</em>}<small>{ago(p.updated) === "now" ? "Edited just now" : `Edited ${ago(p.updated)} ago`}</small></span></label></li>)}</ul>
+      <div className="row"><button className="btn primary" disabled={!pick.size || adding} onClick={async () => { setAdding(true); await addDevice([...pick]); setAdding(false); setPick(null); }}>{adding ? "Adding…" : pick.size ? `Add ${pick.size} to my account` : "Tick a project to add"}</button><button className="btn ghost" onClick={() => setPick(null)}>Cancel</button></div></Dialog>}
+  </div>);
+}

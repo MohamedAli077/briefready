@@ -1,0 +1,57 @@
+/* ══ Drawings: threads (step 1), stairs (step 2), life of the project (step 4) ══ */
+@keyframes vdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes vrise{from{opacity:0;transform:translateY(16px)}}
+@keyframes vfade{from{opacity:0}}
+@keyframes vdrop{from{opacity:0;transform:translateY(-60px)}}
+.stairs,.life{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px 22px 16px;margin:0 0 18px}
+.stairs header,.life header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+.stairs h2,.life h2{margin:0;font-size:22px;letter-spacing:-.015em}
+.stairs header p,.life header p{margin:3px 0 0;color:var(--ink2);font-size:14.5px;max-width:66ch}
+.vscroll{overflow-x:auto;overflow-y:hidden}.vscroll svg{display:block;width:100%;min-width:720px;height:auto;font-family:var(--sans)}
+.vnote{margin:8px 0 0;font-size:13.5px;color:var(--ink2)}
+/* stairs */
+.vst{animation:vrise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.09s)}
+.vst .f1{fill:color-mix(in srgb,var(--btn) 15%,var(--white))}.vst .f2{fill:color-mix(in srgb,var(--btn) 8%,var(--white))}.vst .f3{fill:color-mix(in srgb,var(--btn) 26%,var(--white))}
+.vst.hot .f1{fill:var(--btn)}.vst.hot .f2{fill:color-mix(in srgb,var(--btn) 76%,#fff)}.vst.hot .f3{fill:color-mix(in srgb,var(--btn) 78%,#000)}
+.vst.now .f1{fill:#0F172A}.vst.now .f2{fill:#4B5563}.vst.now .f3{fill:#0B0D10}
+:root[data-theme=dark] .vst.now .f1{fill:#E6E9F2}:root[data-theme=dark] .vst.now .f2{fill:#fff}:root[data-theme=dark] .vst.now .f3{fill:#A0A6B0}
+.vst .sv{font-size:22px;font-weight:700;fill:var(--ink)}.vst .sl{font-size:13px;font-weight:550;fill:var(--ink)}
+.vst.hot text{fill:var(--btntext)}.vst.now text{fill:#fff}:root[data-theme=dark] .vst.now text{fill:#07080A}
+.vst[role=button]{cursor:pointer;outline:none}.vst[role=button]:hover .f1{filter:brightness(1.06)}.vst[role=button]:focus-visible .f1{stroke:var(--ink);stroke-width:3}
+.vst.off .f1,.vst.off .f2,.vst.off .f3{opacity:.55}
+.hop{fill:none;stroke:var(--btn);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;animation:vdraw .55s ease-in-out both;animation-delay:calc(.75s + var(--i)*.5s)}
+.ball{fill:var(--btn);stroke:var(--white);stroke-width:3.5;animation:vfade .25s both;animation-delay:1.7s}
+/* life */
+.life .gl{stroke:var(--line)}.life .ax{font-size:12.5px;fill:var(--ink2)}.life .tt{font-size:14px;font-weight:650;fill:var(--ink)}.life .ts{font-size:12.5px;fill:var(--ink2)}
+.life .g0{stop-color:var(--btn);stop-opacity:.3}.life .g1{stop-color:var(--btn);stop-opacity:0}
+.life .h0{fill:color-mix(in srgb,var(--bad) 6%,var(--white))}.life .h1{stroke:color-mix(in srgb,var(--bad) 22%,var(--white));stroke-width:2.4}
+.life .area{animation:vfade .8s .7s both}.life .ln{fill:none;stroke:var(--btn);stroke-width:3.5;stroke-linejoin:round;stroke-dasharray:1;animation:vdraw 1.4s cubic-bezier(.4,0,.2,1) both}
+.life .pt{cursor:pointer;outline:none;animation:vfade .4s both;animation-delay:calc(.25s + var(--i)*.22s)}.life .pt circle{fill:var(--btn);stroke:var(--white);stroke-width:3;transition:r .15s}
+.life .pt.on circle,.life .pt:focus-visible circle{r:10px}.life .pt.on .tt{fill:var(--btn)}
+.life .yes{animation:vfade .4s 1.3s both}.life .wall{stroke:var(--ink);stroke-width:2.4}.life .yes circle{fill:var(--ok)}.life .yes .nowpt{fill:var(--btn);stroke:var(--white);stroke-width:3}.life .tick{fill:none;stroke:var(--white);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.life .ask{animation:vdrop .5s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i)*.12s)}.life .ask rect{fill:var(--white);stroke-width:1.6}.life .hint{fill:var(--white);stroke:var(--line)}
+.life .ask.bad rect{stroke:var(--bad)}.life .ask.bad .k{fill:var(--bad)}.life .ask.mid rect{stroke:var(--mid)}.life .ask.mid .k{fill:var(--mid)}
+.lifeq{min-height:48px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}.lifeq p{margin:0}.lifeq b{color:var(--ink);margin-right:8px}
+/* threads */
+.vswitch{display:inline-flex;gap:4px;padding:4px;margin:0 0 14px;border-radius:12px;background:var(--white);border:1px solid var(--line)}
+.vswitch button{border:0;background:none;color:var(--ink2);font:inherit;font-size:14px;font-weight:600;border-radius:9px;padding:8px 14px;cursor:pointer}
+.vswitch button[aria-pressed=true]{background:var(--btn);color:var(--btntext)}
+.threads{--threads:on;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(70px,9vw,150px);align-items:start}
+.threads>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.threads>svg path{fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;opacity:.5;stroke-dasharray:1;animation:vdraw .8s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(var(--i)*.1s);transition:opacity .2s,stroke-width .2s}
+.threads>svg circle{fill:var(--teal);transition:opacity .2s}.threads>svg .mid path{stroke:var(--amber)}.threads>svg .mid circle{fill:var(--amber)}
+.threads.has>svg g:not(.hot){opacity:.28}.threads>svg .hot path{stroke:var(--btn);stroke-width:4.5;opacity:1}.threads>svg .hot circle{fill:var(--btn)}
+.tchat{background:color-mix(in srgb,var(--btn) 9%,var(--paper));border-radius:20px;padding:16px 14px 6px}.tchat>b{display:block;margin:0 6px 12px}
+.tb{background:var(--white);border-radius:5px 16px 16px 16px;padding:11px 15px 8px;margin:0 0 12px;font-size:15px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content;max-width:100%}
+.tb small{display:block;color:var(--ink2);font-size:12px;line-height:1.4}
+.tb mark{background:var(--okbg);color:inherit;border-bottom:2px solid var(--teal);padding:1px 0;cursor:pointer;transition:background .2s}.tb mark.mid{background:var(--midbg);border-color:var(--amber)}.tb mark.hot{background:color-mix(in srgb,var(--btn) 20%,var(--white));border-color:var(--btn)}
+.tsheet{background:var(--white);border-radius:5px;padding:26px 28px 24px;box-shadow:0 1px 3px rgba(15,23,42,.14),0 34px 60px -38px rgba(15,23,42,.6)}
+.tsheet h2{margin:0;font-size:22px;letter-spacing:-.015em}.tsheet>p{margin:2px 0 10px;color:var(--ink2);font-size:14px}
+.tr{border-bottom:1px solid var(--line);animation:vfade .5s both}.tr.bad{border-bottom:1.5px dashed var(--bad)}.tr.hot{background:color-mix(in srgb,var(--btn) 6%,transparent)}
+.trb{display:flex;justify-content:space-between;gap:16px;align-items:baseline;width:100%;min-height:48px;padding:12px 4px;border:0;background:none;color:inherit;font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.trb span{color:var(--ink2);flex:0 1 auto}.trb b{font-weight:600;font-size:15px;text-align:right}.tr.bad .trb b{color:var(--bad)}.tr.mid .trb b{color:var(--mid)}
+.trd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:0 4px 14px;font-size:14px;color:var(--ink2)}.trd q{color:var(--ink);font-style:italic;flex-basis:100%}.trd small{font-size:12.5px}.trd>span{flex-basis:100%}
+@media (max-width:860px){.threads{--threads:off;grid-template-columns:minmax(0,1fr);gap:16px}.tsheet{padding:20px 18px}}
+@media (prefers-reduced-motion:reduce){.st,.hop,.ball,.life *,.threads *{animation:none!important;transition:none!important}}
+@media print{.stairs,.life,.threads,.vswitch{display:none!important}}
+.wordslink{display:block;margin:10px 0 0;padding:4px 0;font-size:14px}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+.DS_Store
+apps/web/.evalbuild/
+!.env.example
+services/api/logs/
+services/api/data/
+docs/private/
+ui-*/
+submission/
+.pytest_cache/
+__pycache__/
+.venv/
+.claude/

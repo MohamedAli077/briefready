@@ -1,0 +1,151 @@
+# Changelog
+
+## [0.16.1] - 2026-12-24
+- One service, one address: the API can serve the website too, with a Dockerfile and Render settings.
+- Extra work no longer calls something new when the AI had worded the agreed item differently ("Add a blog section" and "Blog").
+- The same point is not listed twice when the AI and the built-in rules both find it.
+- A blog or another single page no longer counts as an answer to how many pages there are.
+
+## [0.16.0] - 2026-12-24
+- New colours: ink on near-white (near-black in dark mode), blue for what is selected, and one colour per phrase, line and client.
+- The start page opens with a picture of tangled messages coming out as clear decisions, and runs on as one page without boxes or tabs.
+- Each phrase in the client's message has its own underline colour, the same as its line in the word map.
+- Clients is its own page, a list like chats, with or without an account.
+- Everything saves by itself, signed in or not. Only the guided tour is not saved.
+- New sign-in picture, and larger text inside projects.
+
+## [0.15.0] - 2026-12-23
+- New colours everywhere: deep green and mint, in light and dark mode.
+- Removed the last blue and yellow left in the message bubbles, start page and score page, and the text that still said "yellow".
+- Signed in, every project saves by itself, samples included. The guided tour is not saved.
+
+## [0.14.0] - 2026-12-23
+- Accounts, saved projects and approval links now live in BriefReady's own SQLite database, run by the API. Supabase and Google sign-in are gone.
+- Every step is split into small tabs, so one thing shows at a time. The start page has tabs too, with less text.
+- Two colours: dark blue for actions, yellow for the client's words and what is selected.
+- The word map puts the same number on the client's phrase and on the line it became.
+- The API runs on port 8787, so it no longer clashes with other projects on 8000.
+- If Gemini does not answer in 15 seconds, the backup AI takes over at once.
+
+## [0.13.0] - 2026-12-23
+- The first start page is back: both halves in colour, the moving client words, the number tiles and the coloured sections.
+- Inside a project, step 1 is one plain list (what to ask, what is agreed) with the client's message beside it.
+- One blue inside the app instead of a colour per step. Amber marks vague points and green marks approval.
+- Project type, exports, undo and the AI retry are in one Options menu.
+- When the account service is over its limits, the sign-in page and approval links say so and offer a way on.
+
+## [0.12.0] - 2026-12-23
+- Cleaner look on the same design: the step colour now marks only the active step, not a full-width bar.
+- The side menu shows names under its icons.
+- Step 1 shows one main button per point. "Don't ask this" moved into the point's "..." menu.
+- Fewer boxes inside boxes on every project step.
+- Home page: removed the scrolling words, counting numbers and scroll-in animations.
+- Project pages have more room: step 1 is two wide columns, with the agreement across the full width below.
+- One font everywhere (Hanken Grotesk) instead of four, served with the app, so Google Fonts is no longer contacted.
+
+## [0.11.0] - 2026-12-23
+
+### Changed
+- Home page opens on a split screen: the messages a client sent, and what they settle. Pointing at a decision lights up the message it came from.
+- Projects are papers on a desk. Each shows its settled decisions and gaps, its price and its stage. "Quick look" opens the details at the side.
+- Inside a project the four steps run across the top, each in its own colour, and the first step shows the chat, the open points and the agreement side by side.
+- Each client has a fixed colour. All colours meet WCAG AA contrast in light and dark mode.
+
+## [0.10.0] - 2026-12-23
+### Added
+- Guided tour: eight stops through the demo, from the home page, the dashboard or a project. It uses the built-in rules, so it needs no server.
+- Approval link: the client opens the agreement on a phone, without an account, and slides to say yes or asks for a change. The project locks by itself with the client's name and time.
+- Database migration `20261222_client_approvals.sql`: the table is closed and reachable only with the link token.
+
+## [0.9.0] - 2026-12-22
+### Added
+- Threads (step 1): every line of the agreement is joined to the client's own words. Lines nobody has decided have no thread.
+- Stairs (step 2): what each answer adds to the score, with "Ask only these two".
+- Life of this project (step 4): the score message by message, the approval, and what was asked for after it.
+### Fixed
+- The scope history no longer reports the same date in another format as a change.
+
+## [0.8.0] - 2026-12-22
+### Added
+- Every project and step has its own address, so the browser's Back, Forward and Refresh work.
+- Demo work is kept on the device, with "Continue where you left off" on the home page and dashboard.
+- Text that is still being typed survives leaving the screen or refreshing.
+
+## [0.7.1] - 2026-12-22
+### Added
+- Corrections for projects saved by an older version: shown as a preview in step 1, applied only on request, and never to the approved version.
+- Questions are grouped: about the open points, standard for the project type, and added by you.
+### Fixed
+- Own questions, unticked questions, rewordings and the edited message are now saved with the project.
+- A clearly stated goal such as "a simple logo" stays clear; the vague word is listed separately.
+- The introduction to step 3 describes the assumed and open sections too.
+
+## [0.7.0] - 2026-12-22
+### Added
+- Undo for every change to a project, "I know the answer" for open points, and a clear Demo label. Demos are never saved unless asked.
+- After sign-in, projects on the device are offered for import instead of being added automatically.
+- Loading, offline and no-result states on the dashboard, with retry.
+### Changed
+- The agreement separates confirmed, assumed and still-open points, and lists every page name.
+- The user's own decisions and the AI's findings are saved with the project.
+### Fixed
+- Several requests in one message are checked one by one, including ones already agreed.
+- A late AI answer can no longer overwrite newer decisions or lower a confirmed one. A page named "About" is no longer read as vague.
+- Budget conflicts, change list and summary always agree. The same date in two formats is not a change.
+- Opening a project no longer changes its date or order. An edit made just before leaving now reaches the account.
+- Sign-in keeps values filled in by the browser and explains empty fields.
+- Colour contrast (WCAG AA) and phone layouts.
+
+## [0.6.0] - 2026-12-22
+### Added
+- Agreement card for approval, side-by-side comparison for extra work, one-click `start.bat` that installs Node.js and Python when missing.
+### Fixed
+- A client's reply now settles conflicting budgets, page lists and delivery answers; conflicting amounts are always included in the questions.
+- Blank page on Windows caused by two file names differing only in letter case.
+
+## [0.5.0] - 2026-12-21
+### Added
+- Accounts: sign in with email and password (Supabase Auth). Projects are saved per user with row-level security; guest projects move into the account on sign-in. "My projects" page with backup and restore.
+### Changed
+- Home: no local project list, colour across steps and features, one composer box for paste, chat import, dictation and voice notes.
+- Workspace header uses icons (theme, score settings); each review item has one options menu instead of a row of controls.
+
+## [0.4.0] - 2026-12-21
+### Changed
+- Workspace follows four steps (Review, Ask the client, Agree scope, Track changes) instead of nine tabs, with a "Next step" bar.
+- Review groups items into Needs an answer, Not mentioned and Confirmed; missing items are compact rows; evidence shown as a badge.
+### Fixed
+- Sample client reply and change-request sample now match the project type (a logo project no longer gains pages or Razorpay).
+- Pages listed before the word "pages" are counted; page label no longer hard-coded to "Five".
+- Logo: usage rights and "2 revision rounds" are read correctly.
+- Invalid HTML nesting in the message view; dates shown in Indian format.
+### Added
+- Per-IP rate limit on the API (RATE_LIMIT_PER_MIN, default 20).
+- render.yaml and apps/web/vercel.json for deployment; the app wakes the API on page load.
+
+## [0.3.0] - 2026-12-17
+### Added
+- Voice: dictation in English (India), Hindi and Telugu; voice-note import; WhatsApp `.zip` exports with voice notes are transcribed in place (`POST /transcribe`, Gemini).
+- WhatsApp chat import (`.txt`/`.zip`): Android, iOS, ISO and 24-hour formats; group chats (choose who is the client); start date; a short "yes"/"haan" after your question confirms that question.
+- English + Hindi (Roman) understanding in the rules: budgets ("25k hai"), negation ("login nahi chahiye"), responsibilities ("photos main dunga"), vague words ("jaldi", "badhiya").
+- Scope history tab with a transparent, deterministic score formula.
+- Saved projects in the browser with export/import; signed scope; Change check compares with the signed version.
+- Contradiction checks: page count vs pages listed, "no accounts" vs order history, two dates in one message.
+- New project types: video, social media/marketing, content writing; deeper app checklist (login method, notifications).
+- Quote impact (High/Medium/Low) on every question; printable brief with your name and sign-off status.
+- Privacy: names, street addresses, PIN codes and GSTINs are removed before text goes to the model.
+- Unit tests (Vitest), GitHub Actions CI, 60 rule-engine evaluation cases.
+### Changed
+- Tabs grouped into Understand, Agree and Track.
+
+## [Unreleased]
+### Added
+- Web app (apps/web): paste request, annotated client message, Confirmed/Unclear/Missing review, editable brief, checklist, ranked questions, ReadyLoop, readiness meter.
+- Client-side mock analysis engine (`src/analyze.ts`), to be replaced by the backend API.
+- Always-visible quick actions (copy brief/questions, download .md/.json, print), project-type selector, dark mode, client message composer with WhatsApp and email links, budget and architecture conflict flags.
+
+## Hardening
+- Negation handling ("No login needed" is no longer a feature), prompt-injection flag with banner, EvidenceGuard checks (quote, numbers, negation, vague wording) shown per item.
+- Fixed currency parsing ("Rs." no longer read as an amount).
+- Input limit (20,000 chars), error boundary, try/catch around analysis, Limits tab and landing section.
+- `npm run eval`: 30 cases, results in `apps/web/eval/RESULTS.md`.

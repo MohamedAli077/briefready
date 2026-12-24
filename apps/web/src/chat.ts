@@ -1,0 +1,96 @@
+/**
+ * WhatsApp chat export parser. Reads Android ("12/01/2027, 10:15 am - Name: text"),
+ * iOS ("[12/01/27, 10:15:32 AM] Name: text") and ISO-dated exports, in 12- or 24-hour time.
+ * Multi-line messages are joined; system lines and non-audio media are dropped;
+ * voice notes are kept as attachments so they can be transcribed.
+ */
+export interface ChatMsg { i: number; date: string; time: string; sender: string; text: string; media?: string; confirms?: string }
+export interface Span { start: number; end: number; msg: ChatMsg }
+export interface ChatOpts { me: string; exclude?: string[]; from?: string; max?: number }
+
+const D = "(\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2})";
+const TM = "(\\d{1,2}[:.]\\d{2}(?:[:.]\\d{2})?(?:\\s?[ap]\\.?\\s?m\\.?)?)";
+const ANDROID = new RegExp("^" + D + ",?\\s+" + TM + "\\s+[-–]\\s+([^:]{1,60}?):\\s?([\\s\\S]*)$", "i");
+const IOS = new RegExp("^\\[" + D + ",?\\s+" + TM + "\\]\\s+([^:]{1,60}?):\\s?([\\s\\S]*)$", "i");
+export const AUDIO_EXT = /\.(?:opus|ogg|m4a|mp3|aac|wav|amr)$/i;
+const ATTACH = /^(?:<attached:\s*(.+?)>|(.+?\.\w{2,5})\s+\(file attached\))$/i;
+const SKIP = /^(?:<media omitted>|(?:image|video|audio|sticker|document|gif|contact card) omitted|this message was deleted|you deleted this message|<this message was edited>|null|missed (?:voice|video) call|waiting for this message.*)$/i;
+const clean = (s: string) => s.replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, "").replace(/[\u202f\u00a0]/g, " ");
+export const NOT_TRANSCRIBED = "(voice note, not transcribed)";
+
+export function parseChat(raw: string): ChatMsg[] {
+  const out: ChatMsg[] = [];
+  for (const line of clean(raw).split(/\r?\n/)) {
+    const m = line.match(IOS) ?? line.match(ANDROID);
+    if (m) out.push({ i: out.length, date: m[1], time: m[2].trim(), sender: m[3].trim(), text: m[4].trim() });
+    else if (out.length && line.trim()) out[out.length - 1].text += "\n" + line.trim();
+  }
+  const kept: ChatMsg[] = [];
+  for (const x of out) {
+    const t = x.text.trim();
+    if (!t || SKIP.test(t) || /end-to-end encrypted|created group|added you|changed the subject|left$/i.test(t)) continue;
+    const a = t.match(ATTACH);
+    if (a) { const file = (a[1] ?? a[2]).trim(); if (!AUDIO_EXT.test(file)) continue; kept.push({ ...x, media: file, text: NOT_TRANSCRIBED }); continue; }
+    kept.push(x);
+  }
+  return kept.map((x, i) => ({ ...x, i }));
+}
+
+export const isChat = (raw: string) => parseChat(raw.slice(0, 4000)).length >= 2;
+
+export function senders(msgs: ChatMsg[]): string[] {
+  const seen: string[] = [];
+  for (const m of msgs) if (!seen.includes(m.sender)) seen.push(m.sender);
+  return seen;
+}
+export const dates = (msgs: ChatMsg[]) => [...new Set(msgs.map(m => m.date))];
+/** The person who did not send the first message is usually the freelancer. */
+export const guessMe = (msgs: ChatMsg[]) => senders(msgs)[1] ?? "";
+
+const YES = /^(?:ha+n?|haan+ ?(?:ji|bhai|sir)?|ha ji|ji|ji haan|yes+|yeah|yep|ok+|okay|okk|done|sure|fine|theek hai|thik hai|thik h|sahi hai|chalega|perfect|correct|confirmed?|avunu|sare|👍+)[.! ]*(?:👍|🙏)*$/i;
+export const JOIN = "\n\n";
+
+/**
+ * Builds the client text. A short "yes" from the client right after your question is read
+ * together with that question ("Razorpay okay?" + "haan"), and labelled so the evidence shows it.
+ * The newest messages are kept when the text is too long.
+ */
+export function clientText(msgs: ChatMsg[], opts: ChatOpts | string, maxArg = 20000) {
+  const o: ChatOpts = typeof opts === "string" ? { me: opts, max: maxArg } : opts;
+  const max = o.max ?? 20000;
+  const startIdx = o.from ? Math.max(0, msgs.findIndex(m => m.date === o.from)) : 0;
+  const pool = msgs.slice(startIdx);
+  const isClient = (m: ChatMsg) => m.sender !== o.me && !(o.exclude ?? []).includes(m.sender);
+  const segs: ChatMsg[] = [];
+  let untranscribed = 0;
+  pool.forEach((m, k) => {
+    if (!isClient(m)) return;
+    if (m.media && m.text === NOT_TRANSCRIBED) { untranscribed++; return; }
+    if (YES.test(m.text.trim())) {
+      const q = pool.slice(Math.max(0, k - 3), k).reverse().find(x => x.sender === o.me && /\?/.test(x.text));
+      if (q) { segs.push({ ...m, text: `${q.text.trim()} → ${m.text.trim()}`, confirms: q.text.trim() }); return; }
+    }
+    segs.push(m);
+  });
+  let keep = segs, dropped = 0;
+  while (keep.length > 1 && keep.reduce((n, m) => n + m.text.length + JOIN.length, 0) > max) { keep = keep.slice(1); dropped++; }
+  const spans: Span[] = [];
+  let text = "";
+  for (const m of keep) { if (text) text += JOIN; spans.push({ start: text.length, end: text.length + m.text.length, msg: m }); text += m.text; }
+  return { text, spans, dropped, count: keep.length, untranscribed };
+}
+
+export const spanAt = (spans: Span[], i?: number) => (i === undefined ? undefined : spans.find(s => i >= s.start && i < s.end));
+
+/** Replaces voice-note attachment lines in a raw export with their transcripts. */
+export function insertTranscripts(raw: string, transcripts: Record<string, string>): string {
+  return raw.split(/\r?\n/).map(line => {
+    for (const [file, text] of Object.entries(transcripts)) {
+      if (!line.includes(file)) continue;
+      const t = "(voice note) " + text.replace(/\s+/g, " ").trim();
+      return line.replace(new RegExp("<attached:\\s*" + file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*>|" + file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+\\(file attached\\)"), t);
+    }
+    return line;
+  }).join("\n");
+}
+export const audioFiles = (raw: string) => [...new Set([...clean(raw).matchAll(/(?:<attached:\s*([^>]+?\.(?:opus|ogg|m4a|mp3|aac|wav|amr))\s*>|([^\s<>]+\.(?:opus|ogg|m4a|mp3|aac|wav|amr))\s+\(file attached\))/gi)].map(m => (m[1] ?? m[2]).trim()))];
