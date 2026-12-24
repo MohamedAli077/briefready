@@ -65,4 +65,6 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 - Render's free plan sleeps when idle and has no permanent disk. The first visit is slow, and accounts, projects saved to them and approval links are cleared when the service restarts. To keep them, add a disk and set `DATABASE_PATH` to a file on it. Guest projects stay in the visitor's own browser.
 - API keys live only in `services/api/.env`, which is never committed. Never share yours.
 
+Built by team FusionFive, with Claude Code as an AI coding assistant.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
