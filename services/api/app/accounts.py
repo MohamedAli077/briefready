@@ -1,7 +1,6 @@
 """Web addresses for accounts, saved projects and client approval links."""
 import json
 import time
-from collections import defaultdict, deque
 from datetime import datetime, timezone
 from typing import Any, Literal
 
@@ -9,28 +8,10 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from . import db
+from .guard import client_ip as _ip, limit as _limit
 
 router = APIRouter()
-_hits: dict[str, deque] = defaultdict(deque)
 MAX_PROJECT, MAX_AGREEMENT = 1_000_000, 20_000
-
-
-def _limit(key: str, most: int) -> None:
-    """At most this many calls a minute for one key."""
-    now = time.monotonic()
-    if len(_hits) > 5000:
-        for k in [k for k, v in _hits.items() if not v or now - v[-1] > 60]:
-            del _hits[k]
-    q = _hits[key]
-    while q and now - q[0] > 60:
-        q.popleft()
-    if len(q) >= most:
-        raise HTTPException(429, "Too many tries. Wait a minute and try again.")
-    q.append(now)
-
-
-def _ip(r: Request) -> str:
-    return (r.headers.get("x-forwarded-for") or (r.client.host if r.client else "?")).split(",")[0].strip()
 
 
 class Login(BaseModel):

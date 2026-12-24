@@ -1,20 +1,21 @@
 import os
+import re
 
-import httpx
 import time
-from collections import defaultdict, deque
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .accounts import router as accounts_router
+from .guard import BodyLimit, client_ip, limit
 from .providers import AUDIO_TYPES, Provider, get_provider
 from .sanitize import has_injection, redact
 from .schemas import AnalyzeRequest, AnalyzeResponse
 from .validate import validate
 
 app = FastAPI(title="BriefReady API", version="0.1.0")
+app.add_middleware(BodyLimit)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:5173,http://localhost:4173").split(","),
@@ -49,19 +50,13 @@ def _reason(e: Exception) -> str:
 
 
 RATE = int(os.environ.get("RATE_LIMIT_PER_MIN", "20"))
-_hits: dict[str, deque] = defaultdict(deque)
+AI_TOTAL = int(os.environ.get("AI_TOTAL_PER_MIN", "60"))
 
 
 def rate_limit(request: Request) -> None:
-    """Simple per-IP sliding window so a public demo cannot drain the model quota."""
-    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0].strip()
-    now = time.monotonic()
-    q = _hits[ip]
-    while q and now - q[0] > 60:
-        q.popleft()
-    if len(q) >= RATE:
-        raise HTTPException(status_code=429, detail="Too many requests. Wait a minute and try again.")
-    q.append(now)
+    """A limit per visitor, and one for everybody together, so a public demo cannot drain the model quota."""
+    limit("ai:" + client_ip(request), RATE)
+    limit("ai:everyone", AI_TOTAL)
 
 
 @app.get("/health")
@@ -76,24 +71,20 @@ def health_ai(p: Provider = Depends(get_provider), _: None = Depends(rate_limit)
         return {"ok": False, "provider": p.name, "reason": "No GEMINI_API_KEY on the server, so the built-in rules are used."}
     try:
         return {"ok": True, "provider": p.name, "model": p.check()}
-    except httpx.HTTPStatusError as e:
-        try:
-            reason = e.response.json().get("error", {}).get("message", "")
-        except ValueError:
-            reason = e.response.text[:200]
-        return {"ok": False, "provider": p.name, "status": e.response.status_code, "reason": reason}
-    except Exception as e:  # network or unexpected
-        return {"ok": False, "provider": p.name, "reason": f"{type(e).__name__}: {e}"[:200]}
+    except Exception as e:  # the reason goes to the log only: it can name accounts and quotas
+        log_ai(f"[health] AI failed: {_reason(e)}")
+        return {"ok": False, "provider": p.name, "reason": "The AI did not answer. The server log says why."}
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)
 def analyze(req: AnalyzeRequest, p: Provider = Depends(get_provider), _: None = Depends(rate_limit)):
     safe, n = redact(req.text)
+    safe = re.sub(r"<\s*/?\s*client\s*>", " ", safe, flags=re.I)  # nobody can close the data block early
     try:
         items = p.extract(safe, req.project_type)
     except Exception as e:  # provider failure must never produce unvalidated output
         log_ai(f"[analyze] AI failed: {_reason(e)}")
-        raise HTTPException(status_code=502, detail="AI failed: " + _reason(e))
+        raise HTTPException(status_code=502, detail="The AI could not answer. Try again in a minute.")
     return AnalyzeResponse(
         items=[validate(i, req.text) for i in items],
         injection=has_injection(req.text),
@@ -107,7 +98,7 @@ EXT_MIME = {".opus": "audio/ogg", ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".m
 
 
 @app.post("/transcribe")
-async def transcribe(file: UploadFile = File(...), p: Provider = Depends(get_provider), _: None = Depends(rate_limit)):
+def transcribe(file: UploadFile = File(...), p: Provider = Depends(get_provider), _: None = Depends(rate_limit)):
     """Voice note to text. The audio goes to the model provider; nothing is stored."""
     if not hasattr(p, "transcribe"):  # noqa: SIM102
         raise HTTPException(status_code=503, detail="Voice notes need GEMINI_API_KEY on the server.")
@@ -116,7 +107,7 @@ async def transcribe(file: UploadFile = File(...), p: Provider = Depends(get_pro
     mime = mime or (file.content_type or "").split(";")[0]
     if mime not in AUDIO_TYPES:
         raise HTTPException(status_code=415, detail="Send an audio file: opus, ogg, mp3, m4a, aac, wav or webm.")
-    data = await file.read(MAX_AUDIO + 1)
+    data = file.file.read(MAX_AUDIO + 1)
     if len(data) > MAX_AUDIO:
         raise HTTPException(status_code=413, detail="Voice note is over 15 MB.")
     if not data:
@@ -125,7 +116,7 @@ async def transcribe(file: UploadFile = File(...), p: Provider = Depends(get_pro
         text = p.transcribe(data, mime)
     except Exception as e:
         log_ai(f"[transcribe] AI failed: {_reason(e)}")
-        raise HTTPException(status_code=502, detail="AI failed: " + _reason(e))
+        raise HTTPException(status_code=502, detail="The AI could not answer. Try again in a minute.")
     return {"text": text, "provider": p.name}
 
 

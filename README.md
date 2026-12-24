@@ -55,7 +55,7 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 |---|---|---|
 | `apps/web` | `npm test` | 41 tests pass |
 | `apps/web` | `npm run eval` | 43/43 cases, 6/6 change cases, 11/11 WhatsApp cases |
-| `services/api` | `.venv\Scripts\python -m pytest` | 35 tests pass |
+| `services/api` | `.venv\Scripts\python -m pytest` | 42 tests pass |
 
 ## Notes
 

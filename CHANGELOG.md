@@ -4,6 +4,7 @@
 - One service, one address: the API can serve the website too, with a Dockerfile and Render settings.
 - Extra work no longer calls something new when the AI had worded the agreed item differently ("Add a blog section" and "Blog").
 - The same point is not listed twice when the AI and the built-in rules both find it.
+- Safer online: limits cannot be dodged with a made-up address, AI use has a total limit, large uploads stop early, voice notes no longer hold up other visitors, and AI error details stay in the server log.
 - A blog or another single page no longer counts as an answer to how many pages there are.
 
 ## [0.16.0] - 2026-12-24
