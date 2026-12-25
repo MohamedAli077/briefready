@@ -38,7 +38,10 @@ const ONE = `(?:(${PRE})\\s?)?(${NUM})(?:\\s?(${SCALE})(?![a-zA-Z]))?(?:\\s?(${P
 const RANGE = new RegExp(`(?<![\\w.,/])${ONE}(?:\\s*(?:-|–|to|se|and|से|నుండి|నుంచి)\\s*${ONE})?`, "giu");
 /** Things that are counted, not paid: "10k followers", "5000 words", "2027". */
 const COUNTED = /^\s*(?:\+\s*)?(?:followers?|leads?|views?|likes?|subscribers?|words?|images?|photos?|users?|customers?|products?|rows?|records?|samples?|pages?|reels?|posts?|videos?|days?|weeks?|months?|years?|hours?|hrs?|mins?|minutes?|am\b|pm\b|%|percent|st\b|nd\b|rd\b|th\b|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|x\s?\d|px|mb|gb|din\b|dino?n?\b|kms?\b|pins?\b|दिन|महीने|రోజు|నెల)/i;
-export const MONEY_WORD = /\b(?:budget|price|cost|costs|quote[ds]?|quotation|estimate[ds]?|fees?|charges?|charge|pay|paid|payment|advance|amount|total|spend|kharcha|kharch|paisa|paise|dabbulu|dabbu|rate|deal|offer|afford|stretch|invoice|balance|retainer|salary|worth|refund|discount|final|entha|kitna|kitne|max(?:imum)?|go (?:up )?to|(?:is )?(?:what|all) (?:i|we) have|set aside|for (?:all|everything|the (?:whole|entire|full)))\b|बजट|पैसे|कीमत|खर्च|एडवांस|బడ్జెట్|ధర|ఖర్చు|డబ్బు|అడ్వాన్స్/i;
+export const MONEY_WORD = /\b(?:budget|price|cost|costs|quote[ds]?|quotation|estimate[ds]?|fees?|charges?|charge|pay|paid|payment|advance|amount|total|spend|kharcha|kharch|paisa|paise|dabbulu|dabbu|rate|deal|offer|afford|stretch|invoice|balance|retainer|salary|worth|refund|discount|final|entha|kitna|kitne)\b|बजट|पैसे|कीमत|खर्च|एडवांस|బడ్జెట్|ధర|ఖర్చు|డబ్బు|అడ్వాన్స్/i;
+/** Words that can speak of money, but also of seats, guests or orders. They count only when no thing is named after the number. */
+const MAYBE_MONEY = /\b(?:max(?:imum)?|go (?:up )?to|(?:is )?(?:what|all) (?:i|we) have|set aside|for (?:all|everything|the (?:whole|entire|full)))\b/i;
+const NO_THING = /^\s*(?:$|[.,;!?)]|(?:for (?:all|everything|the|this|it)|is|if|but|in total|total|only|max(?:imum)?|at most|and|or|tak|hai|not more|with|including|this time|now)\b)/i;
 const COUNT: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, ek: 1, do: 2, teen: 3, chaar: 4, char: 4, paanch: 5, panch: 5, chhe: 6, das: 10 };
 const countOf = (w: string) => (/^\d+$/.test(w) ? +w : COUNT[w.toLowerCase()]);
 const minorOf = (num: string, scale: number) => { const [w, f = ""] = num.replace(/,/g, "").split("."); return Number(w) * 100 * scale + Math.round((Number(f.slice(0, 7)) * 100 * scale) / 10 ** Math.min(f.length, 7)); };
@@ -74,7 +77,8 @@ export function amounts(raw: string): Said[] {
     const [, pre1 = "", n1, s1, post1 = "", pre2 = "", n2, s2, post2 = ""] = m;
     const from = Math.max(0, ...[...text.slice(0, m.index).matchAll(/[.!?\n](?=\s)|[;।]/g)].map(x => x.index! + 1));
     const to = text.slice(m.index! + m[0].length).search(/[.!?](?=\s|$)|[\n;।]/), clause = text.slice(from, to < 0 ? undefined : m.index! + m[0].length + to);
-    const money = MONEY_WORD.test(clause);
+    const alone = (at: number) => NO_THING.test(text.slice(at));
+    const money = MONEY_WORD.test(clause) || (MAYBE_MONEY.test(clause) && alone(m.index! + m[0].trimEnd().length));
     let len = m[0].trimEnd().length, second = n2 as string | undefined;
     // "20 to 25k": both parts share the scale and the currency. "5 pages to 25k" is not a range.
     let scale1 = scaleOf(s1), scale2 = scaleOf(s2), cur = curOf(pre1) || curOf(post1) || curOf(pre2) || curOf(post2);

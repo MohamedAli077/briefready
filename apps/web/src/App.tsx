@@ -707,7 +707,9 @@ export default function App() {
         if (checkTries.current > 2) { checkHold.current = Infinity; return; }
         checkHold.current = Date.now() + wait; window.setTimeout(() => setCheckAgain(n => n + 1), wait + 50); return;
       }
-      checkTries.current = 0; setUnchecked(points.filter(r => !vs.some(v => v.id === r.id)).length); for (const r of points) seen.current.set(claimKey(r), { id: r.id, says: "yes", reason: "" });
+      // Only an answer counts. A point the AI skipped stays unchecked and is asked again, twice at most.
+      const left = points.filter(r => !vs.some(v => v.id === r.id)).length; setUnchecked(left);
+      if (!left) checkTries.current = 0; else { const wait = 20000 * ++checkTries.current; checkHold.current = checkTries.current > 2 ? Infinity : Date.now() + wait; if (checkTries.current <= 2) window.setTimeout(() => setCheckAgain(n => n + 1), wait + 50); }
       const byId = new Map(points.map(r => [r.id, r]));
       for (const v of vs) { const r = byId.get(v.id); if (r) seen.current.set(claimKey(r), v); }
       const n = vs.filter(v => v.says !== "yes").length;

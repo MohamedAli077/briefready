@@ -61,7 +61,12 @@ export function nativeFinds(t: string): NativeFind[] {
   const add = (category: Category, text: string, status: Status, m: { index: number; len: number }, why: string, key?: string) => out.push({ category, text, status, ...m, why, key });
   const all = (re: string) => [...t.matchAll(new RegExp(re, "g"))];
   const at = (m: RegExpMatchArray) => { const lead = m[0].length - m[0].trimStart().length; return { index: m.index! + lead, len: m[0].trim().length }; };
-  const last = (re: string) => { const ms = all(re); return ms[ms.length - 1]; };
+  const last = (re: string, skip?: RegExp) => { const ms = all(re).filter(m => !skip?.test(line(m.index! + m[0].length - 1))); return ms[ms.length - 1]; };
+  const line = (i: number) => (t.slice(0, i).split(/[.।!?\n]/).pop() ?? "") + t.slice(i).split(/[.।!?\n]/)[0];
+  // An amount for ads, hosting or an advance is not the budget. A day on which the client sends or pays something is not the delivery.
+  const words = (...w: string[]) => new RegExp(w.map(flex).join("|"));
+  const SIDE_MONEY = words("विज्ञापन", "होस्टिंग", "डोमेन", "एडवांस", "मेंटेनेंस", "रखरखाव", "हर महीने", "पुराना", "ప్రకటన", "హోస్టింగ్", "డొమైన్", "అడ్వాన్స్", "మెయింటెనెన్స్", "ప్రతి నెల", "పాత");
+  const THEIR_DAY = words("भेज", "दे दूं", "दे दूँ", "दूंगा", "दूंगी", "दूँगा", "दूँगी", "देंगे", "ड्राफ्ट", "मीटिंग", "పంపి", "పంపు", "ఇస్తాను", "ఇస్తాం", "డ్రాఫ్ట్", "మీటింగ్");
 
   const goal = all(any("वेबसाइट|वेब साइट|वैबसाइट|ऐप|एप|लोगो", "వెబ్సైట్|వెబ్ సైట్|యాప్|లోగో"))[0];
   if (goal) add("objective", "Project objective: " + (new RegExp(TYPE_WORDS[2][0]).test(goal[0]) ? "logo" : new RegExp(TYPE_WORDS[1][0]).test(goal[0]) ? "app" : "website"), "Confirmed", at(goal), "The client states what they want built.");
@@ -79,14 +84,14 @@ export function nativeFinds(t: string): NativeFind[] {
   const UNIT = `(?:${["हजार", "लाख", "వేలు", "వేల", "వెయ్యి", "లక్ష"].map(flex).join("|")}|k\\b|K\\b)`;
   const AMOUNT = `(?:₹\\s*)?\\d[\\d,]*(?:\\.\\d+)?\\s*(?:${UNIT}|(?:${["रुपये", "रुपए", "रूपये", "रु", "రూపాయ", "రూ"].map(flex).join("|")}))`;
   const MONEY = any("बजट|खर्च|कीमत", "బడ్జెట్|ఖర్చు|ధర");
-  const budget = last(`${MONEY}${REST}[^.।!?\\n]{0,25}?(?:${AMOUNT}|₹\\s*\\d[\\d,]*|\\d[\\d,]{3,})|${AMOUNT}${REST}[^.।!?\\n]{0,14}?${MONEY}|${AMOUNT}${REST}\\s*(?:${["तक", "में", "के अंदर", "లోపు", "వరకు"].map(flex).join("|")})${END}`);
+  const budget = last(`${MONEY}${REST}[^.।!?\\n]{0,25}?(?:${AMOUNT}|₹\\s*\\d[\\d,]*|\\d[\\d,]{3,})|${AMOUNT}${REST}[^.।!?\\n]{0,14}?${MONEY}|${AMOUNT}${REST}\\s*(?:${["तक", "में", "के अंदर", "లోపు", "వరకు"].map(flex).join("|")})${END}`, SIDE_MONEY);
   if (budget) {
     const q = budget[0].match(new RegExp(`(?:₹\\s*)?\\d[\\d,]*(?:\\.\\d+)?\\s*${UNIT}?`))![0].trim();
     const unit = /[\d,.₹\s]/.test(q.slice(-1)) ? "" : new RegExp(`(?:${flex("लाख")}|${flex("లక్ష")})`).test(q) ? " lakh" : " thousand";
     add("constraint", "Budget: " + (q.startsWith("₹") ? "" : "₹") + q.match(/[₹\d,.\s]+/)![0].trim() + unit, "Confirmed", at(budget), "A specific amount is stated.", "budget");
   }
 
-  const date = last(`(?:\\d{1,2}\\s*${MONTH}${REST}|${MONTH}${END}\\s*\\d{1,2}(?!\\d))(?:,?\\s*\\d{4})?`);
+  const date = last(`(?:\\d{1,2}\\s*${MONTH}${REST}|${MONTH}${END}\\s*\\d{1,2}(?!\\d))(?:,?\\s*\\d{4})?`, THEIR_DAY);
   if (date) {
     const w = date[0].match(new RegExp(MONTH))![0], day = date[0].replace(/\d{4}/, "").match(/\d{1,2}/)![0], year = date[0].match(/\d{4}/)?.[0];
     add("date", `Delivery date: ${day} ${monthOf(w) ?? w}${year ? " " + year : ""}`, "Confirmed", at(date), year ? "A specific date is stated." : "A day and month are stated. The year is not.", "deadline");

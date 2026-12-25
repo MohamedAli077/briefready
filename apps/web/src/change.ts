@@ -1,5 +1,6 @@
 import { analyze } from "./analyze";
 import { dateKey, pageNames, toNumber } from "./details";
+import { tiedIn } from "./stance";
 import type { Requirement } from "./types";
 
 export type ChangeKind = "changed" | "new" | "removed" | "within" | "settled";
@@ -36,7 +37,7 @@ export const clauses = (msg: string) => msg.replace(/[^.?!।\n]+/g, s => (/^\s*
 const TIE = "(?:only (?:if|when|after|once)|if|provided(?: that)?|providing|as long as|unless|on (?:the )?condition(?: that)?|subject to)";
 const COND = new RegExp(`\\s*,?\\s*\\b(?:but\\s+)?(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like)|needed|required)\\b)[^.?!\\n]*)`, "i"), COND_FIRST = new RegExp(`^\\s*(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like))\\b)[^,.?!\\n]*),`, "i");
 /** The condition in one sentence, and where it is. */
-const tied = (s: string) => { const f = s.match(COND_FIRST); if (f) return { text: f[1].trim(), from: 0, to: f[0].length }; const m = s.match(COND); return m && m.index! > 0 ? { text: m[1].trim(), from: m.index!, to: s.length } : undefined; };
+const tied = (s: string) => { const own = tiedIn(s); if (own) return own; const f = s.match(COND_FIRST); if (f) return { text: f[1].trim(), from: 0, to: f[0].length }; const m = s.match(COND); return m && m.index! > 0 ? { text: m[1].trim(), from: m.index!, to: s.length } : undefined; };
 /** "Please remove the gallery": the name of the thing. */
 const REMOVE = /^\s*(?:(?:please|also|and|but|ok(?:ay)?|sorry|actually|now|then|just|kindly|can you|could you|we want to|i want to|let'?s)[\s,]+)*(?:remove|drop|delete|cancel|skip|take out|leave out|get rid of)\s+(?:the\s+|our\s+|that\s+|this\s+)?([^.?!,\n]{3,60}?)(?:\s+(?:from|too|also|please|completely|now|instead|for now)\b.*)?$/i;
 /** Words that make a request bigger or smaller, so they have to stay in it. "Page" and "section" say nothing new. */
@@ -44,14 +45,14 @@ const says = (label: string, phrase: string) => { const has = new Set(core(label
 
 const PAIRS = /\b(add|terms|search|drag|before|privacy|pick|black|shipping|sign in|log ?in) (and|&) (remove|edit|delete|update|conditions|filters?|drop|after|cookies?|white|returns|sign ?up|register)\b/gi;
 /** Only the verb of a request ("add kar dena"): the thing itself was already found. */
-const ONLY_VERB = /^(?:but\s+)?(?:no|without)\s+(?:any\s+)?(?:extra|more|additional)\b|^(?:bhi\s+|kuda\s+)?(?:add\s+)?(?:kar\s*(?:do|dena|dijiye|de|na)|(?:jod|daal|laga)\s+(?:do|dena|dijiye|de)(?:\s+na)?|kalap\w+|chey(?:y?andi|yi|i)|pett?andi|karo|karna|karen|karwa do|please|it|them|na)$/i;
+const ONLY_VERB = /^(?:but\s+)?(?:no|without)\s+(?:any\s+)?(?:extra|more|additional)\b|^(?:bhi\s+|kuda\s+)?(?:add\s+)?(?:kar\s*(?:do|dena|dijiye|de|na)|(?:jod|daal|laga)\s+(?:do|dena|dijiye|de)(?:\s+na)?|kalap\w+|जोड़\S*|लगा (?:दो|दीजिए|देना)|పెట్టండి|జోడించండి|కలపండి|chey(?:y?andi|yi|i)|pett?andi|karo|karna|karen|karwa do|please|it|them|na)$/i;
 const NOT_WORK = /^(?:i|we|it|you|my|the budget|budget|please)?\s*(?:keep (?:the |it )?(?:at |in |within )?(?:the )?(?:same|price|budget|cost|date)|need|want|deliver|finish|complete|confirm|check|let me|tell|call|send me|know|think|wonder|budget|is\b|are\b|by\b|before\b|if\b|thanks?)/i;
 /** Splits "a blog section, a wishlist and gift cards" into one entry per request, keeping each position. */
 function requests(whole: string): { text: string; start: number; end: number }[] {
   // What it depends on is kept apart from what is asked. Blanks keep every place the same.
   const msg = whole.replace(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g, s => { const c = tied(s); return c ? s.slice(0, c.from) + " ".repeat(c.to - c.from) + s.slice(c.to) : s; });
   const spans: { start: number; end: number }[] = [];
-  const LEAD = /\b(?:also|add(?:ing)?|include|including|plus|one more|another|in addition|on top of that|can (?:we|you|i) (?:have|get|make|build)|jod (?:do|dena|dijiye|de)|daal (?:do|dena|dijiye|de)|laga (?:do|dena|dijiye|de)|kalap\w+)\b/i;
+  const LEAD = /\b(?:also|add(?:ing)?|include|including|plus|one more|another|in addition|on top of that|can (?:we|you|i) (?:have|get|make|build)|jod (?:do|dena|dijiye|de)|daal (?:do|dena|dijiye|de)|laga (?:do|dena|dijiye|de)|pett?andi|kalap\w+)\b|जोड़\S*|लगा (?:दो|दीजिए|देना)|పెట్టండి|జోడించండి|కలపండి/i;
   for (const s of msg.matchAll(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g)) {
     const m = s[0].match(LEAD);
     if (!m || /\b(?:don'?t|do not|no need to|not)\s+$/i.test(s[0].slice(0, m.index))) continue;
@@ -102,11 +103,14 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
   const ok = signed.filter(r => r.status === "Confirmed");
   const a = analyze(msg, msg.length, type);
   const out: Omit<Change, "id">[] = [];
+  const limits = [...msg.matchAll(/[^.?!।\n]+(?:\.(?=\d)[^.?!।\n]+)*/g)].flatMap(s => { const c = tied(s[0]); return c ? [{ start: s.index! + c.from, end: s.index! + c.to, asks: asks.some(p => p.start < s.index! + s[0].length && s.index! < p.end) }] : []; });
   const quote = (r: Requirement) => ({ quote: r.evidence ?? "", start: r.start ?? 0, end: r.end ?? 0 });
 
   for (const r of a.reqs) {
     if (r.status !== "Confirmed" || r.category === "objective" || !r.evidence) continue;
     const q = quote(r);
+    // "Add a gallery only if the total stays under 45,000": the amount belongs to the condition, it is not a new budget.
+    if (r.weightKey === "budget" && limits.some(c => c.asks && q.start < c.end && c.start < q.end)) continue;
     const excl = r.text.match(/^Excluded:\s*(.+)$/i);
     if (excl) {
       const hit = ok.find(s => !s.text.startsWith("Excluded") && s.text.toLowerCase().includes(excl[1].toLowerCase()));
@@ -137,6 +141,13 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
     out.push(same
       ? { kind: "within", label: same.text, quote: msg.slice(p.start, p.end), start: p.start, end: p.end, signed: same.text, why: "Already in the confirmed scope." }
       : { kind: "new", label: "Extra request: " + p.text, quote: msg.slice(p.start, p.end), start: p.start, end: p.end, why: "Reads as a new request. Not in the confirmed scope." });
+  }
+  // "Extra charge lekapothe booking pettandi": wanted, but only under the client's condition.
+  for (const r of a.reqs) {
+    const want = r.text.match(/^Only if: (.+)$/)?.[1]; if (!want || r.start === undefined) continue;
+    if (out.some(o => overlap(o, { start: r.start!, end: r.end! }))) continue;
+    const same = ok.find(s => !/^(?:Excluded|Later|Only if)/.test(s.text) && covers(s.text, want));
+    out.push(same ? { kind: "within", label: same.text, ...quote(r), signed: same.text, why: "Already in the confirmed scope." } : { kind: "new", label: want, ...quote(r), why: "Not in the confirmed scope. This is extra work." });
   }
   // "Remove the gallery": things the feature list does not know, but the agreement does.
   for (const s of msg.matchAll(/[^.?!\n]+/g)) {

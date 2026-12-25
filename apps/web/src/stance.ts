@@ -4,6 +4,17 @@ import type { Requirement } from "./types";
 export type Stance = "now" | "later" | "only" | "not";
 export const LATER_WORDS = /\b(?:later|later on|in (?:the )?future|future mein|eventually|some ?day|next (?:phase|version|year|stage)|(?:phase|version|stage) (?:2|two)|second (?:phase|version)|after (?:the )?(?:launch|first \w+ (?:weeks?|months?)|\w+ months?|\w+ weeks?)|baad (?:mein|me|main)|aage chal\w*|tar[uv]*[vw]?ata|tarwata|taruvatha|tarvatha|not now|abhi nahi|abhi nahin|ippudu (?:vaddu|kadu))\b|बाद में|भविष्य में|अभी नहीं|తర్వాత|తరువాత|ఇప్పుడు వద్దు|భవిష్యత్తులో/i;
 const ONLY = /\b(?:only if|if (?:the |our |my |we |it |everything |business |site |website |this |that )?[^.?!\n]{0,40}?(?:budget (?:allows|permits)|allows?|permits?|succeeds?|works? (?:out|well)|goes? well|grows?|possible|is left|have (?:budget|money))|(?:provided|as long as)\b|(?:budget|paise|paisa|time) (?:mein|me|bacha|allow|permit)\w* (?:to|toh|ho to|hua to)|budget (?:lo|la) (?:ayithe|aithe|ayte)|agar budget|(?:if|once|when|provided|agar|jab) (?!(?:(?:the|a|an|any|our|my) )?(?:\w+ )?(?:customers?|users?|buyers?|visitors?|guests?|patients?|students?|parents?|members?|someone|anyone|people|he|she)\b)(?:the |our |my |we |they )?(?:[\w'’]+ ){0,3}?(?:agrees?|approves?|accepts?|says? (?:yes|ok(?:ay)?)|gives? (?:approval|permission)|gets? (?:approv\w*|funding|funded)|comes? through|haan bol\w*|maan (?:gaye|gaya|jaye))|subject to|depend(?:s|ing) on|only (?:after|once|when) (?:the |our |my )?(?:[\w'’]+ ){1,4}?(?:is|are|gets?|has been) (?:done|ready|approved|over|registered|received|completed?|finished))\b|अगर बजट|बजट में हो तो|బడ్జెట్‌?లో అయితే|బడ్జెట్ ఉంటే/i;
+/** The same in Hindi and Telugu, in either script: "extra charge lekapothe", "agar paisa nahi lagega toh", "अगर … तो ही". */
+const PRICE_WORD = "(?:extra|additional|free|charges?|cost|price|rate|budget|paisa|paise|dabbu\\w*|amount|kharch\\w*|daam)";
+const COND_IN = `(?:\\b(?:agar|yadi)\\b(?!\\s+(?:koi\\s+)?(?:customers?|users?|clients?|log|student\\w*|patient\\w*)\\b)[^.?!।\\n]*?\\b(?:to|toh|tabhi)\\b(?:\\s+hi\\b)?|(?:अगर|यदि)(?!\\s+(?:कोई\\s+)?(?:ग्राहक|कस्टमर|यूज़र))[^.?!।\\n]*?तो(?:\\s*ही)?(?=\\s|$)|\\b${PRICE_WORD}\\b[^.?!,।\\n]{0,30}?\\b(?:lek(?:a|u)?(?:pothe|pothene|unda|unte|untene)|(?:a|ayi|ai|ay)(?:i?the|ithe)(?:ne)?|untene?|unte|perag(?:akunda|akapothe))\\b|(?:అదనపు|ఖర్చు|ఛార్జ|చార్జ|ధర|డబ్బు|బడ్జెట్|ఉచిత|ఫ్రీ|ఎక్స్‌?ట్రా)[^.?!,।\\n]{0,40}?(?:తేనే|తే|ఉంటేనే|ఉంటే|లేకుండా)(?=\\s|$))`;
+const COND_ANY = new RegExp(COND_IN, "iu"), COND_LEAD = new RegExp(`^\\s*(?:bhai|sir|anna|please)?\\s*${COND_IN}\\s*`, "iu"), COND_END = new RegExp(`\\s+${COND_IN}\\s*$`, "iu");
+/** The sentence around a point is a condition written in Hindi or Telugu. */
+export const conditional = (text: string, i: number, len: number) => { const [a, b] = sentenceAt(text, i + len - 1); return COND_ANY.test(text.slice(a, b)); };
+/** Where a Hindi or Telugu condition stands in one sentence. */
+export function tiedIn(s: string): { text: string; from: number; to: number } | undefined {
+  const m = s.match(COND_LEAD) ?? s.match(COND_END); if (!m) return;
+  return { text: m[0].trim(), from: m.index!, to: m.index! + m[0].length };
+}
 const NOT = /\b(?:no|without|don'?t (?:need|want)|do not (?:need|want))\s+(?:(?:an?|any|online|user)\s+)?(?:[\w-]+(?:\s+(?:or|nor|and)\s+(?:an?\s+)?|,\s*))+$|\bno\s+(?:(?:online|user|customer|any|need of)\s+)?$|\b(?:(?:don['’]?t|do not|does ?n['’]?t|never)(?!\s+(?:see|find|know|understand|get|mind|forget)\b)|no longer|without|no need(?: for| of)?|not(?!\s+(?:sure|decided|certain|only|just)\b)|skip|remove|drop|cancel|leave out|take out(?= (?:the|our|that|this|any|online|blog|log|contact|admin)\b)|get rid of|exclude)\s+(?:\w+\s+){0,3}$|(?:\bnot|\bnever|n['’]?t)\s+(?:have|need|want)\s+to\s+(?:create|make|open|register|sign|log|set up|build|have|use)\s+(?:\w+\s+){0,3}$/i;
 /** "Leave the blog out": the verb stands before the thing and "out" after it. */
 /** "Remove online payments and the blog": both go. */
@@ -22,7 +33,9 @@ const KEEP_AFTER = /^\s*(?:(?:ko|ka|ki|ni|nu|page|section|feature|option)\s+){0,
 const KEEP_IT = /\b(?:keep|retain) (?:it|that|this|them)\b(?=\s*(?:$|[.,!?;]|please|as|there|in\b))|\b(?:we|i) (?:still|do) (?:need|want) (?:it|that|this|them)\b|\b(?:it|that|this) (?:should|must|has to) (?:stay|remain)\b/i;
 /** True when the words around this mention say that it stays. */
 const KEEP_OUT = /(?:n['’]?t|\bnot|\bnever|\bdont)\s+(?:leave|take|cut)\s+(?:\w+\s+){0,2}$/i;
-export const kept = (text: string, i: number, len: number) => (KEEP_OUT.test(text.slice(Math.max(0, i - 60), i)) && OUT_AFTER.test(text.slice(i + len, i + len + 30))) || KEEP_BEFORE.test(text.slice(Math.max(0, i - 110), i).split(/[.?!\n]/).pop()!) || KEEP_AFTER.test(text.slice(i + len, i + len + 50));
+/** "Don't remove the blog or the contact form": both stay, until another wish begins. */
+const KEEP_LIST = new RegExp(KEEP + "(?:(?!\\b(?:add|but|remove|delete|drop|cancel|skip|instead|need|want)\\b)[^.?!;\\n]){0,90}(?:,|\\s(?:and|or|nor|&))\\s*(?:(?:the|our|my|a|any)\\s+)?$", "i");
+export const kept = (text: string, i: number, len: number) => KEEP_LIST.test(text.slice(Math.max(0, i - 160), i).split(/[.?!\n]/).pop()!) || (KEEP_OUT.test(text.slice(Math.max(0, i - 60), i)) && OUT_AFTER.test(text.slice(i + len, i + len + 30))) || KEEP_BEFORE.test(text.slice(Math.max(0, i - 110), i).split(/[.?!\n]/).pop()!) || KEEP_AFTER.test(text.slice(i + len, i + len + 50));
 export const FEATURES: [RegExp, string][] = [
   [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbooking\b/i, "Online booking"], [/online payments?|pay online|payment gateway|razorpay|\bpayments?\b|पेमेंट|పేమెంట్/i, "Online payments"], [/contact form/i, "Contact form"],
   [/\blog ?in\b|\bsign[- ]?up\b|(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business)\s)\b(?:user |customer )?accounts?\b|लॉगिन|లాగిన్/i, "User accounts"], [/admin (?:panel|dashboard)/i, "Admin dashboard"], [/\bblog\b(?!\s+(?:posts?|articles?))|ब्लॉग|బ్లాగ్/i, "Blog"],
@@ -43,7 +56,7 @@ function stanceOf(text: string, i: number, len: number): Seen {
   const from = cutA >= 0 ? a + cutA + 1 : a, to = cutB >= 0 ? i + len + cutB : b, clause = text.slice(from, to), rest = text.slice(to, b), whole = text.slice(a, b), next = nextOf(text, b), then = next ? text.slice(...next) : "";
   const at = (s: number, e: number) => { const lead = text.slice(s, e).length - text.slice(s, e).trimStart().length; return { index: s + lead, len: text.slice(s, e).trim().length }; };
   const alone = then.split(/\s+/).length < 9 && !FEATURES.some(([re]) => re.test(then));
-  if (ONLY.test(clause) || (/^\s*(?:if|agar)\b/i.test(whole) && ONLY.test(whole))) return { stance: "only", ...at(a, b) };
+  if (COND_ANY.test(whole) || ONLY.test(clause) || (/^\s*(?:if|agar)\b/i.test(whole) && ONLY.test(whole))) return { stance: "only", ...at(a, b) };
   const stays = kept(text, i, len), gone = (s: string) => IT_NOT.test(s.replace(KEEP_ANY, " "));
   const no = !stays && (NOT.test(before.slice(-60)) || NOT_AFTER.test(after) || NOT_BOTH.test(before) || (OUT_BEFORE.test(before) && OUT_AFTER.test(after)));
   if (no && (KEEP_IT.test(rest) || (alone && KEEP_IT.test(then)))) return { stance: "now", index: i, len };
@@ -61,7 +74,7 @@ export const stancesOf = (text: string, re: RegExp): { stance: Stance; from: num
   [...text.matchAll(new RegExp(re.source, re.flags + "g"))].map(m => { const [from, to] = sentenceAt(text, m.index!); return { stance: stanceOf(text, m.index!, m[0].length).stance, from, to }; });
 /** "Eventually we will need an Android application": a wish for later that is not one of the known features. */
 const WISH = /\b(?:need|want|add|include|build|make|launch|start|have|introduce)\s+(?:an?\s+|the\s+|some\s+|our\s+)?((?:[A-Za-z][\w-]*\s?){1,5})/i;
-const FILLER = /\s*\b(?:later|on|in|the|future|eventually|some ?day|too|also|if|after|when|once|for|to|next|phase|version|two|but|and|maybe|it|this|that|them|everything|more)\b.*$/i;
+const FILLER = /\s*\b(?:provided|only|unless|subject|as long as|later|on|in|the|future|eventually|some ?day|too|also|if|after|when|once|for|to|next|phase|version|two|but|and|maybe|it|this|that|them|everything|more)\b.*$/i;
 
 type Point = Omit<Requirement, "id" | "source">;
 /**

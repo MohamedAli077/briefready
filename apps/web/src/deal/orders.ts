@@ -43,11 +43,13 @@ export function missing(d: Draft, oldDate: string, asked?: string): string {
 export function unmet(fs: Finding[], x: { cost: number; later: boolean; total?: number }): string[] {
   return fs.flatMap(f => {
     const c = f.cond; if (!c) return [];
-    const free = /\bfree\b|\b(?:no|without|zero|any) (?:extra|additional|more) (?:charge|cost|money|price)|same (?:price|budget|cost)|(?:not|n'?t) (?:cost|charge|increase the (?:price|cost|budget))/i.test(c) && x.cost > 0;
+    const free = /\bfree\b|\b(?:no|without|zero|any)(?: an?| any)? (?:extra|additional|more|added|further) (?:charges?|costs?|money|price|fees?|payments?|amount|charging)|\bno (?:charges?|fees?|cost)\b|(?:extra|additional|zyada|jyada)\b[^]*\b(?:nahi|nahin|lek\w+)\b|\bfree\b|(?:दाम|पैसे|पैसा|खर्च|कीमत|चार्ज)[^]*(?:नहीं|न )|(?:అదనపు|ఖర్చు|ఛార్జ|చార్జ|ధర)[^]*(?:లేక|పెరగ)|same (?:price|budget|cost)|(?:not|n'?t) (?:cost|charge|increase the (?:price|cost|budget))/i.test(c) && x.cost > 0;
     const late = /\b(?:delay|same date|on time|(?:extra|more|additional) (?:time|days?)|deadline|delivery)\b/i.test(c) && x.later;
     const cap = /\b(?:under|below|within|less than|not more than|at most|max\w*|up ?to|cross\w*|exceed\w*|over|above)\b/i.test(c) ? amounts(c)[0]?.minor : undefined;
     const sum = /\b(?:total|overall|whole|everything|all together)\b/i.test(c) ? x.total : x.cost;
-    return free || late || (cap !== undefined && sum !== undefined && sum > cap) ? [c] : [];
+    // "Under 5,000" is not met by exactly 5,000. "Up to 5,000" is.
+    const strict = /\b(?:under|below|less than|cheaper than|lower than)\b/i.test(c) && !/\b(?:not|n['’]?t|never)\b[^]*\b(?:under|below|less|lower)\b/i.test(c);
+    return free || late || (cap !== undefined && sum !== undefined && (strict ? sum >= cap : sum > cap)) ? [c] : [];
   });
 }
 export const titleOf = (fs: Finding[]) => { const main = fs.filter(f => ["new", "changed", "over", "maintenance", "urgent", "removed", "settled"].includes(f.kind) && !/^Budget/.test(f.label)), n = main.map(f => (f.kind === "removed" ? "without " : "") + name(f as Change).replace(/^(?:Needed fast|Redo): /, "")); return n.length ? n.slice(0, 3).join(", ") + (n.length > 3 ? ` and ${n.length - 3} more` : "") : "Change"; };

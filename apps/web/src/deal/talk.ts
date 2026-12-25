@@ -40,6 +40,14 @@ const UPKEEP = /\bafter (?:the |it (?:is|goes) )?(?:launch\w*|live|delivery|hand
 /** "My cousin paid 3,000 for hers": somebody else's money. */
 const THEIR_MONEY = /\b(?:cousin|friend|brother|sister|uncle|aunt\w*|neighbou?r|competitor|rival|someone|somebody|dost)\b[^.?!\n]*\b(?:paid|pays|spent|gave|charged)\b(?!\s+(?:to )?you\b)/i;
 
+/** A budget for something next to the project: "hosting budget", "budget for photography". */
+const SIDE = "ads?|advert\\w*|hosting|domain|server|maintenance|upkeep|photo\\w*|print\\w*|travel|old|previous|last|earlier|sms";
+const SIDE_BUDGET = new RegExp(`\\b(?:${SIDE})(?:\\s+\\w+)?\\s+(?:budget|allowance)\\b|\\bbudget\\s+(?:for|of)\\s+(?:the\\s+|our\\s+)?(?:${SIDE})\\b|(?:विज्ञापन|होस्टिंग|डोमेन|मेंटेनेंस|ప్రకటన\\S*|హోస్టింగ్|డొమైన్|మెయింటెనెన్స్)\\s+(?:\\S+\\s+)?(?:बजट|బడ్జెట్)`, "i");
+/** "The photographer gets 9,000 separately." */
+const APART = /\b(?:separately|separate|alag(?: se)?|vidiga|veruga)\b|अलग|వేరుగా/i;
+/** "28,000 after sign-off": the second part of a price. */
+const PART_AFTER = /^\s*(?:rupees\s+|rs\s+)?(?:(?:will be paid|to be paid|paid)\s+)?(?:after|on|at|once|when|upon)\s+(?:the\s+|it\s+is\s+|we\s+|you\s+)?(?:final\s+)?(?:sign|deliver|complet|finish|launch|approv|hand ?over|half|end\b)/i;
+
 /** Splits a message where the subject changes, so "budget is 50k, but your quote is 35k" gives two different facts. */
 function pieces(text: string): { at: number; t: string }[] {
   const out: { at: number; t: string }[] = []; let from = 0;
@@ -61,6 +69,9 @@ function roles(line: Line, n: number): Money[] {
     else if (!s.every && SETUP.test(line.text.slice(s.index + s.len)) && found.some(x => x.every)) { role = "expense"; what = "One-time setup"; }
     else if (OLD.test(t)) role = "old";
     else if (ADS.test(t) && !FEE.test(before)) role = "adspend";
+    else if (SIDE_BUDGET.test(t)) { role = "expense"; what = cost?.[1]; }
+    else if (line.who === "client" && APART.test(t) && !/\bbudget\b|बजट|బడ్జెట్/i.test(t)) role = "other";
+    else if (line.who === "client" && PART_AFTER.test(after) && !BUDGET.test(before) && !TOTAL.test(t)) role = "other";
     else if (s.every && UPKEEP.test(t) && !/\bbudget\b/i.test(before)) { role = "expense"; what = "Maintenance"; }
     else if (line.who === "client" && THEIR_MONEY.test(before)) role = "other";
     else if (cost && !BUDGET.test(before)) { role = "expense"; what = cost[1]; }

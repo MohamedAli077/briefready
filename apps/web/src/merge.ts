@@ -37,6 +37,19 @@ const canSettle = (r: Requirement) => /[\u0900-\u0c7f]/.test(r.evidence ?? "") |
 const UNSETTLED = /\bnot (?:yet )?(?:been )?(?:fixed|decided|final\w*|set|known|sure|confirmed)\b|\bundecided\b|\bto be (?:decided|confirmed)\b/i;
 const PART_PAY = /\b(?:advance|deposit|upfront|instal\w*|before (?:the )?(?:work|start\w*|begin\w*)|monthly|per month|every month|maintenance)\b/i;
 
+const EMPTY = /^(?:the|a|an|and|with|for|of|to|in|on|by|before|should|must|will|be|is|include[sd]?|including|have|has|add|added|need(?:s|ed)?|want(?:s|ed)?|required?|website|site|app|section|feature|system|client|please|me|my|our|we|i)$/;
+const core = (s: string) => [...new Set(s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [])].filter(w => !EMPTY.test(w)).sort();
+/** "Contact form" and "The website should include a contact form" are one point. The wording of the rules stays. */
+function once(rs: Requirement[]): Requirement[] {
+  return rs.filter(a => {
+    if (!a.ai || a.weightKey || a.category === "objective") return true;
+    const w = core(a.text); if (!w.length) return true;
+    return !rs.some(r => r !== a && !r.ai && r.category !== "objective" && (
+      a.status === "Missing" ? r.status !== "Missing" && core(r.text).join(" ") === w.join(" ")
+      : r.status === a.status && overlaps(a, r) && (core(r.text).join(" ") === w.join(" ") || (r.weightKey === "step" && w.every(x => core(r.text).includes(x))))));
+  });
+}
+
 /**
  * Combines the built-in rules with a (later) AI result. The AI adds findings, but it can never
  * downgrade or drop a key decision that the rules confirmed with an exact quote.
@@ -94,7 +107,7 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
   const have = new Set(out.map(r => r.weightKey).filter(Boolean));
   const rest = rules.filter(r => !used.has(r.id) && (
     r.status === "Missing" ? !have.has(r.weightKey) : r.status === "Confirmed" ? !fromAi.some(a => overlaps(a, r) && !(r.category === "feature" && (a.category === "objective" || (/\bweb ?site\b|\bapp\b|\bstore\b/i.test(a.text) && !/^(?:online )?(?:booking|payment)/i.test(a.text))))) : isConflict(r) || !fromAi.some(a => a.status !== "Confirmed" && overlaps(a, r))));
-  return [...out, ...rest].sort((a, b) => (a.start ?? 1e9) - (b.start ?? 1e9));
+  return once([...out, ...rest]).sort((a, b) => (a.start ?? 1e9) - (b.start ?? 1e9));
 }
 
 /**

@@ -67,7 +67,7 @@ function sentences(msg: string): { text: string; start: number; end: number }[] 
   return out;
 }
 /** "Should we remove the blog?" is a question. "Can you remove it?" is a request. */
-const MAYBE = /\b(?:should (?:we|i)|shall (?:we|i)|do you think|what if|maybe|perhaps|might|may want|not sure|thinking (?:of|about)|confused|shayad|kya hum)\b/i;
+const MAYBE = /\b(?:can|could) we\b[^.!\n]*\?|\b(?:do|does) (?:we|i|it) (?:\w+ )?(?:need|have) to\b|\bis it (?:ok(?:ay)?|necessary|better|possible)\b|\b(?:should (?:we|i)|shall (?:we|i)|do you think|what if|maybe|perhaps|might|may want|not sure|thinking (?:of|about)|confused|shayad|kya hum)\b/i;
 export interface RoundsNow { n?: number; used: number }
 const short = (t: string) => { const s = t.replace(/[?!.\s]+$/, "").replace(/^(?:and|also|but|please|bhai|sir|hi|hello)[\s,]+/i, ""); return s.charAt(0).toUpperCase() + s.slice(1); };
 
