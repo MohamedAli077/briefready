@@ -80,10 +80,12 @@ export function rescue(uid: string, before: string[]): Project[] {
 }
 
 /** Combines the account's list with this device's copy: the newer version of each project wins. */
-export function reconcile(cloud: Project[], local: Project[], pending: string[]): { list: Project[]; push: Project[] } {
+export function reconcile(cloud: Project[], local: Project[], pending: string[], gone: string[] = []): { list: Project[]; push: Project[] } {
   const byId = new Map(cloud.map(p => [p.id, p])), push: Project[] = [];
   for (const p of local) {
     const c = byId.get(p.id);
+    // Deleted on another device, and nothing was changed here since: it stays deleted.
+    if (!c && gone.includes(p.id) && !pending.includes(p.id)) continue;
     // Two seconds of tolerance: older versions stamped the two copies a few milliseconds apart.
     // Edits that were never sent are sent now, even when the account has a later version. The server then reports that one, and it is kept as a copy.
     if (!c || pending.includes(p.id) || p.updated > c.updated + 2000) { byId.set(p.id, p); push.push(p); }
@@ -101,18 +103,22 @@ function valid(p: unknown): p is Project {
   return !!x && typeof x.id === "string" && typeof x.raw === "string" && Array.isArray(x.replies) && typeof x.name === "string";
 }
 export const exportProjects = () => JSON.stringify({ app: "BriefReady", version: 1, projects: listProjects() }, null, 2);
-/** Restores projects from a backup without replacing newer ones. Returns the restored projects, or null when the file is not a backup. */
-export function importProjects(json: string): { restored: Project[]; kept: number } | null {
+/** Restores projects from a backup without replacing newer ones. Null when the file is not a backup.
+ * "restored" holds only what is really here afterwards. "lost" counts what did not fit: the browser is full, or the list has its most projects. */
+export function importProjects(json: string): { restored: Project[]; kept: number; lost: number } | null {
   let data: unknown;
   try { data = JSON.parse(json); } catch { return null; }
   const list = (data as { projects?: unknown[] })?.projects;
   if (!Array.isArray(list)) return null;
   const items = list.filter(valid).map(p => ({ ...p, exclude: p.exclude ?? [], from: p.from ?? "", weights: p.weights ?? {}, me: p.me ?? "", score: p.score ?? 0, updated: p.updated ?? 0 }));
   const now = new Map(listProjects().map(p => [p.id, p]));
-  const restored = items.filter(p => !now.has(p.id) || now.get(p.id)!.updated < p.updated);
-  for (const p of restored) now.set(p.id, p);
-  if (restored.length) replaceProjects([...now.values()]);
-  return { restored, kept: items.length - restored.length };
+  const newer = items.filter(p => !now.has(p.id) || now.get(p.id)!.updated < p.updated);
+  // A project that is not here goes in only while there is room. It must never push out another one.
+  let room = LIMIT - now.size; const fits = newer.filter(p => now.has(p.id) || room-- > 0);
+  for (const p of fits) now.set(p.id, p);
+  if (fits.length) replaceProjects([...now.values()]);
+  const here = new Map(listProjects().map(p => [p.id, p])), restored = fits.filter(p => here.get(p.id)?.updated === p.updated);
+  return { restored, kept: items.length - newer.length, lost: newer.length - restored.length };
 }
 export interface Settings { yourName: string }
 export const getSettings = (): Settings => read<Settings>(SET, { yourName: "" });

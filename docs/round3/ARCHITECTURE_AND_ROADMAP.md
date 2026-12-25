@@ -32,5 +32,5 @@ flowchart LR
 | First week | Permanent database, 5 freelancers try it | No link is lost for 7 days |
 | First month | 30 real chats, with permission, labelled by two people | Publish the result, good or bad |
 | First month | Native readers check all Hindi and Telugu lines | Every line has a name next to it |
-| Second month | Reads screenshots, separate say in price and design | Tried on 10 real projects |
+| Second month | Reads pictures inside a chat export, separate say in price and design | Tried on 10 real projects |
 | Third month | Tamil, Kannada, Marathi and Bengali | Same test set in each language |

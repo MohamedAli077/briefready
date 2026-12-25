@@ -3,15 +3,15 @@ import re
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import storage
+from . import mail, reading, storage
 from .accounts import router as accounts_router
 from .asks import router as asks_router
-from .guard import BodyLimit, ai_limit
+from .guard import BodyLimit, ai_limit, client_ip, limit
 from .meaning import MeaningRequest, check_meaning
 from .providers import AUDIO_TYPES, Provider, get_provider
 from .recent import remember
@@ -64,7 +64,7 @@ def _reason(e: Exception) -> str:
 
 @app.get("/health")
 def health(p: Provider = Depends(get_provider)):
-    return {"ok": True, "provider": p.name, "storage": storage.about()}
+    return {"ok": True, "provider": p.name, "storage": storage.about(), "mail": mail.ready()}
 
 
 @app.exception_handler(storage.StorageError)
@@ -138,6 +138,37 @@ def transcribe(file: UploadFile = File(...), p: Provider = Depends(get_provider)
         log_ai(f"[transcribe] AI failed: {_reason(e)}")
         raise HTTPException(status_code=502, detail="The AI could not answer. Try again in a minute.")
     return {"text": text, "provider": p.name}
+
+
+@app.post("/read")
+def read_file(request: Request, file: UploadFile = File(...), ai: bool = False, p: Provider = Depends(get_provider)):
+    """PDF or picture to text. Nothing is stored. Only with ai=1, after the person said yes, does the file go to the model provider."""
+    if ai:
+        ai_limit(request)
+    else:
+        limit("read:file:" + client_ip(request), 20)
+    data = file.file.read(reading.MAX_FILE + 1)
+    if len(data) > reading.MAX_FILE:
+        raise HTTPException(413, "This file is over 10 MB.")
+    mime = reading.kind(data)
+    if not mime:
+        raise HTTPException(415, "Send a PDF, or a picture as PNG, JPG or WebP.")
+    text, scan = "", True
+    if mime == "application/pdf":
+        try:
+            text, scan = reading.pdf_text(data)
+        except reading.Unreadable as e:
+            raise HTTPException(422, str(e)) from None
+    if not scan or not ai:
+        return {"text": text[:reading.MAX_TEXT], "scan": scan, "cut": len(text) > reading.MAX_TEXT, "provider": ""}
+    if not hasattr(p, "read"):
+        raise HTTPException(503, "Reading pictures needs the AI, and this server has no key for it.")
+    try:
+        text = reading.tidy(p.read(data, mime))
+    except Exception as e:
+        log_ai(f"[read] AI failed: {_reason(e)}")
+        raise HTTPException(502, "The AI could not read this file now. Try again in a minute, or type the text.") from None
+    return {"text": text, "scan": False, "cut": len(text) >= reading.MAX_TEXT, "provider": p.name}
 
 
 # Online, one service does both jobs: when WEB_DIR holds the built website, it is served from the same address.

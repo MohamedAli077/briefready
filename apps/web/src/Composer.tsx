@@ -15,7 +15,7 @@ export default function Composer({ draft, setDraft, start, me, setMe, exclude, s
   const landed = () => { if (!still()) box.current?.animate?.([{ boxShadow: "0 0 0 4px var(--pick)" }, { boxShadow: "0 0 0 4px transparent" }], { duration: 600, easing: "cubic-bezier(.2,0,0,1)" }); };
   const chatMsgs = isChat(draft) ? parseChat(draft) : null;
   const people = chatMsgs ? senders(chatMsgs) : [];
-  const who = chatMsgs && people.includes(me) ? me : chatMsgs ? guessMe(chatMsgs) : "";
+  const who = chatMsgs && (people.includes(me) || !chatMsgs[0].date && me === "Me") ? me : chatMsgs ? guessMe(chatMsgs) : "";
   const others = people.filter(p => p !== who);
   const days = chatMsgs ? dates(chatMsgs) : [];
   const silent = chatMsgs ? chatMsgs.filter(m => m.text === NOT_TRANSCRIBED).length : 0;
@@ -33,7 +33,7 @@ export default function Composer({ draft, setDraft, start, me, setMe, exclude, s
   return (<>
           <div className="composer" ref={box}>
             {chatMsgs && <div className="chatbar" role="status">
-              <b>WhatsApp chat: {chatMsgs.length} messages from {people.length} people</b>
+              <b>{chatMsgs[0].date ? "WhatsApp chat" : "Chat"}: {chatMsgs.length} messages from {people.length} people</b>
               <div className="chatopts">
                 <label>You are <select value={who} onChange={e => setMe(e.target.value)}>{people.map(p => <option key={p} value={p}>{p}</option>)}</select></label>
                 {days.length > 1 && <label>Start from <select value={from || days[0]} onChange={e => setFrom(e.target.value === days[0] ? "" : e.target.value)}>{days.map(d => <option key={d} value={d}>{d}</option>)}</select></label>}

@@ -6,7 +6,7 @@
 
 Live app: <https://briefready-yzpl.onrender.com> (free hosting, so the first visit can take about a minute)
 
-Freelancers paste a client's message or WhatsApp chat. BriefReady:
+Freelancers paste a client's message, import a WhatsApp chat, or add a PDF, a photo or a voice note. BriefReady:
 
 1. **Reads the request** – marks every point as clear, vague or missing, quoting the client's own words.
 2. **Asks the client** – questions ranked by how much they affect price and time, sent as a link the client answers by tapping, in English, Hindi or Telugu.
@@ -58,18 +58,19 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 
 1. On <https://render.com> choose **New > Blueprint** and pick this repository. It reads `render.yaml`.
 2. Paste your own `GEMINI_API_KEY` and, if you have one, `GROQ_API_KEY`. Without keys the built-in rules are used.
-3. Open the address Render shows. The website, the API and the approval links all use it.
+3. For codes by email (a forgotten password, confirming an address) add `BREVO_API_KEY` and `MAIL_FROM` ([how](docs/round3/DEPLOYMENT_CHECKLIST.md)). Without them the app hides these.
+4. Open the address Render shows. The website, the API and the approval links all use it.
 
 ## Checks
 
 | Where | Command | Result |
 |---|---|---|
-| `apps/web` | `npm test` | 787 tests pass |
+| `apps/web` | `npm test` | 829 tests pass |
 | `apps/web` | `npm run eval` | 43/43 cases, 6/6 change cases, 11/11 WhatsApp cases |
 | `apps/web` | `npm run eval:chats` | Made-up chats, rules only. First run on 20 unseen chats: 90% of clear points right, 78% found, with an older way of counting. [Details](docs/round3/TESTING_REPORT.md) |
 | `apps/web` | `npm run eval:compare` | Rules, AI, both, and the full app on 89 made-up chats, from saved answers. [Short version](docs/round3/AI_EVALUATION_SUMMARY.md) |
 | `apps/web` | `npm run eval:cases -- file.csv` | Checks test chats written by people. [How](apps/web/eval/human/README.md) |
-| `services/api` | `.venv\Scripts\python -m pytest` | 127 tests pass |
+| `services/api` | `.venv\Scripts\python -m pytest` | 159 tests pass |
 
 ## Notes
 

@@ -7,6 +7,7 @@ from typing import Protocol
 
 import httpx
 
+from .reading import READ
 from .schemas import Item
 
 SYSTEM = """You extract requirements from a client's project request.
@@ -171,6 +172,13 @@ class GeminiProvider:
         })
         return _text(d).strip()
 
+    def read(self, data: bytes, mime: str) -> str:
+        """The text in a picture or a scanned PDF."""
+        return _text(self._generate({
+            "contents": [{"role": "user", "parts": [{"text": READ}, {"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode()}}]}],
+            "generationConfig": {"temperature": 0},
+        }, min(self.wait * 3, 90))).strip()
+
     def check(self) -> str:
         """Makes one tiny call; returns the model in use. Raises with Google's reason if the key or models fail."""
         self._generate({"contents": [{"role": "user", "parts": [{"text": "Reply with OK."}]}]}, self.wait)
@@ -254,6 +262,18 @@ class GroqProvider:
     def ask_json(self, system: str, user: str, second: bool = False) -> str:
         return self._ask(system, user, 30)
 
+    SEES = "qwen/qwen3.8-27b"
+
+    def read(self, data: bytes, mime: str) -> str:
+        """The text in a picture. Groq does not take PDF files."""
+        if not mime.startswith("image/"):
+            raise ValueError("Groq reads pictures only")
+        r = self.client.post(f"{self.BASE}/chat/completions", headers={"Authorization": f"Bearer {self.key}"}, timeout=httpx.Timeout(60, connect=10), json={
+            "model": os.environ.get("GROQ_VISION_MODEL", "").strip() or self.SEES, "temperature": 0,
+            "messages": [{"role": "user", "content": [{"type": "text", "text": READ}, {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{base64.b64encode(data).decode()}"}}]}]})
+        r.raise_for_status()
+        return re.sub(r"<think>.*?</think>", "", r.json()["choices"][0]["message"]["content"] or "", flags=re.S).strip()
+
     def check(self) -> str:
         self._pick()
         return self.model
@@ -295,6 +315,9 @@ class ChainProvider:
                 print(f"[ai] {self.backup.name} failed ({type(e).__name__}); using {self.primary.name}", flush=True)
                 out = self.primary.ask_json(system, user); self.name = self.primary.name; return out
         return self._either(lambda p: p.ask_json(system, user))
+
+    def read(self, data: bytes, mime: str) -> str:
+        return self._either(lambda p: p.read(data, mime))
 
     def check(self) -> str:
         parts = []

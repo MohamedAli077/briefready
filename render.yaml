@@ -18,3 +18,8 @@ services:
       # Paste the address in Render, never here. After that, REQUIRE_PERSISTENT=1 makes sure it stays that way.
       - key: DATABASE_URL
         sync: false
+      # Codes for a forgotten password and for confirming an email address. Both are needed.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

@@ -2,6 +2,12 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-25
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **PDF or photo:** reads the text in a PDF, a photo or a chat screenshot. Asks before a picture goes to the AI.
+- **Backups:** older versions are kept by themselves, and a deleted project can be brought back for 30 days.
+- **Codes by email:** confirm the address, choose a new password, change the address.
+- A project deleted on one device no longer comes back from another one. Restoring from a file says what did not fit.
+- A saving, a discount, a day for a payment, a possible day and a condition are no longer read as the budget, the delivery date or a feature.
+- "Only if my partner approves" stays visible in the new agreement until it is settled.
 - **Nine more made-up clients tried, reading mistakes fixed:** a logo and a website are both kept, sending a logo is not a logo project, rounds of changes are read, an event day is not the delivery date, paying in parts is not a feature, and price talk is not extra work.
 - "Set your price" is a button at the top of the agreement, and a button that still waits for something looks inactive.
 - **New home page:** a client's message is read live and its words become clear answers. It replaces the tangled lines. It can be paused, and stands still for people who switch motion off.

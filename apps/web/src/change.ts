@@ -35,11 +35,13 @@ const JOIN = new RegExp(`(?<!\\b(?:add|remove|delete|edit|create|upload|change|u
  */
 export const clauses = (msg: string) => msg.replace(/[^.?!।\n]+/g, s => (/^\s*(?:only\s+)?(?:if|when|once|after|until|unless|agar|provided|as long as)\b/i.test(s) ? s : s.replace(JOIN, m => "." + " ".repeat(m.length - 1))));
 const TIE = "(?:only (?:if|when|after|once)|if|provided(?: that)?|providing|as long as|unless|on (?:the )?condition(?: that)?|subject to)";
-const COND = new RegExp(`\\s*,?\\s*\\b(?:but\\s+)?(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like)|needed|required)\\b)[^.?!\\n]*)`, "i"), COND_FIRST = new RegExp(`^\\s*(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like))\\b)[^,.?!\\n]*),`, "i");
+const COND = new RegExp(`\\s*,?\\s*\\b(?:but\\s+)?(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like)\\b(?!\\s+(?:also\\s+)?(?:deliver|finish|complete|launch|do|make|keep|give|save|reduce|manage|have)\\b)|needed|required)\\b)[^.?!\\n]*)`, "i"), COND_FIRST = new RegExp(`^\\s*(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like)\\b(?!\\s+(?:also\\s+)?(?:deliver|finish|complete|launch|do|make|keep|give|save|reduce|manage|have)\\b))\\b)[^,.?!\\n]*),`, "i");
 /** The condition in one sentence, and where it is. */
 const tied = (s: string) => { const own = tiedIn(s); if (own) return own; const f = s.match(COND_FIRST); if (f) return { text: f[1].trim(), from: 0, to: f[0].length }; const m = s.match(COND); return m && m.index! > 0 ? { text: m[1].trim(), from: m.index!, to: s.length } : undefined; };
 /** "Please remove the gallery": the name of the thing. */
 const REMOVE = /^\s*(?:(?:please|also|and|but|ok(?:ay)?|sorry|actually|now|then|just|kindly|can you|could you|we want to|i want to|let'?s)[\s,]+)*(?:remove|drop|delete|cancel|skip|take out|leave out|get rid of)\s+(?:the\s+|our\s+|that\s+|this\s+)?([^.?!,\n]{3,60}?)(?:\s+(?:from|too|also|please|completely|now|instead|for now)\b.*)?$/i;
+/** The sentence without its condition. Blanks keep every place the same. */
+const blank = (s: string, c = tied(s)) => (c ? s.slice(0, c.from) + " ".repeat(c.to - c.from) + s.slice(c.to) : s);
 /** Words that make a request bigger or smaller, so they have to stay in it. "Page" and "section" say nothing new. */
 const says = (label: string, phrase: string) => { const has = new Set(core(label)); return core(phrase).some(w => w.length > 1 && !has.has(w) && !/^(?:it|that|this|with|and|of|at|is|be|kar|do|karo|ka|ki|bhi|user|account|customer|login|log|panel|online|booking|payment|free|same|price|budget|instead|now|you|can|we|i|need|want)$/.test(w)); };
 
@@ -50,7 +52,7 @@ const NOT_WORK = /^(?:i|we|it|you|my|the budget|budget|please)?\s*(?:keep (?:the
 /** Splits "a blog section, a wishlist and gift cards" into one entry per request, keeping each position. */
 function requests(whole: string): { text: string; start: number; end: number }[] {
   // What it depends on is kept apart from what is asked. Blanks keep every place the same.
-  const msg = whole.replace(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g, s => { const c = tied(s); return c ? s.slice(0, c.from) + " ".repeat(c.to - c.from) + s.slice(c.to) : s; });
+  const msg = whole.replace(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g, s => blank(s));
   const spans: { start: number; end: number }[] = [];
   const LEAD = /\b(?:also|add(?:ing)?|include|including|plus|one more|another|in addition|on top of that|can (?:we|you|i) (?:have|get|make|build)|jod (?:do|dena|dijiye|de)|daal (?:do|dena|dijiye|de)|laga (?:do|dena|dijiye|de)|pett?andi|kalap\w+)\b|जोड़\S*|लगा (?:दो|दीजिए|देना)|పెట్టండి|జోడించండి|కలపండి/i;
   for (const s of msg.matchAll(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g)) {
@@ -103,14 +105,14 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
   const ok = signed.filter(r => r.status === "Confirmed");
   const a = analyze(msg, msg.length, type);
   const out: Omit<Change, "id">[] = [];
-  const limits = [...msg.matchAll(/[^.?!।\n]+(?:\.(?=\d)[^.?!।\n]+)*/g)].flatMap(s => { const c = tied(s[0]); return c ? [{ start: s.index! + c.from, end: s.index! + c.to, asks: asks.some(p => p.start < s.index! + s[0].length && s.index! < p.end) }] : []; });
+  const limits = [...msg.matchAll(/[^.?!।\n]+(?:\.(?=\d)[^.?!।\n]+)*/g)].flatMap(s => { const c = tied(s[0]); return c ? [{ start: s.index! + c.from, end: s.index! + c.to, asks: REMOVE.test(blank(s[0], c)) || asks.some(p => p.start < s.index! + s[0].length && s.index! < p.end) }] : []; });
   const quote = (r: Requirement) => ({ quote: r.evidence ?? "", start: r.start ?? 0, end: r.end ?? 0 });
 
   for (const r of a.reqs) {
     if (r.status !== "Confirmed" || r.category === "objective" || !r.evidence) continue;
     const q = quote(r);
-    // "Add a gallery only if the total stays under 45,000": the amount belongs to the condition, it is not a new budget.
-    if (r.weightKey === "budget" && limits.some(c => c.asks && q.start < c.end && c.start < q.end)) continue;
+    // "Add a gallery only if the total stays under 45,000": the amount belongs to the condition, it is not a new budget. The same for a date.
+    if ((r.weightKey === "budget" || r.weightKey === "deadline") && limits.some(c => c.asks && q.start < c.end && c.start < q.end)) continue;
     const excl = r.text.match(/^Excluded:\s*(.+)$/i);
     if (excl) {
       const hit = ok.find(s => !s.text.startsWith("Excluded") && s.text.toLowerCase().includes(excl[1].toLowerCase()));
@@ -151,8 +153,10 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
   }
   // "Remove the gallery": things the feature list does not know, but the agreement does.
   for (const s of msg.matchAll(/[^.?!\n]+/g)) {
-    const m = s[0].match(REMOVE), hit = m && ok.find(x => x.category !== "objective" && !x.weightKey && !/^(?:Excluded|Later)/.test(x.text) && covers(x.text, m[1])); if (!hit) continue;
+    const m = blank(s[0]).trimEnd().match(REMOVE), hit = m && ok.find(x => x.category !== "objective" && !x.weightKey && !/^(?:Excluded|Later)/.test(x.text) && covers(x.text, m[1])); if (!hit) continue;
     const start = s.index! + s[0].length - s[0].trimStart().length, span = { start, end: s.index! + s[0].trimEnd().length };
+    // "Remove the blog only if we can save 4,000" is a removal with a condition, not a wish to keep it.
+    if (tied(s[0])) for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === "within" && out[i].signed === hit.text && overlap(out[i], span)) out.splice(i, 1);
     // "Sorry, keep it" came after it.
     if (!out.some(o => (o.kind === "removed" || o.signed === hit.text) && overlap(o, span))) out.push({ kind: "removed", label: hit.text, quote: "", ...span, signed: hit.text, why: "The client now says they do not want something that was confirmed. The price or timeline may change." });
   }
@@ -167,7 +171,7 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
     const was = out[i], agreed = ok.filter(x => !/^(?:Excluded|Later)/.test(x.text)).map(x => x.text + " " + (x.evidence ?? "")).join(" "); if (!says(agreed, more)) continue;
     out[i] = { ...was, kind: "new", label: "Extra request: " + p.text, start: p.start, end: p.end, why: `“${was.signed}” was agreed, but the agreement does not mention “${more}”. That part can be extra work.`, signed: undefined };
   }
-  for (const s of msg.matchAll(/[^.?!\n]+/g)) { const c = tied(s[0]); if (c) for (const o of out) if (o.kind === "new" && o.start < s.index! + s[0].length && s.index! < o.end) { o.cond = c.text; o.why += ` The client wants it only on a condition: “${c.text}”.`; } }
+  for (const s of msg.matchAll(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g)) { const c = tied(s[0]); if (c) for (const o of out) if ((o.kind === "new" || o.kind === "removed") && !o.cond && o.start < s.index! + s[0].length && s.index! < o.end) { o.cond = c.text; o.why += ` The client wants it only on a condition: “${c.text}”.`; } }
   // Change of mind wording ("instead of", "switch to").
   for (const m of msg.matchAll(/[^.?!\n]*\b(?:k[eio] (?:badle|bajaye?)|badulu)\b[^.?!\n]*|\b(?:instead of|switch(?:ing)? to|change (?:it |the \w+ )?to|replace)\b[^.?!\n]*/gi)) {
     const span = { start: m.index!, end: m.index! + m[0].length };

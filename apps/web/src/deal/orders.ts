@@ -39,16 +39,24 @@ export function missing(d: Draft, oldDate: string, asked?: string): string {
   if (asked && !d.date && !d.days) return `The client asks for ${asked}. Choose the delivery date: that one, or the agreed one to keep it.`;
   return timeStop(oneWay(d), oldDate);
 }
+const SAVING = /\b(?:save|saving|saves|discount|off|cheaper by|reduce\w*|less by|bach\w*)\b/i;
+/** "Only if you can deliver by 15 January 2027": true when the date in this offer is later. */
+const overdue = (c: string, date?: string) => { const want = /\b(?:by|before|on|until|till)\b/i.test(c) ? dayOf(c.replace(/\b(?:only )?if\b/gi, " ")) : undefined, now = date && dayOf(date); return !!want && !!now && (/\bbefore\b/i.test(c) ? now >= want : now > want); };
+/** True when the price or the date in the offer answers the condition. Anything else, like a partner's yes, stays open in the agreement. */
+const counted = (c: string) => amounts(c).length > 0 || /\d{1,2}(?:st|nd|rd|th)?\s+[a-z]{3}|[a-z]{3}\w*\s+\d{1,2}\b|\b(?:free|charges?|costs?|price|fees?|budget|delay|deadline|delivery|on time|same date|extra (?:time|days?|money))\b|दाम|पैसे|पैसा|खर्च|कीमत|चार्ज|అదనపు|ఖర్చు|ఛార్జ|చార్జ|ధర/i.test(c);
 /** Conditions of the client that this price or date does not meet. Only what can be compared is listed. */
-export function unmet(fs: Finding[], x: { cost: number; later: boolean; total?: number }): string[] {
+export function unmet(fs: Finding[], x: { cost: number; later: boolean; total?: number; date?: string }): string[] {
   return fs.flatMap(f => {
     const c = f.cond; if (!c) return [];
-    const free = /\bfree\b|\b(?:no|without|zero|any)(?: an?| any)? (?:extra|additional|more|added|further) (?:charges?|costs?|money|price|fees?|payments?|amount|charging)|\bno (?:charges?|fees?|cost)\b|(?:extra|additional|zyada|jyada)\b[^]*\b(?:nahi|nahin|lek\w+)\b|\bfree\b|(?:दाम|पैसे|पैसा|खर्च|कीमत|चार्ज)[^]*(?:नहीं|न )|(?:అదనపు|ఖర్చు|ఛార్జ|చార్జ|ధర)[^]*(?:లేక|పెరగ)|same (?:price|budget|cost)|(?:not|n'?t) (?:cost|charge|increase the (?:price|cost|budget))/i.test(c) && x.cost > 0;
-    const late = /\b(?:delay|same date|on time|(?:extra|more|additional) (?:time|days?)|deadline|delivery)\b/i.test(c) && x.later;
-    const cap = /\b(?:under|below|within|less than|not more than|at most|max\w*|up ?to|cross\w*|exceed\w*|over|above)\b/i.test(c) ? amounts(c)[0]?.minor : undefined;
+    const free = /\bfree\b|\b(?:no|without|zero|any)(?: an?| any)? (?:extra|additional|more|added|further) (?:charges?|costs?|money|price|fees?|payments?|amount|charging)|\bno (?:charges?|fees?|cost)\b|(?:extra|additional|zyada|jyada)\b[^]*\b(?:nahi|nahin|lek\w+)\b|\bfree\b|(?:दाम|पैसे|पैसा|खर्च|कीमत|चार्ज)[^]*(?:नहीं|न )|(?:అదనపు|ఖర్చు|ఛార్జ|చార్జ|ధర)[^]*(?:లేక|పెరగ)|same (?:price|budget|cost)|(?:not|n['’]?t) (?:cost|charge|increase the (?:price|cost|budget))|(?:price|cost|budget|total)\b[^]*\b(?:not|never|\w+n['’]?t)\s+(?:go up|rise|increase|change|get (?:higher|bigger))|(?:price|cost|budget|total) (?:stays?|remains?|is) the same/i.test(c) && x.cost > 0;
+    const late = /\b(?:delay|same date|on time|(?:extra|more|additional) (?:time|days?)|deadline|delivery)\b/i.test(c) && x.later || overdue(c, x.date);
+    const cap = /\b(?:under|below|within|(?:less|cheaper|lower) than|not more than|at most|max\w*|up ?to|cross\w*|exceed\w*|over|above)\b/i.test(c) ? amounts(c)[0]?.minor : undefined;
     const sum = /\b(?:total|overall|whole|everything|all together)\b/i.test(c) ? x.total : x.cost;
     // "Under 5,000" is not met by exactly 5,000. "Up to 5,000" is.
     const strict = /\b(?:under|below|less than|cheaper than|lower than)\b/i.test(c) && !/\b(?:not|n['’]?t|never)\b[^]*\b(?:under|below|less|lower)\b/i.test(c);
+    // "Only if we can save 4,000": the credit has to be at least that.
+    const save = SAVING.test(c) ? amounts(c)[0]?.minor : undefined;
+    if (save !== undefined) return -x.cost >= save ? [] : [c];
     return free || late || (cap !== undefined && sum !== undefined && (strict ? sum >= cap : sum > cap)) ? [c] : [];
   });
 }
@@ -71,7 +79,10 @@ export function propose(b: Book, asked: Finding[], msg: string, typed: Draft, wh
   const s0 = paySum(old), s1 = paySum(deal), cut = s1.rows.filter((r, i) => s0.rows[i] && s0.rows[i].minor !== r.minor);
   // Nobody promises money back here. It only says that this still has to be settled.
   if (cost < 0 && s1.over > 0) next.open.push({ text: "Money already paid", note: `Paid so far: ${show(s1.received, cur)}. That is ${show(s1.over, cur)} more than the new total. What happens with it is not agreed yet.` });
-  next.change = { from: v.n, to: v.n + 1, added: fs.filter(f => ["new", "over", "maintenance", "settled"].includes(f.kind)).map(f => name(f as Change)), removed: fs.filter(f => f.kind === "removed").map(f => f.signed ?? f.label),
+  // A price and a date can be compared. "Only if my partner approves" cannot, so both sides keep seeing it.
+  const tie = (f: Finding) => (f.cond && !counted(f.cond) ? ` (${f.cond})` : "");
+  for (const f of fs) if (tie(f)) next.open.push({ text: name(f as Change), note: `The client's condition: “${f.cond}”. Not confirmed yet.` });
+  next.change = { from: v.n, to: v.n + 1, added: fs.filter(f => ["new", "over", "maintenance", "settled"].includes(f.kind)).map(f => name(f as Change) + tie(f)), removed: fs.filter(f => f.kind === "removed").map(f => (f.signed ?? f.label) + tie(f)),
     modified: changed.map(f => ({ was: f.signed && !f.label.startsWith("Redo: ") ? f.signed : "", now: f.label.replace(/^Change of decision: /, "") })),
     cost: cost ? show(Math.abs(cost), cur) : "", less: cost < 0, oldTotal: t0.minor === undefined ? "" : show(t0.minor, cur), newTotal: t1.minor === undefined ? "" : show(t1.minor, cur),
     ...(cut.length ? { pays: cut.map(r => ({ title: r.pay.title, was: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor!, cur), now: show(r.minor!, cur), by: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor! - r.minor!, cur) })) } : {}),

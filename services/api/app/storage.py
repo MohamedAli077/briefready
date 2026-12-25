@@ -45,7 +45,19 @@ THIRD = """
 alter table approvals add column grp text;
 create unique index approvals_one_yes on approvals (grp) where status = 'yes';
 """
-STEPS = [FIRST, SECOND, THIRD]
+# Older versions of projects, projects that were deleted, and codes sent by email.
+FOURTH = """
+alter table users add column verified double precision;
+create table copies (
+  id text primary key, user_id text not null references users(id) on delete cascade, project text not null, name text not null, data text not null,
+  updated double precision not null, at double precision not null, why text not null check (why in ('auto', 'deleted')));
+create index copies_of on copies (user_id, project, at);
+create table gone (user_id text not null references users(id) on delete cascade, id text not null, at double precision not null, primary key (user_id, id));
+create table codes (
+  user_id text not null references users(id) on delete cascade, what text not null, code text not null, email text not null,
+  tries integer not null, made double precision not null, primary key (user_id, what));
+"""
+STEPS = [FIRST, SECOND, THIRD, FOURTH]
 
 
 def taken(e: Exception) -> bool:

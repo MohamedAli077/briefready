@@ -17,7 +17,7 @@ def fresh_database(tmp_path, monkeypatch):
     if PG:
         monkeypatch.setenv("DATABASE_URL", PG)
         with storage.connect() as con:
-            for t in ("sessions", "projects", "users", "approvals", "asks", "translations"):
+            for t in ("sessions", "projects", "users", "approvals", "asks", "translations", "copies", "gone", "codes"):
                 con.execute(f"delete from {t}")
     else:
         monkeypatch.delenv("DATABASE_URL", raising=False)

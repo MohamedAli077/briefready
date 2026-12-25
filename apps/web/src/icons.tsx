@@ -5,6 +5,7 @@ export const Moon = () => <svg {...p}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0
 export const Info = () => <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>;
 export const Folder = () => <svg {...p}><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>;
 export const Mic = () => <svg {...p}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>;
+export const Page = () => <svg {...p}><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" /></svg>;
 export const Wave = () => <svg {...p}><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2" /></svg>;
 export const Chat = () => <svg {...p}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>;
 export const Dots = () => <svg {...p}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>;

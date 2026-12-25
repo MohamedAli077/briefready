@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { canDictate, dictate, transcribe } from "./voice";
-import { Mic, Wave } from "./icons";
+import { FILES, fromClient, readFile } from "./files";
+import { Mic, Page, Wave } from "./icons";
 import { voiceOk } from "./voiceOk";
 
 const LANGS: [string, string][] = [["en-IN", "English (India)"], ["hi-IN", "Hindi"], ["te-IN", "Telugu"]];
@@ -28,11 +29,21 @@ export default function VoiceTools({ onText, note, id, compact }: { onText: (t: 
     if (!r.text) return note("No speech found in that voice note.");
     onText("(voice note) " + r.text); note("Voice note added. Check the transcript before you rely on it.");
   };
+  const [reading, setReading] = useState(false);
+  const page = async (f?: File) => {
+    if (!f) return;
+    setReading(true); const r = await readFile(f); setReading(false);
+    if ("error" in r) return note(r.error);
+    // In the reply box only the client's side of a chat counts.
+    onText(compact ? r.text : fromClient(r.text)); note((r.ai ? "Text added. AI read it from the file, so compare it with the original." : "Text added from the PDF. Check it before you go on.") + (r.cut ? " The file was long, so the end is missing." : ""));
+  };
+  const pageInput = <input type="file" accept={FILES} aria-label="Read a PDF, a photo or a screenshot" disabled={reading} onChange={e => { void page(e.target.files?.[0]); e.target.value = ""; }} />;
   const langSel = <><label className="vh" htmlFor={id + "-lang"}>Spoken language</label>
     <select id={id + "-lang"} className={compact ? "tsel" : undefined} value={lang} onChange={e => setLang(e.target.value)} disabled={on} title="Language you will speak">{LANGS.map(([k, l]) => <option key={k} value={k}>{compact ? l.replace(" (India)", "") : l}</option>)}</select></>;
   if (compact) return (<div className="voice compact" role="group" aria-label="Voice input">
     {canDictate() && <button type="button" className={"tbtn" + (on ? " rec" : "")} aria-pressed={on} onClick={toggle} title="Speak the message. Your browser turns it into text, and may send the sound to its maker to do that."><Mic /><span>{on ? "Stop" : "Dictate"}</span></button>}
     <label className={"tbtn file" + (busy ? " busy" : "")} title="Import a voice note to transcribe"><Wave /><span>{busy ? "Transcribing…" : "Voice note"}</span><input type="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.aac,.wav" aria-label="Import a voice note" disabled={busy} onChange={e => { file(e.target.files?.[0]); e.target.value = ""; }} /></label>
+    <label className={"tbtn file" + (reading ? " busy" : "")} title="Read the text in a PDF, a photo or a screenshot"><Page /><span>{reading ? "Reading…" : "PDF or photo"}</span>{pageInput}</label>
     {langSel}
   </div>);
   return (<div className="voice" role="group" aria-label="Voice input">
@@ -40,5 +51,6 @@ export default function VoiceTools({ onText, note, id, compact }: { onText: (t: 
     <select id={id + "-lang"} value={lang} onChange={e => setLang(e.target.value)} disabled={on}>{LANGS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
     {canDictate() && <button type="button" className={"btn ghost" + (on ? " rec" : "")} aria-pressed={on} onClick={toggle}>{on ? "Stop dictating" : "Dictate"}</button>}
     <label className={"btn ghost file" + (busy ? " busy" : "")}>{busy ? "Transcribing…" : "Voice note"}<input type="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.aac,.wav" aria-label="Import a voice note" disabled={busy} onChange={e => { file(e.target.files?.[0]); e.target.value = ""; }} /></label>
+    <label className={"btn ghost file" + (reading ? " busy" : "")}>{reading ? "Reading…" : "PDF or photo"}{pageInput}</label>
   </div>);
 }

@@ -12,6 +12,9 @@ import time
 
 from .storage import connect, taken
 
+COPY_EVERY, COPIES, KEEP_DELETED = 3600, 10, 30 * 86400  # an automatic copy at most once an hour, the last ten of a project
+CODE_LIFE, CODE_TRIES = 15 * 60, 5
+
 SESSION_DAYS = 30
 LINK_DAYS = 60
 EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
@@ -50,9 +53,13 @@ def sign_up(email: str, password: str) -> dict | None:
     uid, email = secrets.token_hex(16), email.strip().lower()
     hashed = hash_password(password)
     with connect() as con:
-        if con.execute("insert into users values (?, ?, ?, ?) on conflict do nothing", (uid, email, hashed, time.time())).rowcount == 0:
+        if con.execute("insert into users (id, email, pw, created) values (?, ?, ?, ?) on conflict do nothing", (uid, email, hashed, time.time())).rowcount == 0:
             return None
-        return {"token": _open_session(con, uid), "user": {"id": uid, "email": email}}
+        return {"token": _open_session(con, uid), "user": {"id": uid, "email": email, "verified": False}}
+
+
+def _shown(u) -> dict:
+    return {"id": u["id"], "email": u["email"], "verified": u["verified"] is not None}
 
 
 def sign_in(email: str, password: str) -> dict | None:
@@ -60,13 +67,13 @@ def sign_in(email: str, password: str) -> dict | None:
         u = con.execute("select * from users where email = ?", (email.strip().lower(),)).fetchone()
         if not check_password(password, u["pw"] if u else _NOBODY) or not u:
             return None
-        return {"token": _open_session(con, u["id"]), "user": {"id": u["id"], "email": u["email"]}}
+        return {"token": _open_session(con, u["id"]), "user": _shown(u)}
 
 
 def user_of(token: str) -> dict | None:
     with connect() as con:
-        u = con.execute("select u.id, u.email from sessions s join users u on u.id = s.user_id where s.token_hash = ? and s.expires > ?", (_sha(token), time.time())).fetchone()
-        return dict(u) if u else None
+        u = con.execute("select u.id, u.email, u.verified from sessions s join users u on u.id = s.user_id where s.token_hash = ? and s.expires > ?", (_sha(token), time.time())).fetchone()
+        return _shown(u) if u else None
 
 
 def sign_out(token: str) -> None:
@@ -74,19 +81,136 @@ def sign_out(token: str) -> None:
         con.execute("delete from sessions where token_hash = ?", (_sha(token),))
 
 
+def make_code(uid: str, what: str, email: str) -> str | None:
+    """A new code of six digits. Only its hash is kept. None when one was made less than a minute ago."""
+    code = f"{secrets.randbelow(10**6):06d}"
+    with connect() as con:
+        old = con.execute("select made from codes where user_id = ? and what = ?", (uid, what)).fetchone()
+        if old and time.time() - old["made"] < 60:
+            return None
+        con.execute("insert into codes values (?, ?, ?, ?, 0, ?) on conflict (user_id, what) do update set code = excluded.code, email = excluded.email, tries = 0, made = excluded.made",
+                    (uid, what, hash_password(code), email, time.time()))
+    return code
+
+
+def _use_code(uid: str, what: str, code: str) -> str | None:
+    """The address the code was sent to, once. A wrong try is counted, also when tries arrive together."""
+    with connect() as con:
+        if not con.execute("update codes set tries = tries + 1 where user_id = ? and what = ? and tries < ? and made > ?", (uid, what, CODE_TRIES, time.time() - CODE_LIFE)).rowcount:
+            return None
+        r = con.execute("select code, email from codes where user_id = ? and what = ?", (uid, what)).fetchone()
+    if not check_password(code.strip(), r["code"]):
+        return None
+    with connect() as con:
+        return r["email"] if con.execute("delete from codes where user_id = ? and what = ? and code = ?", (uid, what, r["code"])).rowcount else None
+
+
+def user_by_email(email: str) -> dict | None:
+    with connect() as con:
+        u = con.execute("select id, email, verified from users where email = ?", (email.strip().lower(),)).fetchone()
+        return _shown(u) if u else None
+
+
+def verify(uid: str, code: str) -> bool:
+    to = _use_code(uid, "verify", code)
+    if not to:
+        return False
+    with connect() as con:
+        return con.execute("update users set verified = ? where id = ? and email = ?", (time.time(), uid, to)).rowcount > 0
+
+
+def reset_password(email: str, code: str, password: str) -> dict | None:
+    """Sets a new password and signs out every device. The code came by email, so the address is confirmed too."""
+    u = user_by_email(email)
+    if not u or not _use_code(u["id"], "reset", code):
+        return None
+    hashed = hash_password(password)
+    with connect() as con:
+        con.execute("update users set pw = ?, verified = ? where id = ?", (hashed, time.time(), u["id"]))
+        con.execute("delete from sessions where user_id = ?", (u["id"],))
+        con.execute("delete from codes where user_id = ?", (u["id"],))
+        return {"token": _open_session(con, u["id"]), "user": {**u, "verified": True}}
+
+
+def password_ok(uid: str, password: str) -> bool:
+    with connect() as con:
+        u = con.execute("select pw from users where id = ?", (uid,)).fetchone()
+    return bool(u) and check_password(password, u["pw"])
+
+
+def change_email(uid: str, code: str) -> str | None:
+    """Moves the account to the address the code was sent to. None for a wrong code, "" when somebody has that address by now."""
+    to = _use_code(uid, "email", code)
+    if not to:
+        return None
+    try:
+        with connect() as con:
+            con.execute("update users set email = ?, verified = ? where id = ?", (to, time.time(), uid))
+            con.execute("delete from codes where user_id = ?", (uid,))
+    except Exception as e:
+        if not taken(e):
+            raise
+        return ""
+    return to
+
+
 def list_projects(uid: str) -> list[str]:
     with connect() as con:
         return [r["data"] for r in con.execute("select data from projects where user_id = ? order by updated desc limit 200", (uid,))]
 
 
-def save_project(uid: str, pid: str, data: str, updated: float, base: float | None = None) -> str | None:
+class Deleted(Exception):
+    """This project was deleted, maybe on another device. Only a restore brings it back."""
+
+
+def _copy(con, uid: str, pid: str, row, why: str) -> None:
+    con.execute("insert into copies values (?, ?, ?, ?, ?, ?, ?, ?)", (secrets.token_hex(12), uid, pid, str(json.loads(row["data"]).get("name", ""))[:200], row["data"], row["updated"], time.time(), why))
+
+
+def _keep_old(con, uid: str, pid: str, row) -> None:
+    """The version that was just replaced, at most once an hour. The oldest automatic copies go."""
+    last = con.execute("select max(at) as at from copies where user_id = ? and project = ? and why = 'auto'", (uid, pid)).fetchone()["at"]
+    if last and time.time() - last < COPY_EVERY:
+        return
+    _copy(con, uid, pid, row, "auto")
+    con.execute("delete from copies where user_id = ? and project = ? and why = 'auto' and id not in (select id from copies where user_id = ? and project = ? and why = 'auto' order by at desc limit ?)", (uid, pid, uid, pid, COPIES))
+
+
+def list_copies(uid: str) -> list[dict]:
+    with connect() as con:
+        con.execute("delete from copies where user_id = ? and why = 'deleted' and at < ?", (uid, time.time() - KEEP_DELETED))
+        rows = con.execute("select c.id, c.project, c.name, c.at, c.why, g.id as dead from copies c left join gone g on g.user_id = c.user_id and g.id = c.project where c.user_id = ? order by c.at desc limit 300", (uid,)).fetchall()
+    return [{"id": r["id"], "project": r["project"], "name": r["name"], "at": r["at"], "deleted": r["dead"] is not None} for r in rows]
+
+
+def read_copy(uid: str, cid: str) -> str | None:
+    with connect() as con:
+        r = con.execute("select data from copies where user_id = ? and id = ?", (uid, cid)).fetchone()
+        return r["data"] if r else None
+
+
+def gone(uid: str) -> list[str]:
+    with connect() as con:
+        return [r["id"] for r in con.execute("select id from gone where user_id = ?", (uid,))]
+
+
+def save_project(uid: str, pid: str, data: str, updated: float, base: float | None = None, restore: bool = False) -> str | None:
     """Saves a project. "base" is the version this edit started from. When the stored one is a different version,
     nothing is written and the stored copy is returned, so two devices cannot overwrite each other unseen."""
     with connect() as con:
+        if restore:
+            con.execute("delete from gone where user_id = ? and id = ?", (uid, pid))
+        elif con.execute("select 1 from gone where user_id = ? and id = ?", (uid, pid)).fetchone():
+            raise Deleted
+        was = con.execute("select data, updated from projects where user_id = ? and id = ?", (uid, pid)).fetchone()
         if base is None:
+            if was and was["data"] != data:
+                _keep_old(con, uid, pid, was)
             con.execute("insert into projects values (?, ?, ?, ?) on conflict (user_id, id) do update set data = excluded.data, updated = excluded.updated", (uid, pid, data, updated))
             return None
         if con.execute("update projects set data = ?, updated = ? where user_id = ? and id = ? and updated = ?", (data, updated, uid, pid, base)).rowcount:
+            if was and was["data"] != data:
+                _keep_old(con, uid, pid, was)
             return None
         if con.execute("insert into projects values (?, ?, ?, ?) on conflict do nothing", (uid, pid, data, updated)).rowcount:
             return None
@@ -96,7 +220,12 @@ def save_project(uid: str, pid: str, data: str, updated: float, base: float | No
 
 def delete_project(uid: str, pid: str) -> None:
     with connect() as con:
+        was = con.execute("select data, updated from projects where user_id = ? and id = ?", (uid, pid)).fetchone()
+        if not was:
+            return
+        _copy(con, uid, pid, was, "deleted")
         con.execute("delete from projects where user_id = ? and id = ?", (uid, pid))
+        con.execute("insert into gone values (?, ?, ?) on conflict do nothing", (uid, pid, time.time()))
 
 
 class AlreadyAnswered(Exception):

@@ -29,6 +29,11 @@ function lineAt(t: string, i: number): [number, number] {
 }
 const DUE_WORD = /\b(?:deadline|deliver\w*|finish\w*|complet\w*|ready|live|launch\w*|done|final|need|chahiye|kavali)\b/i;
 const STEP = /\b(?:text|content|photos?|images?|material|details|menu)\s+(?:will|can)\s+(?:come|reach you|be (?:sent|shared|given))\b|\b(?:de|bhej|daal) (?:dunga|dungi|denge|doonga|doongi)\b|\b(?:bhejunga|bhejungi|bhejenge|pampist\w*|is(?:t|th)anu)\b|\b(?:send|show|share|give)\s+(?:me|us)\s+(?:\w+\s+){0,2}?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?|designs?)\b|\b(?:send|show|share)\s+(?:the |a )?(?:\w+\s+)?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?)\s+(?:with|to)\s+(?:me|us)\b|\b(?:i['’]?m|we['’]?re|i am|we are)\s+(?:away|out|busy|travell?ing|on (?:leave|holiday))\b|\b(?:i|we)(?:\s+(?:will|can|shall|would|am|are)|'ll|’ll)\s+(?:\w+\s+)?(?:send|sending|share|sharing|give|provide|upload|pay|transfer|confirm|decide|tell|call|meet|visit|come|be (?:away|out|busy|travell?ing))\b|\b(?:first|initial|rough|sample|1st)\s+(?:\w+\s+)?(?:drafts?|designs?|versions?|samples?|mock ?-?ups?|looks?|concepts?|cuts?|previews?|screens?|wire ?frames?|layouts?|sketch(?:es)?|ideas?)\b|\b(?:until|till)\b[^.?!\n]*\b(?:only|just|collecting|deciding|planning|busy|away|closed|travell?ing|on leave|holiday)\b/i;
+/** "Your final payment is due by 5 September": when the freelancer is paid. The website itself takes no money here. */
+const PAY_YOU = /\b(?:(?:your|final|first|second|last|next|advance|balance|remaining|full|half|pending)\s+)payments?\b(?!\s+(?:gateway|page|option|method))|\bpayments?\s+(?:is|are|was|will be|gets?)\s+(?:due|pending|released|cleared|sent|transferred|done|made|paid|on|by|after|before)\b|\b(?:release|send|transfer|clear|make)\s+(?:you\s+)?(?:the|your)\s+payments?\b/i;
+const payYou = (t: string, at: number, len: number) => { const [a, b] = lineAt(t, at), line = t.slice(a, b); return !/\b(?:online|customers?|users?|buyers?|guests?|upi|cards?|razorpay|stripe|gateway|website|site|app)\b/i.test(line) && [...line.matchAll(new RegExp(PAY_YOU.source, "gi"))].some(m => a + m.index! < at + len && at < a + m.index! + m[0].length); };
+/** A day that is only asked about or hoped for. */
+const MAYBE_DAY = /\b(?:might|may(?!\s*\d)(?<!\d\s?may)|maybe|perhaps|probably|possibly|hopefully|tentativ\w*|not (?:sure|final|fixed|confirmed)|waiting for|depends|(?:could|can|shall|should) we(?!\s+(?:please\s+)?(?:get|have)\b))\b|\bis\b[^.?!\n]*\b(?:possible|feasible|realistic|ok(?:ay)?)\b|\b(?:possible|feasible)\s*(?:\?|for)|\b(?:can|could) you (?:please )?(?:share|send|show)\s+(?:\w+\s+){0,2}designs?\b|\bshayad\b|शायद|బహుశా/i;
 /** Somebody else needs something on that day: "The printer needs the artwork by 14 July". */
 const THIRD = /\b(?:the|our|my)\s+(?!(?:website|site|app|project|work|client|logo|store|shop)\b)\w+\s+(?:needs|wants)\b(?!\s+(?:the\s+|a\s+|our\s+|this\s+|my\s+)?(?:website|site|app|it|this|everything|project)\b)/i;
 /** The words around a date that say what happens on that day. */
@@ -46,6 +51,8 @@ function unclearDay(t: string, at: number, len: number): boolean {
   const due = /\b(?:by|before|until|till|within|tak|lopu|kalla)\b|तक|से पहले|లోపు|కల్లా|నాటికి/i.test(about) || DUE_WORD.test(about) || /\b(?:date|instead|make it|change|move\w*|push\w*|postpone\w*|prepone\w*|extend\w*|website|site|app|project|work|logo|it|want|deliver\w*|ki)\b/i.test(about);
   return !!dateless(about) && !due;
 }
+/** The whole sentence around a date, with its question mark. */
+const around = (t: string, at: number, len: number) => { const [a, b] = lineAt(t, at + len - 1); return t.slice(a, b + 1); };
 /** "By March 10 I will send the photos": a date for one step, not the day the whole work has to be ready. */
 function otherDay(t: string, at: number, len: number): boolean {
   const i = at + len - 1, [a, b] = lineAt(t, i), line = t.slice(a, b), here = Math.max(0, i - a);
@@ -56,6 +63,7 @@ function otherDay(t: string, at: number, len: number): boolean {
   // Only the date stands between the commas: the rest of the sentence says what it is for.
   const words = part.replace(new RegExp(`\\b(?:by|before|until|till|on|from|the|of|${MONTHS})\\b|[\\d.]+(?:st|nd|rd|th)?`, "gi"), " ").trim(), about = words ? part : line;
   const half = about.match(HALFWAY); if (half && !THEN_WORK.test(about.slice(half.index! + half[0].length))) return true;
+  if (PAY_YOU.test(about) && !/\b(?:deliver\w*|launch\w*|live|ready|website|site|app)\b/i.test(about)) return true;
   return STEP.test(about) && !DUE_WORD.test(about.replace(STEP, " "));
 }
 
@@ -252,12 +260,13 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const lm = tongues.length > 1 && text.match(new RegExp(`\\b${tongues[0]}\\b[^.?!\\n]*\\b${tongues[tongues.length - 1]}\\b`, "i"));
   if (lm) add("deliverable", "Languages: " + tongues.join(", "), "Confirmed", { index: lm.index!, len: lm[0].length }, "Every language is a full version of the text. Agree on who translates it.");
   // "Payments later", "only if the budget allows", "we don't need login anymore": the last thing said counts.
-  const said = stances(text), notNow = (label: string) => said.some(s => s.label === label && s.stance !== "now");
+  const said = stances(text).filter(s => s.label !== "Online payments" || !payYou(text, s.at, s.len ?? 1)), notNow = (label: string) => said.some(s => s.label === label && s.stance !== "now");
   for (const [re, label] of feats) {
     if (notNow(label)) continue;
     const back = said.find(s => s.label === label), again = back && text.slice(back.at).match(re), first = back && again?.index === 0 ? { index: back.at, len: again[0].length } : find(re, true);
     // "My competitor has a blog. Add a blog for us too.": the wish counts, not the first mention.
-    const m = first && !back && onlyMentioned(text, first.index, first.index + first.len) ? [...text.matchAll(new RegExp(re.source, re.flags + "g"))].map(x => ({ index: x.index!, len: x[0].length })).find(x => !onlyMentioned(text, x.index, x.index + x.len) && /\b(?:add|need|want|chahiye|kavali|include|must)\b/i.test(text.slice(...lineAt(text, x.index)))) ?? first : first;
+    let m = first && !back && onlyMentioned(text, first.index, first.index + first.len) ? [...text.matchAll(new RegExp(re.source, re.flags + "g"))].map(x => ({ index: x.index!, len: x[0].length })).find(x => !onlyMentioned(text, x.index, x.index + x.len) && /\b(?:add|need|want|chahiye|kavali|include|must)\b/i.test(text.slice(...lineAt(text, x.index)))) ?? first : first;
+    if (label === "Online payments" && m && !back) { const wish = [...text.matchAll(new RegExp(re.source, "gi"))].map(x => ({ index: x.index!, len: x[0].length })).find(x => !payYou(text, x.index, x.len)); if (!wish) continue; if (payYou(text, m.index, m.len)) m = wish; }
     if (m && (back || kept(text, m.index, m.len) || !negated(m.index) && !negAfter(m.index, m.len)))
       add("feature", label, "Confirmed", m, label === "Online booking" ? "Requested. How it works (reservation or ordering) is still open." : "The capability is explicitly requested. Implementation details may remain open.", label === "Online payments" ? "pay" : label === "Online booking" ? "bookreq" : undefined);
   }
@@ -377,15 +386,16 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
   if (date && !datesClash) {
     const quote = text.slice(date.index, date.index + date.len).trim();
-    const hasYear = /\d{4}/.test(quote), open = unclearDay(text, date.index, date.len);
-    add("date", "Delivery date: " + quote.replace(/^(by|before|until|on)\s+/i, ""), open ? "Unclear" : "Confirmed", { index: date.index + (date.len - date.len + text.slice(date.index).indexOf(quote)), len: quote.length }, open ? "The message does not say that the work has to be ready on this day. Ask what the date is for." : hasYear ? "A specific date is stated." : "A day and month are stated. The year is not.", "deadline");
+    const hasYear = /\d{4}/.test(quote), maybe = MAYBE_DAY.test(around(text, date.index, date.len)), open = maybe || unclearDay(text, date.index, date.len);
+    add("date", "Delivery date: " + quote.replace(/^(by|before|until|on)\s+/i, ""), open ? "Unclear" : "Confirmed", { index: date.index + (date.len - date.len + text.slice(date.index).indexOf(quote)), len: quote.length }, maybe ? "This day is a question or a guess, not a promise. Ask the client to confirm it." : open ? "The message does not say that the work has to be ready on this day. Ask what the date is for." : hasYear ? "A specific date is stated." : "A day and month are stated. The year is not.", "deadline");
   }
 
   // "in two weeks", "by Friday", "25/01/2027", "after I pay the advance"
   const rough = relative(text), soon = rough && from.sent ? relative(text, from.sent(rough.index)) : rough;
   if (soon?.kind === "date" && (!date || soon.index > date.index)) {
     if (date) reqs.splice(reqs.findIndex(r => r.weightKey === "deadline"), 1);
-    add("date", "Delivery date: " + longDate(soon.iso!), "Confirmed", soon, "A specific date is stated.", "deadline");
+    if (otherDay(text, soon.index, soon.len) || PAY_YOU.test(around(text, soon.index, soon.len))) add("date", "Date along the way: " + around(text, soon.index, soon.len).replace(/[.?!।\n]$/, ""), "Confirmed", soon, "This date is for one step. It does not say when the whole work has to be ready.", "step");
+    else { const maybe = MAYBE_DAY.test(around(text, soon.index, soon.len)); add("date", "Delivery date: " + longDate(soon.iso!), maybe ? "Unclear" : "Confirmed", soon, maybe ? "This day is a question or a guess, not a promise. Ask the client to confirm it." : "A specific date is stated.", "deadline"); }
   } else if (soon && !date) add("date", `Deadline wording: “${full.slice(soon.index, soon.index + soon.len).trim()}”` + (soon.iso ? ` (likely ${longDate(soon.iso)})` : ""), "Unclear", soon, soon.why || "Worked out from the day the message was sent. The client has not said this date.", "deadline");
 
   // "5 PM IST": the hour is its own point, so the day stays a day. Without a named place the zone is asked, not assumed.

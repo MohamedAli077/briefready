@@ -20,8 +20,8 @@ import { EXAMPLE_EXTRA, exampleProject, isExample } from "./demo";
 import { bossOf, FINAL } from "./people";
 import { risksOf, standing } from "./risk";
 import { readMoney } from "./deal/talk";
-import { flushSaves, onConflict, onSync, queueSave, removeProject, retrySaves, type SyncState } from "./sync";
-import { cloudList, cloudSave, keepsData, seen as sawList, onSession, signedIn, signOut, type Session } from "./cloud";
+import { bringBack, copyOf, flushSaves, onConflict, onKept, onSync, queueSave, removeProject, retrySaves, type SyncState } from "./sync";
+import { cloudCopy, cloudGone, cloudList, cloudSave, keepsData, refreshMe, seen as sawList, onSession, signedIn, signOut, type Session } from "./cloud";
 import Tabs from "./Tabs";
 import Auth from "./Auth";
 import Projects from "./Projects";
@@ -225,21 +225,23 @@ export default function App() {
   /** Loads the account's projects and merges anything this device has not sent yet. */
   async function loadCloud(id: string) {
     setLoad("loading"); setProjects([]);
-    const list = await cloudList();
+    const [all, gone] = await Promise.all([cloudList(), cloudGone()]), list = gone && all;
     if (uid.current !== id) return;
+    void refreshMe();
     // After the free server was cleared, the same person gets a new account. Their projects are still in this browser.
     const before = session ? rememberPerson(session.user.email, id) : signedIn() ? rememberPerson(signedIn()!.user.email, id) : [];
     if (list?.length === 0 && before.length) { const back = rescue(id, before); if (back.length) note(`${back.length} project${back.length === 1 ? "" : "s"} brought back from this browser`); }
     if (list) sawList(list, pendingIds(id));
     const local = listProjects(id);
     if (list === null) { setProjects(local); setLoad("error"); return; }
-    const m = reconcile(list, local, pendingIds(id));
+    const m = reconcile(list, local, pendingIds(id), gone ?? []);
     replaceProjects(m.list, id); setProjects(m.list); setLoad("ready");
     m.push.forEach(queueSave);
   }
   useEffect(() => {
     onSync(setSync);
     onConflict(c => { setProjects(ps => [c, ...ps]); note("This project was also changed on another device. That version is kept as a copy in your client list."); });
+    onKept(p => note(`“${p.name}” was deleted on another device, but you changed it here, so it was kept.`));
     void keepsData().then(k => setTemporary(k === false));
     const enter = (s: Session) => {
       setSession(s);
@@ -285,6 +287,14 @@ export default function App() {
     const p = listProjects(DEVICE).find(x => x.id === id); if (!p || !confirm(`Delete “${p.name}”? This cannot be undone. Links you sent for it stop working.`)) return;
     if (id === pid) goHome();
     endLinks(p); deleteProject(id, DEVICE); setDevice(listProjects(DEVICE)); note("Project deleted");
+  }
+  /** Brings back a deleted project, or puts an older version next to the one that is there. */
+  async function restoreCopy(id: string, day: string): Promise<boolean> {
+    const who = uid.current, r = await cloudCopy(id); if (uid.current !== who) return false;
+    if (!r.ok) { note(r.error); return false; }
+    const now = listProjects().find(p => p.id === r.data.id), p = { ...(now ? copyOf(r.data, now, "version of " + day) : r.data), updated: Date.now() };
+    if (!saveProject(p)) { note("This browser has no space left, so nothing was restored."); return false; }
+    bringBack(p); setProjects(listProjects()); note(now ? "The older version is now a project of its own" : "Project restored. Send new links if the client still has to answer."); return true;
   }
   const askSignIn = (reason = "", keepOpen = false) => { saveOnSignIn.current = keepOpen; setAuthFor(reason); };
   const keepOpenProject = () => { savedAs.current = ""; setHome(session ? "account" : "device"); if (session && home === "device") deleteProject(pid, DEVICE); if (home === "none") deleteProject(pid, DRAFTS); note(session ? "Saved to your account" : "Saved on this device"); };
@@ -726,7 +736,7 @@ export default function App() {
   const brief = buildBrief(agreed, kindName, signed?.at, { agreement: card, n: signed?.n, by: signed?.by, method: signed?.how });
   const risks = useMemo(() => risksOf({ reqs, type, deal: book.deal, card, said: readMoney(talk), waits: book.waits, boss: bossOf(book.people), na: book.na }), [reqs, type, book, card, talk]);
   const state = standing({ signed: !!signed, drifted, waiting: approval?.status === "pending" && !linkStale, changing: sent.length > 0, risks, card, empty: !reqs.some(r => r.status === "Confirmed" && r.category !== "objective") });
-  const historySteps = useMemo((): Step[] => (chat ? chat.spans.map((sp): Step => ({ label: `${sp.msg.date}, ${sp.msg.time}  ${sp.msg.sender}`, text: sp.msg.text })).concat(replies.map((r, i) => ({ label: "Reply " + (i + 1), text: r, reply: true }))) : [{ label: "Original request", text: original }, ...replies.map((r, i) => ({ label: "Reply " + (i + 1), text: r, reply: true }))]), [chat, replies, original]);
+  const historySteps = useMemo((): Step[] => (chat ? chat.spans.map((sp): Step => ({ label: sp.msg.date ? `${sp.msg.date}, ${sp.msg.time}  ${sp.msg.sender}` : sp.msg.sender, text: sp.msg.text })).concat(replies.map((r, i) => ({ label: "Reply " + (i + 1), text: r, reply: true }))) : [{ label: "Original request", text: original }, ...replies.map((r, i) => ({ label: "Reply " + (i + 1), text: r, reply: true }))]), [chat, replies, original]);
   const changes = useMemo(() => (baseline ? diffReqs(baseline, reqs) : []), [baseline, reqs]);
   const checks = useMemo(() => Object.fromEntries(reqs.map(r => [r.id, checkEvidence(r, full)])), [reqs, full]);
   const checklist = useMemo(() => checklistFrom(agreed), [agreed]);
@@ -772,19 +782,20 @@ export default function App() {
   undoRef.current = undo; goneRef.current = removed; pidRef.current = pid;
   const closeAuth = useCallback(() => { saveOnSignIn.current = false; setAuthFor(null); }, []);
   const authDlg = authFor !== null && <Auth reason={authFor || undefined} onClose={closeAuth} />;
-  const acct = session && <Account email={session.user.email ?? ""} onProjects={myProjects} onSignOut={leaveAccount} />;
+  const acct = session && <Account email={session.user.email ?? ""} verified={!!session.user.verified} note={note} onProjects={myProjects} onSignOut={leaveAccount} />;
   const toastEl = <div className="toastbox" role="status">{toast && <div className="toast">{toast.text}{toast.undo && undos.length > 0 && <button onClick={undo}>Undo</button>}</div>}</div>;
   const tourEl = tour !== null && <Tour at={tour} play={tourPlay} setPlay={setTourPlay} next={() => moveTour(tour + 1)} back={() => moveTour(tour - 1)} close={() => endTour(false)} tryOwn={() => endTour(true)} />;
   const demo = () => { setMe(""); const t = SAMPLES.find(x => x.label === "WhatsApp chat")!.text; setDraft(t); setMe(""); setExclude([]); setFrom(""); start(t); };
   const composer = { draft, setDraft, start: () => start(), me, setMe, exclude, setExclude, from, setFrom, note, demo, whole: openExample };
   const toggleTheme = () => { const next = theme === "dark" ? "light" : "dark"; switchTheme(next, () => setTheme(next)); };
   if (wanted && !started) return <div className="boot" role="status"><span className="mark">B</span>Opening your project…</div>;
-  if (!started && session && view !== "about") return (<><Projects email={session.user.email ?? ""} answered={answered} projects={projects} temporary={temporary} load={load} retry={() => void loadCloud(uid.current)} onTour={startTour} open={id => void openProject(id)} composer={composer} theme={theme} toggleTheme={toggleTheme}
+  if (!started && session && view !== "about") return (<><Projects email={session.user.email ?? ""} verified={!!session.user.verified} answered={answered} projects={projects} temporary={temporary} load={load} retry={() => void loadCloud(uid.current)} onTour={startTour} open={id => void openProject(id)} composer={composer} theme={theme} toggleTheme={toggleTheme}
     device={device} removeHere={removeHere} addDevice={addDevice}
-    remove={async p => { if (!confirm(`Delete “${p.name}”? This cannot be undone.`)) return; if (!(await removeProject(p.id))) return note("Could not delete it. Check your connection and try again."); endLinks(p); deleteProject(p.id); setProjects(ps => ps.filter(x => x.id !== p.id)); note("Project deleted"); }}
+    remove={async p => { if (!confirm(`Delete “${p.name}”? You can bring it back for 30 days under Backups. Links you sent for it stop working.`)) return; if (!(await removeProject(p.id))) return note("Could not delete it. Check your connection and try again."); endLinks(p); deleteProject(p.id); setProjects(ps => ps.filter(x => x.id !== p.id)); note("Project deleted"); }}
     signOut={leaveAccount}
+    restore={restoreCopy}
     exportAll={() => download("briefready-projects.json", exportProjects(), "application/json")}
-    importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); r.restored.forEach(queueSave); setProjects(listProjects()); note(r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
+    importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); r.restored.forEach(bringBack); setProjects(listProjects()); note(r.lost ? `${r.restored.length} restored, ${r.lost} not. This browser is full, or the list already has 200 projects. Delete some and try again.` : r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
   if (!started && authDlg) return <>{authDlg}{toastEl}</>; // nothing behind the sign-in page can take focus
   if (!started) return (<><Landing tour={startTour} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} whole={openExample} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} onClients={session ? () => goHome() : undefined} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}{tourEl}</>);
 
@@ -795,7 +806,7 @@ export default function App() {
           onHome={() => goHome()} onClients={session ? () => goHome() : undefined}
           onNew={() => { goHome(); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }}
           onScore={() => setTab(tab === "limits" ? "review" : "limits")}
-          account={session ? <Account email={session.user.email ?? ""} onProjects={myProjects} onSignOut={leaveAccount} compact /> : undefined} onSignIn={() => askSignIn()} />
+          account={session ? <Account email={session.user.email ?? ""} verified={!!session.user.verified} note={note} onProjects={myProjects} onSignOut={leaveAccount} compact /> : undefined} onSignIn={() => askSignIn()} />
         <header className="ch">
           <div className="chtop">
             <span className="iav" aria-hidden="true">{(pname || "P")[0].toUpperCase()}</span>

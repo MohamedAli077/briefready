@@ -8,7 +8,9 @@
 - When a client changes the budget, the date or the kind of work, the latest clear message counts. Unusual ways to say it can be missed.
 - Hindi and Telugu work for common phrases. Long sentences and local spellings are weaker. The wording was not checked by a native reader.
 - Voice notes can be heard wrong, above all names and numbers.
-- Pictures, screenshots and links in a chat are not read. The app says so and asks for a description.
+- **PDF or photo** reads the text in a PDF, a photo or a screenshot. A PDF with real text is read without AI. For a picture or a scan the AI is used, after a question first. Unclear handwriting can be read wrong, so compare the text with the original. It was tried with one made-up chat screenshot, not with real handwriting.
+- A chat screenshot shows no full dates, so none are added. "Tomorrow" in it stays an open question.
+- Pictures and links inside an imported WhatsApp chat are not read. The app says so and asks for a description.
 - An hour like "5 PM IST" is kept as written. It is not turned into another time zone.
 - "Rehne do" is read as "leave it out". Sometimes it means "keep it as it is".
 
@@ -25,18 +27,20 @@
 - The time of an approval is shown in the reader's own time, with the time zone. Older approvals may not name it.
 
 **Accounts**
-- The email address is not checked at sign-up, so an account does not prove who owns it.
-- A forgotten password cannot be reset yet, and the email address cannot be changed. Both need an email service. The sign-up page says so about the password.
+- Confirming the email address, a forgotten password and changing the address work with a code by email. They appear only when the server has a mail key (`BREVO_API_KEY` and `MAIL_FROM`).
+- An account works before the address is confirmed. A note asks for it.
+- The emails can land in the spam folder. The free mail plan sends 300 a day.
 
 **Privacy**
 - Hiding phone numbers, emails, passwords and cards works by pattern. Unusual forms can slip through.
 - A voice recording cannot be cleaned before the AI hears it. The app asks first.
 - Dictation uses the browser. Chrome sends the sound to Google.
-- The live site runs Round 3 and keeps its data in a PostgreSQL database since 25 December 2026. No automatic backup is set up by us. The database provider's free plan can go back up to 6 hours. Users can download their own projects with **Backup** on the projects page.
+- The live site runs Round 3 and keeps its data in a PostgreSQL database since 25 December 2026. Older versions of a project are kept by themselves, at most one an hour and the last ten, and a deleted project for 30 days, both under **Backups**. These copies are in the same database, so they do not help when the whole database is lost. For that there is **Download all**, and the database provider's free plan can go back up to 6 hours.
 
 **Two devices**
 - When two devices change the same project, both versions are kept, one as a copy. They are not merged.
-- A project deleted on one device comes back if another device still has unsent changes to it.
+- A project deleted on one device stays deleted on the others. When another device has changes that were not sent yet, the project is kept there and the user is told, so no work is lost.
+- An account shows 200 projects. A restore says how many did not fit.
 - A link that could not be cancelled is tried again only while the app is open.
 
 **Running it**

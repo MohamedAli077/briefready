@@ -32,6 +32,10 @@ const FEE = /\b(?:quote[ds]?|quotation|estimate[ds]?|(?:management |design |deve
 const YOURS = /\b(?:your|aapka|aapki|aapke|tumhara|mee|nee)\s+(?:\S+\s+){0,2}?(?:quote|quotation|price|rate|fees?|estimate|charges?|cost)\b|\byou (?:quoted|said|charge)\b/i;
 const ASKS = /\b(?:can you do|could you do|do it (?:for|in|at)|will you do|how about|what about|make it|kar do(?:ge|gi)?|kar denge|karoge|mein ho jay?ega|me ho jay?ega|mein karo|lo avutunda|ki chestara|ki chesthara|final kar\w*|reduce|negotia\w*|discount|settle)\b|में हो जाएगा|कर दोगे|లో అవుతుందా|కి చేస్తారా/i;
 /** "Budget 35,000 kar do": the client sets a new budget. "35,000 mein kar do" without that word is still an offer. */
+/** "Reduce the budget to 35,000": a new budget, not a question about your price. */
+const BUDGET_TO = /\b(?:reduce|cut|lower|drop|bring|decrease|increase|raise|set|change|move)\s+(?:the |my |our )?budget\s+(?:down |up )?to\s*$/i;
+/** "It will save 4,000", "5,000 off": a difference, never the whole budget. */
+const SAVES = /\b(?:sav(?:e|es|ed|ing)|discount(?: of)?|reduc(?:e|es|ed|ing)\s+(?:\w+\s+){0,3}by|refund(?: of)?|cheaper by|less by)\s+(?:us\s+|me\s+)?(?:about\s+|around\s+|at least\s+)?$/i, OFF = /^\s*(?:rupees\s+|rs\s+)?(?:off\b|discount\b|less\b(?!\s+than)|cheaper\b|refund\b)/i;
 const SETS = /\b(?:budget|kharcha)\b[^?]*$/i, SET_DO = /^\s*(?:rupees|rs|tak)?\s*(?:kar\s?(?:do|dena|dijiye|lo|lete|denge)|karo|cheyandi|cheyyandi|cheddam)\b/i;
 /** "₹10,000 per month plus ₹5,000 setup": paid once, next to something that comes back. */
 const SETUP = /^\s*(?:rupees?\s+|rs\s+)?(?:for\s+)?(?:the\s+)?(?:one[- ]time\s+)?(?:set[- ]?up|joining|onboarding|one[- ]time)\b/i;
@@ -68,6 +72,8 @@ function roles(line: Line, n: number): Money[] {
     const outOf = prev && /\bout of\b|\bof the\b|\bmein se\b|\bme se\b|में से/i.test(line.text.slice(prev.index + prev.len, s.index));
     const cost = included.length ? undefined : EXPENSES.find(([re]) => re.test(before)) ?? EXPENSES.find(([re]) => re.test(after));
     if (outOf) role = "total";
+    else if (line.who === "client" && (SAVES.test(before) || OFF.test(after))) role = "other";
+    else if (line.who === "client" && BUDGET_TO.test(before) && !/\?/.test(t)) role = "budget";
     else if (!s.every && SETUP.test(line.text.slice(s.index + s.len)) && found.some(x => x.every)) { role = "expense"; what = "One-time setup"; }
     else if (OLD.test(t)) role = "old";
     else if (ADS.test(t) && !FEE.test(before)) role = "adspend";
@@ -133,4 +139,4 @@ export function readMoney(lines: Line[]): Commercial {
 
 /** A WhatsApp chat, or a pasted message with its replies, as lines. Voice notes that were not transcribed say nothing. */
 export const linesOf = (chat: { msgs: ChatMsg[]; me: string; exclude?: string[] } | null, texts: string[]): Line[] =>
-  [...(chat ? chat.msgs.filter(m => !m.media).map((m): Line => ({ who: m.sender === chat.me ? "me" : "client", text: m.text, at: `${m.date}, ${m.time}`, from: m.sender })) : []), ...texts.map((text): Line => ({ who: "client", text }))];
+  [...(chat ? chat.msgs.filter(m => !m.media).map((m): Line => ({ who: m.sender === chat.me ? "me" : "client", text: m.text, at: m.date && `${m.date}, ${m.time}`, from: m.sender })) : []), ...texts.map((text): Line => ({ who: "client", text }))];

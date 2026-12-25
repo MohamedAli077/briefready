@@ -8,7 +8,10 @@ NO_NAME = (
     r"(?!(?:not|no|the|a|an|my|our|your|his|her|their|final|urgent|ok|okay|fine|good|great|nice|bad|important|optional|required|needed|only|just|for|very|too|so|also|all|enough"
     r"|confirmed|approved|perfect|correct|wrong|right|looking|planning|ready|happy|sure|interested|sorry|busy|waiting|open|closed|free|expensive|cheap|new|old|what|how|where|why|it|in|at|on|of|to|from|here"
     r"|abhi|kal|aaj|khud|nahi|nahin|sirf|bhi|aap|aapko|photos?|logo|content|text|images?|videos?|website|site|app|menu|payment|paise|paisa|advance|budget)\b"
-    r"|(?:[a-z]+\s+){0,2}[a-z]*(?:unga|ungi|oonga|oongi|enge|sakta|sakti|chahta|chahti)\b)"
+    # Only "main" + known words + a verb, on one line. An unknown word before the verb may be a name, so it stays hidden.
+    r"|(?<=\bmain )(?:(?:bhej|de|kar|bana|bata|dekh|le|laga|likh|pay|call|send|share|wo|yeh|ye|sab|sabhi)[ \t]+){0,2}"
+    r"(?:(?:d|l|kar|bhej|bana|bata|dekh|laga|likh|rakh|aa|ja|bol|mil|puch)(?:unga|ungi|oonga|oongi|enge))\b"
+    r"|(?<=\bmain )(?:(?:bhej|de|kar|bana|bata|dekh|le|laga|likh|pay|call|send|share|wo|yeh|ye|sab|sabhi)[ \t]+){1,2}(?:sakta|sakti|chahta|chahti)\b)"
 )
 NAME = re.compile(
     r"(?:(?<=\bmy name is )|(?<=\bthis is )|(?<=\bi am )|(?<=\bi'm )|(?<=\bmera naam )|(?<=\bmain ))"

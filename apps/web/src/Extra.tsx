@@ -46,7 +46,7 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
   const dayAsk = priced.find(isDay)?.label.replace(/^Delivery date:\s*/i, ""), dayIso = dayAsk ? dayOf(dayAsk) : undefined, oldIso = dayOf(date), noDay = missing(d, date, dayAsk);
   // The same offer the client would get, so this table and their page can never differ.
   const made = locked && real ? offer(priced, msg, wrong || ask || noDay ? NONE : d) : undefined;
-  const broken = !(wrong || ask || noDay) ? unmet(priced, { cost: d.cost ?? 0, later: span.way === "later", total: made?.next ? totalOf(made.next.deal).minor : undefined }) : [], brokenKey = broken.length ? [sig, d.cost, next, ...broken].join("|") : "";
+  const broken = !(wrong || ask || noDay) ? unmet(priced, { cost: d.cost ?? 0, later: span.way === "later", total: made?.next ? totalOf(made.next.deal).minor : undefined, date: made?.next?.agreement.date }) : [], brokenKey = broken.length ? [sig, d.cost, next, ...broken].join("|") : "";
   const need = wrong || noDay || ask || (made ? offerStop(book, made) : "") || (broken.length && told !== brokenKey ? `This does not fit what ${who} said. Change it, or tick the box above.` : "");
   const known = !need ? { cost: d.free || !d.cost ? "none" : d.cost < 0 ? show(-d.cost, cur) + " less" : show(d.cost, cur), days: timeText(span, next ? longDate(next) : date), stays: dayAsk && (next ?? oldIso) !== dayIso ? next ? longDate(next) : date : undefined } : undefined;
   // The freelancer's own wording stays while the request and the price stay. It may name an old price otherwise, also one typed by hand.

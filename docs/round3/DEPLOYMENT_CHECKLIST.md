@@ -8,8 +8,14 @@ Round 3 is online since 25 December 2026 (part 4). The permanent database (part 
 3. In Render, open the service, then **Environment**, and add `DATABASE_URL` with that address. Never put it in the code or in a chat.
 4. Also add `REQUIRE_PERSISTENT` = `1`. The server then refuses to start on storage that would be cleared. Add it only after `DATABASE_URL`, or the site will not start.
 
+### Emails
+1. Make a free account on <https://www.brevo.com>. Under **Senders** add the address the emails come from, and confirm it with the code Brevo sends.
+2. Make an API key there.
+3. In Render, under **Environment**, add `BREVO_API_KEY` with the key and `MAIL_FROM` with that address. Never put the key in the code or in a chat.
+4. Open `/health`. It must say `"mail": true`. With a free address like Gmail, Brevo sends from an address of its own, and the email can land in the spam folder.
+
 ## 2. Database changes
-Nothing to do by hand. The server runs its numbered steps (`services/api/app/storage.py`) when it starts, each once and in one go. They add the tables `asks` and `translations`, rebuild `approvals` with its rows copied over, so a client can also say no or yes to a part, and make sure that only one offer for a version can get a yes. A database file is copied first.
+Nothing to do by hand. The server runs its numbered steps (`services/api/app/storage.py`) when it starts, each once and in one go. They add the tables `asks` and `translations`, rebuild `approvals` with its rows copied over, so a client can also say no or yes to a part, and make sure that only one offer for a version can get a yes. Step 4 adds `copies`, `gone` and `codes`, and a column to `users`. After it, the older program no longer starts on this database. A database file is copied first.
 
 ## 3. Backup
 From `services/api`:

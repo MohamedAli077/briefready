@@ -56,7 +56,7 @@ Last change: 25 December 2026.
 | 26 | Upkeep and handover list for each kind of work | COMPLETED AND VERIFIED |
 | 27 | Pause, cancel, finish, start again | COMPLETED AND VERIFIED |
 | 28 | Project record with dates, and download | COMPLETED AND VERIFIED |
-| 29 | Reading pictures and screenshots | DEFERRED. The app says that it did not read the picture, and asks |
+| 29 | Reading pictures and screenshots | DONE for a file that is added with **PDF or photo**. Pictures inside an imported chat are not read, and the app asks |
 | 30 | 30 real-life cases | COMPLETED AND VERIFIED, except case 1, which is checked by hand only. See [REAL_WORLD_SCENARIOS.md](REAL_WORLD_SCENARIOS.md) |
 
 ## Research and evidence

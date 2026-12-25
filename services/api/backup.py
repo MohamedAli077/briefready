@@ -13,7 +13,7 @@ from pathlib import Path
 
 from app.storage import STEPS, about, connect
 
-TABLES = ["users", "sessions", "projects", "approvals", "asks", "translations"]
+TABLES = ["users", "sessions", "projects", "approvals", "asks", "translations", "copies", "gone", "codes"]
 
 
 def save(to: Path) -> int:

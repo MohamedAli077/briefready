@@ -61,3 +61,6 @@ input[aria-invalid=true]{border-color:var(--bad)!important}
 
 @media (max-width:820px){.irail{gap:6px}}
 .lfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
+.bks h3{margin:16px 0 0;font-size:var(--t4)}.bks .hint{margin:4px 0 0}.bkn{flex:1;min-width:0;padding:12px 4px;overflow-wrap:anywhere}
+.forgot{margin:8px 0 0;text-align:right}.forgot .link{font-size:var(--t3);color:var(--btn)}
+.ebox .field input{width:100%;box-sizing:border-box;max-width:none;padding:11px 12px;font-size:var(--t4)}.ebox p b{overflow-wrap:anywhere}

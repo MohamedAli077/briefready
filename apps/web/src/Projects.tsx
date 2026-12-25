@@ -10,7 +10,8 @@ const TYPE_LABEL: Record<string, string> = Object.fromEntries(TYPES.map(([k, l])
 import { contextOf } from "./when";
 import { clientText, guessMe, isChat, parseChat } from "./chat";
 import { Dots, Spark } from "./icons";
-import Account from "./Account";
+import Account, { useMail } from "./Account";
+import Backups from "./Backups";
 import Rail from "./Rail";
 import { clientColor } from "./colors";
 import Composer, { type ComposerProps } from "./Composer";
@@ -96,8 +97,8 @@ function Row({ v, open, peek, answered }: { v: View; open: () => void; peek: () 
 
 const STEPS = ["Read", "Ask", "Approve", "Track"];
 
-export default function Projects({ temporary, answered, email, projects, load, retry, onTour, device, removeHere, addDevice, open, remove, signOut, exportAll, importFile, composer, theme, toggleTheme }: {
-  /** The server may be cleared at a restart. */ temporary: boolean; answered: Set<string>; email: string; projects: Project[]; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; removeHere: (id: string) => void; addDevice: (ids: string[]) => Promise<void>; open: (id: string) => void; remove: (p: Project) => void;
+export default function Projects({ temporary, answered, email, verified, restore, projects, load, retry, onTour, device, removeHere, addDevice, open, remove, signOut, exportAll, importFile, composer, theme, toggleTheme }: {
+  /** The server may be cleared at a restart. */ temporary: boolean; answered: Set<string>; email: string; verified: boolean; restore: (id: string, day: string) => Promise<boolean>; projects: Project[]; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; removeHere: (id: string) => void; addDevice: (ids: string[]) => Promise<void>; open: (id: string) => void; remove: (p: Project) => void;
   signOut: () => void; exportAll: () => void; importFile: (f?: File) => void; composer: ComposerProps;
   theme: "light" | "dark"; toggleTheme: () => void; 
 }) {
@@ -106,6 +107,7 @@ export default function Projects({ temporary, answered, email, projects, load, r
   const [sel, setSel] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
   const [pick, setPick] = useState<Set<string> | null>(null);
+  const [backups, setBackups] = useState(false), mail = useMail();
   const [adding, setAdding] = useState(false);
   const views = useMemo(() => projects.map(read), [projects]);
   const counts = useMemo(() => { const c = { all: views.length, open: 0, ready: 0, approved: 0 }; views.forEach(v => c[stageOf(v.p)]++); return c; }, [views]);
@@ -154,12 +156,13 @@ export default function Projects({ temporary, answered, email, projects, load, r
   })();
 
   return (<div className="inbox">
-    <Rail onTour={onTour} active="clients" onClients={() => setSel(null)} onNew={() => setComposing(true)} theme={theme} toggleTheme={toggleTheme} account={<Account email={email} onSignOut={signOut} compact />} />
+    <Rail onTour={onTour} active="clients" onClients={() => setSel(null)} onNew={() => setComposing(true)} theme={theme} toggleTheme={toggleTheme} account={<Account email={email} verified={verified} note={composer.note} onSignOut={signOut} compact />} />
     <main className="desk">
       <header className="dkh"><div><h1>Clients</h1>{!loading && projects.length > 0 && <p>{counts.open ? `${counts.open} waiting for answers` : "Nothing is waiting for answers"}, {counts.ready} ready to approve, {counts.approved} locked</p>}</div>
         <button className="ib dark" onClick={() => setComposing(true)}>+ New review</button></header>
       <div className="dkbar"><div className="itabs" role="tablist">{(["all", "open", "ready", "approved"] as Filter[]).map(k => <button key={k} role="tab" aria-selected={f === k} className={f === k ? "on" : ""} onClick={() => setF(k)}>{TAB[k]} {!loading && <span>{counts[k]}</span>}</button>)}</div><input className="isearch" type="search" placeholder={load === "ready" ? `Search ${projects.length} project${projects.length === 1 ? "" : "s"}` : "Search projects"} disabled={loading} value={q} onChange={e => setQ(e.target.value)} aria-label="Search projects" /></div>
       {temporary && projects.length > 0 && <p className="gnote">This is a trial server, and a restart can clear accounts. Your projects also stay in this browser. <button className="link" onClick={exportAll}>Download a backup</button></p>}
+      {mail && !verified && load === "ready" && <p className="gnote">Confirm your email, so you can get back in if you forget your password. <button className="link" onClick={() => document.querySelector<HTMLButtonElement>("[data-acct]")?.click()}>Confirm email</button></p>}
       {load === "error" && <div className="ibar warn" role="alert"><p>Could not reach your account. {projects.length ? "Showing the copies saved on this device." : "Your projects are safe online."}</p><button className="rbtn" onClick={retry}>Try again</button></div>}
       {empty ? <div className="ifirst"><span className="frb"><Spark /></span><h2>Your first client</h2><p>Paste what a client sent you, import a WhatsApp chat, or try the demo.</p><Composer {...composer} autoFocus /></div>
       : <ul className="clist" aria-busy={loading}>
@@ -167,11 +170,12 @@ export default function Projects({ temporary, answered, email, projects, load, r
           : list.length === 0 ? <li className="inone">{projects.length ? <><p>{q.trim() ? `Nothing matches “${q.trim()}”${f === "all" ? "" : ` in ${TAB[f]}`}.` : `No ${TAB[f].toLowerCase()} projects.`}</p><button className="rbtn" onClick={() => { setQ(""); setF("all"); }}>Show all projects</button></> : <p>{load === "error" ? "No copies on this device." : "No projects yet."}</p>}</li>
           : list.map(v => <Row key={v.p.id} v={v} answered={answered.has(v.p.id)} open={() => open(v.p.id)} peek={() => setSel(v.p.id)} />)}
       </ul>}
-      <p className="ifoot"><button className="link" onClick={exportAll}>Backup</button> · <label className="link file">Restore<input type="file" accept=".json,application/json" aria-label="Restore projects from a backup file" onChange={e => { importFile(e.target.files?.[0]); e.target.value = ""; }} /></label>{!loading && device.length > 0 && <> · <button className="link" onClick={() => setPick(new Set(device.filter(p => !isDemo(p.raw)).map(p => p.id)))}>Add projects from this device</button></>}</p>
+      <p className="ifoot"><button className="link" onClick={() => setBackups(true)}>Backups</button> · <button className="link" onClick={exportAll}>Download all</button> · <label className="link file">Restore from a file<input type="file" accept=".json,application/json" aria-label="Restore projects from a backup file" onChange={e => { importFile(e.target.files?.[0]); e.target.value = ""; }} /></label>{!loading && device.length > 0 && <> · <button className="link" onClick={() => setPick(new Set(device.filter(p => !isDemo(p.raw)).map(p => p.id)))}>Add projects from this device</button></>}</p>
     </main>
     {pane && <Dialog side label={`Quick look at ${cur!.title}`} onClose={() => setSel(null)}><button className="close" aria-label="Close" onClick={() => setSel(null)}>×</button>{pane}</Dialog>}
     {composing && <Dialog label="New review" onClose={() => setComposing(false)}><div className="cbh"><div><h2>New review</h2><p className="muted">Paste the client’s message, import a WhatsApp chat, or speak it.</p></div><button className="close" aria-label="Close" onClick={() => setComposing(false)}>×</button></div>
         <Composer {...composer} autoFocus /></Dialog>}
+    {backups && <Dialog label="Backups" onClose={() => setBackups(false)}><div className="cbh"><div><h2>Backups</h2><p className="muted">Made by themselves while you work, about once an hour. Deleted projects stay here for 30 days.</p></div><button className="close" aria-label="Close" onClick={() => setBackups(false)}>×</button></div><Backups restore={restore} /></Dialog>}
     {pick && <Dialog label="Add projects from this device" onClose={() => setPick(null)}><div className="cbh"><div><h2>Add projects from this device</h2><p className="muted">Tick what belongs in your account. The rest stays on this device.</p></div><button className="close" aria-label="Close" onClick={() => setPick(null)}>×</button></div>
       <ul className="dlist">{device.map(p => <li key={p.id}><label><input type="checkbox" checked={pick.has(p.id)} onChange={() => setPick(s => { const n = new Set(s); n.has(p.id) ? n.delete(p.id) : n.add(p.id); return n; })} /><span><b>{p.name}</b>{isDemo(p.raw) && <em className="tagd">Demo</em>}<small>{ago(p.updated) === "now" ? "Edited just now" : `Edited ${ago(p.updated)} ago`}</small></span></label><button className="link" aria-label={`Delete ${p.name}`} onClick={() => { removeHere(p.id); setPick(s => { const n = new Set(s); n.delete(p.id); return n; }); }}>Delete</button></li>)}</ul>
       <div className="row"><button className="btn primary" disabled={!pick.size || adding} onClick={async () => { setAdding(true); await addDevice([...pick]); setAdding(false); setPick(null); }}>{adding ? "Adding…" : pick.size ? `Add ${pick.size} to my account` : "Tick a project to add"}</button><button className="btn ghost" onClick={() => setPick(null)}>Cancel</button></div></Dialog>}

@@ -4,11 +4,11 @@ import time
 from datetime import datetime, timezone
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import db
+from . import db, mail
 from .guard import client_ip as _ip, limit as _limit
 
 router = APIRouter()
@@ -17,6 +17,20 @@ MAX_PROJECT, MAX_AGREEMENT = 1_000_000, 60_000
 
 class Login(BaseModel):
     email: str = Field(max_length=200)
+    password: str = Field(max_length=200)
+
+
+class Address(BaseModel):
+    email: str = Field(max_length=200)
+
+
+class Code(BaseModel):
+    code: str = Field(max_length=20)
+
+
+class Reset(BaseModel):
+    email: str = Field(max_length=200)
+    code: str = Field(max_length=20)
     password: str = Field(max_length=200)
 
 
@@ -42,8 +56,103 @@ def _user(token: str = Depends(_token)) -> dict:
     return u
 
 
+WRONG_CODE = "That code is wrong or too old. Check it, or ask for a new one."
+
+
+def _send(u: dict | None, what: str, to: str) -> None:
+    """Runs after the answer was sent, so nobody can tell from the time or the text whether an address has an account."""
+    code = db.make_code(u["id"], what, to) if u else None
+    if not code:
+        return
+    try:
+        mail.send_code(to, what, code)
+    except Exception as e:  # noqa: BLE001  never the address or the code in the log
+        print(f"[mail] could not send ({type(e).__name__})", flush=True)
+
+
+def _mail_limit(r: Request, to: str) -> None:
+    if not mail.ready():
+        raise HTTPException(503, "This server cannot send emails.")
+    _limit("mailip:" + _ip(r), 30, 3600)
+    _limit("mailto:" + to, 5, 3600)
+    _limit("mail:everyone", 60, 3600)  # the free mail plan has a daily limit
+
+
+@router.post("/auth/verify/send")
+def verify_send(r: Request, later: BackgroundTasks, u: dict = Depends(_user)):
+    if not u["verified"]:
+        _mail_limit(r, u["email"])
+        later.add_task(_send, u, "verify", u["email"])
+    return {"ok": True}
+
+
+@router.post("/auth/verify")
+def verify(b: Code, r: Request, u: dict = Depends(_user)):
+    _limit("in:" + _ip(r), 20)
+    if not u["verified"] and not db.verify(u["id"], b.code):
+        raise HTTPException(400, WRONG_CODE)
+    return {**u, "verified": True}
+
+
+@router.post("/auth/forgot")
+def forgot(b: Address, r: Request, later: BackgroundTasks):
+    to = b.email.strip().lower()
+    if not db.EMAIL.match(to):
+        raise HTTPException(400, "That does not look like an email address.")
+    _mail_limit(r, to)
+    later.add_task(lambda: _send(db.user_by_email(to), "reset", to))
+    return {"ok": True}
+
+
+@router.post("/auth/reset")
+def reset(b: Reset, r: Request):
+    _limit("in:" + _ip(r), 20)
+    if len(b.password) < 8:
+        raise HTTPException(400, "Use at least 8 characters for the password.")
+    s = db.reset_password(b.email, b.code, b.password)
+    if not s:
+        raise HTTPException(400, WRONG_CODE)
+    return s
+
+
+@router.post("/auth/email")
+def new_email(b: Login, r: Request, later: BackgroundTasks, u: dict = Depends(_user)):
+    """Asks for the password again, then sends a code to the new address. Nothing changes until that code comes back."""
+    _limit("in:" + _ip(r), 20)
+    _limit("mail:" + u["email"], 10)
+    to = b.email.strip().lower()
+    if not db.EMAIL.match(to):
+        raise HTTPException(400, "That does not look like an email address.")
+    if not db.password_ok(u["id"], b.password):
+        raise HTTPException(400, "Wrong password.")
+    if db.user_by_email(to):
+        raise HTTPException(409, "That is already the address of an account.")
+    _mail_limit(r, to)
+    later.add_task(_send, u, "email", to)
+    return {"ok": True}
+
+
+def _tell_old(to: str) -> None:
+    try:
+        mail.send(to, "Your BriefReady email was changed", "The email address of your BriefReady account was changed.\n\nIf this was not you, answer this email.")
+    except Exception as e:  # noqa: BLE001
+        print(f"[mail] could not send ({type(e).__name__})", flush=True)
+
+
+@router.post("/auth/email/confirm")
+def confirm_email(b: Code, r: Request, later: BackgroundTasks, u: dict = Depends(_user)):
+    _limit("in:" + _ip(r), 20)
+    to = db.change_email(u["id"], b.code)
+    if to is None:
+        raise HTTPException(400, WRONG_CODE)
+    if not to:
+        raise HTTPException(409, "That is already the address of an account.")
+    later.add_task(_tell_old, u["email"])
+    return {**u, "email": to, "verified": True}
+
+
 @router.post("/auth/signup")
-def signup(b: Login, r: Request):
+def signup(b: Login, r: Request, later: BackgroundTasks):
     _limit("in:" + _ip(r), 20)
     if not db.EMAIL.match(b.email.strip()):
         raise HTTPException(400, "That does not look like an email address.")
@@ -52,6 +161,11 @@ def signup(b: Login, r: Request):
     s = db.sign_up(b.email, b.password)
     if not s:
         raise HTTPException(409, "An account with this email already exists. Sign in instead.")
+    try:
+        _mail_limit(r, s["user"]["email"])
+        later.add_task(_send, s["user"], "verify", s["user"]["email"])
+    except HTTPException:  # no mail service, or too many emails now. The account works, and a code can be asked for later.
+        pass
     return s
 
 
@@ -81,8 +195,27 @@ def projects(u: dict = Depends(_user)):
     return [json.loads(d) for d in db.list_projects(u["id"])]
 
 
+@router.get("/gone")
+def gone(u: dict = Depends(_user)):
+    """The ids of deleted projects, so another device drops them instead of sending them back."""
+    return db.gone(u["id"])
+
+
+@router.get("/copies")
+def copies(u: dict = Depends(_user)):
+    return db.list_copies(u["id"])
+
+
+@router.get("/copies/{cid}")
+def copy(cid: str, u: dict = Depends(_user)):
+    d = db.read_copy(u["id"], cid)
+    if d is None:
+        raise HTTPException(404, "This copy is no longer kept.")
+    return json.loads(d)
+
+
 @router.put("/projects/{pid}")
-def put_project(pid: str, body: dict[str, Any], u: dict = Depends(_user), x_base: str = Header(default="", max_length=30)):
+def put_project(pid: str, body: dict[str, Any], u: dict = Depends(_user), x_base: str = Header(default="", max_length=30), x_restore: str = Header(default="", max_length=5)):
     data = json.dumps(body, ensure_ascii=False)
     if len(data) > MAX_PROJECT or len(pid) > 60:
         raise HTTPException(413, "This project is too large to save.")
@@ -91,7 +224,10 @@ def put_project(pid: str, body: dict[str, Any], u: dict = Depends(_user), x_base
         base = float(x_base) if x_base else None
     except ValueError:
         base = None
-    other = db.save_project(u["id"], pid, data, at if isinstance(at, (int, float)) else time.time() * 1000, base)
+    try:
+        other = db.save_project(u["id"], pid, data, at if isinstance(at, (int, float)) else time.time() * 1000, base, x_restore == "1")
+    except db.Deleted:
+        raise HTTPException(410, "This project was deleted.") from None
     if other is not None:
         return JSONResponse({"detail": "This project was changed on another device.", "current": json.loads(other)}, 409)
     return {"ok": True}

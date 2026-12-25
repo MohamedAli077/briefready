@@ -18,17 +18,17 @@ def client_ip(r: Request) -> str:
     return r.client.host if r.client else "?"
 
 
-def limit(key: str, most: int) -> None:
-    """At most this many calls a minute for one key."""
+def limit(key: str, most: int, seconds: int = 60) -> None:
+    """At most this many calls a minute, or in another number of seconds, for one key."""
     now = time.monotonic()
     if len(hits) > 5000:
-        for k in [k for k, v in hits.items() if not v or now - v[-1] > 60]:
+        for k in [k for k, v in hits.items() if not v or now - v[-1] > 3600]:
             del hits[k]
     q = hits[key]
-    while q and now - q[0] > 60:
+    while q and now - q[0] > seconds:
         q.popleft()
     if len(q) >= most:
-        raise HTTPException(429, "Too many tries. Wait a minute and try again.")
+        raise HTTPException(429, "Too many tries. Wait a minute and try again." if seconds <= 60 else "Too many tries. Wait an hour and try again.")
     q.append(now)
 
 
@@ -51,7 +51,7 @@ class BodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
-        most = MAX_UPLOAD if scope["path"] == "/transcribe" else MAX_BODY
+        most = MAX_UPLOAD if scope["path"] in ("/transcribe", "/read") else MAX_BODY
         size = dict(scope["headers"]).get(b"content-length", b"0")
         if not size.isdigit() or int(size) > most:
             return await JSONResponse({"detail": "This is too large to send."}, 413)(scope, receive, send)

@@ -12,6 +12,8 @@ const D = "(\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2})";
 const TM = "(\\d{1,2}[:.]\\d{2}(?:[:.]\\d{2})?(?:\\s?[ap]\\.?\\s?m\\.?)?)";
 const ANDROID = new RegExp("^" + D + ",?\\s+" + TM + "\\s+[-–]\\s+([^:]{1,60}?):\\s?([\\s\\S]*)$", "i");
 const IOS = new RegExp("^\\[" + D + ",?\\s+" + TM + "\\]\\s+([^:]{1,60}?):\\s?([\\s\\S]*)$", "i");
+/** A chat read from a screenshot: "Client: …" and "Me: …", without days or hours, because none may be made up. */
+const SHOT = /^(Client|Me):\s?([\s\S]*)$/;
 export const AUDIO_EXT = /\.(?:opus|ogg|m4a|mp3|aac|wav|amr)$/i;
 const ATTACH = /^(?:<attached:\s*(.+?)>|(.+?\.\w{2,5})\s+\(file attached\))$/i;
 const SKIP = /^(?:<media omitted>|(?:image|video|audio|sticker|document|gif|contact card) omitted|this message was deleted|you deleted this message|<this message was edited>|null|missed (?:voice|video) call|waiting for this message.*)$/i;
@@ -19,8 +21,9 @@ const clean = (s: string) => s.replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, "")
 export const NOT_TRANSCRIBED = "(voice note, not transcribed)";
 
 export function parseChat(raw: string): ChatMsg[] {
-  const out: ChatMsg[] = [];
-  for (const line of clean(raw).split(/\r?\n/)) {
+  const out: ChatMsg[] = [], lines = clean(raw).split(/\r?\n/), shot = SHOT.test(lines.find(l => l.trim()) ?? "") && lines.some(l => /^Client:/.test(l));
+  for (const line of lines) {
+    const s = shot && line.match(SHOT); if (s) { out.push({ i: out.length, date: "", time: "", sender: s[1], text: s[2].trim() }); continue; }
     const m = line.match(IOS) ?? line.match(ANDROID);
     if (m) out.push({ i: out.length, date: m[1], time: m[2].trim(), sender: m[3].trim(), text: m[4].trim() });
     else if (out.length && line.trim()) out[out.length - 1].text += "\n" + line.trim();
@@ -45,7 +48,7 @@ export function senders(msgs: ChatMsg[]): string[] {
 }
 export const dates = (msgs: ChatMsg[]) => [...new Set(msgs.map(m => m.date))];
 /** The person who did not send the first message is usually the freelancer. */
-export const guessMe = (msgs: ChatMsg[]) => senders(msgs)[1] ?? "";
+export const guessMe = (msgs: ChatMsg[]) => { const all = senders(msgs); return all.every(s => s === "Client" || s === "Me") ? "Me" : all[1] ?? ""; };
 
 const YES = /^(?:ha+n?|haan+ ?(?:ji|bhai|sir)?|ha ji|ji|ji haan|yes+|yeah|yep|yup|ok+|okay|okk|oke|k+|done|sure|fine|theek hai|theek h|thik hai|thik h|acha|accha|sahi hai|chalega|perfect|correct|confirmed?|bilkul|avunu|sare|sari|cool|great|हाँ|हां|हा|जी|जी हाँ|ठीक है|అవును|సరే|(?:👍|👌|✅|☑️?|🙏)[\u{1F3FB}-\u{1F3FF}]?)(?:[ ,]+(?:sir|bhai|bro|ji|madam|boss|anna|haan|yes|ok|okay|please|chahiye|kavali|चाहिए|కావాలి))?[.! ]*(?:👍|👌|✅|🙏|[\u{1F3FB}-\u{1F3FF}]|\ufe0f)*$/iu;
 /** Words that say yes, not only "I have seen it". */
