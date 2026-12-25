@@ -15,7 +15,6 @@ submission/
 __pycache__/
 .venv/
 .serena/
-apps/web/eval/chats/real*
 # Test cases from people can hold private chats. Only the empty templates and the instructions are shared.
 apps/web/eval/human/*
 !apps/web/eval/human/README.md

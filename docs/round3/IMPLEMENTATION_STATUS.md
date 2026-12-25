@@ -4,8 +4,8 @@ Last change: 25 December 2026.
 
 | Where | What is there |
 |---|---|
-| Saved in git on this computer, branch `round-3` | Round 3 (commit `f0c5b1c`) and the corrections of the [engineering audit](ENGINEERING_AUDIT.md) (commit `9897d94`). The two last corrections and the AI comparison come after it |
-| On GitHub | The Round 2 version (`main`). `round-3` is not published |
+| On GitHub, branch `round-3` | All of Round 3, with the corrections of the [engineering audit](ENGINEERING_AUDIT.md), the AI comparison and the new home page |
+| On GitHub, branch `main` | The Round 2 version |
 | Live site | The Round 2 version. Nothing of Round 3 was tried there |
 
 "Verified" means automatic tests pass, or it was tried in a real browser on this computer with **made-up** data. Nobody outside the team has used it yet. The numbers are in [TESTING_REPORT.md](TESTING_REPORT.md).

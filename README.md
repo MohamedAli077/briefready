@@ -1,8 +1,10 @@
 # BriefReady
 
-Live app: <https://briefready-yzpl.onrender.com> (free hosting, so the first visit can take about a minute)
-
 **From a messy client message to a scope the client said yes to.**
+
+![The home page: a client's message is read, and its words become clear answers](docs/images/home.png)
+
+Live app: <https://briefready-yzpl.onrender.com> (still the Round 2 version. Free hosting, so the first visit can take about a minute)
 
 Freelancers paste a client's message or WhatsApp chat. BriefReady:
 
@@ -12,18 +14,22 @@ Freelancers paste a client's message or WhatsApp chat. BriefReady:
 4. **Catches extra work** – tells a bug, a small change and new work apart, and turns new work into a priced change the client can approve.
 5. **Hands it over** – the client accepts the finished work by link, item by item.
 
-The version online is still the Round 2 one. What is new, and what is not finished, is in [docs/round3](docs/round3/IMPLEMENTATION_STATUS.md). What was wrong and how it was fixed is in the [engineering audit](docs/round3/ENGINEERING_AUDIT.md).
+<img src="docs/images/client-page.png" alt="What the client sees on a phone: the extra work, its price, the new date and one slider to say yes" width="260">
+
+This is what the client opens on a phone. No account is needed.
+
+What is new in Round 3, and what is not finished, is in [docs/round3](docs/round3/IMPLEMENTATION_STATUS.md). What was wrong and how it was fixed is in the [engineering audit](docs/round3/ENGINEERING_AUDIT.md).
 
 ## Run it on Windows (one click)
 
 Needs [Node.js 20+](https://nodejs.org) and [Python 3.10+](https://python.org) (tick **Add to PATH** when installing).
 
-1. Unzip the folder (or `git clone` it).
+1. Get the code: `git clone -b round-3 https://github.com/MohamedAli077/briefready.git`, or choose **Code > Download ZIP** on the `round-3` branch and unzip it.
 2. Double-click **`start.bat`**.
 3. First run only: Notepad opens `services\api\.env`. Paste a free Gemini key from
    <https://aistudio.google.com/apikey> after `GEMINI_API_KEY=`, save and close Notepad.
    No key? Just close Notepad – the app still works with its built-in rules.
-4. The browser opens <http://localhost:5173>. Click **Take the 60-second tour**.
+4. The browser opens <http://localhost:5173>. Click **Take the tour**.
 
 To stop, close the two black windows.
 
@@ -42,7 +48,7 @@ echo "VITE_API_URL=http://localhost:8787" > .env && npm run dev
 ```
 apps/web/          React + TypeScript (Vite) app – rules engine, UI, tests, eval set
 services/api/      FastAPI service – AI (Gemini, Groq backup), accounts, projects and links in SQLite or PostgreSQL, tests
-docs/round3/       What is done, tests, limits, going live, demo script
+docs/round3/       What is done, tests, limits, going live
 start.bat          One-click launcher for Windows
 Dockerfile         Website and API as one service on one address
 render.yaml        Hosting settings for Render, uses the Dockerfile
