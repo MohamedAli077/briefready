@@ -40,3 +40,8 @@ export const STATUS_WORD = { Confirmed: "Clear", Unclear: "Vague", Missing: "Mis
 export const fit = (el: HTMLTextAreaElement | null) => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } };
 /** "send the logo and photos" as the thing itself: "the logo and photos". Only for showing: what is stored and approved keeps the client's words. */
 export const thing = (s: string) => s.replace(/^(?:will\s+)?(?:send|share|give|provide|upload|bring|email|whatsapp)s?\s+(?:you\s+)?/i, "").replace(/\s+(?:(?:main|mai|mein|hum|nenu|memu)\s+)?(?:bhej|de|pampi\w*|ist\w*)\s*(?:dunga|dungi|denge|du|doonga)?[.\s]*$/i, "").trim() || s;
+
+/** These things are never the finished work, whatever verb stands next to them. "Deliver the draft" is still a draft. */
+export const HALFWAY = /\b(?:first|initial|rough|1st)\s+(?:\w+\s+)?(?:drafts?|designs?|looks?|cuts?|previews?|concepts?|screens?)\b|\b(?:drafts?|mock ?-?ups?|wire ?frames?|prototypes?|sketch(?:es)?)\b|\b(?:invoice|instal\w*|advance)\b|\b(?:i|we)(?:\s+(?:will|can|shall)|['’]ll)\s+(?:\w+\s+)?(?:send|share|give|provide|upload|pay|transfer|e-?mail)\b/i;
+/** After one of those, the work itself is named again: "I'll send the photos so you can launch by 5 May". */
+export const THEN_WORK = /\b(?:launch|deliver|finish|go live|live)\b/i;

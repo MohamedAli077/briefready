@@ -1,6 +1,6 @@
 import { CLASH } from "./people";
 import { covers } from "./change";
-import { fullText, isConflict, pageNames, sameValue, toNumber } from "./details";
+import { fullText, HALFWAY, THEN_WORK, isConflict, pageNames, sameValue, toNumber } from "./details";
 import { NOT_NOW } from "./stance";
 import { UNSEEN } from "./watchouts";
 import type { Requirement, Status } from "./types";
@@ -70,6 +70,8 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
     if (a.status === "Confirmed" && (a.weightKey === "budget" || a.weightKey === "deadline" || /\b(?:budget|price|cost|deadline|date)\b/i.test(a.text)) && UNSETTLED.test(a.text)) a = { ...a, status: "Unclear" };
     // Five pages asked, seven names given: the AI may not pick one of them.
     if (a.status === "Confirmed" && a.category !== "objective" && saysPages(a) && rules.some(r => /^Page count does not match/.test(r.text))) a = { ...a, status: "Unclear" };
+    // "First draft by 2 May" is a day along the way, also when the AI calls it a deadline.
+    if (a.weightKey === "deadline" && a.status !== "Missing") { const said = [a.evidence ?? "", a.text].find(s => HALFWAY.test(s)), half = said?.match(HALFWAY); if (half && !THEN_WORK.test(said!.slice(half.index! + half[0].length))) return { ...a, weightKey: undefined }; }
     // An advance or a monthly fee is money, but not the budget.
     if (a.weightKey === "budget" && a.status === "Confirmed" && PART_PAY.test(a.text) && !/\bbudget\b/i.test(a.text)) return { ...a, weightKey: undefined };
     if (!a.weightKey || a.status === "Missing") return a;

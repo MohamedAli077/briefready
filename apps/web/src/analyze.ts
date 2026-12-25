@@ -9,7 +9,7 @@ import { HALF } from "./asks/options";
 import { dateInEnglish, inEnglish, linkAnswers, withoutLinks, type LinkAnswer } from "./asks/reply";
 import { askFor } from "./questions";
 import { western } from "./lang";
-import { isConflict, pageNames, toNumber } from "./details";
+import { isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
 import { conditional, kept, NOT_NOW, stances, wantsPay } from "./stance";
 import { clockIn, relative } from "./when";
@@ -29,10 +29,6 @@ function lineAt(t: string, i: number): [number, number] {
 }
 const DUE_WORD = /\b(?:deadline|deliver\w*|finish\w*|complet\w*|ready|live|launch\w*|done|final|need|chahiye|kavali)\b/i;
 const STEP = /\b(?:text|content|photos?|images?|material|details|menu)\s+(?:will|can)\s+(?:come|reach you|be (?:sent|shared|given))\b|\b(?:de|bhej|daal) (?:dunga|dungi|denge|doonga|doongi)\b|\b(?:bhejunga|bhejungi|bhejenge|pampist\w*|is(?:t|th)anu)\b|\b(?:send|show|share|give)\s+(?:me|us)\s+(?:\w+\s+){0,2}?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?|designs?)\b|\b(?:send|show|share)\s+(?:the |a )?(?:\w+\s+)?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?)\s+(?:with|to)\s+(?:me|us)\b|\b(?:i['’]?m|we['’]?re|i am|we are)\s+(?:away|out|busy|travell?ing|on (?:leave|holiday))\b|\b(?:i|we)(?:\s+(?:will|can|shall|would|am|are)|'ll|’ll)\s+(?:\w+\s+)?(?:send|sending|share|sharing|give|provide|upload|pay|transfer|confirm|decide|tell|call|meet|visit|come|be (?:away|out|busy|travell?ing))\b|\b(?:first|initial|rough|sample|1st)\s+(?:\w+\s+)?(?:drafts?|designs?|versions?|samples?|mock ?-?ups?|looks?|concepts?|cuts?|previews?|screens?|wire ?frames?|layouts?|sketch(?:es)?|ideas?)\b|\b(?:until|till)\b[^.?!\n]*\b(?:only|just|collecting|deciding|planning|busy|away|closed|travell?ing|on leave|holiday)\b/i;
-/** These things are never the finished work, whatever verb stands next to them. "Deliver the draft" is still a draft. */
-const HALFWAY = /\b(?:first|initial|rough|1st)\s+(?:\w+\s+)?(?:drafts?|designs?|looks?|cuts?|previews?|concepts?|screens?)\b|\b(?:drafts?|mock ?-?ups?|wire ?frames?|prototypes?|sketch(?:es)?)\b|\b(?:invoice|instal\w*|advance)\b|\b(?:i|we)(?:\s+(?:will|can|shall)|['’]ll)\s+(?:\w+\s+)?(?:send|share|give|provide|upload|pay|transfer|e-?mail)\b/i;
-/** After one of those, the work itself is named again: "I'll send the photos so you can launch by 5 May". */
-const THEN_WORK = /\b(?:launch|deliver|finish|go live|live)\b/i;
 /** Somebody else needs something on that day: "The printer needs the artwork by 14 July". */
 const THIRD = /\b(?:the|our|my)\s+(?!(?:website|site|app|project|work|client|logo|store|shop)\b)\w+\s+(?:needs|wants)\b(?!\s+(?:the\s+|a\s+|our\s+|this\s+|my\s+)?(?:website|site|app|it|this|everything|project)\b)/i;
 /** The words around a date that say what happens on that day. */
