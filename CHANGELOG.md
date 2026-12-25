@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased] - Round 3, worked on until 2026-12-25
-Not online yet.
+Online since 2026-12-25, without a permanent database.
 - **New home page:** a client's message is read live and its words become clear answers. It replaces the tangled lines. It can be paused, and stands still for people who switch motion off.
 - The sign-in page shows the path from a message to a yes.
 - Someone who is not signed in can delete a project from its Options menu, and its links stop working.

@@ -4,7 +4,7 @@
 
 ![The home page: a client's message is read, and its words become clear answers](docs/images/home.png)
 
-Live app: <https://briefready-yzpl.onrender.com> (still the Round 2 version. Free hosting, so the first visit can take about a minute)
+Live app: <https://briefready-yzpl.onrender.com> (free hosting, so the first visit can take about a minute)
 
 Freelancers paste a client's message or WhatsApp chat. BriefReady:
 
@@ -24,7 +24,7 @@ What is new in Round 3, and what is not finished, is in [docs/round3](docs/round
 
 Needs [Node.js 20+](https://nodejs.org) and [Python 3.10+](https://python.org) (tick **Add to PATH** when installing).
 
-1. Get the code: `git clone -b round-3 https://github.com/MohamedAli077/briefready.git`, or choose **Code > Download ZIP** on the `round-3` branch and unzip it.
+1. Get the code: `git clone https://github.com/MohamedAli077/briefready.git`, or choose **Code > Download ZIP** and unzip it.
 2. Double-click **`start.bat`**.
 3. First run only: Notepad opens `services\api\.env`. Paste a free Gemini key from
    <https://aistudio.google.com/apikey> after `GEMINI_API_KEY=`, save and close Notepad.

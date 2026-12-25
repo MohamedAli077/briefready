@@ -4,9 +4,8 @@ Last change: 25 December 2026.
 
 | Where | What is there |
 |---|---|
-| On GitHub, branch `round-3` | All of Round 3, with the corrections of the [engineering audit](ENGINEERING_AUDIT.md), the AI comparison and the new home page |
-| On GitHub, branch `main` | The Round 2 version |
-| Live site | The Round 2 version. Nothing of Round 3 was tried there |
+| On GitHub, branches `main` and `round-3` | All of Round 3, with the corrections of the [engineering audit](ENGINEERING_AUDIT.md), the AI comparison and the new home page |
+| Live site | Round 3, since 25 December 2026. Tried there with made-up data: reading a message with the AI, an approval link on a phone-sized screen, deleting the project. It has no permanent database yet, so accounts and links are lost at a restart |
 
 "Verified" means automatic tests pass, or it was tried in a real browser on this computer with **made-up** data. Nobody outside the team has used it yet. The numbers are in [TESTING_REPORT.md](TESTING_REPORT.md).
 

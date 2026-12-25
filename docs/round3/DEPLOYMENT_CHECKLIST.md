@@ -1,6 +1,6 @@
 # Before going live
 
-Nothing in this list has been done on the live site yet. The site still runs the Round 2 version. A commit on this computer changes nothing online.
+Round 3 is online since 25 December 2026 (part 4). The permanent database (part 1) is still to do, so `/health` says `"permanent": false`.
 
 ## 1. A permanent database (needed, or client links disappear at a restart)
 1. Make a free PostgreSQL database, for example at Neon or Supabase.
@@ -21,7 +21,7 @@ The file holds clients' messages. Keep it private.
 
 ## 4. Put the new version online
 1. Save the work in git on `round-3`, then merge it into `main`.
-2. In Render press **Manual Deploy**. It does not deploy by itself. This is the first time the new Docker image is really built, so read the log. If it fails, the old version stays online.
+2. In Render press **Manual Deploy**. It does not deploy by itself. Read the log. If it fails, the old version stays online.
 3. Open `/health`. It must say `"permanent": true`.
 
 ## 5. Check it, about 5 minutes
