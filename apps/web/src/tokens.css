@@ -43,3 +43,13 @@
 .theming,.theming *,.theming *::before,.theming *::after{transition:background-color 180ms linear,color 180ms linear,border-color 180ms linear,fill 180ms linear,stroke 180ms linear!important}
 /* Hindi and Telugu letters are taller, so their lines need more room. */
 :lang(hi),:lang(te){line-height:1.6}
+/* The lamp: night grows out of the button with a soft edge, and shrinks back into it. See theme.ts. */
+@property --lr{syntax:"<length>";inherits:false;initial-value:0px}
+[data-lamp]::view-transition-old(root),[data-lamp]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+[data-lamp=dark]::view-transition-new(root),[data-lamp=light]::view-transition-old(root){z-index:1;-webkit-mask-image:radial-gradient(circle at var(--lx) var(--ly),#000 calc(var(--lr) - 130px),transparent var(--lr));mask-image:radial-gradient(circle at var(--lx) var(--ly),#000 calc(var(--lr) - 130px),transparent var(--lr))}
+[data-lamp=dark]::view-transition-new(root){animation:lamp 720ms cubic-bezier(.45,0,.25,1) both}
+[data-lamp=light]::view-transition-old(root){animation:lamp 620ms cubic-bezier(.45,0,.25,1) reverse both}
+@keyframes lamp{from{--lr:0px}to{--lr:var(--lmax)}}
+[data-lamp] button[aria-label^="Switch to"] svg{animation:lampturn 620ms var(--e-in)}@keyframes lampturn{from{transform:rotate(-120deg) scale(.4)}}
+/* Hints in empty boxes stay readable in both themes. */
+::placeholder{color:var(--ink2);opacity:1}

@@ -594,7 +594,7 @@ blockquote cite.when{display:block;margin-top:4px;font-style:normal;font-family:
 .track li.done i::before,:root[data-theme=dark] .inbox .track li.done i::before{color:var(--btntext)}
 .track li.done::after,:root[data-theme=dark] .inbox .track li.done::after{background:var(--btn)}
 .track li.now i{border-color:var(--btn);box-shadow:0 0 0 4px color-mix(in srgb,var(--btn) 18%,transparent)}
-.ck.on,:root[data-theme=dark] .inbox .ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.ck.on,:root[data-theme=dark] .inbox .ck.on{background:var(--ok);border-color:var(--ok);color:var(--white)}
 .bub.rep{background:color-mix(in srgb,var(--btn) 12%,var(--ib-card))}
 .lc{border:1px solid var(--line)}.bub{box-shadow:var(--sh1)}
 .ifirst .frb{background:var(--btn);color:var(--btntext)}

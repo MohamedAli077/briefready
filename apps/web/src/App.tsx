@@ -11,7 +11,7 @@ import { covers } from "./change";
 import { isConflict, SEP, STATUS_WORD } from "./details";
 import { applyCorrections, carryOver, corrections, diffReqs, mergeAi, steady, type StatusChange } from "./merge";
 import { parseChat, isChat, clientText, guessMe, type ChatMsg, type Span } from "./chat";
-import { DEVICE, DRAFTS, saveDraft, touched, contentOf, listProjects, saveProject, replaceProjects, deleteProject, newId, getSettings, setSettings, exportProjects, importProjects, setScope, pendingIds, reconcile, rememberPerson, rescue, type Project, type Signed } from "./store";
+import { DEVICE, DRAFTS, saveDraft, contentOf, listProjects, saveProject, replaceProjects, deleteProject, newId, getSettings, setSettings, exportProjects, importProjects, setScope, pendingIds, reconcile, rememberPerson, rescue, type Project, type Signed } from "./store";
 import { named, purger, secrets } from "./privacy";
 import Paper from "./approval/Paper";
 import { contextOf } from "./when";
@@ -27,10 +27,10 @@ import Auth from "./Auth";
 import Projects from "./Projects";
 import Account from "./Account";
 import Rail from "./Rail";
+import { still } from "./motion";
 import { Reading, Ready, StepBar } from "./Steps";
 import { copyText, useCopied } from "./copy";
-import { savedTheme, useTheme } from "./theme";
-import Resume from "./Resume";
+import { savedTheme, switchTheme, useTheme } from "./theme";
 import Stairs from "./visuals/Stairs";
 import Life from "./visuals/Life";
 import Threads from "./visuals/Threads";
@@ -141,8 +141,9 @@ export default function App() {
   const [langPick, setLangPick] = useState<Lang | undefined>();
   /** Projects in the list whose client has answered since they were last open. */
   const [answered, setAnswered] = useState<Set<string>>(new Set());
-  const [tour, setTour] = useState<number | null>(null);
-  const [hideResume, setHideResume] = useState(false);
+  const [tour, setTour] = useState<number | null>(null), [tourPlay, setTourPlay] = useState(false);
+  /** What the person had typed before the tour used the message box. */
+  const beforeTour = useRef(""), typing = useRef(0);
   const [load, setLoad] = useState<"loading" | "ready" | "error">("loading");
   /** Projects made on this device while signed out. They are added to an account only when the user asks. */
   const [device, setDevice] = useState<Project[]>(() => listProjects(DEVICE));
@@ -369,7 +370,7 @@ export default function App() {
   }
   function reset() { clearWork(); setChat(null); setMe(""); setExclude([]); setFrom(""); setPid(""); setSigned(undefined); setOriginal(""); setReplies([]); setReqs([]); setDraft(""); }
   /** Back to the project list. Saves that are still waiting carry on in the background. */
-  function goHome(to: "home" | "about" | "clients" = "home", keepMessage = false) { if (tourPid.current) { deleteProject(tourPid.current, DRAFTS); tourPid.current = ""; } if (isExample(pid)) deleteProject(pid, DRAFTS); reset(); if (!keepMessage) setToast(null); if (session) setProjects(listProjects()); setDevice(listProjects(DEVICE)); setHideResume(false); setView(to); window.scrollTo(0, 0); }
+  function goHome(to: "home" | "about" | "clients" = "home", keepMessage = false) { if (tourPid.current) { deleteProject(tourPid.current, DRAFTS); tourPid.current = ""; } if (isExample(pid)) deleteProject(pid, DRAFTS); reset(); if (!keepMessage) setToast(null); if (session) setProjects(listProjects()); setDevice(listProjects(DEVICE)); setView(to); window.scrollTo(0, 0); }
   function myProjects() { if (session) goHome(); else askSignIn("Sign in to see your projects."); }
 
   // The address follows the screen, and the screen follows the address when the user goes Back or Forward.
@@ -377,7 +378,7 @@ export default function App() {
   const goTo = (hash: string) => {
     if (hash === "#signin") { if (!session) setAuthFor(""); return; }
     const r = parseRoute(hash);
-    if (!r) { if (started || view !== viewOf(hash)) goHome(viewOf(hash)); }
+    if (!r) { const to = !session && viewOf(hash) === "clients" ? "home" : viewOf(hash); if (started || view !== to) goHome(to); }
     else if (started && r.id === pid) setTab(tabOf(r.step));
     else if (!openProject(r.id, r.step)) { history.replaceState(null, "", location.pathname + location.search); goHome("home", true); }
   };
@@ -611,12 +612,30 @@ export default function App() {
     try { sessionStorage.setItem("briefready.typing.extra." + p.id, EXAMPLE_EXTRA); } catch { /* the box stays empty */ }
     openProject(p.id, "3");
   }
-  // The tour runs on the demo with the built-in rules only, so it is the same every time and needs no server.
-  function startTour() { setExclude([]); setFrom(""); setMe(""); start(SAMPLES.find(x => x.label === "WhatsApp chat")!.text, false, false); setParts({ ...PARTS, read: "message" }); setTour(0); }
+  // The tour goes the same way as a real project: message, findings, questions, reply, agreement, extra work.
+  // It runs on a made-up client with the built-in rules only, so it is the same every time and needs no server.
+  const TOUR_CHAT = SAMPLES.find(x => x.label === "WhatsApp chat")!.text;
+  function startTour() { const mine = started ? "" : draft; toMessage(""); beforeTour.current = mine; setTourPlay(false); setTour(0); }
+  /** The page with the message box, with this text in it. */
+  function toMessage(text: string) { if (started || view !== (session ? "about" : "home")) goHome(session ? "about" : "home"); setExclude([]); setFrom(""); setMe(""); setDraft(text); }
+  /** Writes the message into the box the way a paste arrives: quickly, line by line. */
+  function typeIn(text: string) {
+    clearInterval(typing.current); if (still()) return setDraft(text);
+    const lines = text.split("\n"); let i = 0; setDraft("");
+    typing.current = window.setInterval(() => { i++; setDraft(lines.slice(0, i).join("\n")); if (i >= lines.length) clearInterval(typing.current); }, 220);
+  }
+  function endTour(own: boolean) {
+    clearInterval(typing.current); setTour(null); setTourPlay(false);
+    if (own) goHome(session ? "about" : "home");
+    if (own || !started) { setDraft(beforeTour.current); if (session && !own) goHome(); }
+    if (own) setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80);
+  }
   function moveTour(to: number) {
     if (tour === null) return;
-    const s = STOPS[to];
+    const s = STOPS[to]; clearInterval(typing.current); setToast(null);
+    if (!s.step) { if (to === 0) toMessage(""); else if (s.act === "paste" && to > tour) typeIn(TOUR_CHAT); else toMessage(TOUR_CHAT); setTour(to); return; }
     if (to < tour) { if (STOPS[tour].act === "reply" || STOPS[tour].act === "approve") undo(); }
+    else if (s.act === "read") start(TOUR_CHAT, false, false);
     else if (s.act === "reply") applyReply(REPLIES.ecommerce, "Applied the reply", false);
     else if (s.act === "approve") {
       remember("Approved the scope"); const rs = reqs.map(r => ({ ...r })), deal: Deal = book.deal.price ? book.deal : { ...book.deal, price: { kind: "fixed", minor: 4000000, cur: "INR" } };
@@ -626,7 +645,7 @@ export default function App() {
     setToast(null); setPart(s.part ?? {}); setTab(tabOf(String(s.step))); setTour(to);
   }
   const goToRef = useRef(goTo); goToRef.current = goTo;
-  useEffect(() => { const f = () => { setTour(null); goToRef.current(location.hash); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []);
+  useEffect(() => { const f = () => { clearInterval(typing.current); setTour(null); goToRef.current(location.hash); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []);
   useEffect(() => {
     if (authFor !== null || wanted || appHash(location.hash) === here) return;
     history.pushState(null, "", here || location.pathname + location.search);
@@ -636,8 +655,6 @@ export default function App() {
     setWanted(null); goToRef.current(projectHash(wanted.id, wanted.step));
   }, [wanted, session, load]);
   useEffect(() => { setTyped(started ? "" : draft); }, [started, draft]); // eslint-disable-line react-hooks/exhaustive-deps
-  const unfinished = useMemo(() => (started ? [] : [...listProjects(DRAFTS).filter(p => touched(p) && !isExample(p.id)), ...(session || view === "clients" ? [] : listProjects(DEVICE))].sort((a, b) => b.updated - a.updated)), [started, session, device, view]);
-  const resume = !hideResume && <Resume items={unfinished} open={id => openProject(id)} hide={() => setHideResume(true)} />;
 
   const score = useMemo(() => readiness(reqs, type, weights), [reqs, type, weights]);
   const stepNow = stepOf(tab);
@@ -733,24 +750,25 @@ export default function App() {
   const authDlg = authFor !== null && <Auth reason={authFor || undefined} onClose={closeAuth} />;
   const acct = session && <Account email={session.user.email ?? ""} onProjects={myProjects} onSignOut={leaveAccount} />;
   const toastEl = <div className="toastbox" role="status">{toast && <div className="toast">{toast.text}{toast.undo && undos.length > 0 && <button onClick={undo}>Undo</button>}</div>}</div>;
+  const tourEl = tour !== null && <Tour at={tour} play={tourPlay} setPlay={setTourPlay} next={() => moveTour(tour + 1)} back={() => moveTour(tour - 1)} close={() => endTour(false)} tryOwn={() => endTour(true)} />;
   const demo = () => { setMe(""); const t = SAMPLES.find(x => x.label === "WhatsApp chat")!.text; setDraft(t); setMe(""); setExclude([]); setFrom(""); start(t); };
   const composer = { draft, setDraft, start: () => start(), me, setMe, exclude, setExclude, from, setFrom, note, demo, whole: openExample };
-  const toggleTheme = () => setTheme(t => (t === "dark" ? "light" : "dark"));
+  const toggleTheme = () => { const next = theme === "dark" ? "light" : "dark"; switchTheme(next, () => setTheme(next)); };
   if (wanted && !started) return <div className="boot" role="status"><span className="mark">B</span>Opening your project…</div>;
-  if (!started && (session ? view !== "about" : view === "clients") && !authDlg) return (<><Projects guest={!session} onHome={() => (session ? undefined : goHome())} onSignIn={() => askSignIn()} email={session?.user.email ?? ""} answered={answered} projects={session ? projects : device} temporary={temporary} load={session ? load : "ready"} retry={() => void loadCloud(uid.current)} onTour={startTour} resume={resume} open={id => void openProject(id)} composer={composer} theme={theme} toggleTheme={toggleTheme}
-    device={session ? device : []} addDevice={addDevice}
-    remove={async p => { if (!confirm(`Delete “${p.name}”? This cannot be undone.`)) return; if (!session) { endLinks(p); deleteProject(p.id, DEVICE); setDevice(listProjects(DEVICE)); return note("Project deleted"); } if (!(await removeProject(p.id))) return note("Could not delete it. Check your connection and try again."); endLinks(p); deleteProject(p.id); setProjects(ps => ps.filter(x => x.id !== p.id)); note("Project deleted"); }}
+  if (!started && session && view !== "about") return (<><Projects email={session.user.email ?? ""} answered={answered} projects={projects} temporary={temporary} load={load} retry={() => void loadCloud(uid.current)} onTour={startTour} open={id => void openProject(id)} composer={composer} theme={theme} toggleTheme={toggleTheme}
+    device={device} addDevice={addDevice}
+    remove={async p => { if (!confirm(`Delete “${p.name}”? This cannot be undone.`)) return; if (!(await removeProject(p.id))) return note("Could not delete it. Check your connection and try again."); endLinks(p); deleteProject(p.id); setProjects(ps => ps.filter(x => x.id !== p.id)); note("Project deleted"); }}
     signOut={leaveAccount}
     exportAll={() => download("briefready-projects.json", exportProjects(), "application/json")}
-    importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); if (session) { r.restored.forEach(queueSave); setProjects(listProjects()); } else setDevice(listProjects(DEVICE)); note(r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
+    importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); r.restored.forEach(queueSave); setProjects(listProjects()); note(r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
   if (!started && authDlg) return <>{authDlg}{toastEl}</>; // nothing behind the sign-in page can take focus
-  if (!started) return (<><Landing tour={startTour} resume={resume} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} whole={openExample} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} clients={session ? projects.length : device.length} onClients={() => goHome(session ? "home" : "clients")} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}</>);
+  if (!started) return (<><Landing tour={startTour} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} whole={openExample} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} onClients={session ? () => goHome() : undefined} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}{tourEl}</>);
 
   return (
     <div className="app enter">
       <main className="ws wsx" data-step={tab === "limits" ? undefined : stepOf(tab) + 1} style={authDlg ? { visibility: "hidden" } : undefined}>
-        <Rail onTour={startTour} active={tab === "limits" ? "score" : "project"} theme={theme} toggleTheme={() => setTheme(t => t === "dark" ? "light" : "dark")}
-          onHome={() => goHome()} onClients={() => goHome(session ? "home" : "clients")}
+        <Rail onTour={startTour} active={tab === "limits" ? "score" : "project"} theme={theme} toggleTheme={toggleTheme}
+          onHome={() => goHome()} onClients={session ? () => goHome() : undefined}
           onNew={() => { goHome(); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }}
           onScore={() => setTab(tab === "limits" ? "review" : "limits")}
           account={session ? <Account email={session.user.email ?? ""} onProjects={myProjects} onSignOut={leaveAccount} compact /> : undefined} onSignIn={() => askSignIn()} />
@@ -856,7 +874,7 @@ export default function App() {
         <pre>{brief}</pre></>}
       </div>
       {authDlg}{toastEl}
-      {tour !== null && <Tour at={tour} next={() => moveTour(tour + 1)} back={() => moveTour(tour - 1)} close={() => setTour(null)} tryOwn={() => { setTour(null); goHome(); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }} />}
+      {tourEl}
     </div>
   );
 }

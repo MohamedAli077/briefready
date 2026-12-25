@@ -3,11 +3,12 @@
 .tspot{position:absolute;border-radius:var(--r4);box-shadow:0 0 0 200vmax rgba(7,8,10,.62),0 0 0 3px var(--btn);transition:top var(--m4) var(--e-std),left var(--m4) var(--e-std),width var(--m4) var(--e-std),height var(--m4) var(--e-std);pointer-events:none}
 .tcard{position:absolute;width:360px;background:var(--white);color:var(--ink);border-radius:var(--r4);padding:18px 20px 16px;box-shadow:0 30px 70px -20px rgba(7,8,10,.7);outline:none;transition:top var(--m4) var(--e-std),left var(--m4) var(--e-std)}
 .tcard h2{margin:12px 0 4px;font-size:var(--t7);letter-spacing:-.01em}.tcard p{margin:0 0 14px;font-size:var(--t4);line-height:1.55;color:var(--ink2)}
-.tdots{display:flex;gap:5px}.tdots i{position:relative;overflow:hidden;flex:1;height:4px;border-radius:4px;background:var(--line)}.tdots .was,.tdots .on{background:var(--btn)}
-.tdots .on:has(u){background:var(--line)}.tdots u{position:absolute;inset:0;background:var(--btn);transform-origin:left;animation:tbar linear both}@keyframes tbar{from{transform:scaleX(0)}}
+.tphases{list-style:none;display:flex;gap:8px;margin:0;padding:0;font-size:var(--t1);color:var(--ink2)}.tphases li{flex:1 1 auto;white-space:nowrap}.tphases .on{color:var(--ink);font-weight:650}
+.tphases span{display:flex;gap:3px;margin-bottom:6px}.tphases i{position:relative;overflow:hidden;flex:1;height:4px;border-radius:4px;background:var(--line)}.tphases i.was{background:var(--btn)}.tphases i:has(u){background:var(--line)}
+.tphases u{position:absolute;inset:0;background:var(--btn);transform-origin:left;animation:tbar linear both}@keyframes tbar{from{transform:scaleX(0)}}
 .tact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tact .link{margin-left:auto;font-size:var(--t3)}
 @media (max-width:719px){.tcard{left:10px;right:10px;bottom:10px;width:auto}}
-@media (prefers-reduced-motion:reduce){.tspot,.tcard{transition:none}.tdots u{animation-timing-function:steps(1,end)}}
+@media (prefers-reduced-motion:reduce){.tspot,.tcard{transition:none}.tphases u{animation-timing-function:steps(1,end)}}
 /* ══ Approval link: the sender's panel ══ */
 .apl{margin:14px 0 0;padding:18px 20px;border-radius:var(--r4);background:var(--white);border:1px solid var(--line)}
 .apt b{font-size:var(--t5)}.apt p{margin:2px 0 12px;color:var(--ink2);font-size:var(--t4)}.apt q{color:var(--ink)}
@@ -38,3 +39,8 @@
 @media (max-width:540px){.clc{border:0;border-radius:0;min-height:100vh}.cl{padding:0 0 24px;background:var(--white)}}
 @media (prefers-reduced-motion:reduce){.sign,.stamp{animation:none}}
 @media print{.apl,.tour{display:none!important}}
+
+/* Moving from the message page into the project: the new page rises in behind the card. */
+.tspot{animation:tin var(--m5) var(--e-in)}@keyframes tin{from{opacity:0}}
+/* On a phone the card covers the bottom, so the page gets room to bring its last part above it. */
+@media (max-width:719px){body:has(>.tour){padding-bottom:300px}}

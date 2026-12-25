@@ -11,7 +11,7 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-flash-latest
+        value: gemini-flash-lite-latest
       - key: RATE_LIMIT_PER_MIN
         value: "20"
       # Accounts, projects and client links are lost at every restart unless this points to a PostgreSQL database.

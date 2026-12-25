@@ -2,7 +2,7 @@ import { SAMPLES, SAMPLE } from "./data";
 import type { ApprovalLink } from "./approval/links";
 import type { AskLink } from "./asks/links";
 import type { Agreement } from "./approval/agreement";
-import { isEmptyBook, type Book, type Deal, type Method } from "./deal/book";
+import { type Book, type Deal, type Method } from "./deal/book";
 import type { Lang } from "./lang";
 import type { Question, Requirement } from "./types";
 
@@ -38,9 +38,6 @@ export const DEVICE = "";
 /** Demos the user has not chosen to keep. Only the latest few stay, so Back and Refresh can return to them. */
 export const DRAFTS = "drafts";
 export const saveDraft = (p: Project) => replaceProjects([p, ...listProjects(DRAFTS).filter(x => x.id !== p.id)].slice(0, 5), DRAFTS);
-/** True once the user has done something beyond opening the message. */
-export const touched = (p: Project) => p.replies.length > 0 || !!p.signed || (!!p.book && !isEmptyBook(p.book)) || !!p.removed?.length || !!p.done?.length || !!p.reqs?.some(r => r.manual !== undefined)
-  || (!!p.asks && (p.asks.extra.length > 0 || p.asks.gone.length > 0 || Object.keys(p.asks.edits).length > 0 || p.asks.msg !== null));
 let scope = DEVICE;
 /** Switches the local cache to a user (or back to the device list). */
 export const setScope = (uid: string) => { scope = uid; };

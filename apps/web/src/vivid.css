@@ -29,7 +29,7 @@
 .dkh .ib.dark{background:var(--c-read);color:#fff;padding:13px 20px;font-size:var(--t4)}
 .dkbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
 .dkbar .itabs{padding:0;border:0;margin:0}.dkbar .isearch{width:260px;margin:0 0 0 auto;background:var(--white)}
-.desk .ibar,.desk .resume{margin:0 0 22px;background:var(--white)}.desk .ibar.warn{background:var(--midbg)}
+.desk .ibar{margin:0 0 22px;background:var(--white)}.desk .ibar.warn{background:var(--midbg)}
 .desk .isk{height:290px;margin:0;border-radius:var(--r1)}.desk .inone{grid-column:1/-1}
 .paper{position:relative;animation:dkin var(--m5) var(--e-in) both;animation-delay:calc(min(var(--i),8)*60ms)}
 .paper:nth-child(odd){--r:-1.1deg}.paper:nth-child(even){--r:.8deg}.paper:nth-child(3n){--r:-.4deg}

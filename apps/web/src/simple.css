@@ -15,7 +15,7 @@
 .tabs button{position:relative;flex:none;transition:color var(--m2),border-color var(--m2);border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:var(--t4);font-weight:600;border-radius:var(--r2);padding:9px 16px;cursor:pointer}
 .tabs button:hover{border-color:var(--accent)}
 .tabs button[aria-selected=true]{border-color:transparent;color:var(--pickink)}
-.tabs b{margin-left:8px;font-weight:600;opacity:.7}
+.tabs b{margin-left:8px;font-weight:600;opacity:.9}
 
 /* ── Frame ── */
 .irail,.wsx .irail{background:var(--white);color:var(--ink2);border-right:1px solid var(--line)}
@@ -39,8 +39,8 @@
 
 /* ── Word map ── */
 .threads{gap:clamp(60px,8vw,110px)}
-.tb mark sup,.nm{display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:4px;padding:0 4px;border-radius:var(--r2);background:var(--h);color:var(--paper);font:700 var(--t1)/1 var(--sans);vertical-align:2px}
-.nm{margin:0 9px 0 0;min-width:21px;height:21px;border-radius:var(--r3);font-size:var(--t1);vertical-align:1px;background:var(--h);color:var(--paper)}
+.tb mark sup,.nm{display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:4px;padding:0 4px;border-radius:var(--r2);background:var(--h);color:var(--white);font:700 var(--t1)/1 var(--sans);vertical-align:2px}
+.nm{margin:0 9px 0 0;min-width:21px;height:21px;border-radius:var(--r3);font-size:var(--t1);vertical-align:1px;background:var(--h);color:var(--white)}
 .threads>svg path,.threads>svg .mid path,.threads>svg .hot path{stroke:var(--h);opacity:.55;stroke-width:2}.threads>svg circle,.threads>svg .mid circle,.threads>svg .hot circle{fill:var(--h)}
 .threads.has>svg g:not(.hot){opacity:.15}.threads>svg .hot path{opacity:1;stroke-width:3.5}
 .tr.hot{background:var(--tint)}.tsheet{border-radius:var(--r3)}.tchat{border-radius:var(--r3)}
@@ -106,7 +106,7 @@
 .land .trio article:nth-child(n) h3{font-size:var(--t7);margin:0 0 6px}.land .trio article:nth-child(1) h3{color:var(--h0)!important}.land .trio article:nth-child(2) h3{color:var(--h2)!important}.land .trio article:nth-child(3) h3{color:var(--h3)!important}.land .trio article:nth-child(n) p{color:var(--ink2)!important;font-size:var(--t5)}
 .land .nums{padding-top:64px}.land .num b,.land .num:nth-child(n) b{color:var(--ink)!important;font-size:48px}.land .num>span{color:var(--ink2)!important;font-size:var(--t4)}
 .flows>.fine{margin-top:34px}
-.resume{background:var(--wall)}
+
 
 /* ── Clients: a list you read like chats ── */
 .gnote{margin:-10px 0 18px;color:var(--ink2);font-size:var(--t4)}
@@ -123,7 +123,7 @@
 @media (max-width:820px){.crow .rbtn,.crp{display:none}.crb{grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:14px 4px}.crav{width:44px;height:44px}}
 
 /* ── Easier reading inside a project ── */
-.inbox .desk .dkh .ib.dark,.ib.dark,.ib.lime{color:var(--btntext)!important}
+.inbox .desk .dkh .ib.dark,.ib.lime{color:var(--btntext)!important}
 .desk .isearch{background:var(--white);border:1px solid var(--line)}
 .wsx .main{font-size:var(--t5);line-height:1.5}
 .rph,.xpaste .rth b,.apreview .rth b,.life h2{font-size:25px!important;font-weight:700;letter-spacing:-.025em;color:var(--ink)}

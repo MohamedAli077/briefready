@@ -52,6 +52,6 @@ export default function Composer({ draft, setDraft, start, me, setMe, exclude, s
               <button className="btn primary" onClick={start} disabled={draft.trim().length < 8}>Review request</button>
             </div>
           </div>
-          {samples && <div className="samples"><span>No message handy? Try one:</span>{SAMPLES.filter(s => s.label !== "Injection test").map(s => <button key={s.label} className="chip" onClick={() => setDraft(s.text)}>{s.label}</button>)}{whole && <button className="chip" onClick={whole}>A project already under way</button>}</div>}
+          {samples && <div className="samples"><span>No message handy? Try one:</span>{SAMPLES.filter(s => s.label !== "Injection test").map(s => <button key={s.label} className="chip" onClick={() => setDraft(s.text)}>{s.label}</button>)}{whole && <button className="chip" onClick={whole}>See a finished example</button>}</div>}
   </>);
 }

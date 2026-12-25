@@ -346,12 +346,12 @@ Hiding works by pattern. Unusual forms can still slip through.
 
 **…giving it to testers**
 - [ ] It is online, and the 5-minute check in the deployment list is done on a real phone
-- [ ] Their consent, with the form in `docs/research`
+- [ ] Their consent
 - [ ] Tell them not to paste private chats
 
 **…showing it to the judges**
 - [ ] Open the site 10 minutes early
-- [ ] Practise [DEMO_SCRIPT.md](DEMO_SCRIPT.md) twice, once on the laptop without internet
+- [ ] Practise the demo twice, once on the laptop without internet
 - [ ] Say that the example is made up
 
 **…showing the accuracy numbers**

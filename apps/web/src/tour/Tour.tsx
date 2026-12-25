@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { STOPS } from "./stops";
+import { PHASES, STOPS } from "./stops";
 
 interface Box { top: number; left: number; width: number; height: number }
 const GAP = 10, CARD = 360, PLAY_MS = 7000;
 
 /** A guided walk through the demo. It dims the page and points at one thing at a time. */
-export default function Tour({ at, next, back, close, tryOwn }: { at: number; next: () => void; back: () => void; close: () => void; tryOwn: () => void }) {
-  const [box, setBox] = useState<Box | null>(null), [play, setPlay] = useState(false);
+export default function Tour({ at, play, setPlay, next, back, close, tryOwn }: { at: number; play: boolean; setPlay: (on: boolean) => void; next: () => void; back: () => void; close: () => void; tryOwn: () => void }) {
+  const [box, setBox] = useState<Box | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const stop = STOPS[at], last = at === STOPS.length - 1;
   useEffect(() => {
@@ -50,11 +50,11 @@ export default function Tour({ at, next, back, close, tryOwn }: { at: number; ne
     <div className="tshield" />
     {box && <div className="tspot" style={box} />}
     <div className="tcard" ref={card} role="dialog" aria-modal="true" aria-labelledby="tt" aria-describedby="tx" tabIndex={-1} style={spot}>
-      <div className="tdots" aria-hidden="true">{STOPS.map((_, i) => <i key={i} className={i === at ? "on" : i < at ? "was" : ""}>{i === at && play && <u style={{ animationDuration: PLAY_MS + "ms" }} />}</i>)}</div>
+      <ol className="tphases" aria-hidden="true">{PHASES.map((name, p) => <li key={name} className={p === stop.phase ? "on" : p < stop.phase ? "was" : ""}><span>{STOPS.map((x, i) => x.phase === p && <i key={i} className={i <= at ? "was" : ""}>{i === at && play && <u style={{ animationDuration: PLAY_MS + "ms" }} />}</i>)}</span>{name}</li>)}</ol>
       <h2 id="tt">{stop.title}</h2><p id="tx">{stop.text}</p>
       <div className="tact">{last ? <><button className="rbtn p" onClick={tryOwn}>Try your own message</button><button className="rbtn" onClick={close}>Explore this demo</button></>
-        : <><button className="rbtn p" onClick={next}>Next</button>{at > 0 && <button className="rbtn" onClick={back}>Back</button>}<button className="rbtn" aria-pressed={play} onClick={() => setPlay(p => !p)}>{play ? "Pause" : "Play"}</button><button className="link" onClick={close}>End tour</button></>}</div>
-      <span className="vh" aria-live="polite">Stop {at + 1} of {STOPS.length}</span>
+        : <><button className="rbtn p" onClick={next}>{stop.next ?? "Next"}</button>{at > 0 && <button className="rbtn" onClick={back}>Back</button>}<button className="rbtn" aria-pressed={play} onClick={() => setPlay(!play)}>{play ? "Pause" : "Play"}</button><button className="link" onClick={close}>End tour</button></>}</div>
+      <span className="vh" aria-live="polite">Demo project. {PHASES[stop.phase]}. Stop {at + 1} of {STOPS.length}</span>
     </div>
   </div>, document.body);
 }

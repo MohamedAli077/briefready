@@ -22,8 +22,8 @@ const STEPS = [
 const VAGUE = ["modern", "ASAP", "affordable", "jaldi chahiye", "simple", "premium", "user-friendly", "badhiya", "secure", "quickly", "like Amazon", "budget thoda kam"];
 const NUMS: [number, string, string][] = [[43, "", "test requests, all passing"], [0, "", "invented facts in our tests: every point is quoted"], [3, "", "languages: English, Hindi, Telugu voice"], [9, "", "project types with their own checklist"]];
 
-interface Props { tour: () => void; resume?: React.ReactNode; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; whole: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; clients: number; onClients: () => void; theme: "light" | "dark"; toggleTheme: () => void }
-export default function Landing({ tour, resume, draft, setDraft, start, demo, whole, me, setMe, exclude, setExclude, from, setFrom, note, account, onSignIn, clients, onClients, theme, toggleTheme }: Props) {
+interface Props { tour: () => void; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; whole: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; /** Only for someone who is signed in. */ onClients?: () => void; theme: "light" | "dark"; toggleTheme: () => void }
+export default function Landing({ tour, draft, setDraft, start, demo, whole, me, setMe, exclude, setExclude, from, setFrom, note, account, onSignIn, onClients, theme, toggleTheme }: Props) {
   const [word, setWord] = useState("modern");
   useEffect(() => {
     const nav = document.querySelector(".lnav");
@@ -36,12 +36,11 @@ export default function Landing({ tour, resume, draft, setDraft, start, demo, wh
     <div className="land">
       <nav className="lnav">
         <span className="brand"><span className="mark">B</span>BriefReady</span>
-        <div className="links"><button onClick={() => go("try")}>Try it</button><button onClick={() => go("how")}>How it works</button><button onClick={() => go("why")}>Why it’s different</button>{clients > 0 && <button onClick={onClients}>My clients ({clients})</button>}</div>
+        <div className="links"><button onClick={() => go("try")}>Try it</button><button onClick={() => go("how")}>How it works</button><button onClick={() => go("why")}>Why it’s different</button>{onClients && <button onClick={onClients}>My clients</button>}</div>
         <div className="navact"><button className="ibtn" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"}>{theme === "dark" ? <Sun /> : <Moon />}</button>
           <button className="btn primary" onClick={() => go("try")}>Review a request</button>
           {account ?? <button className="btn ghost withi" onClick={onSignIn}><User />Sign in</button>}</div>
       </nav>
-      {resume}
 
       <header className="hero2">
         <div className="wrap">

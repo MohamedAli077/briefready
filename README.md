@@ -43,7 +43,6 @@ echo "VITE_API_URL=http://localhost:8787" > .env && npm run dev
 apps/web/          React + TypeScript (Vite) app – rules engine, UI, tests, eval set
 services/api/      FastAPI service – AI (Gemini, Groq backup), accounts, projects and links in SQLite or PostgreSQL, tests
 docs/round3/       What is done, tests, limits, going live, demo script
-docs/research/     Research plan and empty forms
 start.bat          One-click launcher for Windows
 Dockerfile         Website and API as one service on one address
 render.yaml        Hosting settings for Render, uses the Dockerfile

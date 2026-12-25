@@ -9,14 +9,15 @@ import { createInterface } from "node:readline";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 const arg = n => { const i = process.argv.indexOf("--" + n); return i < 0 ? undefined : process.argv[i + 1] ?? ""; }, flag = n => process.argv.includes("--" + n), live = flag("live");
-const file = arg("file") || "eval/chats/synthetic.jsonl", base = file.replace(/\.jsonl$/, ""), store = `eval/ai-comparison/${file.split("/").pop().replace(/\.jsonl$/, "")}${arg("tag") ? "." + arg("tag") : ""}.answers.json`, limit = +(arg("limit") || 999), wait = +(arg("wait") || 20) * 1000;
+// Only our two made-up files may leave results in folders that git keeps. Anything else can be a private chat: its answers and report go to eval/human, which git ignores.
+const file = (arg("file") || "eval/chats/synthetic.jsonl").replace(/\\/g, "/").replace(/^\.\//, ""), made = ["eval/chats/synthetic.jsonl", "eval/chats/fresh.jsonl"].includes(file), name = file.split("/").pop().replace(/\.jsonl$/, ""), base = made ? `eval/chats/${name}` : `eval/human/${name}`, store = `${made ? "eval/ai-comparison" : "eval/human"}/${name}${arg("tag") ? "." + arg("tag") : ""}.answers.json`, limit = +(arg("limit") || 999), wait = +(arg("wait") || 20) * 1000;
 await build({ entryPoints: ["scripts/score2.ts"], bundle: true, outfile: ".evalbuild/score2.mjs", format: "esm", platform: "node", logLevel: "error", define: { "import.meta.env": "{}" }, banner: { js: "globalThis.location ??= { origin: '' };" } });
 const S = await import(pathToFileURL(process.cwd() + "/.evalbuild/score2.mjs"));
-const source = readFileSync(file, "utf8"), made = /synthetic|fresh/.test(file), all = source.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("//")).map(l => JSON.parse(l));
+const source = readFileSync(file, "utf8"), all = source.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("//")).map(l => JSON.parse(l));
 /** Cases written by people count only once a second person has checked the labels. Held-out cases stay closed until they are asked for. */
 const open = c => made || c.annotation === "checked", closed = c => c.split === "held-out" && !flag("held-out");
 const cases = all.filter(c => open(c) && !closed(c)), drafts = all.filter(c => !open(c)).length, held = all.filter(c => open(c) && closed(c)).length;
-const ai = existsSync(store) ? JSON.parse(readFileSync(store, "utf8")) : {}, done = c => ai[c.id]?.raw && ai[c.id]?.meaning, keep = () => { mkdirSync("eval/ai-comparison", { recursive: true }); writeFileSync(store, JSON.stringify(ai, null, 1)); };
+const ai = existsSync(store) ? JSON.parse(readFileSync(store, "utf8")) : {}, done = c => ai[c.id]?.raw && ai[c.id]?.meaning, keep = () => { mkdirSync(made ? "eval/ai-comparison" : "eval/human", { recursive: true }); writeFileSync(store, JSON.stringify(ai, null, 1)); };
 
 const sha = s => createHash("sha256").update(s).digest("hex").slice(0, 12), git = (...a) => { try { return execFileSync("git", a, { encoding: "utf8" }).trim(); } catch { return ""; } }, dirty = git("status", "--porcelain", "--", "src", "../../services/api/app").length > 0;
 /** The app's own code, as it is on the disk. A run that goes on later must meet the same code. */
