@@ -10,7 +10,7 @@ export interface ComposerProps { draft: string; setDraft: (s: string) => void; s
 
 /** The message box: paste, import a WhatsApp chat, dictate or add a voice note, then review. */
 export default function Composer({ draft, setDraft, start, me, setMe, exclude, setExclude, from, setFrom, note, samples = true, autoFocus, demo, whole }: ComposerProps) {
-  const [loading, setLoading] = useState(""), box = useRef<HTMLDivElement>(null);
+  const [loading, setLoading] = useState(""), box = useRef<HTMLDivElement>(null), latest = useRef(draft); latest.current = draft; // a file can take a while, and typing goes on
   /** The box lights up once when something is pasted, so it is clear that the text arrived. */
   const landed = () => { if (!still()) box.current?.animate?.([{ boxShadow: "0 0 0 4px var(--pick)" }, { boxShadow: "0 0 0 4px transparent" }], { duration: 600, easing: "cubic-bezier(.2,0,0,1)" }); };
   const chatMsgs = isChat(draft) ? parseChat(draft) : null;
@@ -19,11 +19,12 @@ export default function Composer({ draft, setDraft, start, me, setMe, exclude, s
   const others = people.filter(p => p !== who);
   const days = chatMsgs ? dates(chatMsgs) : [];
   const silent = chatMsgs ? chatMsgs.filter(m => m.text === NOT_TRANSCRIBED).length : 0;
+  const work = useRef<AbortController | null>(null), cancel = () => { work.current?.abort(); setLoading(""); note("Stopped. Nothing was added."); };
   const loadFile = async (f?: File) => {
     if (!f) return;
     if (!/\.zip$/i.test(f.name) && f.size > 5_000_000) return note("That chat file is over 5 MB.");
-    setLoading("Reading the chat…");
-    const r = await readChatFile(f, setLoading);
+    const w = new AbortController(); work.current = w; setLoading("Reading the chat…");
+    const r = await readChatFile(f, s => { if (!w.signal.aborted) setLoading(s); }, w.signal); if (w.signal.aborted) return;
     setLoading("");
     if (r.error && !r.raw) return note(r.error);
     setDraft(r.raw); landed(); setMe(""); setExclude([]); setFrom("");
@@ -45,7 +46,8 @@ export default function Composer({ draft, setDraft, start, me, setMe, exclude, s
             <textarea id="req" onPaste={landed} onKeyDown={submitKey} className="paste serif" rows={6} autoFocus={autoFocus} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Paste the client’s message here…" />
             <div className="cbar">
               <label className={"tbtn file" + (loading ? " busy" : "")} title="Import a WhatsApp chat export (.txt or .zip)"><Chat /><span>{loading || "Import chat"}</span><input type="file" accept=".txt,.zip,text/plain,application/zip" aria-label="Import a WhatsApp chat export" disabled={!!loading} onChange={e => { loadFile(e.target.files?.[0]); e.target.value = ""; }} /></label>
-              <VoiceTools compact id="lv0" note={note} onText={t => setDraft((draft ? draft + "\n" : "") + t)} />
+              {loading && <button type="button" className="tbtn" onClick={cancel}>Cancel</button>}
+              <VoiceTools compact id="lv0" note={note} onText={t => setDraft((latest.current ? latest.current + "\n" : "") + t)} />
               <span className="sp" />
               {demo && !draft.trim() && <button type="button" className="tbtn demo" onClick={demo} title="Loads a sample WhatsApp chat and reviews it"><Spark /><span>Try a demo</span></button>}
               {draft.trim() && <span className="kbd">Ctrl + Enter</span>}

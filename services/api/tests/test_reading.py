@@ -106,3 +106,30 @@ def test_heavy_pdfs_are_stopped(monkeypatch):
 def test_a_long_pdf_is_cut():
     r = send(pdf("word " * 6000)).json()
     assert r["cut"] is True and len(r["text"]) == 20_000
+
+
+def _with_pages(text, *more):
+    """The small PDF with extra pages: "" is an empty page, "image" is a page that shows a picture."""
+    from pypdf import PdfReader
+    from pypdf.generic import DictionaryObject, NameObject, StreamObject
+
+    w = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf(text))))
+    for m in more:
+        page = w.add_blank_page(600, 800)
+        if m == "image":
+            img = StreamObject()
+            img.update({NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Image")})
+            page[NameObject("/Resources")] = DictionaryObject({NameObject("/XObject"): DictionaryObject({NameObject("/I"): w._add_object(img)})})
+    out = io.BytesIO()
+    w.write(out)
+    return out.getvalue()
+
+
+def test_a_short_or_empty_page_is_not_a_scan(ai):
+    assert send(pdf("Budget 45000")).json()["scan"] is False
+    r = send(_with_pages("Please build a website with a budget of 45000", ""), ai=True).json()
+    assert "45000" in r["text"] and r["scan"] is False and Eyes.calls == 0
+
+
+def test_a_page_with_a_picture_still_needs_the_ai(ai):
+    assert send(_with_pages("Please build a website with a budget of 45000", "image")).json()["scan"] is True

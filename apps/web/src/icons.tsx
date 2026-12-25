@@ -11,3 +11,4 @@ export const Chat = () => <svg {...p}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-
 export const Dots = () => <svg {...p}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>;
 export const User = () => <svg {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>;
 export const Spark = () => <svg {...p}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M19 3v4M17 5h4" /></svg>;
+export const Bars = () => <svg {...p}><path d="M4 20h16M7 16v-5M12 16V5M17 16V9" /></svg>;

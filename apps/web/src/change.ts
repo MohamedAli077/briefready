@@ -12,6 +12,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const value = (r: Requirement) => {
   if (r.weightKey === "pages") { const said = r.text.match(/^Page count: (\d+)$/)?.[1]; if (said) return said; const n = (r.evidence ?? "").match(/(\w+)[- ]pag/i)?.[1] ?? ""; return String(toNumber(n) ?? (pageNames(r.evidence).length || norm(r.text))); }
   if (r.weightKey === "deadline" && dateKey(r.text)) return dateKey(r.text)!;
+  if (r.weightKey === "words") return norm(r.text.match(/\d[\d,]*(?:\s*(?:-|–|to)\s*\d[\d,]*)?/)?.[0] ?? r.text);
   return norm(r.text.includes(":") ? r.text.slice(r.text.indexOf(":") + 1) : r.evidence ?? r.text);
 };
 const lineOf = (t: string, i: number) => { const a = Math.max(...[".", "?", "!", "\n"].map(c => t.lastIndexOf(c, i - 1))) + 1, b = t.slice(i).search(/[.?!\n]/); return t.slice(a, b < 0 ? undefined : i + b); };
@@ -33,7 +34,7 @@ const JOIN = new RegExp(`(?<!\\b(?:add|remove|delete|edit|create|upload|change|u
  * "The checkout is broken and please add a wishlist" is two messages in one. Every part becomes its own sentence, and every
  * letter keeps its place, so quotes still point at the client's own words. A sentence that opens with "if" stays whole.
  */
-export const clauses = (msg: string) => msg.replace(/[^.?!।\n]+/g, s => (/^\s*(?:only\s+)?(?:if|when|once|after|until|unless|agar|provided|as long as)\b/i.test(s) ? s : s.replace(JOIN, m => "." + " ".repeat(m.length - 1))));
+export const clauses = (msg: string) => msg.replace(/[^.?!।\n]+/g, s => (/^\s*(?:only\s+)?(?:if|when|once|after|until|unless|agar|provided|as long as)\b/i.test(s) ? s : s.replace(JOIN, (m, i: number) => (/\b(?:if|provided|as long as|unless)\b/i.test(s.slice(0, i)) && /^\s*(?:[,;]\s*)?(?:and\s+)?keep (?:to )?(?:the |our )?(?:same|current|original|date|deadline|price|budget|delivery)\b/i.test(s.slice(i)) ? m : "." + " ".repeat(m.length - 1)))));
 const TIE = "(?:only (?:if|when|after|once)|if|provided(?: that)?|providing|as long as|unless|on (?:the )?condition(?: that)?|subject to)";
 const COND = new RegExp(`\\s*,?\\s*\\b(?:but\\s+)?(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like)\\b(?!\\s+(?:also\\s+)?(?:deliver|finish|complete|launch|do|make|keep|give|save|reduce|manage|have)\\b)|needed|required)\\b)[^.?!\\n]*)`, "i"), COND_FIRST = new RegExp(`^\\s*(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like)\\b(?!\\s+(?:also\\s+)?(?:deliver|finish|complete|launch|do|make|keep|give|save|reduce|manage|have)\\b))\\b)[^,.?!\\n]*),`, "i");
 /** The condition in one sentence, and where it is. */
@@ -85,7 +86,7 @@ function requests(whole: string): { text: string; start: number; end: number }[]
     let from = 0;
     for (const c of [...cuts.map(c => ({ i: c.index!, n: c[0].length })), { i: body.length, n: 0 }]) {
       const raw = body.slice(from, c.i);
-      const lead = raw.match(/^(?:\s|:|\b(?:also|and|please|can you|can we|could you|have|get|add(?:ing)?|include|including|plus|in addition|on top of that|to|i|we|want|need|would like|a|an|the|some)\b)*/i)?.[0].length ?? 0;
+      const lead = raw.match(/^(?:\s|:|\b(?:also|and|please|can you|can we|could you|have|get|do|make|write|design|add(?:ing)?|include|including|plus|in addition|on top of that|to|i|we|want|need|would like|a|an|the|some)\b)*/i)?.[0].length ?? 0;
       const text = raw.slice(lead).replace(/\u0001/g, " ").replace(/\s*\b(?:too|as well|please|also|instead)\s*$/i, "").trim();
       if (text.length > 2) out.push({ text, start: sp.start + from + lead, end: sp.start + c.i });
       from = c.i + c.n;
@@ -94,6 +95,7 @@ function requests(whole: string): { text: string; start: number; end: number }[]
   return out.filter((r, i) => !out.slice(0, i).some(o => overlap(o, r)));
 }
 
+const COUNTED = /^(?:pages|pieces|words|count|length|duration|products)$/, MORE_OF = /\b(?:other|more|extra|additional|another|remaining|rest of)\b/i;
 /**
  * Compares a later client message with the scope already confirmed.
  * Rule-based: it finds changed values, extra requests and dropped features. It cannot judge
@@ -118,6 +120,12 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
       const hit = ok.find(s => !s.text.startsWith("Excluded") && s.text.toLowerCase().includes(excl[1].toLowerCase()));
       if (hit) out.push({ kind: "removed", label: hit.text, ...q, signed: hit.text, why: "The client now says they do not want something that was confirmed. The price or timeline may change." });
       continue;
+    }
+    // "Also do the other 10 page templates": more than was agreed, not the answer to an open question.
+    if (COUNTED.test(r.weightKey ?? "") && /\b\d+ (?:more|extra|additional|other)\b/i.test(q.quote) && !asks.some(p => overlap(p, q))) { out.push({ kind: "new", label: "Extra request: " + r.text.replace(/^[^:]*: /, ""), ...q, why: "More than what was agreed. This is extra work." }); continue; }
+    if (COUNTED.test(r.weightKey ?? "") && asks.some(p => overlap(p, q))) {
+      const line = lineOf(msg, q.start), one = r.weightKey === "pages" && ok.some(s => /\b(?:home ?page|landing page|single page|one[- ]page(?:r)?)\b/i.test(s.text + " " + (s.evidence ?? "")));
+      if (MORE_OF.test(line) || (one && /\b(?:also|add|include|plus|too|as well)\b/i.test(line))) continue;
     }
     if (r.weightKey) {
       const prev = ok.find(s => s.weightKey === r.weightKey && !s.text.startsWith("Excluded"));

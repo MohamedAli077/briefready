@@ -1,7 +1,16 @@
 # Changelog
 
-## [Unreleased] - Round 3, worked on until 2026-12-25
+## [Unreleased] - Round 3, worked on until 2026-12-26
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **Finances page:** the money of all clients together: received, still to come, late, the share of each client, the months, and paid, waiting and free extra work. Currencies are never added together, and only an approved price counts as agreed.
+- **Demo workspace:** eight made-up clients to look around in without an account. It stays in the browser, apart from real projects, and can be started again.
+- **Account:** change the password while signed in, and delete the account with everything in it.
+- **Backups** can be looked at first, and deleted for ever.
+- Reading a file, a chat or a voice note can be cancelled.
+- Every project has a menu with Delete, also on a phone.
+- A remaining payment or an advance is not read as the whole budget, a payment plan can not go below zero, and price limits such as "20,000 or less" are checked.
+- Five more risky sentences get a question, in English, Hindi and Telugu.
+- A short PDF page is not called a scan any more, and pages that could not be read are named.
 - **PDF or photo:** reads the text in a PDF, a photo or a chat screenshot. Asks before a picture goes to the AI.
 - **Backups:** older versions are kept by themselves, and a deleted project can be brought back for 30 days.
 - **Codes by email:** confirm the address, choose a new password, change the address.

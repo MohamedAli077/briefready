@@ -126,7 +126,7 @@ export function paySum(d: Deal, today = new Date()): PaySum {
   let given = 0;
   const rows = d.pays.map((pay): PayRow => {
     let minor = pay.minor;
-    if (pay.pct !== undefined) { minor = base === undefined ? undefined : full && pay === last(own) ? base - given : share(base, pay.pct); given += minor ?? 0; }
+    if (pay.pct !== undefined) { minor = base === undefined ? undefined : full ? (pay === last(own) ? base - given : Math.min(share(base, pay.pct), base - given)) : share(base, pay.pct); given += minor ?? 0; }
     const got = pay.state === "paid" ? pay.got ?? minor ?? 0 : pay.state === "partial" ? pay.got ?? 0 : 0;
     const left = pay.state === "waived" || pay.state === "refunded" ? 0 : Math.max(0, (minor ?? 0) - got);
     return { pay, minor, left, late: left > 0 && !!pay.due && pay.due < iso(today) };

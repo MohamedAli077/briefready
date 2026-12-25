@@ -37,6 +37,8 @@ const BUDGET_TO = /\b(?:reduce|cut|lower|drop|bring|decrease|increase|raise|set|
 /** "It will save 4,000", "5,000 off": a difference, never the whole budget. */
 const SAVES = /\b(?:sav(?:e|es|ed|ing)|discount(?: of)?|reduc(?:e|es|ed|ing)\s+(?:\w+\s+){0,3}by|refund(?: of)?|cheaper by|less by)\s+(?:us\s+|me\s+)?(?:about\s+|around\s+|at least\s+)?$/i, OFF = /^\s*(?:rupees\s+|rs\s+)?(?:off\b|discount\b|less\b(?!\s+than)|cheaper\b|refund\b)/i;
 const SETS = /\b(?:budget|kharcha)\b[^?]*$/i, SET_DO = /^\s*(?:rupees|rs|tak)?\s*(?:kar\s?(?:do|dena|dijiye|lo|lete|denge)|karo|cheyandi|cheyyandi|cheddam)\b/i;
+/** "Only 15,000 remains", "the balance is 20,000": what is still to be paid. The full price is another amount. */
+const OWED_AFTER = /^\s*(?:rupees\s+|rs\s+)?(?:(?:is|are|still|only|now|amount|payment)\s+)*(?:remain(?:s|ing)?\b|pending\b|outstanding\b|due\b(?!\s+date)|left to pay|to be paid|baa?ki\b|migil\w+|बाकी|మిగిల)/i, OWED_BEFORE = /(?:\b(?:remaining|balance|outstanding|pending|baa?ki|owe(?: you)?|left to pay)|बाकी|మిగిలిన)(?:\s+(?!budget)\S+){0,3}\s*$/i;
 /** "₹10,000 per month plus ₹5,000 setup": paid once, next to something that comes back. */
 const SETUP = /^\s*(?:rupees?\s+|rs\s+)?(?:for\s+)?(?:the\s+)?(?:one[- ]time\s+)?(?:set[- ]?up|joining|onboarding|one[- ]time)\b/i;
 const TOTAL = /\b(?:entire|whole|full|complete|total|poora|pura)\b/i;
@@ -69,6 +71,9 @@ function roles(line: Line, n: number): Money[] {
     const before = t.slice(0, s.index - p.at), after = t.slice(s.index - p.at + s.len), prev = found[i - 1];
     const included = /\b(?:including|includes?|included|inclusive|with|ke saath|milake)\b/i.test(after) ? EXPENSES.filter(([re]) => re.test(after)).map(x => x[1]) : [];
     let role: Role, what: string | undefined;
+    // "Budget 60,000 including 20,000 upfront": the word belongs to the amount next to it, and the other one keeps its own meaning.
+    const adv = t.match(ADVANCE), near = (x: Said) => { const a = x.index - p.at, b = a + x.len, i = adv!.index!, j = i + adv![0].length; return a >= j ? a - j : i - b; };
+    const upfront = !!adv && !found.some(x => x !== s && x.index >= p.at && x.index < p.at + t.length && near(x) < near(s));
     const outOf = prev && /\bout of\b|\bof the\b|\bmein se\b|\bme se\b|में से/i.test(line.text.slice(prev.index + prev.len, s.index));
     const cost = included.length ? undefined : EXPENSES.find(([re]) => re.test(before)) ?? EXPENSES.find(([re]) => re.test(after));
     if (outOf) role = "total";
@@ -83,8 +88,9 @@ function roles(line: Line, n: number): Money[] {
     else if (s.every && UPKEEP.test(t) && !/\bbudget\b/i.test(before)) { role = "expense"; what = "Maintenance"; }
     else if (line.who === "client" && THEIR_MONEY.test(before)) role = "other";
     else if (cost && !BUDGET.test(before)) { role = "expense"; what = cost[1]; }
+    else if (line.who === "client" && !/\bbudget\b|बजट|బడ్జెట్/i.test(t) && (OWED_AFTER.test(after) || OWED_BEFORE.test(before))) role = "other";
     else if (PAID.test(t) && !FUTURE.test(t)) role = "paid";
-    else if (ADVANCE.test(t)) role = "advance";
+    else if (upfront) role = "advance";
     else if (line.who === "client" && SETS.test(before) && SET_DO.test(after) && !/\?/.test(t) && !YOURS.test(t)) role = "budget";
     else if (line.who === "client" && YOURS.test(t)) role = "quote";
     else if (line.who === "client" && (ASKS.test(t) || (/\?\s*$/.test(t) && !BUDGET.test(before)))) role = "counter";

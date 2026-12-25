@@ -82,6 +82,13 @@ def sign_out(token: str) -> None:
         con.execute("delete from sessions where token_hash = ?", (_sha(token),))
 
 
+def code_wait(uid: str, what: str, email: str) -> int:
+    """Seconds until a code can be made for another address. 0 when it can be made now, or when this address already got one."""
+    with connect() as con:
+        old = con.execute("select made, email from codes where user_id = ? and what = ?", (uid, what)).fetchone()
+    return max(0, int(60 - (time.time() - old["made"])) + 1) if old and old["email"] != email and time.time() - old["made"] < 60 else 0
+
+
 def make_code(uid: str, what: str, email: str) -> str | None:
     """A new code of six digits. Only its hash is kept. None when one was made less than a minute ago."""
     code = f"{secrets.randbelow(10**6):06d}"
@@ -137,6 +144,39 @@ def password_ok(uid: str, password: str) -> bool:
     with connect() as con:
         u = con.execute("select pw from users where id = ?", (uid,)).fetchone()
     return bool(u) and check_password(password, u["pw"])
+
+
+def change_password(uid: str, token: str, password: str) -> None:
+    """Sets a new password. This device stays signed in, every other one is signed out, and open codes stop working."""
+    hashed = hash_password(password)
+    with connect() as con:
+        con.execute("update users set pw = ? where id = ?", (hashed, uid))
+        con.execute("delete from sessions where user_id = ? and token_hash <> ?", (uid, _sha(token)))
+        con.execute("delete from codes where user_id = ?", (uid,))
+
+
+def _links(x):
+    """Every client link inside a saved project, with the key that shows it belongs to this account."""
+    if isinstance(x, dict):
+        if isinstance(x.get("token"), str) and isinstance(x.get("key"), str):
+            yield x["token"], x["key"]
+        x = list(x.values())
+    if isinstance(x, list):
+        for y in x:
+            yield from _links(y)
+
+
+def delete_account(uid: str) -> None:
+    """Removes the account with its projects, copies, codes and sign-ins, and the client links made from its projects. There is no way back."""
+    with connect() as con:
+        rows = con.execute("select data from projects where user_id = ?", (uid,)).fetchall() + con.execute("select data from copies where user_id = ?", (uid,)).fetchall()
+        for token, key in {k for r in rows for k in _links(json.loads(r["data"]))}:
+            for table in ("approvals", "asks"):
+                if con.execute(f"delete from {table} where token = ? and key_hash = ?", (token, _sha(key))).rowcount:
+                    con.execute("delete from translations where link = ?", (token,))
+        for table in ("sessions", "codes", "copies", "gone", "projects"):
+            con.execute(f"delete from {table} where user_id = ?", (uid,))
+        con.execute("delete from users where id = ?", (uid,))
 
 
 def change_email(uid: str, code: str) -> str | None:
@@ -196,6 +236,19 @@ def read_copy(uid: str, cid: str) -> str | None:
         _purge(con)
         r = con.execute("select data from copies where user_id = ? and id = ?", (uid, cid)).fetchone()
         return r["data"] if r else None
+
+
+def drop_copy(uid: str, cid: str) -> bool:
+    """Deletes a backup for ever. Of a deleted project every version goes, because the list shows only the last one."""
+    with connect() as con:
+        r = con.execute("select c.project, g.id as dead from copies c left join gone g on g.user_id = c.user_id and g.id = c.project where c.user_id = ? and c.id = ?", (uid, cid)).fetchone()
+        if not r:
+            return False
+        if r["dead"] is not None:
+            con.execute("delete from copies where user_id = ? and project = ?", (uid, r["project"]))
+        else:
+            con.execute("delete from copies where user_id = ? and id = ?", (uid, cid))
+        return True
 
 
 def gone(uid: str) -> list[str]:

@@ -2,7 +2,7 @@ import { CLASH } from "./people";
 import { covers } from "./change";
 import { fullText, HALFWAY, THEN_WORK, isConflict, pageNames, sameValue, toNumber } from "./details";
 import { NOT_NOW } from "./stance";
-import { UNSEEN } from "./watchouts";
+import { UNSEEN, WATCH } from "./watchouts";
 import type { Requirement, Status } from "./types";
 
 const PICTURE = /screen ?shot|image|picture|\bpics?\b|photo|reference|mock ?up|sketch|attach|\blink\b|https?:|\b(?:same|match\w*|copy|like)\b/i;
@@ -39,6 +39,11 @@ const PART_PAY = /\b(?:advance|deposit|upfront|instal\w*|before (?:the )?(?:work
 
 const EMPTY = /^(?:the|a|an|and|with|for|of|to|in|on|by|before|should|must|will|be|is|include[sd]?|including|have|has|add|added|need(?:s|ed)?|want(?:s|ed)?|required?|website|site|app|section|feature|system|client|please|me|my|our|we|i)$/;
 const core = (s: string) => [...new Set(s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [])].filter(w => !EMPTY.test(w)).sort();
+/** The AI point says what the warning is about. A long quote with another wish in it ("add a wishlist and reply 24/7") does not count. */
+const aboutSame = (a: Requirement, k: Requirement) => {
+  const both = Math.min(a.end!, k.end!) - Math.max(a.start!, k.start!), said = core(a.text), has = new Set(core(k.evidence ?? ""));
+  return both >= 0.6 * (a.end! - a.start!) || (both >= 0.6 * (k.end! - k.start!) && said.filter(w => has.has(w)).length * 2 >= said.length);
+};
 /** "Contact form" and "The website should include a contact form" are one point. The wording of the rules stays. */
 function once(rs: Requirement[]): Requirement[] {
   return rs.filter(a => {
@@ -57,7 +62,7 @@ function once(rs: Requirement[]): Requirement[] {
 export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<string>): Requirement[] {
   // "A logo and a website" are two things. An AI point that names only one of them may not replace both.
   const both = rules.find(r => r.category === "objective" && r.status === "Confirmed" && BOTH(r.evidence ?? "") && !ai.some(a => a.status === "Confirmed" && overlaps(a, r) && BOTH(a.text)));
-  const kept = rules.filter(r => r === both || held(r) || CLASH.test(r.text) || r.text === UNSEEN || (/^Delivery time: /.test(r.text) && !ai.some(a => a.evidence && r.evidence && a.text.includes(r.evidence))) || (r.weightKey && (r.status === "Confirmed" || isConflict(r))));
+  const kept = rules.filter(r => r === both || held(r) || CLASH.test(r.text) || WATCH.test(r.text) || (/^Delivery time: /.test(r.text) && !ai.some(a => a.evidence && r.evidence && a.text.includes(r.evidence))) || (r.weightKey && (r.status === "Confirmed" || isConflict(r))));
   const keptKeys = new Set(kept.map(r => r.weightKey));
   const used = new Set(kept.map(r => r.id));
   const goal = rules.find(r => r.category === "objective" && r.status === "Confirmed");
@@ -81,10 +86,14 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
     const v = a.status === "Confirmed" && vague.find(r => r.weightKey === a.weightKey && overlaps(r, a));
     return v ? { ...a, status: "Unclear" as const, why: v.why } : a;
   }).map(wish).filter(a => {
+    // "Reply any time, 24/7" has a warning and a question, so the AI may not call the same words agreed.
+    if (a.category !== "objective" && !/^(?:budget|deadline|gateway|pages)$/.test(a.weightKey ?? "") && kept.some(k => WATCH.test(k.text) && overlaps(a, k) && aboutSame(a, k))) return false;
     if (both && overlaps(a, both) && !a.weightKey && /\blogo\b|\bweb ?site\b/i.test(a.text)) return false;
     // The day of the event is not the day the work is due, and it is listed once.
     if (a.status !== "Missing" && kept.some(k => (k.weightKey === "event" || k.weightKey === "step") && overlaps(a, k) && (a.weightKey === "deadline" || a.text.includes(k.evidence ?? "\0")))) return false;
     if (!a.weightKey && /\brounds?\b|\brevisions?\b/i.test(a.text) && kept.some(k => /^Revisions: /.test(k.text) && overlaps(a, k))) return false;
+    // "3,000 words max each" is already in the word count.
+    if (a.status === "Confirmed" && !a.weightKey && kept.some(k => /^(?:words|pieces|count)$/.test(k.weightKey ?? "") && overlaps(a, k) && covers(k.text, a.text))) return false;
     // The same point in other words ("Enable online payments" for "Online payments").
     if (a.status === "Confirmed" && kept.some(k => k.category === a.category && overlaps(a, k) && covers(a.text, k.text))) return false;
     if (kept.some(k => held(k) && overlaps(a, k) && (/^Short/.test(k.text) || covers(k.text.replace(NOT_NOW, ""), a.text) || covers(a.text, k.text.replace(NOT_NOW, "")) || (a.evidence ?? "").length >= (k.evidence ?? "").length))) return false;

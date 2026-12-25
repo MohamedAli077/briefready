@@ -94,7 +94,12 @@ export function sortRequest(signed: Requirement[], msg: string, type: string, ro
     const watch = watchoutsIn(t)[0], half = t.match(HALF_YES);
     if (STOP.test(t)) instead("unclear", "The client may want to stop. Ask what they decided, then use Checklist, “Handover and closing” to record it with what is done and paid so far.", true, "Wants to stop the project");
     else if (half) instead("unclear", "This is a yes to one part only. Nothing is approved as a whole until this part is settled.", true, "Does not agree yet: " + half[1].trim());
-    else if (watch) instead(watch.label === "Free help for ever" ? "maintenance" : "unclear", watch.why, true, watch.label);
+    else if (watch) {
+      // "Add a blog, and be available 24/7": the blog is still extra work.
+      const from = s.start + watch.index, to = from + watch.len, keep = out.filter(o => inside(o) && ["new", "removed", "changed"].includes(o.kind) && (o.end <= from || to <= o.start));
+      instead(watch.label === "Free help for ever" ? "maintenance" : "unclear", watch.why, true, watch.label);
+      out.push(...keep);
+    }
     else if (FILES.test(t) && !out.some(o => inside(o) && o.kind === "within")) instead(ok.some(r => /source|editable|figma|psd/i.test(r.text)) ? "within" : "new", ok.some(r => /source|editable|figma|psd/i.test(r.text)) ? "Files like these were agreed." : "The agreement does not mention source files. Decide if they are included or cost extra.", true, "Editable source files");
     else if (SERVICE.test(t) && LAPSED.test(t)) { const r = ok.find(x => /host|domain|maint/i.test(x.text) && x.weightKey !== "budget"); instead("external", `A service outside your work has stopped or needs renewing. ${r ? `The agreement says: “${r.text}”.` : "The agreement does not say who looks after it, so settle that first."}`, !r); }
     else if (WRONG.test(t)) instead("wrong", "Something delivered may not match what was agreed or sent. Compare it with the file or text the client gave you before deciding who fixes it.");

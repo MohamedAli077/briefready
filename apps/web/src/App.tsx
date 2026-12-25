@@ -11,16 +11,17 @@ import { covers } from "./change";
 import { isConflict, SEP, STATUS_WORD } from "./details";
 import { applyCorrections, carryOver, corrections, diffReqs, mergeAi, steady, type StatusChange } from "./merge";
 import { parseChat, isChat, clientText, guessMe, type ChatMsg, type Span } from "./chat";
-import { DEVICE, DRAFTS, saveDraft, contentOf, listProjects, saveProject, replaceProjects, deleteProject, newId, getSettings, setSettings, exportProjects, importProjects, setScope, pendingIds, reconcile, rememberPerson, rescue, type Project, type Signed } from "./store";
+import { LIMIT, DEVICE, DRAFTS, saveDraft, contentOf, listProjects, saveProject, replaceProjects, deleteProject, newId, getSettings, setSettings, exportProjects, importProjects, setScope, pendingIds, reconcile, rememberPerson, rescue, type Project, type Signed } from "./store";
 import { named, purger, secrets } from "./privacy";
 import Paper from "./approval/Paper";
 import { contextOf } from "./when";
 import Checks from "./Checks";
+import { DEMO, isWork, openWorkspace } from "./workspace";
 import { EXAMPLE_EXTRA, exampleProject, isExample } from "./demo";
 import { bossOf, FINAL } from "./people";
 import { risksOf, standing } from "./risk";
 import { readMoney } from "./deal/talk";
-import { bringBack, copyOf, flushSaves, onConflict, onKept, onSync, queueSave, removeProject, retrySaves, type SyncState } from "./sync";
+import { bringBack, copyOf, flushSaves, onConflict, onKept, onSync, queueSave, removeProject, retrySaves, sendNow, type SyncState } from "./sync";
 import { cloudCopy, cloudGone, cloudList, cloudSave, keepsData, refreshMe, seen as sawList, onSession, signedIn, signOut, type Session } from "./cloud";
 import Tabs from "./Tabs";
 import Auth from "./Auth";
@@ -109,7 +110,8 @@ function copy(t: string, note: (s: string) => void) {
 }
 
 /** Home is the start page, or the client list when signed in. "clients" is that list for someone without an account. */
-const viewOf = (hash: string) => (hash === "#about" ? "about" : hash === "#clients" ? "clients" : "home") as "home" | "about" | "clients";
+type View = "home" | "about" | "clients" | "money" | "demo" | "demo-money";
+const viewOf = (hash: string): View => (["about", "clients", "money", "demo", "demo-money"].includes(hash.slice(1)) ? (hash.slice(1) as View) : "home");
 
 const STILL_OPEN = "The old link could not be cancelled, because the server did not answer. The client can still open it and answer it. BriefReady will keep trying. Continue anyway?";
 
@@ -128,7 +130,8 @@ export default function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [session, setSession] = useState<Session | null>(signedIn);
   const [authFor, setAuthFor] = useState<string | null>(() => (location.hash === "#signin" ? "" : null));
-  const [view, setView] = useState<"home" | "about" | "clients">(() => viewOf(location.hash));
+  const [demoPs, setDemoPs] = useState<Project[]>(() => (/^#(?:demo|p\/demows-)/.test(location.hash) ? openWorkspace() : []));
+  const [view, setView] = useState<View>(() => viewOf(location.hash));
   /** The project named in the address when the page loaded. Opened once the account, if any, is ready. */
   const [wanted, setWanted] = useState<Route | null>(() => parseRoute(location.hash));
   /** The small tab open inside each step. */
@@ -180,7 +183,7 @@ export default function App() {
   const [checked, setChecked] = useState<number | null>(null);
   const [scoreFrom, setScoreFrom] = useState<number | null>(null);
   /** Where the open project is kept. Demos and projects started while signed out never enter an account silently. */
-  const [home, setHome] = useState<"account" | "device" | "none">("device");
+  const [home, setHome] = useState<"account" | "device" | "none" | "demo">("device");
   const pidRef = useRef("");
   /** What the open chat export knows besides its words: when each message was sent, and unclear short answers. */
   const ctxRef = useRef<Context>({});
@@ -246,7 +249,7 @@ export default function App() {
     const enter = (s: Session) => {
       setSession(s);
       if (uid.current === s.user.id) return;
-      uid.current = s.user.id; setScope(s.user.id); setAuthFor(null); setView("home");
+      uid.current = s.user.id; setScope(s.user.id); setAuthFor(null); setView(v => (v === "money" || v.startsWith("demo") ? v : "home")); // a refresh stays on the page
       if (saveOnSignIn.current) { saveOnSignIn.current = false; savedAs.current = ""; setHome("account"); deleteProject(pidRef.current, DRAFTS); deleteProject(pidRef.current, DEVICE); }
       setDevice(listProjects(DEVICE));
       setTimeout(() => void loadCloud(s.user.id), 0);
@@ -268,7 +271,7 @@ export default function App() {
   follow.current = e => {
     if (!e.key?.startsWith("briefready.projects.v1") || e.key.endsWith(".pending")) return;
     if (session) setProjects(listProjects()); setDevice(listProjects(DEVICE));
-    if (!started || !pid || home === "none") return;
+    if (!started || !pid || home === "none" || home === "demo") return;
     const q = listProjects(home === "device" ? DEVICE : undefined).find(x => x.id === pid);
     if (!q) { goHome(); return note("This project was deleted or moved in another tab."); }
     if (contentOf(q) === savedAs.current || contentOf(q) === shownAs.current) return;
@@ -288,11 +291,24 @@ export default function App() {
     if (id === pid) goHome();
     endLinks(p); deleteProject(id, DEVICE); setDevice(listProjects(DEVICE)); note("Project deleted");
   }
+  /** Deletes a project from the account. Edits that never arrived there are sent first, so the copy under Backups has them. */
+  async function removeAccount(p: Project) {
+    if (!confirm(`Delete “${p.name}”? You can bring it back for 30 days under Backups. Links you sent for it stop working.`)) return;
+    const who = uid.current; if (id0() === p.id) goHome();
+    const sent1 = await sendNow(p.id); if (uid.current !== who) return;
+    if (!sent1 && !confirm("The newest changes in this project could not be sent to your account, so they will not be under Backups. Delete it anyway?")) return note("The project was kept.");
+    if (!(await removeProject(p.id))) return note("Could not delete it. Check your connection and try again.");
+    endLinks(p); deleteProject(p.id); setProjects(ps => ps.filter(x => x.id !== p.id)); note("Project deleted. It is under Backups for 30 days.");
+  }
+  const id0 = () => pidRef.current;
+  /** The demo has no Backups. It can be put back as it was at the start. */
+  function removeDemo(p: Project) { if (!confirm(`Delete “${p.name}” from the demo? “Start the demo again” brings it back.`)) return; if (pidRef.current === p.id) goHome("demo"); deleteProject(p.id, DEMO); setDemoPs(listProjects(DEMO)); note("Deleted from the demo"); }
   /** Brings back a deleted project, or puts an older version next to the one that is there. */
   async function restoreCopy(id: string, day: string): Promise<boolean> {
     const who = uid.current, r = await cloudCopy(id); if (uid.current !== who) return false;
     if (!r.ok) { note(r.error); return false; }
     const now = listProjects().find(p => p.id === r.data.id), p = { ...(now ? copyOf(r.data, now, "version of " + day) : r.data), updated: Date.now() };
+    if (!listProjects().some(x => x.id === p.id) && listProjects().length >= LIMIT) { note(`Your list already has ${LIMIT} projects. Delete one first, then restore this.`); return false; }
     if (!saveProject(p)) { note("This browser has no space left, so nothing was restored."); return false; }
     bringBack(p); setProjects(listProjects()); note(now ? "The older version is now a project of its own" : "Project restored. Send new links if the client still has to answer."); return true;
   }
@@ -351,7 +367,7 @@ export default function App() {
     // This device's copy is always the newest one, because every edit is written here first.
     const mine = session ? listProjects().find(x => x.id === id) ?? projects.find(x => x.id === id) : undefined;
     const here = mine ? undefined : listProjects(DEVICE).find(x => x.id === id);
-    const p = mine ?? here ?? listProjects(DRAFTS).find(x => x.id === id);
+    const p = isWork(id) ? listProjects(DEMO).find(x => x.id === id) : mine ?? here ?? listProjects(DRAFTS).find(x => x.id === id);
     if (!p) { note(session ? "That project was not found." : "Sign in to open that project."); return false; }
     const t = prepare(p.raw, p.me, p.exclude, p.from); if (t === null) return false;
     clearWork(); setTab(tabOf(step));
@@ -360,7 +376,7 @@ export default function App() {
     setApproval(p.approval); setBook(withOldApproval(bookOf(p.book), p.signed)); setAsk(p.ask); setLangPick(p.lang);
     if (p.asks) { setExtraQs(p.asks.extra); setQGone(new Set(p.asks.gone)); setQEdits(p.asks.edits); setMsgEdit(p.asks.msg); }
     // Opening only shows what was saved. Nothing is re-read or written until the user changes something.
-    savedAs.current = null; setHome(mine ? "account" : here ? "device" : "none");
+    savedAs.current = null; setHome(isWork(id) ? "demo" : mine ? "account" : here ? "device" : "none");
     const a = run(t, p.replies, p.typeOv, [], [], false);
     setReqs(savedReqs(p) ?? a.reqs);
     if (looksLikeSentence(p.name)) { const cm = isChat(p.raw) ? parseChat(p.raw) : null; setPname(projectName(t, a.projectType, cm ? cm.find(m => m.sender !== (p.me || guessMe(cm)))?.sender?.replace(/\s+(client|customer)$/i, "") : undefined)); }
@@ -389,15 +405,15 @@ export default function App() {
   }
   function reset() { clearWork(); setChat(null); setMe(""); setExclude([]); setFrom(""); setPid(""); setSigned(undefined); setOriginal(""); setReplies([]); setReqs([]); setDraft(""); }
   /** Back to the project list. Saves that are still waiting carry on in the background. */
-  function goHome(to: "home" | "about" | "clients" = "home", keepMessage = false) { if (tourPid.current) { deleteProject(tourPid.current, DRAFTS); tourPid.current = ""; } if (isExample(pid)) deleteProject(pid, DRAFTS); reset(); if (!keepMessage) setToast(null); if (session) setProjects(listProjects()); setDevice(listProjects(DEVICE)); setView(to); window.scrollTo(0, 0); }
+  function goHome(to: View = home === "demo" && started ? "demo" : "home", keepMessage = false) { if (to.startsWith("demo")) setDemoPs(openWorkspace()); if (tourPid.current) { deleteProject(tourPid.current, DRAFTS); tourPid.current = ""; } if (isExample(pid)) deleteProject(pid, DRAFTS); reset(); if (!keepMessage) setToast(null); if (session) setProjects(listProjects()); setDevice(listProjects(DEVICE)); setView(to); window.scrollTo(0, 0); }
   function myProjects() { if (session) goHome(); else askSignIn("Sign in to see your projects."); }
 
   // The address follows the screen, and the screen follows the address when the user goes Back or Forward.
-  const here = started ? projectHash(pid, tab === "limits" ? "score" : String(stepOf(tab) + 1)) : view === "about" ? "#about" : view === "clients" ? "#clients" : "";
+  const here = started ? projectHash(pid, tab === "limits" ? "score" : String(stepOf(tab) + 1)) : view === "home" ? "" : "#" + view;
   const goTo = (hash: string) => {
     if (hash === "#signin") { if (!session) setAuthFor(""); return; }
     const r = parseRoute(hash);
-    if (!r) { const to = !session && viewOf(hash) === "clients" ? "home" : viewOf(hash); if (started || view !== to) goHome(to); }
+    if (!r) { const v = viewOf(hash), to = !session && (v === "clients" || v === "money") ? "home" : v; if (started || view !== to) goHome(to); }
     else if (started && r.id === pid) setTab(tabOf(r.step));
     else if (!openProject(r.id, r.step)) { history.replaceState(null, "", location.pathname + location.search); goHome("home", true); }
   };
@@ -693,6 +709,7 @@ export default function App() {
     savedAs.current = now;
     // A finished tour moves to the client list at the first change. Signed in, so does a project from this device. The tour's own steps do not count.
     if (isExample(pid)) { saveDraft(p); return; } // the made-up project never joins the real ones
+    if (home === "demo") { saveProject(p, DEMO); return; } // the demo stays by itself
     if (session && home !== "account" && tour === null) { deleteProject(pid, home === "device" ? DEVICE : DRAFTS); setHome("account"); saveProject(p); queueSave(p); return; }
     if (home === "none") {
       if (tour !== null) { tourPid.current = pid; saveDraft(p); return; }
@@ -781,7 +798,7 @@ export default function App() {
   if (stepWay.current.at !== nowAt) stepWay.current = { at: nowAt, dir: Math.sign(nowAt - stepWay.current.at) };
   undoRef.current = undo; goneRef.current = removed; pidRef.current = pid;
   const closeAuth = useCallback(() => { saveOnSignIn.current = false; setAuthFor(null); }, []);
-  const authDlg = authFor !== null && <Auth reason={authFor || undefined} onClose={closeAuth} />;
+  const authDlg = authFor !== null && <Auth reason={authFor || undefined} onClose={closeAuth} demo={() => { closeAuth(); goHome("demo"); }} />;
   const acct = session && <Account email={session.user.email ?? ""} verified={!!session.user.verified} note={note} onProjects={myProjects} onSignOut={leaveAccount} />;
   const toastEl = <div className="toastbox" role="status">{toast && <div className="toast">{toast.text}{toast.undo && undos.length > 0 && <button onClick={undo}>Undo</button>}</div>}</div>;
   const tourEl = tour !== null && <Tour at={tour} play={tourPlay} setPlay={setTourPlay} next={() => moveTour(tour + 1)} back={() => moveTour(tour - 1)} close={() => endTour(false)} tryOwn={() => endTour(true)} />;
@@ -789,33 +806,38 @@ export default function App() {
   const composer = { draft, setDraft, start: () => start(), me, setMe, exclude, setExclude, from, setFrom, note, demo, whole: openExample };
   const toggleTheme = () => { const next = theme === "dark" ? "light" : "dark"; switchTheme(next, () => setTheme(next)); };
   if (wanted && !started) return <div className="boot" role="status"><span className="mark">B</span>Opening your project…</div>;
-  if (!started && session && view !== "about") return (<><Projects email={session.user.email ?? ""} verified={!!session.user.verified} answered={answered} projects={projects} temporary={temporary} load={load} retry={() => void loadCloud(uid.current)} onTour={startTour} open={id => void openProject(id)} composer={composer} theme={theme} toggleTheme={toggleTheme}
+  const page = view.endsWith("money") ? "money" as const : "clients" as const;
+  if (!started && view.startsWith("demo")) return (<><Projects key="demo" page={page} go={p => goHome(p === "money" ? "demo-money" : "demo")} demo={{ reset: () => { setDemoPs(openWorkspace(true)); note("The demo is as it was at the start"); }, exit: () => goHome("home") }} email="" verified answered={new Set()} projects={demoPs} temporary={false} load="ready" retry={() => undefined} onTour={startTour} open={(id, step) => void openProject(id, step)} composer={composer} theme={theme} toggleTheme={toggleTheme}
+    device={[]} removeHere={() => undefined} addDevice={async () => undefined} signOut={() => undefined} restore={async () => false} importFile={() => undefined} exportAll={() => undefined}
+    remove={removeDemo} rename={(p, name) => { saveProject({ ...p, name, updated: Date.now() }, DEMO); setDemoPs(listProjects(DEMO)); note("Renamed"); }} exportOne={p => download("briefready-demo-project.json", exportProjects([p]), "application/json")} />{toastEl}</>);
+  if (!started && session && view !== "about") return (<><Projects page={page} go={p => goHome(p === "money" ? "money" : "home")} email={session.user.email ?? ""} verified={!!session.user.verified} answered={answered} projects={projects} temporary={temporary} load={load} retry={() => void loadCloud(uid.current)} onTour={startTour} open={(id, step) => void openProject(id, step)} composer={composer} theme={theme} toggleTheme={toggleTheme}
     device={device} removeHere={removeHere} addDevice={addDevice}
-    remove={async p => { if (!confirm(`Delete “${p.name}”? You can bring it back for 30 days under Backups. Links you sent for it stop working.`)) return; if (!(await removeProject(p.id))) return note("Could not delete it. Check your connection and try again."); endLinks(p); deleteProject(p.id); setProjects(ps => ps.filter(x => x.id !== p.id)); note("Project deleted"); }}
+    remove={removeAccount} rename={(p, name) => { const q = { ...p, name, updated: Date.now() }; if (!saveProject(q)) return note("This browser has no space left, so the name was not changed."); queueSave(q); setProjects(listProjects()); note("Renamed"); }}
+    exportOne={p => download("briefready-project.json", exportProjects([p]), "application/json")}
     signOut={leaveAccount}
     restore={restoreCopy}
     exportAll={() => download("briefready-projects.json", exportProjects(), "application/json")}
     importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); r.restored.forEach(bringBack); setProjects(listProjects()); note(r.lost ? `${r.restored.length} restored, ${r.lost} not. This browser is full, or the list already has 200 projects. Delete some and try again.` : r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
   if (!started && authDlg) return <>{authDlg}{toastEl}</>; // nothing behind the sign-in page can take focus
-  if (!started) return (<><Landing tour={startTour} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} whole={openExample} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} onClients={session ? () => goHome() : undefined} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}{tourEl}</>);
+  if (!started) return (<><Landing tour={startTour} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} whole={openExample} demoSpace={() => goHome("demo")} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} onClients={session ? () => goHome() : undefined} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}{tourEl}</>);
 
   return (
     <div className="app enter">
       <main className="ws wsx" data-step={tab === "limits" ? undefined : stepOf(tab) + 1} style={authDlg ? { visibility: "hidden" } : undefined}>
         <Rail onTour={startTour} active={tab === "limits" ? "score" : "project"} theme={theme} toggleTheme={toggleTheme}
-          onHome={() => goHome()} onClients={session ? () => goHome() : undefined}
-          onNew={() => { goHome(); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }}
+          onHome={() => goHome()} onClients={session || home === "demo" ? () => goHome() : undefined} onMoney={home === "demo" ? () => goHome("demo-money") : session ? () => goHome("money") : undefined}
+          onNew={() => { goHome("home"); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }}
           onScore={() => setTab(tab === "limits" ? "review" : "limits")}
           account={session ? <Account email={session.user.email ?? ""} verified={!!session.user.verified} note={note} onProjects={myProjects} onSignOut={leaveAccount} compact /> : undefined} onSignIn={() => askSignIn()} />
         <header className="ch">
           <div className="chtop">
             <span className="iav" aria-hidden="true">{(pname || "P")[0].toUpperCase()}</span>
             <div className="phn"><label className="vh" htmlFor="pname">Project name</label><input id="pname" value={pname} onChange={e => setPname(e.target.value)} title="Click to rename" />
-              <small aria-live="polite">{isExample(pid) ? "Example, not saved with your projects" : home === "none" ? "Tour, not saved" : home === "device" ? <span className="savd">Saved on this device</span> : sync === "saving" ? "Saving…" : sync === "failed" ? "Not saved to your account yet" : <span className="savd">Saved</span>}
+              <small aria-live="polite">{home === "demo" ? "Demo, only in this browser" : isExample(pid) ? "Example, not saved with your projects" : home === "none" ? "Tour, not saved" : home === "device" ? <span className="savd">Saved on this device</span> : sync === "saving" ? "Saving…" : sync === "failed" ? "Not saved to your account yet" : <span className="savd">Saved</span>}
                 {lifeOf(book) ? <>. {lifeOf(book)!.label}</> : null}{signed ? <>. Approved {signed.at.replace(/,.*$/, "")}</> : null}{!lifeOf(book) && original ? <>. {state}</> : null}<span className="aist">{busy ? ". Reading with AI…" : aiNote.startsWith("off") ? ". AI is offline" : aiNote.startsWith("ok") ? (unchecked ? `. Read by AI. ${unchecked} not double-checked` : checked === null ? ". Read by AI" : checked ? `. Double check: ${checked} to ask` : ". Double-checked by AI") : ""}</span></small></div>
             <Ready value={score.value} reqs={reqs} pid={pid} open={() => setTab("limits")} />
             {home === "device" && !session ? <button className="rbtn" onClick={() => askSignIn("Sign in and this project is added to your account.", true)}>Sign in to back up</button>
-              : home !== "account" && !isExample(pid) ? <button className="rbtn" onClick={keepOpenProject}>{session ? "Save to my account" : "Save a copy"}</button>
+              : home !== "account" && home !== "demo" && !isExample(pid) ? <button className="rbtn" onClick={keepOpenProject}>{session ? "Save to my account" : "Save a copy"}</button>
               : sync === "failed" ? <button className="rbtn" onClick={() => void retrySaves(pendingIds())}>Try syncing again</button> : null}
             <details className="exp opts"><summary>Options</summary><div className="menu" onClick={e => { if ((e.target as HTMLElement).closest("button")) e.currentTarget.parentElement?.removeAttribute("open"); }}>
               <label className="optt" htmlFor="pt">Project type</label><select id="pt" value={type} onChange={e => changeType(e.target.value)}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
@@ -826,13 +848,16 @@ export default function App() {
               <button onClick={() => copy(brief, note)}>Copy brief</button>
               <button onClick={() => copy(questionsText(qs.map(q => ({ ...q, text: qEdits[q.id] ?? q.text }))), note)}>Copy questions</button>
               <button onClick={() => download("brief.md", brief, "text/markdown")}>Download brief</button>
-              {home === "device" && <button className="danger" onClick={() => removeHere(pid)}>Delete project</button>}
               <button onClick={() => download("analysis.json", JSON.stringify({ projectType: type, readiness: score.value, requirements: reqs, questions: qs }, null, 2), "application/json")}>Download data</button>
-              <button onClick={() => { setPaper("brief"); setTab("brief"); setTimeout(() => window.print(), 150); }}>Print the full brief or save it as PDF</button></div></details>
+              <button onClick={() => { setPaper("brief"); setTab("brief"); setTimeout(() => window.print(), 150); }}>Print the full brief or save it as PDF</button>
+              {home === "device" && <button className="danger" onClick={() => removeHere(pid)}>Delete project</button>}
+              {home === "demo" && <button className="danger" onClick={() => { const p = listProjects(DEMO).find(x => x.id === pid); if (p) removeDemo(p); }}>Delete project</button>}
+              {home === "account" && session && <button className="danger" onClick={() => { const p = listProjects().find(x => x.id === pid); if (p) void removeAccount(p); }}>Delete project</button>}</div></details>
           </div>
           <StepBar steps={STEPS} at={stepOf(tab)} go={i => setTab(STEPS[i].tabs[0][0])} asks={qs.length} />
         </header>
         <section className="main" aria-label="Analysis">
+          {home === "demo" && tab !== "limits" && <aside className="dbar" aria-label="Demo"><span>Demo project. The client, the messages and the payments are made up.</span><button onClick={() => goHome("demo")}>All demo clients</button><button onClick={() => goHome("home")}>Leave the demo</button></aside>}
           {isExample(pid) && tab !== "limits" && <aside className="example" aria-label="Made-up example"><p><b>A made-up project.</b> Nobody here is real, and nothing is sent to anyone.</p>
             <div>{([["The agreement", () => { setPart({ approve: "card" }); setTab("brief"); }], ["The photos came late", () => { setPart({ approve: "list" }); setTab("brief"); }], ["She asks for more", () => { setPart({ extra: "new" }); setTab("scope"); }], ["Start again", openExample]] as [string, () => void][]).map(([t, f]) => <button key={t} className="link" onClick={f}>{t}</button>)}</div></aside>}
           <h1 className={tab === "limits" ? "lh" : "vh"}>{tab === "limits" ? "How the score works" : STEPS[stepOf(tab)]?.label}</h1>
@@ -891,7 +916,7 @@ export default function App() {
               </> : null} />); })()}
           {stepOf(tab) === 3 && (<div className="pane flow wide">
             <Tabs label="Extra work" on={parts.extra} pick={extra => setPart({ extra })} items={[["new", "New request"], ["story", "Project story"], ["history", "What changed"]]} />
-            {parts.extra === "new" && <Extra key={pid} id={pid} onAsked={setAsked} reqs={signed?.reqs ?? reqs} type={type} who={clientWho} signedAt={signed?.at} sample={CHANGE_SAMPLES[type] ?? CHANGE_SAMPLE}
+            {parts.extra === "new" && <Extra key={pid} note={note} id={pid} onAsked={setAsked} reqs={signed?.reqs ?? reqs} type={type} who={clientWho} signedAt={signed?.at} sample={CHANGE_SAMPLES[type] ?? CHANGE_SAMPLE}
               share={t => <Share text={t} subject="About the changes to your project" note={note} primary="Copy" />}
               book={book} setBook={setBook} date={card.date} offer={(fs, m, d: Draft) => propose(book, fs, m, d, names(), {})} sendOrder={sendOrder} answerOrder={recordOrder} cancelOrder={cancelOrder} linkText={linkText}
               onDraft={(m, fs) => { const base = applyReply(m, "Added to the draft", false); if (base) setReqs(cur => afterChange(cur.length ? cur : base, fs.filter(f => f.kind !== "changed" && f.kind !== "settled"), "d" + Date.now().toString(36))); }} />}

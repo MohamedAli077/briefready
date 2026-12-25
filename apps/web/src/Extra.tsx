@@ -10,6 +10,7 @@ import { baseOf, fits, isBlank, NONE, sameWords, sigOf, wordsOf, type Estimate }
 import { dropBox, unread, useBoxes } from "./deal/typing";
 import { active, longDate, moneyOf, totalOf, uid, iso, type Book, type Method, type Order, type OrderState } from "./deal/book";
 import { CURRENCIES, show } from "./deal/money";
+import VoiceTools from "./VoiceTools";
 import { Amount } from "./deal/TermsEdit";
 import { HOW } from "./deal/After";
 import { LinkBox } from "./approval/LinkPanel";
@@ -20,8 +21,8 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const STATE: Record<OrderState, [string, string]> = { draft: ["Not sent", ""], sent: ["Waiting for an answer", "am"], approved: ["Agreed", "add"], declined: ["Kept as it was", ""], asked: ["Wants something different", "am"], withdrawn: ["Cancelled by you", ""], old: ["Agreement changed since", "op"] };
 
 /** Step 4: sort a new client message, reply, and offer a price and a date for what is extra. Nothing changes until the client agrees. */
-export default function Extra({ id, reqs, type, who, signedAt, sample, share, onDraft, onAsked, book, setBook, date, offer, sendOrder, answerOrder, cancelOrder, linkText }: {
-  onAsked: (cs: Finding[]) => void; id: string; reqs: Requirement[]; type: string; who: string; signedAt?: string; sample: string;
+export default function Extra({ note, id, reqs, type, who, signedAt, sample, share, onDraft, onAsked, book, setBook, date, offer, sendOrder, answerOrder, cancelOrder, linkText }: {
+  note: (s: string) => void; onAsked: (cs: Finding[]) => void; id: string; reqs: Requirement[]; type: string; who: string; signedAt?: string; sample: string;
   share: (text: string) => JSX.Element;
   /** Nothing is approved yet: the request only becomes part of the draft. */
   onDraft: (msg: string, fs: Finding[]) => void;
@@ -29,7 +30,7 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
   offer: (fs: Finding[], msg: string, d: Draft) => Order;
   sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => Promise<string>; cancelOrder: (o: Order) => void; linkText: (o: Order) => string;
 }) {
-  const [msg, setMsg] = useTyping("extra." + id);
+  const [msg, setMsg] = useTyping("extra." + id), latest = useRef(msg); latest.current = msg;
   const [mine, setMine] = useState<{ text: string; auto: string; words: string[] } | null>(null), [est, setEst] = useState<Estimate>({ d: NONE, sig: "", words: [] }), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [told, setTold] = useState(""), [how, setHow] = useState<Method>("message");
   const said = saidRounds(reqs), rounds = book.deal.rounds ?? (said === undefined ? undefined : { n: said }), used = book.rounds.length;
   const fs = useMemo(() => sortRequest(reqs, msg, type, { n: rounds?.n, used }, book.sorted), [reqs, msg, type, rounds?.n, used, book.sorted]);
@@ -46,7 +47,7 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
   const dayAsk = priced.find(isDay)?.label.replace(/^Delivery date:\s*/i, ""), dayIso = dayAsk ? dayOf(dayAsk) : undefined, oldIso = dayOf(date), noDay = missing(d, date, dayAsk);
   // The same offer the client would get, so this table and their page can never differ.
   const made = locked && real ? offer(priced, msg, wrong || ask || noDay ? NONE : d) : undefined;
-  const broken = !(wrong || ask || noDay) ? unmet(priced, { cost: d.cost ?? 0, later: span.way === "later", total: made?.next ? totalOf(made.next.deal).minor : undefined, date: made?.next?.agreement.date }) : [], brokenKey = broken.length ? [sig, d.cost, next, ...broken].join("|") : "";
+  const broken = !(wrong || ask || noDay) ? unmet(priced, { cost: d.cost ?? 0, later: span.way === "later", total: made?.next ? totalOf(made.next.deal).minor : undefined, date: made?.next?.agreement.date, cur: made?.next ? moneyOf(made.next.deal) : undefined }) : [], brokenKey = broken.length ? [sig, d.cost, next, ...broken].join("|") : "";
   const need = wrong || noDay || ask || (made ? offerStop(book, made) : "") || (broken.length && told !== brokenKey ? `This does not fit what ${who} said. Change it, or tick the box above.` : "");
   const known = !need ? { cost: d.free || !d.cost ? "none" : d.cost < 0 ? show(-d.cost, cur) + " less" : show(d.cost, cur), days: timeText(span, next ? longDate(next) : date), stays: dayAsk && (next ?? oldIso) !== dayIso ? next ? longDate(next) : date : undefined } : undefined;
   // The freelancer's own wording stays while the request and the price stay. It may name an old price otherwise, also one typed by hand.
@@ -69,7 +70,7 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
     <section className="xpaste">
       <div className="rth"><b>New message from {who}</b>{signedAt ? <span>Compared with version {active(book)?.n ?? 1}, approved {signedAt}</span> : <span className="warn">{book.versions.length ? "You are editing the agreement: comparing with your draft" : "Nothing is approved yet: comparing with the current brief"}</span>}</div>
       <textarea value={msg} onChange={e => setMsg(e.target.value)} placeholder={`Paste what ${who} sent after the scope was agreed…`} aria-label="New client message" rows={3} />
-      <div className="xpa"><button className="rbtn" onClick={() => setMsg(sample)}>Try a sample</button>{msg && <button className="rbtn" onClick={clear}>Clear</button>}</div>
+      <div className="xpa"><button className="rbtn" onClick={() => setMsg(sample)}>Try a sample</button><VoiceTools id="xv0" note={note} onText={t => setMsg((latest.current ? latest.current + "\n" : "") + t)} />{msg && <button className="rbtn" onClick={clear}>Clear</button>}</div>
     </section>
     {msg.trim() && fs.length === 0 && <p className="xnone">No change found against the agreed scope. Read the message yourself too: this only knows the items BriefReady can extract.</p>}
     {fs.length > 0 && <div className="xgrid">

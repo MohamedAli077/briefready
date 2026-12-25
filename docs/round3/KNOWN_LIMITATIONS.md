@@ -28,6 +28,7 @@
 
 **Accounts**
 - Confirming the email address, a forgotten password and changing the address work with a code by email. They appear only when the server has a mail key (`BREVO_API_KEY` and `MAIL_FROM`).
+- Deleting an account removes its projects, backups and client links from the database at once. A copy in another browser stays there until that browser's data is cleared.
 - An account works before the address is confirmed. A note asks for it.
 - The emails can land in the spam folder. The free mail plan sends 300 a day.
 

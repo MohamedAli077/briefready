@@ -30,7 +30,7 @@ function lineAt(t: string, i: number): [number, number] {
 const DUE_WORD = /\b(?:deadline|deliver\w*|finish\w*|complet\w*|ready|live|launch\w*|done|final|need|chahiye|kavali)\b/i;
 const STEP = /\b(?:text|content|photos?|images?|material|details|menu)\s+(?:will|can)\s+(?:come|reach you|be (?:sent|shared|given))\b|\b(?:de|bhej|daal) (?:dunga|dungi|denge|doonga|doongi)\b|\b(?:bhejunga|bhejungi|bhejenge|pampist\w*|is(?:t|th)anu)\b|\b(?:send|show|share|give)\s+(?:me|us)\s+(?:\w+\s+){0,2}?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?|designs?)\b|\b(?:send|show|share)\s+(?:the |a )?(?:\w+\s+)?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?)\s+(?:with|to)\s+(?:me|us)\b|\b(?:i['’]?m|we['’]?re|i am|we are)\s+(?:away|out|busy|travell?ing|on (?:leave|holiday))\b|\b(?:i|we)(?:\s+(?:will|can|shall|would|am|are)|'ll|’ll)\s+(?:\w+\s+)?(?:send|sending|share|sharing|give|provide|upload|pay|transfer|confirm|decide|tell|call|meet|visit|come|be (?:away|out|busy|travell?ing))\b|\b(?:first|initial|rough|sample|1st)\s+(?:\w+\s+)?(?:drafts?|designs?|versions?|samples?|mock ?-?ups?|looks?|concepts?|cuts?|previews?|screens?|wire ?frames?|layouts?|sketch(?:es)?|ideas?)\b|\b(?:until|till)\b[^.?!\n]*\b(?:only|just|collecting|deciding|planning|busy|away|closed|travell?ing|on leave|holiday)\b/i;
 /** "Your final payment is due by 5 September": when the freelancer is paid. The website itself takes no money here. */
-const PAY_YOU = /\b(?:(?:your|final|first|second|last|next|advance|balance|remaining|full|half|pending)\s+)payments?\b(?!\s+(?:gateway|page|option|method))|\bpayments?\s+(?:is|are|was|will be|gets?)\s+(?:due|pending|released|cleared|sent|transferred|done|made|paid|on|by|after|before)\b|\b(?:release|send|transfer|clear|make)\s+(?:you\s+)?(?:the|your)\s+payments?\b/i;
+const PAY_YOU = /\b(?:(?:your|final|first|second|last|next|advance|balance|remaining|full|half|pending)\s+)payments?\b(?!\s+(?:gateway|page|option|method))|\bpayments?\s+(?:is|are|was|will be|gets?)\s+(?:due|pending|released|cleared|sent|transferred|done|made|paid|on|by|after|before)\b|\b(?:release|send|transfer|clear|make)\s+(?:you\s+)?(?:the|your)\s+payments?\b|\b(?:bhej|de)\s?(?:do|dena|dijiye|na)?\b[^.?!\n]{0,20}\bpayments?\s+baad\b/i;
 const payYou = (t: string, at: number, len: number) => { const [a, b] = lineAt(t, at), line = t.slice(a, b); return !/\b(?:online|customers?|users?|buyers?|guests?|upi|cards?|razorpay|stripe|gateway|website|site|app)\b/i.test(line) && [...line.matchAll(new RegExp(PAY_YOU.source, "gi"))].some(m => a + m.index! < at + len && at < a + m.index! + m[0].length); };
 /** A day that is only asked about or hoped for. */
 const MAYBE_DAY = /\b(?:might|may(?!\s*\d)(?<!\d\s?may)|maybe|perhaps|probably|possibly|hopefully|tentativ\w*|not (?:sure|final|fixed|confirmed)|waiting for|depends|(?:could|can|shall|should) we(?!\s+(?:please\s+)?(?:get|have)\b))\b|\bis\b[^.?!\n]*\b(?:possible|feasible|realistic|ok(?:ay)?)\b|\b(?:possible|feasible)\s*(?:\?|for)|\b(?:can|could) you (?:please )?(?:share|send|show)\s+(?:\w+\s+){0,2}designs?\b|\bshayad\b|शायद|బహుశా/i;
@@ -89,7 +89,8 @@ function detectType(t: string): string {
   if (/e-?commerce|online store|product catalog|sell (products|online)|shopping|clothing|store|dukaan|dukan|bechna|bechne/.test(s) && /(pay|purchase|buy|product|cart|shop|saman|samaan|order)/.test(s)) return "ecommerce";
   if (/machine learning|\bml\b|classif|predict|model that|neural|dataset/.test(s)) return "ml";
   const web = /website|web ?site|\bsite\b|web app|online store|e-?commerce/.test(s);
-  if (!web && /\b(?:videos?|reels?|youtube|shoot|video editing|edit (?:my|our) videos?)\b/.test(s)) return "video";
+  if (!web && /\b(?:videos?|reels?|youtube|shoot|video editing|edit (?:my|our) videos?|(?:2d|3d|explainer|logo|product) animations?|animated)\b/.test(s)) return "video";
+  if (!web && /\b(?:packag(?:e|ing) design|design\w* (?:of |for )?(?:the |my |our |a )?packaging|packaging for|label design|posters?|flyers?|brochures?|(?:business|visiting) cards?)\b/.test(s) && !/instagram|social media|\bads?\b|\bposts?\b|\bapp\b|menu/.test(s)) return "logo";
   if (!web && /instagram|social media|facebook ads|google ads|meta ads|\bseo\b|marketing|followers|campaign|\bleads\b/.test(s)) return "marketing";
   if (/\b\d+\s*(?:blog posts?|articles?|blogs)\b|copywriting|content writ/.test(s) || (!web && /blog posts?|\barticles?\b|captions/.test(s))) return "content";
   if (/mobile app|android|\bios\b|iphone|flutter|react native|\bapp\b/.test(s) && !/web app|website/.test(s)) return "app";
@@ -131,7 +132,11 @@ export function analyze(full: string, originalLength = full.length, typeOverride
 
   // objective
   const first1 = (re: RegExp) => { const m = kinds.match(re); return m ? { index: m.index!, len: m[0].length } : null; };
-  const obj = first1(/\blogo\s*(?:and|&|,|\+)\s*(?:an?\s+)?website\b|\bwebsite\s*(?:and|&|,|\+)\s*(?:an?\s+)?logo\b/i) ?? first1(/(?:e-?commerce |online )?(?:websit\w?|web app|app|application|logo|site|platform)\b/i);
+  const obj = first1(/\blogo\s*(?:and|&|,|\+)\s*(?:an?\s+)?website\b|\bwebsite\s*(?:and|&|,|\+)\s*(?:an?\s+)?logo\b/i) ?? (() => {
+    // "I will send the logo": something the client brings along, not what they want built.
+    const all = [...kinds.matchAll(/(?:e-?commerce |online )?(?:websit\w?|web app|app|application|logo|site|platform)\b|\bonline (?:store|shop)\b/gi)], m = all.find(x => !/\b(?:send|share|provide|give|have|upload)\s+(?:you\s+)?(?:(?:the|my|our|a|you)\s+)*$/i.test(kinds.slice(0, x.index!))) ?? all[0];
+    return m ? { index: m.index!, len: m[0].length } : null;
+  })();
   if (obj) add("objective", "Project objective: " + text.slice(obj.index, obj.index + obj.len), "Confirmed", obj, "The client states what they want built.");
 
   // logo deliverables
@@ -180,8 +185,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     grab(/\bad (?:spend|budget)\b[^.]{0,30}\d[\d,]*\s*k?/i, "constraint", "Ad spend", "adbudget", "Ad spend is stated separately.");
   }
   if (type === "content") {
-    grab(new RegExp("\\b" + num + "\\s+(?:blog posts?|articles?|blogs?|posts?|captions?|pages? of copy)\\b", "i"), "deliverable", "Pieces", "pieces", "The number of pieces is stated.");
-    grab(/\b\d[\d,]*\s*(?:-|–|to)?\s*\d*\s*words?\b/i, "deliverable", "Word count", "words", "A word count is stated.");
+    grab(new RegExp("(?<![\\d,])\\b" + num + "\\s+(?:(?!(?:each|every|or|to|and|of|for|in|per|words?|days?|weeks?|months?|rounds?|pages?|by|a)\\b)[a-z][a-z-]*\\s+){0,2}(?:blog posts?|articles?|blogs?|posts?|captions?|pages? of copy)\\b", "i"), "deliverable", "Pieces", "pieces", "The number of pieces is stated.");
+    grab(/\b\d[\d,]*\s*(?:-|–|to)?\s*\d*\s*words?\b(?:\s+(?:max(?:imum)?|each|per (?:article|post|page|piece|blog)))*/i, "deliverable", "Word count", "words", "A word count is stated.");
     grab(/\bkeywords?\b[^.\n]{3,80}|\btopics?\b\s*(?:are|:|like)[^.\n]{3,80}/i, "decision", "Topics", "topics", "Topics or keywords are given.");
     grab(/\b(?:formal|casual|conversational|witty|technical)\s+tone\b/i, "design", "Tone", "tone", "A tone is named.");
   }
@@ -254,7 +259,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     [/contact form/i, "Contact form"],
     [/(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business)\s)\b(?:user )?(?:log ?in|sign[- ]?up|accounts?)\b(?!\s*(?:is|id|details?|password|:|=|-)\s*:?\s*\S*[@\d])/i, "User accounts"],
     [/admin (?:panel|dashboard)/i, "Admin dashboard"],
-    [/\bblog\b(?!\s+(?:posts?|articles?))/i, "Blog"],
+    [/(?<!\b(?:articles?|posts?|captions?|content|writer)\s+(?:for|on|to)\s+(?:my|our|the|a)\s+(?:\w+\s+)?)\bblog\b(?!\s+(?:posts?|articles?))/i, "Blog"],
   ];
   const tongues = [...new Set([...text.matchAll(/\b(?:in|languages?:?|versions?:?|mein|both|and|,|aur)\s*(english|hindi|telugu|tamil|kannada|malayalam|marathi|bengali|gujarati|punjabi|urdu|arabic|french|spanish|german)\b/gi)].map(m => m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()))];
   const lm = tongues.length > 1 && text.match(new RegExp(`\\b${tongues[0]}\\b[^.?!\\n]*\\b${tongues[tongues.length - 1]}\\b`, "i"));
@@ -330,6 +335,16 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     else if (!bud && !budHi && said1 && !nativeFinds(text).some(f => f.key === "budget")) add("constraint", "Budget: " + (rupees(text.slice(said1.at, said1.end), text.slice(said1.end)) ?? spokenAmount(text.slice(said1.at, said1.end))), rough1({ index: said1.at, len: said1.end - said1.at }) ? "Unclear" : "Confirmed", { index: said1.at - near, len: said1.end - said1.at + near }, rough1({ index: said1.at, len: said1.end - said1.at }) ? "The amount is not firm yet. Ask for the most they can spend." : near ? "An approximate amount." : "A specific amount is stated.", "budget");
     else if (budHi) { const q = text.slice(budHi.index, budHi.index + budHi.len); add("constraint", "Budget: " + (rupees(q, text.slice(budHi.index + budHi.len)) ?? "stated"), rough1(budHi) ? "Unclear" : "Confirmed", budHi, rough1(budHi) ? "The amount is not firm yet. Ask for the most they can spend." : "A specific amount is stated.", "budget"); }
     if (bud) add("constraint", "Budget: " + (text.slice(bud.index, bud.index + bud.len).match(new RegExp(CASH, "i"))?.[0].trim() ?? "stated"), rough1(bud) ? "Unclear" : "Confirmed", bud, rough1(bud) ? "The amount is not firm yet. Ask for the most they can spend." : earlier.length ? `The client changed this. Earlier: ${earlier.join(", ")}.` : "A specific amount is stated.", "budget");
+  }
+  // "$50 per hour" is a rate. Without the "per hour" it would read as the whole price.
+  for (const r of reqs) if (r.weightKey === "budget" && /^Budget: /.test(r.text) && r.end !== undefined) {
+    r.text = r.text.replace(/[\s,;]+$/, "");
+    const RATE = /^[\s,;]*(?:rs\.?|rupees|usd|dollars)?\s*(?:(?:\/|per|an?|each|every)\s*(hour|hr|day|week|month|article|post|page|video|reel|photo|image|design|word)s?\b|(hourly|daily|weekly|monthly)\b)/i;
+    const q = text.slice(r.start, r.end), after = text.slice(r.end).match(RATE) ?? q.match(/\d\s*(?:\/|per |an? )\s*(hour|hr|day|week|month)\b/i), before = text.slice(0, r.start! + Math.max(0, q.search(/[\d₹$]/))).match(/\b(hourly|daily|weekly|monthly)(?:\s+(?:budget|fee|rate|pay|is|of|for))*[\s:]*$/i);
+    const said = (after?.[1] ?? after?.[2] ?? before?.[1])?.toLowerCase(); if (!said || / per /.test(r.text)) continue;
+    const per = said === "hr" ? "hour" : said === "daily" ? "day" : said.replace(/ly$/, "");
+    r.text += " per " + per;
+    if (r.status === "Confirmed") r.why = `This is a rate, not the whole price. Agree on ${per === "hour" || per === "day" ? `how many ${per}s, or on a maximum` : per === "week" || per === "month" ? `how many ${per}s it runs` : `how many ${per}s`}.`;
   }
   // Your "What is your budget?" and the answer "25000" (see clientText).
   const toldSum = reqs.some(r => r.weightKey === "budget") ? null : find(/\bbudget\b[^?\n]*\?[^?\n→]*→ [^\d\n]{0,12}\d[\d,]{2,8}(?!\d)[^\n]{0,20}/i), sum = toldSum && amounts("budget " + text.slice(toldSum.index, toldSum.index + toldSum.len).split("→")[1])[0];

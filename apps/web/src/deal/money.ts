@@ -139,7 +139,8 @@ export const MOST = 1e12;
 /** What somebody typed in a money box: "18000", "18k", "1.5 lakh". Null when it is not an amount. With a currency, "$100" is not an amount in rupees. */
 export function typed(s: string, cur = ""): number | null {
   const m = western(s).trim().match(new RegExp(`^(${PRE})?\\s?(${NUM})\\s?(${SCALE})?\\s?(${POST})?$`, "iu")); if (!m || !GROUPS.test(m[2])) return null;
-  const said = curOf(m[1] ?? "") || curOf(m[4] ?? "");
+  const a = curOf(m[1] ?? ""), b = curOf(m[4] ?? ""), said = a || b;
+  if (a && b && a !== b && !(m[1] === "$" && /^(?:SGD|AUD|CAD)$/.test(b))) return null; // "₹500 USD" says two different things
   if (cur && said && said !== cur && !(/^\$$/.test(m[1] ?? "") && /^(?:SGD|AUD|CAD)$/.test(cur))) return null;
   // Nothing is smaller than one paisa or cent, and nothing is rounded here.
   const scale = scaleOf(m[3]), rest = (m[2].split(".")[1] ?? "").replace(/0+$/, ""); if (rest.length > 2 + Math.log10(scale)) return null;

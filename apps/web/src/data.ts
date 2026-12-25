@@ -83,7 +83,7 @@ export const FRAMEWORK: Record<string, { key: string; label: string; ask: string
   logo: [
     { key: "formats", label: "File formats", ask: "Which file formats do you need (SVG, PNG, PDF)?", weight: 10, priority: 2 },
     { key: "concepts", label: "Concepts and revisions", ask: "How many concepts and revision rounds are included?", weight: 10, priority: 2 },
-    { key: "usage", label: "Usage rights", ask: "Where will the logo be used, and who owns the rights?", weight: 5, priority: 3 },
+    { key: "usage", label: "Usage rights", ask: "Where will the design be used, and who owns the rights?", weight: 5, priority: 3 },
   ],
 };
 

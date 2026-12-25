@@ -51,6 +51,13 @@ export const sendVerify = () => said("/auth/verify/send", {});
 export const verify = (code: string) => person("/auth/verify", { code });
 export const sendNewEmail = (email: string, password: string) => said("/auth/email", { email, password });
 export const confirmNewEmail = (code: string) => person("/auth/email/confirm", { code });
+export const changePassword = (old: string, password: string) => said("/auth/password", { old, password });
+/** Deletes the account on the server, and then everything of it in this browser. */
+export async function deleteAccount(password: string): Promise<string> {
+  const id = current?.user.id, e = await said("/auth/delete", { password }); if (e) return e;
+  try { for (const k of Object.keys(localStorage)) if (id && k.includes(id)) localStorage.removeItem(k); } catch { /* storage is blocked, so nothing was kept */ }
+  change(null); return "";
+}
 /** False when the server has no mail service, so nothing that needs an email is offered. */
 export const canMail = async () => { const r = await call<{ mail?: boolean }>("GET", "/health"); return r.ok && r.data?.mail === true; };
 /** Fresh facts about the signed-in person, for example that the address was confirmed on another device. */
@@ -75,6 +82,7 @@ export async function cloudGone(): Promise<string[] | null> { const r = await ca
 export interface Copy { id: string; project: string; name: string; /** Seconds. */ at: number; deleted: boolean }
 export const cloudCopies = () => call<Copy[]>("GET", "/copies");
 export const cloudCopy = (id: string) => call<Project>("GET", "/copies/" + encodeURIComponent(id));
+export const dropCopy = (id: string) => call("DELETE", "/copies/" + encodeURIComponent(id));
 /** The times of the versions this browser has sent. A save can arrive while its answer is lost, and then the server holds one of these. */
 const SENT = "briefready.sent.v1";
 const sentAll = (): string[] => { try { const v = JSON.parse(localStorage.getItem(SENT) ?? "[]") as string[]; return Array.isArray(v) ? v : []; } catch { return []; } };

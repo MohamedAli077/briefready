@@ -21,7 +21,7 @@ describe("money that is not the budget", () => {
     ["Budget is 30k but I need to discuss with my wife.", "Unclear: Budget: 30k"],
     ["Budget abhi pakka nahi hai, shayad 30k.", "Unclear: Budget: 30k"],
     ["Share the draft with me by 2 April 2027, final by 20 April 2027.", undefined],
-    ["Our budget is ₹10,000 per month for Instagram posts.", "Confirmed: Budget: ₹10,000"],
+    ["Our budget is ₹10,000 per month for Instagram posts.", "Confirmed: Budget: ₹10,000 per month"],
   ])("%s", (t, want) => expect(all(t).find(x => /budget/i.test(x))).toBe(want));
 });
 describe("a date for one step is not the delivery date", () => {

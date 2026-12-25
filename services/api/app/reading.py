@@ -49,6 +49,16 @@ def pdf_text(data: bytes) -> tuple[str, bool]:
     return out["text"], out["scan"]
 
 
+def _picture(res, deep: int = 0) -> bool:
+    """True when a page, or a form on it, shows an image. The image itself is not opened."""
+    things = res.get_object().get("/XObject") if res is not None else None
+    for x in list(things.get_object().values())[:200] if things is not None else []:
+        x = x.get_object()
+        if x.get("/Subtype") == "/Image" or (deep < 3 and x.get("/Subtype") == "/Form" and _picture(x.get("/Resources"), deep + 1)):
+            return True
+    return False
+
+
 def _parse(data: bytes) -> tuple[str, bool]:
     from pypdf import PdfReader
 
@@ -58,20 +68,23 @@ def _parse(data: bytes) -> tuple[str, bool]:
             raise Unreadable("This PDF has a password. Save a copy without one, or paste the text.")
         if len(r.pages) > MAX_PAGES:
             raise Unreadable(f"This PDF has {len(r.pages)} pages. The most is {MAX_PAGES}.")
-        pages, size = [], 0
+        pages, size, scan = [], 0, False
         for p in r.pages:
             raw = p.get_contents()
-            if raw is not None and len(raw.get_data()) > MAX_PAGE:
+            drawn = len(raw.get_data()) if raw is not None else 0
+            if drawn > MAX_PAGE:
                 raise Unreadable("This PDF is too heavy to read. Paste the text instead.")
             pages.append(re.sub(r"[ \t]+", " ", p.extract_text() or "").strip())
             size += len(pages[-1])
+            # An empty page or a short title is not a scan. A picture, or shapes without any letters, may hold text.
+            scan = scan or (len(pages[-1]) < 20 and (_picture(p.get("/Resources")) or (not pages[-1] and drawn > 400)))
             if size > MAX_TEXT:
                 break
     except Unreadable:
         raise
     except Exception:  # a broken file can fail in many ways inside the reader
         raise Unreadable("This PDF could not be opened.") from None
-    return "\n\n".join(p for p in pages if p), any(len(p) < 20 for p in pages)
+    return "\n\n".join(p for p in pages if p), scan or not any(pages)
 
 
 READ = """Copy the text in this file exactly as it is written. It may be a document, handwriting, or a screenshot of a chat.

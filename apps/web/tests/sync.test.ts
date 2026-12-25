@@ -60,6 +60,10 @@ describe("issue 24: saving to the account", () => {
     const a = await app(); down = true; a.edit(project("one", 1000)); const gone = a.sync.removeProject("p1"); await vi.advanceTimersByTimeAsync(100); expect(await gone).toBe(false); expect(a.store.pendingIds()).toEqual(["p1"]);
     down = false; await vi.advanceTimersByTimeAsync(2000); expect(names()).toEqual(["one"]);
   });
+  it("edits that wait are sent before a delete, or the user hears it", async () => {
+    const a = await app(); a.edit(project("one", 1000)); expect(await a.sync.sendNow("p1")).toBe(true); expect(names()).toEqual(["one"]); expect(a.store.pendingIds()).toEqual([]);
+    down = true; a.edit(project("two", 2000)); expect(await a.sync.sendNow("p1")).toBe(false); down = false; expect(names()).toEqual(["one"]);
+  });
   it("one project saved does not hide another that failed", async () => {
     const a = await app(); down = true; a.edit(project("one", 1000)); await vi.advanceTimersByTimeAsync(1000); down = false; a.edit(project("other", 1100, { id: "p2" })); await vi.advanceTimersByTimeAsync(1000);
     expect(a.states.at(-1)).toBe("failed"); await Promise.all([a.sync.retrySaves(a.store.pendingIds()), vi.advanceTimersByTimeAsync(1000)]); expect(a.states.at(-1)).toBe("saved"); expect(names()).toEqual(["one", "other"]);

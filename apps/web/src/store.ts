@@ -44,7 +44,7 @@ export const setScope = (uid: string) => { scope = uid; };
 export const getScope = () => scope;
 const keyOf = (uid: string) => (uid ? BASE + "." + uid : BASE);
 const SET = "briefready.settings.v1";
-const LIMIT = 200;
+export const LIMIT = 200;
 
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d; } catch { return d; } };
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -102,7 +102,7 @@ function valid(p: unknown): p is Project {
   const x = p as Project;
   return !!x && typeof x.id === "string" && typeof x.raw === "string" && Array.isArray(x.replies) && typeof x.name === "string";
 }
-export const exportProjects = () => JSON.stringify({ app: "BriefReady", version: 1, projects: listProjects() }, null, 2);
+export const exportProjects = (ps = listProjects()) => JSON.stringify({ app: "BriefReady", version: 1, projects: ps }, null, 2);
 /** Restores projects from a backup without replacing newer ones. Null when the file is not a backup.
  * "restored" holds only what is really here afterwards. "lost" counts what did not fit: the browser is full, or the list has its most projects. */
 export function importProjects(json: string): { restored: Project[]; kept: number; lost: number } | null {

@@ -13,6 +13,9 @@ const PICTURE = `<h2 id="vokt">Send this file to the AI?</h2>
 export const voiceOk = () => agree("br-voice-ok", SOUND);
 /** The same for a picture or a scanned page. A PDF with real text never needs this. */
 export const pictureOk = () => agree("br-picture-ok", PICTURE);
+/** After this the question comes again before the next recording or picture. */
+export const askedBefore = () => kept("br-voice-ok") || kept("br-picture-ok");
+export const askAgain = () => { try { localStorage.removeItem("br-voice-ok"); localStorage.removeItem("br-picture-ok"); } catch { /* nothing was kept */ } };
 function agree(KEY: string, words: string): Promise<boolean> {
   if (kept(KEY) || typeof document === "undefined") return Promise.resolve(true);
   return new Promise(done => {

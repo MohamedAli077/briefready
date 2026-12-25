@@ -43,6 +43,12 @@ export function moneyStop(d: Deal): string {
   const guess = d.costs.find(c => c.guess && c.minor !== undefined);
   if (guess) return `Nobody has said which currency “${guess.what}” is in. Choose it under Other costs.`;
   if (t !== undefined && t < 0) return `The price cannot go below zero. It would be ${show(t, cur)}.`;
+  // A range or a rate has no total, so a credit is held against what is known.
+  const plus = d.added.reduce((n, a) => n + a.minor, 0);
+  if (t === undefined && plus < 0) {
+    if (p?.kind === "range") { if (p.minor + plus < 0) return `This takes off ${show(-plus, cur)}, which is more than the lowest price of ${show(p.minor, cur)}. The price cannot go below zero.`; }
+    else return "There is no total price yet, so nothing can be taken off it. Enter the price, and how many hours, days or pieces, first.";
+  }
   if (t !== undefined && s.rows.length) {
     const sum = s.rows.reduce((n, r) => n + (r.minor ?? 0), 0);
     // Money that already came in cannot be planned away. The agreement says so in its own line.

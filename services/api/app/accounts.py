@@ -20,6 +20,15 @@ class Login(BaseModel):
     password: str = Field(max_length=200)
 
 
+class NewPassword(BaseModel):
+    old: str = Field(max_length=200)
+    password: str = Field(max_length=200)
+
+
+class Password(BaseModel):
+    password: str = Field(max_length=200)
+
+
 class Address(BaseModel):
     email: str = Field(max_length=200)
 
@@ -127,6 +136,8 @@ def new_email(b: Login, r: Request, later: BackgroundTasks, u: dict = Depends(_u
         raise HTTPException(400, "Wrong password.")
     if db.user_by_email(to):
         raise HTTPException(409, "That is already the address of an account.")
+    if wait := db.code_wait(u["id"], "email", to):
+        raise HTTPException(429, f"We just sent a code to another address. Try again in {wait} seconds.")
     _mail_limit(r, to)
     later.add_task(_send, u, "email", to)
     return {"ok": True}
@@ -149,6 +160,29 @@ def confirm_email(b: Code, r: Request, later: BackgroundTasks, u: dict = Depends
         raise HTTPException(409, "That is already the address of an account.")
     later.add_task(_tell_old, u["email"])
     return {**u, "email": to, "verified": True}
+
+
+def _check(r: Request, u: dict, password: str) -> None:
+    _limit("in:" + _ip(r), 20)
+    _limit("signin:" + u["email"], 10)
+    if not db.password_ok(u["id"], password):
+        raise HTTPException(400, "Wrong password.")
+
+
+@router.post("/auth/password")
+def new_password(b: NewPassword, r: Request, u: dict = Depends(_user), token: str = Depends(_token)):
+    if len(b.password) < 8:
+        raise HTTPException(400, "Use at least 8 characters for the password.")
+    _check(r, u, b.old)
+    db.change_password(u["id"], token, b.password)
+    return {"ok": True}
+
+
+@router.post("/auth/delete")
+def delete_account(b: Password, r: Request, u: dict = Depends(_user)):
+    _check(r, u, b.password)
+    db.delete_account(u["id"])
+    return {"ok": True}
 
 
 @router.post("/auth/signup")
@@ -212,6 +246,13 @@ def copy(cid: str, u: dict = Depends(_user)):
     if d is None:
         raise HTTPException(404, "This copy is no longer kept.")
     return json.loads(d)
+
+
+@router.delete("/copies/{cid}")
+def drop_copy(cid: str, u: dict = Depends(_user)):
+    if not db.drop_copy(u["id"], cid):
+        raise HTTPException(404, "This copy is no longer kept.")
+    return {"ok": True}
 
 
 @router.put("/projects/{pid}")

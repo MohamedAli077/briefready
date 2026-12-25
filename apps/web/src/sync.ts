@@ -75,6 +75,12 @@ export function queueSave(p: Project): void {
 export function bringBack(p: Project): void { wanted.add(p.id); queueSave(p); }
 /** Sends everything that is still waiting now: before signing out, leaving the page or retrying. */
 export const flushSaves = () => Promise.all([...new Set([...going.keys(), ...waiting.keys()])].map(push));
+/** Sends the newest edits of one project now, so the account can keep a copy of it. False when they did not arrive. */
+export async function sendNow(id: string): Promise<boolean> {
+  if (!pendingIds().includes(id) && !waiting.has(id) && !going.has(id)) return true;
+  const p = listProjects().find(x => x.id === id); if (p && !waiting.has(id)) queueSave(p);
+  return push(id);
+}
 /** Deletes a project from the account. A save that is on its way is finished first, so it cannot bring the project back. */
 export async function removeProject(id: string): Promise<boolean> {
   const w = waiting.get(id); clearTimeout(timers.get(id)); waiting.delete(id);

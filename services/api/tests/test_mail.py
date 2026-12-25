@@ -146,3 +146,14 @@ def test_a_sign_in_cannot_reset_the_email_limits(box, monkeypatch):
     with pytest.raises(Exception) as e:
         guard.limit("mailall", 5, 3600)
     assert e.value.status_code == 429
+
+
+def test_a_second_address_within_a_minute_says_wait(box):
+    h = join()
+    ask = lambda to: c.post("/auth/email", json={"email": to, "password": PW}, headers=h)  # noqa: E731
+    assert ask("one@example.org").status_code == 200
+    n, r = len(box), ask("two@example.org")
+    assert r.status_code == 429 and "seconds" in r.json()["detail"] and len(box) == n
+    assert ask("one@example.org").status_code == 200  # the code for this one is still good
+    later()
+    assert ask("two@example.org").status_code == 200 and box[-1][0] == "two@example.org"

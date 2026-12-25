@@ -23,8 +23,8 @@ const STEPS = [
 const VAGUE = ["modern", "ASAP", "affordable", "jaldi chahiye", "simple", "premium", "user-friendly", "badhiya", "secure", "quickly", "like Amazon", "budget thoda kam"];
 const NUMS: [number, string, string][] = [[43, "", "test requests, all passing"], [0, "", "points without a real quote in those tests"], [3, "", "languages: English, Hindi, Telugu voice"], [9, "", "project types with their own checklist"]];
 
-interface Props { tour: () => void; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; whole: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; /** Only for someone who is signed in. */ onClients?: () => void; theme: "light" | "dark"; toggleTheme: () => void }
-export default function Landing({ tour, draft, setDraft, start, demo, whole, me, setMe, exclude, setExclude, from, setFrom, note, account, onSignIn, onClients, theme, toggleTheme }: Props) {
+interface Props { tour: () => void; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; whole: () => void; /** Eight made-up clients to look around in. */ demoSpace: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; /** Only for someone who is signed in. */ onClients?: () => void; theme: "light" | "dark"; toggleTheme: () => void }
+export default function Landing({ tour, draft, setDraft, start, demo, whole, demoSpace, me, setMe, exclude, setExclude, from, setFrom, note, account, onSignIn, onClients, theme, toggleTheme }: Props) {
   const [word, setWord] = useState("modern");
   const steps = useSeen<HTMLOListElement>(), versus = useSeen<HTMLDivElement>();
   useEffect(() => {
@@ -50,6 +50,7 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, me,
           <div className="hcta">
             <button className="btn primary big" onClick={() => go("try")}>Review a request</button>
             <button className="tourbtn" onClick={tour}><span className="disc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg></span><span>Take the tour<small>60 seconds, with a demo project</small></span></button>
+            <button className="dlink" onClick={demoSpace}>Open the demo workspace</button>
           </div>
           <Reader />
         </div>

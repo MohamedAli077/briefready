@@ -20,6 +20,9 @@ const SKIP = /^(?:<media omitted>|(?:image|video|audio|sticker|document|gif|cont
 const clean = (s: string) => s.replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, "").replace(/[\u202f\u00a0]/g, " ");
 export const NOT_TRANSCRIBED = "(voice note, not transcribed)";
 
+/** What WhatsApp itself writes. "Place the logo on the left" and "chats must be end-to-end encrypted" are the client's own words. */
+const NOTICE = /^\W*(?:messages (?:and calls|to this)[^]*end-to-end encrypted|.{1,40} created (?:this )?group\b|.{1,40} added you$|.{1,40} changed the (?:subject|group name|group description)\b|(?:you|\+[\d ()-]{7,20}) left(?: the group)?\.?$)/i;
+
 export function parseChat(raw: string): ChatMsg[] {
   const out: ChatMsg[] = [], lines = clean(raw).split(/\r?\n/), shot = SHOT.test(lines.find(l => l.trim()) ?? "") && lines.some(l => /^Client:/.test(l));
   for (const line of lines) {
@@ -31,7 +34,7 @@ export function parseChat(raw: string): ChatMsg[] {
   const kept: ChatMsg[] = [];
   for (const x of out) {
     const t = x.text.trim();
-    if (!t || SKIP.test(t) || /end-to-end encrypted|created group|added you|changed the subject|left$/i.test(t)) continue;
+    if (!t || SKIP.test(t) || NOTICE.test(t) || t.toLowerCase() === `${x.sender.toLowerCase()} left`) continue;
     const a = t.match(ATTACH);
     if (a) { const file = (a[1] ?? a[2]).trim(); if (!AUDIO_EXT.test(file)) continue; kept.push({ ...x, media: file, text: NOT_TRANSCRIBED }); continue; }
     kept.push(x);
