@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Question, Requirement, Status } from "./types";
 import type { checkEvidence } from "./evidence";
 import { segments } from "./questions";
-import { fullText, isConflict, STATUS_WORD } from "./details";
+import { fullText, isConflict, STATUS_WORD, thing } from "./details";
 import { signature, type Correction } from "./merge";
 import { Dots } from "./icons";
 import { phraseColors, tight } from "./colors";
@@ -48,7 +48,7 @@ export default function ReadView({ full, originalLength, sep, chatSpans, who, re
   const open = reqs.filter(r => r.status !== "Confirmed"), clear = reqs.filter(r => r.status === "Confirmed");
   const todo = [...open].sort((a, b) => rank(a) - rank(b));
   const { price, date } = agreementOf(reqs, "", "", "");
-  const name = (r: Requirement) => fullText(r).replace(/^(?:Project objective|Client responsibility):\s*/i, "").replace(/^\w/, c => c.toUpperCase());
+  const name = (r: Requirement) => /^Client responsibility:/i.test(fullText(r)) ? "Client provides: " + thing(fullText(r).replace(/^Client responsibility:\s*/i, "")) : fullText(r).replace(/^(?:Project objective|Client responsibility):\s*/i, "").replace(/^\w/, c => c.toUpperCase());
   const upd = (id: string, p: Partial<Requirement>, label: string) => change(label, rs => rs.map(r => (r.id === id ? { ...r, ...p, manual: r.manual ?? signature(r) } : r)));
   const settle = (r: Requirement, v: string) => {
     setAnswer(null); if (!v.trim()) return;

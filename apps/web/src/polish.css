@@ -16,6 +16,9 @@
 .xsum{margin:0;padding:12px 18px;font-size:var(--t3);font-weight:600;border-bottom:1px solid var(--line)}
 .ayes:disabled{background:var(--line);color:var(--ink2);cursor:not-allowed;transform:none;filter:none}
 .btn:disabled,.rbtn:disabled{cursor:not-allowed}
+/* A button that waits for an answer must not look ready */.btn.primary:disabled{background:var(--line);color:var(--ink2);box-shadow:none}
+.setp{border:0;background:var(--btn);color:var(--btntext);border-radius:var(--r2);padding:7px 14px;min-height:36px;font:inherit;font-size:var(--t3);font-weight:600;cursor:pointer}
+@media (max-width:640px){.ckact .link,.checks>.link,.amore>.link,.airest .link,.wordslink{min-height:36px}.setp{min-height:40px}}
 .changes li small{color:var(--ink2);text-decoration:line-through}
 .ferr{display:block;color:var(--bad);font-size:var(--t2);font-weight:600;margin-top:5px}
 input[aria-invalid=true]{border-color:var(--bad)!important}

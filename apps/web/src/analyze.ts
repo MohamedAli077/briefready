@@ -25,14 +25,16 @@ const MONTHS = "january|february|march|april|may|june|july|august|september|octo
 
 function detectType(t: string): string {
   const s = t.toLowerCase();
-  if (/e-?commerce|online store|sell (products|online)|shopping|clothing|store|dukaan|dukan|bechna|bechne/.test(s) && /(pay|purchase|buy|product|cart|shop|saman|samaan|order)/.test(s)) return "ecommerce";
+  if (/e-?commerce|online store|product catalog|sell (products|online)|shopping|clothing|store|dukaan|dukan|bechna|bechne/.test(s) && /(pay|purchase|buy|product|cart|shop|saman|samaan|order)/.test(s)) return "ecommerce";
   if (/machine learning|\bml\b|classif|predict|model that|neural|dataset/.test(s)) return "ml";
   const web = /website|web ?site|\bsite\b|web app|online store|e-?commerce/.test(s);
   if (!web && /\b(?:videos?|reels?|youtube|shoot|video editing|edit (?:my|our) videos?)\b/.test(s)) return "video";
   if (!web && /instagram|social media|facebook ads|google ads|meta ads|\bseo\b|marketing|followers|campaign|\bleads\b/.test(s)) return "marketing";
   if (/\b\d+\s*(?:blog posts?|articles?|blogs)\b|copywriting|content writ/.test(s) || (!web && /blog posts?|\barticles?\b|captions/.test(s))) return "content";
   if (/mobile app|android|\bios\b|iphone|flutter|react native|\bapp\b/.test(s) && !/web app|website/.test(s)) return "app";
-  if (/logo|branding/.test(s)) return "logo";
+  // "I will send the logo" and "a logo and a website" are website work. "A logo for my website" is not.
+  const site = web && !/logo[^.?!\n]{0,20}\bfor (?:my|our|the|a|this)\b[^.?!\n]{0,20}\b(?:web ?site|site)\b|\b(?:already have|have already|have)\b[^.?!\n]{0,15}\b(?:web ?site|site)\b/.test(s);
+  if (/logo|branding/.test(s) && !site) return "logo";
   if (/restaurant|cafe|menu|table|dhaba|khana|hotel/.test(s)) return "restaurant";
   return "website";
 }
@@ -67,7 +69,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const injection = /ignore (?:all |any )?(?:the )?(?:previous|prior|above) (?:instructions|prompts?)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i.test(full) || nativeInjection(full);
 
   // objective
-  const obj = find(/(?:e-?commerce |online )?(?:websit\w?|web app|app|application|logo|site|platform)\b/i, true);
+  const obj = find(/\blogo\s*(?:and|&|,|\+)\s*(?:an?\s+)?website\b|\bwebsite\s*(?:and|&|,|\+)\s*(?:an?\s+)?logo\b/i, true) ?? find(/(?:e-?commerce |online )?(?:websit\w?|web app|app|application|logo|site|platform)\b/i, true);
   if (obj) add("objective", "Project objective: " + text.slice(obj.index, obj.index + obj.len), "Confirmed", obj, "The client states what they want built.");
 
   // logo deliverables
@@ -75,8 +77,6 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     const num = "(?:\\d+|one|two|three|four|five|six)";
     const co = find(new RegExp("\\b" + num + "\\s+(?:(?:logo|design)\\s+)?(?:concepts?|options?|designs|ideas|variations?)\\b", "i"));
     if (co) add("deliverable", "Concepts: " + text.slice(co.index, co.index + co.len), "Confirmed", co, "The number of concepts is stated.", "concepts");
-    const rv = find(new RegExp("\\b" + num + "\\s+(?:rounds? of\\s+)?revisions?(?:\\s+rounds?)?\\b", "i"));
-    if (rv) add("deliverable", "Revisions: " + text.slice(rv.index, rv.index + rv.len), "Confirmed", rv, "The number of revisions is stated.", "concepts");
     const ur = find(/\b(?:own(?:ership of)?\s+(?:all\s+|the\s+|full\s+)?(?:rights?|copyright)|full rights|copyright (?:belongs|transfers?)|rights? (?:to|of) the (?:final )?logo)\b/i);
     if (ur) add("decision", "Usage rights: " + text.slice(ur.index, ur.index + ur.len), "Confirmed", ur, "Ownership of the final logo is stated.", "usage");
     const ff = find(/\b(?:svg|png|pdf|eps|ai|jpe?g)\b(?:\s*(?:,|and|&|\/)\s*(?:svg|png|pdf|eps|ai|jpe?g)\b)*/i, true);
@@ -106,9 +106,9 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const grab = (re: RegExp, cat: Category, label: string, key: string, why: string) => { const m = find(re, true); if (m) add(cat, label + ": " + text.slice(m.index, m.index + m.len), "Confirmed", m, why, key); };
   if (type === "video") {
     grab(new RegExp("\\b" + num + "\\s+(?:videos?|reels?|shorts?|clips?)\\b", "i"), "deliverable", "Number of videos", "count", "The number of videos is stated.");
-    grab(/\b\d+(?:\s*(?:-|–|to)\s*\d+)?\s*(?:sec|secs|seconds|min|mins|minutes)\b/i, "deliverable", "Length", "length", "A length is stated.");
+    grab(/\b\d+(?:\s*(?:-|–|to)\s*\d+)?\s*(?:sec|secs|seconds?|min|mins|minutes?)\b/i, "deliverable", "Length", "length", "A length is stated.");
     grab(/\b(?:9:16|16:9|1:1|4:5|vertical|horizontal|square|4k|1080p)\b/i, "decision", "Format", "format", "A format is stated.");
-    grab(/\b(?:royalty[- ]free|licensed|copyright[- ]free)\s+music\b|\bmusic\b[^.]{0,30}\b(?:licen[sc]e|royalty)\w*/i, "decision", "Music", "music", "Music licensing is addressed.");
+    grab(/\b(?:royalty[- ]free|licensed|copyright[- ]free)\s+music\b|\bmusic\b[^.]{0,30}\b(?:licen[sc]e|royalty|copyright)\w*/i, "decision", "Music", "music", "Music licensing is addressed.");
   }
   if (type === "marketing") {
     grab(/\b(?:instagram|facebook|linkedin|youtube|google ads|meta ads|twitter)\b(?:\s*(?:,|and|&|\/)\s*(?:instagram|facebook|linkedin|youtube|google ads|meta ads|twitter))*/i, "decision", "Platforms", "platforms", "Platforms are named.");
@@ -123,7 +123,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     grab(/\bkeywords?\b[^.\n]{3,80}|\btopics?\b\s*(?:are|:|like)[^.\n]{3,80}/i, "decision", "Topics", "topics", "Topics or keywords are given.");
     grab(/\b(?:formal|casual|conversational|witty|technical)\s+tone\b/i, "design", "Tone", "tone", "A tone is named.");
   }
-  if (type === "video" || type === "content") grab(new RegExp("\\b" + num + "\\s+(?:rounds? of\\s+)?revisions?\\b", "i"), "deliverable", "Revisions", "revisions", "The number of revisions is stated.");
+  grab(new RegExp("\\b" + num + "\\s+(?:(?:free\\s+)?rounds?\\s+of\\s+(?:free\\s+)?(?:changes?|edits?|corrections?|revisions?)|(?:free\\s+)?revisions?(?:\\s+rounds?)?)\\b", "i"), "deliverable", "Revisions", type === "logo" ? "concepts" : "revisions", "The number of revisions is stated.");
   if (type === "app") {
     grab(/\b(?:(?:phone\s+)?otp|google (?:login|sign[- ]?in)|phone (?:number )?login|email (?:and|&) password|social login)\b/i, "decision", "Login method", "auth", "A login method is named.");
     grab(/\bpush notifications?\b|\bnotifications?\b[^.]{0,30}\b(?:when|for|about)\b[^.]*/i, "feature", "Notifications", "notifications", "Notifications are described.");
@@ -174,7 +174,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // features
   const feats: [RegExp, string][] = [
     [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room)s?\b/i, "Online booking"],
-    [/(?:make )?online payments?|pay online|payments?/i, "Online payments"],
+    [/(?:make )?online payments?|pay online|payments?\b(?!\s+(?:(?:we|i)\s+(?:will|can|shall)|will be (?:done|made|paid|in)|(?:is |are )?in\s+(?:\d+|two|three|four|five)\s+(?:parts?|instal\w*|stages?|steps?)|terms|schedule|plan))/i, "Online payments"],
     [/browse products?|products? dekh\w*|saman dekh\w*/i, "Product browsing"],
     [/mobile[- ]friendly|responsive/i, "Mobile-friendly layout"],
     [/contact form/i, "Contact form"],
@@ -276,7 +276,14 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   if (datesClash) add("date", "Two different dates", "Unclear", { index: other!.at, len: other!.said.length }, `One message says ${other!.said} and a later one says ${lastDue.said}, without saying that the plan changed. Ask which date is right.`, "deadline");
 
   // dates
-  const date = find(new RegExp(`(?:\\b(?:by|before|until|on))?\\s*(?:\\b(?:${MONTHS})\\b\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?![,.]?\\d)(?:,?\\s+\\d{4})?|(?<![\\d,.])\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\b(?!\\s+be\\b)\\.?(?:,?\\s+\\d{4})?)`, "i"));
+  const DATE = new RegExp(`(?:\\b(?:by|before|until|on))?\\s*(?:\\b(?:${MONTHS})\\b\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?![,.]?\\d)(?:,?\\s+\\d{4})?|(?<![\\d,.])\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\b(?!\\s+be\\b)\\.?(?:,?\\s+\\d{4})?)`, "gi");
+  // "The wedding is on 5 March" says when it happens, not when the work has to be ready.
+  const days = [...text.matchAll(DATE)].map(m => ({ index: m.index!, len: m[0].length, event: EVENT.test(text.slice(0, m.index! + (m[0].match(/^\s*(?:on\s+)?/i)?.[0].length ?? 0))) }));
+  const date = days.filter(d => !d.event).pop(), eventDay = days.filter(d => d.event).pop();
+  if (eventDay) {
+    const words = text.slice(eventDay.index, eventDay.index + eventDay.len), quote = words.replace(/^\s*(?:on\s+)?/i, "");
+    add("date", "Event date: " + quote, "Confirmed", { index: eventDay.index + words.length - quote.length, len: quote.length }, "This is the day of the event. Ask by when the work has to be ready.", "event");
+  }
   if (date && !datesClash) {
     const quote = text.slice(date.index, date.index + date.len).trim();
     const hasYear = /\d{4}/.test(quote);
@@ -304,7 +311,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     add("responsibility", "Client responsibility: " + q.replace(/^(i|we)(?:'ll| will)\s+/i, ""), "Confirmed", { index: m.index!, len: q.length }, "Responsibility is assigned explicitly.", key);
   }
   // Hindi / Hinglish responsibilities: "photos main dunga", "hum content denge"
-  for (const m of text.matchAll(/(?:\b(?:main|mai|mein|hum)\s+(?:\w+\s+){0,3}?(?:de\s+)?(?:dunga|dungi|denge|bhejunga|bhejungi|bhej dunga|likhunga|likhungi|dalunga)\b[^.\n]*)|(?:\b(?:\w+\s+){1,3}(?:main|mai|hum)\s+(?:de\s+|bhej\s+)?(?:dunga|dungi|denge|bhejunga|bhejungi)\b)/gi)) {
+  for (const m of text.matchAll(/(?:\b(?:main|mai|mein|hum)\s+(?:\w+\s+){0,3}?(?:de\s+)?(?:dunga|dungi|denge|bhejunga|bhejungi|bhej dunga|likhunga|likhungi|dalunga)\b[^.\n]*)|(?:\b(?:\w+\s+){1,3}(?:main|mai|hum)\s+(?:\w+\s+(?:pe|par|mein|me)\s+)?(?:de\s+|bhej\s+|daal\s+|dal\s+)?(?:dunga|dungi|denge|bhejunga|bhejungi)\b)/gi)) {
     const q = m[0].trim();
     const key = /hosting|domain/i.test(q) ? "hosting" : /image|photo|pic|content|text|likh|menu|logo|video/i.test(q) ? "content" : undefined;
     add("responsibility", "Client responsibility: " + q, "Confirmed", { index: m.index! + (m[0].length - m[0].trimStart().length), len: q.length }, "Responsibility is assigned explicitly (Hindi).", key);

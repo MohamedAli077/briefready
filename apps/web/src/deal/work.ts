@@ -39,7 +39,9 @@ const FILES = /\b(?:source files?|editable (?:source )?files?|(?:psd|figma|ai|ra
 const ADDS = /\b(?:add|include|also need|another|one more|extra|new|plus|integrat\w*|jod\w*|cheyali|kavali|chahiye)\b|जोड़|चाहिए|కావాలి|జోడించ/i;
 const UPKEEP = /\b(?:back ?ups?|maintenance|maintain|security updates?|(?:update|upgrade) (?:the )?(?:plugins?|wordpress|theme|software|app version)|monthly (?:updates?|report)|renew|upload (?:\w+\s+){0,3}(?:products?|posts?|photos?|images?)|(?:add|update|change) (?:\w+\s+){0,2}(?:prices?|stock)(?: every| daily| weekly| monthly)?|keep (?:it|the site) (?:updated|running))\b/i;
 const LATER = /\b(?:later|in (?:the )?future|eventually|some ?day|next (?:phase|version|year)|phase (?:2|two)|version (?:2|two)|after (?:the )?(?:launch|first \w+ months?|\w+ months)|baad mein|baad me|tarvata|taruvata|tarwata)\b|बाद में|తర్వాత|తరువాత/i;
-const SAMEPRICE = /\b(?:same|usi|ade|current|existing) (?:budget|price|rate|amount|cost|paise)\b|\b(?:for free|free (?:mein|me|lo)|no extra (?:charge|cost|money)|without extra|at no (?:extra )?cost|extra (?:charge|paise|paisa|money) (?:nahi|mat|kyu\w*))\b|(?:इसी|उसी|सेम) (?:बजट|दाम)|అదే (?:బడ్జెట్|ధర)/i;
+const SAMEPRICE = /\b(?:same|usi|ade|current|existing) (?:budget|price|rate|amount|cost|paise)\b|\b(?:for free|free (?:mein|me|lo)|no extra (?:charge|cost|money)|without extra|at no (?:extra )?cost|(?:should|must|has to|have to) be (?:free|included)|extra (?:charge|paise|paisa|money) (?:nahi|mat|kyu\w*))\b|(?:इसी|उसी|सेम) (?:बजट|दाम)|అదే (?:బడ్జెట్|ధర)/i;
+/** "These are small things", "should be free": talk about a request, not a request. */
+const ASIDE = /^(?:(?:these|those|this|that|it|they|all)\s+(?:is|are|'s)\s+(?:all\s+|just\s+|only\s+|very\s+)*(?:a\s+)?(?:small|simple|easy|minor|little|quick|tiny|basic)\b.*|(?:(?:it|this|that|these|they|all)\s+)?(?:should|must|has to|have to)\s+be\s+(?:free|included)\b.*)$/i;
 const TALK = /^\W*(?:hi|hello|hey|thanks?|thank you|thankyou|good (?:morning|evening|night|work|job)|nice|great|super|perfect|awesome|looks? (?:good|great|nice)|ok(?:ay)?|namaste|waiting|sure|yes|no)\b[^?]{0,40}$/i;
 const DOES = /\b(?:change|add|remove|make|need|want|update|fix|send|give|kar|karo|chahiye|kavali|cheyyandi|more|instead|not|nahi|ledu)\b/i;
 const MORE = /\b(?:another|second|one more|additional|ek aur|inko|inkoka)\s+(\S.{2,60})/i;
@@ -72,7 +74,7 @@ const short = (t: string) => { const s = t.replace(/[?!.\s]+$/, "").replace(/^(?
 export function sortRequest(signed: Requirement[], msg: string, type: string, rounds: RoundsNow = { used: 0 }, mine: Record<string, string> = {}): Finding[] {
   if (!msg.trim()) return [];
   const ok = signed.filter(r => r.status === "Confirmed"), plain = western(msg);
-  let out: Omit<Finding, "id">[] = checkChange(signed, msg, type).map(({ id: _, ...c }) => ({ ...c, about: c.signed, review: c.kind !== "within" && c.kind !== "settled" }));
+  let out: Omit<Finding, "id">[] = checkChange(signed, msg, type).map(({ id: _, ...c }) => ({ ...c, about: c.signed, review: c.kind !== "within" && c.kind !== "settled" })).filter(c => !(c.kind === "new" && ASIDE.test(c.label.replace(/^Extra request:\s*/i, "").trim())));
   const left = rounds.n === undefined ? undefined : rounds.n - rounds.used;
   for (const s of sentences(plain)) {
     const quote = msg.slice(s.start, s.end), t = s.text, a = about(ok, t);
@@ -98,6 +100,8 @@ export function sortRequest(signed: Requirement[], msg: string, type: string, ro
     else if (TWEAK.test(t) && !(ADDS.test(t) && out.some(o => inside(o) && o.kind === "new")) && !/\bpages?\b/i.test(t) && !out.some(o => inside(o) && o.kind === "changed" && /budget|date/i.test(o.label))) {
       if (left !== undefined && left <= 0) instead("over", `A small change to finished work, but all ${rounds.n} agreed rounds of changes are used. Get a yes before you do it as extra work.`, true);
       else instead("revision", left === undefined ? "A small change to the look, not a new feature. The agreement does not say how many rounds of changes are included, so decide that with the client." : `A small change to the look. ${left} of ${rounds.n} agreed rounds of changes ${left === 1 ? "is" : "are"} left. Collect the whole list of feedback before you count a round.`, left === undefined);
+      // Files the client sends are not what a change of colour is compared with.
+      const last = out[out.length - 1]; if (/^Client responsibility/.test(last.signed ?? "")) last.signed = last.about = undefined;
     } else if (UPKEEP.test(t)) instead("maintenance", ok.some(r => /mainten|support/i.test(r.text)) ? "Regular upkeep. Compare it with the support you agreed." : "Regular upkeep after delivery. No support period was agreed, so agree on one before you do it.", true);
     else if (FUZZY.test(t) && !out.some(o => inside(o) && o.kind !== "within" && !(o.kind === "new" && FUZZY.test(o.quote) && !ADDS.test(t)))) instead("unclear", "Too general to price or promise. Ask what exactly should be different and how you will both know it is done.");
     if (SAMEPRICE.test(t)) { const hit = out.filter(inside); if (hit.length) hit.forEach(h => { h.why += " The client expects it inside the same price. That is your decision."; h.review = true; }); else { const all = out.filter(o => o.kind === "new" || o.kind === "changed"); out.push({ kind: "unclear", label: "Asks for the same price", quote, start: s.start, end: s.end, why: all.length ? "The client hopes the request fits the agreed price. Decide, then say it clearly." : "The client asks to keep the price. Ask what the request is before you answer.", review: true }); } }

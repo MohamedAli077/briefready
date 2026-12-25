@@ -1,4 +1,4 @@
-import { fit } from "./details";
+import { fit, saidRounds } from "./details";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTyping } from "./route";
 import type { Requirement } from "./types";
@@ -31,7 +31,7 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
 }) {
   const [msg, setMsg] = useTyping("extra." + id);
   const [mine, setMine] = useState<{ text: string; auto: string; words: string[] } | null>(null), [est, setEst] = useState<Estimate>({ d: NONE, sig: "", words: [] }), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [how, setHow] = useState<Method>("message");
-  const rounds = book.deal.rounds, used = book.rounds.length;
+  const said = saidRounds(reqs), rounds = book.deal.rounds ?? (said === undefined ? undefined : { n: said }), used = book.rounds.length;
   const fs = useMemo(() => sortRequest(reqs, msg, type, { n: rounds?.n, used }, book.sorted), [reqs, msg, type, rounds?.n, used, book.sorted]);
   useEffect(() => { onAsked(fs); }, [fs, onAsked]);
   const priced = fs.filter(f => PRICED.includes(f.kind)), real = priced.some(f => f.kind !== "settled"), locked = !!signedAt, now = active(book), base = moneyOf(now?.deal);

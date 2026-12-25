@@ -2,6 +2,8 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-25
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **Nine more made-up clients tried, reading mistakes fixed:** a logo and a website are both kept, sending a logo is not a logo project, rounds of changes are read, an event day is not the delivery date, paying in parts is not a feature, and price talk is not extra work.
+- "Set your price" is a button at the top of the agreement, and a button that still waits for something looks inactive.
 - **New home page:** a client's message is read live and its words become clear answers. It replaces the tangled lines. It can be paused, and stands still for people who switch motion off.
 - The sign-in page shows the path from a message to a yes.
 - Someone who is not signed in can delete a project from its Options menu, and its links stop working.

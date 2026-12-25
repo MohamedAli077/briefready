@@ -28,6 +28,7 @@ export default function Approve({ reqs, who, project, kind, yourName, setYourNam
   const conflicts = reqs.filter(isConflict), vague = reqs.filter(r => r.status === "Unclear" && !isConflict(r) && !isLater(r));
   const say = { t: (en: string, ...x: (string | number)[]) => en.replace(/\{(\d)\}/g, (_, i) => String(x[+i] ?? "")), L: (x: string) => x, who: Who };
   const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const toPrice = () => { const box = document.querySelector<HTMLInputElement>('.terms input[aria-label="Your price"]'); box?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); box?.focus({ preventScroll: true }); };
   const n = a.confirmed.length + a.provides.length + (a.limits?.length ?? 0);
   // After the yes there is nothing to send, and before it there is nothing to deliver.
   const on: Part = (part === "send" && signedAt) || (part === "list" && !checklist) ? "card" : part;
@@ -40,7 +41,7 @@ export default function Approve({ reqs, who, project, kind, yourName, setYourNam
       <h2>Scope agreement{version && version > 1 ? `, version ${version}` : ""}</h2>
       <p className="ameta">{project}{project.toLowerCase().includes(kind.toLowerCase()) ? "" : ", " + kind}. {signedAt ? "Approved " + signedAt : "Prepared " + today}</p>
       {/* The two things both sides look for first */}
-      <dl className="atot"><div><dt>Price</dt><dd>{a.total && a.total !== a.price ? a.total : a.price || <em className="tag am">To be agreed</em>}</dd></div><div><dt>Ready by</dt><dd>{a.date || <em className="tag am">To be agreed</em>}</dd></div></dl>
+      <dl className="atot"><div><dt>Price</dt><dd>{a.total && a.total !== a.price ? a.total : a.price || (signedAt ? <em className="tag am">To be agreed</em> : <button className="setp" onClick={toPrice}>Set your price</button>)}</dd></div><div><dt>Ready by</dt><dd>{a.date || <em className="tag am">To be agreed</em>}</dd></div></dl>
       <Added a={a} say={say} />
       {a.budget && <p className="abudget">{who === "the client" ? "The client" : Who}’s budget: {a.budget}. {signedAt || a.price ? `${Who} does not see this line.` : "A budget is not a price, so your price is asked for below."}</p>}
       <button className="link wordslink" onClick={onProof}>See the client’s words behind each line</button>
