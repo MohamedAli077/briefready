@@ -15,6 +15,8 @@ For each point decide whether a careful reader would agree that the client asked
 "yes": the words say it, in any language or spelling, even briefly. Short answers to a question count.
 "partly": the words are about it, but the point adds or changes something important that the client did not say.
 "no": the words do not say it: a question, a maybe, a refusal, someone else's site, an example, or a different subject.
+Check what a date or an amount is FOR. The point "Delivery date" is only about when the whole work must be ready: a date for sending photos, a first draft, a meeting or a payment is "no". "Before 1 April" does support the delivery date 1 April. The point "Budget" is only about the price of this work: an advance, advertising, monthly upkeep or an older quote is "no".
+Check who does it: something the client will do is not something the freelancer does.
 Be fair: do not mark a point down for wording, translation, or missing detail. If unsure between yes and partly, choose yes.
 Return ONLY JSON: {"checks": [{"id": "...", "says": "yes|partly|no", "reason": "one short plain sentence, needed only for partly or no"}]}"""
 

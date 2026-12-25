@@ -86,6 +86,16 @@ function pairOf(pool: ChatMsg[], k: number, me: string, isClient: (m: ChatMsg) =
   if (gap) return { doubt: "Days passed between the question and this answer.", about: last };
   return { q: last };
 }
+/** A short answer that opens with a small number and says nothing else that could be counted. */
+const PAGE_COUNT = /^(?:(?:around|about|maybe|max(?:imum)?|only|just|i think|bas|sirf)\s+)?(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|do|teen|chaar|paanch|chhe|saat|aath|das)(?=$|[\s.!,])(?!\s*(?:k\b|days?|weeks?|months?|din|lakhs?|hazaar|thousand|velu|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|pages?\b))(?:\s+(?:should|will|is|are|be|enough|fine|ok(?:ay)?|good|max(?:imum)?|only|for|now|kaafi|bas|chahiye|hai|chalu|kavali|please|sir|ji|do|to|start|with))*[.! ]*$/i;
+/** Your one question right before it, when it asks for this. */
+const PAGES_Q = /\b(?:how many|kitn[aei]|enni|number of)\b[^?]*\bpages?\b|\bpages?\b[^?]*\b(?:how many|kitn[aei]|enni)\b/i;
+/** "25000": an amount with no word or sign that says it is money. */
+const BARE_SUM = /^(?:(?:around|about|max(?:imum)?|up ?to|only|bas|sirf)\s+)?\d[\d,]{2,8}(?:\s+(?:only|max(?:imum)?|tak|hai|total|sir|ji))*[.! ]*$/i;
+function askedFor(what: RegExp, pool: ChatMsg[], k: number, me: string): string | undefined {
+  const was = pool[k - 1]; if (!was || was.sender !== me) return;
+  const qs = asks(was.text); return qs.length === 1 && what.test(qs[0]) ? qs[0] : undefined;
+}
 export const JOIN = "\n\n";
 
 /**
@@ -110,6 +120,9 @@ export function clientText(msgs: ChatMsg[], opts: ChatOpts | string, maxArg = 20
       if (p.q) { segs.push({ ...m, text: `${p.q} → ${m.text.trim()}`, confirms: p.q }); return; }
       if (p.doubt) { open.set(m.i, { question: p.about!.replace(/\s+/g, " ").replace(/[“”]/g, "'").slice(0, 200), why: p.doubt }); segs.push(m); return; }
     }
+    // "How many pages?", "Six should be enough": the number means nothing without the question.
+    const asked = PAGE_COUNT.test(m.text.trim()) ? askedFor(PAGES_Q, pool, k, o.me) : BARE_SUM.test(m.text.trim()) ? askedFor(/\bbudget\b/i, pool, k, o.me) : undefined;
+    if (asked) { segs.push({ ...m, text: `${asked} → ${m.text.trim()}`, confirms: asked }); return; }
     segs.push(m);
   });
   let keep = segs, dropped = 0;

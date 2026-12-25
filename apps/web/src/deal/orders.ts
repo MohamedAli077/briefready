@@ -5,17 +5,17 @@ import type { Requirement } from "../types";
 import type { Edits } from "../assume";
 import { active, addVersion, longDate, moneyOf, paySum, say2 as say, totalOf, type Book, type Deal, type Method, type Order } from "./book";
 import { amountsOf, moneyStop, replan, withRecords, type Spread } from "./plan";
-import { show } from "./money";
-import { longDay, newDay, oneWay, spanOf, timeStop, twoTimes } from "./schedule";
-import type { Finding } from "./work";
+import { amounts, show } from "./money";
+import { dayOf, longDay, newDay, oneWay, spanOf, timeStop, twoTimes } from "./schedule";
+import { isDay, type Finding } from "./work";
 
 export { dayOf, plusDays } from "./schedule";
 
 const LINK = (r: Requirement) => ["budget", "deadline"].includes(r.weightKey ?? "");
 /** The scope as it would be after the change. Pure: the approved version it starts from is not touched. */
 export function afterChange(base: Requirement[], fs: Finding[], id: string, newDate?: string): Requirement[] {
-  let rs = base.map(r => ({ ...r }));
-  const own = (text: string, f?: Finding, more: Partial<Requirement> = {}): Requirement => ({ id: `${id}-${rs.length}`, category: "feature", text, status: "Confirmed", why: "Part of a change the client agreed to.", source: "user_added", manual: "|" + text.toLowerCase(), evidence: f?.quote.trim() || undefined, ...more });
+  let rs = base.map(r => ({ ...r })), n = base.length; // counts up only, so two changes never share an id
+  const own = (text: string, f?: Finding, more: Partial<Requirement> = {}): Requirement => ({ id: `${id}-${n++}`, category: "feature", text, status: "Confirmed", why: "Part of a change the client agreed to.", source: "user_added", manual: "|" + text.toLowerCase(), evidence: f?.quote.trim() || undefined, ...more });
   for (const f of fs) {
     if (f.kind === "removed") { rs = rs.filter(r => !(r.status === "Confirmed" && r.text === f.signed)); rs.push(own("Excluded: " + (f.signed ?? f.label).toLowerCase(), f)); }
     else if (f.kind === "new" || f.kind === "over" || f.kind === "maintenance") {
@@ -34,16 +34,30 @@ export function afterChange(base: Requirement[], fs: Finding[], id: string, newD
 
 export interface Draft { cost?: number; free: boolean; days?: number; working: boolean; date?: string; hours?: number; /** Only asked when the agreement has no price yet. */ cur?: string; /** Where a credit comes off. */ spread?: Spread }
 /** What is still missing before the client can be asked to agree. "" when nothing is. */
-export function missing(d: Draft, oldDate: string): string {
+export function missing(d: Draft, oldDate: string, asked?: string): string {
   if (!d.free && d.cost === undefined) return "Enter the extra cost, or tick “No extra charge”.";
+  if (asked && !d.date && !d.days) return `The client asks for ${asked}. Choose the delivery date: that one, or the agreed one to keep it.`;
   return timeStop(oneWay(d), oldDate);
+}
+/** Conditions of the client that this price or date does not meet. Only what can be compared is listed. */
+export function unmet(fs: Finding[], x: { cost: number; later: boolean; total?: number }): string[] {
+  return fs.flatMap(f => {
+    const c = f.cond; if (!c) return [];
+    const free = /\bfree\b|\b(?:no|without|zero|any) (?:extra|additional|more) (?:charge|cost|money|price)|same (?:price|budget|cost)|(?:not|n'?t) (?:cost|charge|increase the (?:price|cost|budget))/i.test(c) && x.cost > 0;
+    const late = /\b(?:delay|same date|on time|(?:extra|more|additional) (?:time|days?)|deadline|delivery)\b/i.test(c) && x.later;
+    const cap = /\b(?:under|below|within|less than|not more than|at most|max\w*|up ?to|cross\w*|exceed\w*|over|above)\b/i.test(c) ? amounts(c)[0]?.minor : undefined;
+    const sum = /\b(?:total|overall|whole|everything|all together)\b/i.test(c) ? x.total : x.cost;
+    return free || late || (cap !== undefined && sum !== undefined && sum > cap) ? [c] : [];
+  });
 }
 export const titleOf = (fs: Finding[]) => { const main = fs.filter(f => ["new", "changed", "over", "maintenance", "urgent", "removed", "settled"].includes(f.kind) && !/^Budget/.test(f.label)), n = main.map(f => (f.kind === "removed" ? "without " : "") + name(f as Change).replace(/^(?:Needed fast|Redo): /, "")); return n.length ? n.slice(0, 3).join(", ") + (n.length > 3 ? ` and ${n.length - 3} more` : "") : "Change"; };
 
 /** Everything the client decides on: the new full agreement, and what is different from the approved one. */
-export function propose(b: Book, fs: Finding[], msg: string, typed: Draft, who: { from: string; who: string; project: string; kind?: string }, edits: Edits = {}, id = "o" + Date.now().toString(36)): Order {
+export function propose(b: Book, asked: Finding[], msg: string, typed: Draft, who: { from: string; who: string; project: string; kind?: string }, edits: Edits = {}, id = "o" + Date.now().toString(36)): Order {
   const v = active(b)!, was: Agreement = v.agreement ?? agreementOf(v.reqs, who.from, who.who, who.project, v.deal, edits);
-  const d = oneWay(typed), cost = d.free ? 0 : d.cost ?? 0, date = newDay(d, was.date), newDate = longDay(date) || was.date, span = spanOf({ days: d.days, working: d.working, oldDate: was.date, newDate }), reqs = afterChange(v.reqs, fs, id, date), title = titleOf(fs);
+  const d = oneWay(typed), cost = d.free ? 0 : d.cost ?? 0, date = newDay(d, was.date), newDate = longDay(date) || was.date, span = spanOf({ days: d.days, working: d.working, oldDate: was.date, newDate }), // One date for the agreement, the comparison and the title: the one the freelancer chose, never the one that was only asked for.
+    fs = asked.flatMap(f => (!isDay(f) ? [f] : newDate === was.date ? [] : [{ ...f, label: "Delivery date: " + newDate }])),
+    reqs = afterChange(v.reqs, fs, id, date), title = titleOf(fs);
   const agreed = v.deal ?? { pays: [], costs: [], added: [] }, cur = moneyOf(agreed) || d.cur || "";
   // The approved terms, with the payments that have come in since.
   const old: Deal = { ...agreed, pays: withRecords(agreed.pays, b.deal.pays, amountsOf(b.deal)) };
@@ -60,7 +74,7 @@ export function propose(b: Book, fs: Finding[], msg: string, typed: Draft, who: 
     cost: cost ? show(Math.abs(cost), cur) : "", less: cost < 0, oldTotal: t0.minor === undefined ? "" : show(t0.minor, cur), newTotal: t1.minor === undefined ? "" : show(t1.minor, cur),
     ...(cut.length ? { pays: cut.map(r => ({ title: r.pay.title, was: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor!, cur), now: show(r.minor!, cur), by: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor! - r.minor!, cur) })) } : {}),
     days: span.way === "earlier" ? -span.n : span.n, working: span.working, oldDate: was.date, newDate };
-  return { id, ts: Date.now(), msg, title, items: fs.map(f => ({ kind: f.kind, label: f.label, quote: f.quote.trim(), was: f.signed, start: f.start })), base: v.id, cost: d.free ? 0 : d.cost, free: d.free, days: d.days, working: d.working, date, hours: d.hours, state: "draft", next: { reqs, deal, agreement: next } };
+  return { id, ts: Date.now(), msg, title, items: asked.map(f => ({ kind: f.kind, label: f.label, quote: f.quote.trim(), was: f.signed, start: f.start })), base: v.id, cost: d.free ? 0 : d.cost, free: d.free, days: d.days, working: d.working, date, hours: d.hours, state: "draft", next: { reqs, deal, agreement: next } };
 }
 
 /** Why this offer cannot be sent or recorded now. "" when it can. */
@@ -68,6 +82,7 @@ export function offerStop(b: Book, o: Order): string {
   if (!o.next) return "This offer is incomplete. Make it again.";
   if (o.base !== active(b)?.id) return "The agreement changed after this was made. Check the price and the time again.";
   if (twoTimes(o, o.next.agreement.change?.oldDate ?? "")) return "The extra days and the new date in this offer do not fit together. Check the time again.";
+  const ch = o.next.agreement.change; if (ch && ch.newDate !== o.next.agreement.date && (!dayOf(ch.newDate) || dayOf(ch.newDate) !== dayOf(o.next.agreement.date))) return "The new agreement and the comparison show two different delivery dates. Make this offer again.";
   const at = amountsOf(b.deal), then = new Map(o.next.deal.pays.map(p => [p.id, p]));
   const more = b.deal.pays.some(p => { const x = then.get(p.id), got = p.state === "paid" ? p.got ?? at(p.id) ?? 0 : p.state === "partial" ? p.got ?? 0 : 0, had = x?.state === "paid" ? x.got ?? x.minor ?? 0 : x?.state === "partial" ? x.got ?? 0 : 0; return !!x && (got !== had || (p.state !== x.state && [p.state, x.state].some(s => s === "waived" || s === "refunded"))); });
   if (more && (o.cost ?? 0) < 0) return "The payments you noted have changed since you prepared this. Make the offer again, so the credit comes off the right payment.";

@@ -9,8 +9,8 @@ import { createInterface } from "node:readline";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 const arg = n => { const i = process.argv.indexOf("--" + n); return i < 0 ? undefined : process.argv[i + 1] ?? ""; }, flag = n => process.argv.includes("--" + n), live = flag("live");
-// Only our two made-up files may leave results in folders that git keeps. Anything else can be a private chat: its answers and report go to eval/human, which git ignores.
-const file = (arg("file") || "eval/chats/synthetic.jsonl").replace(/\\/g, "/").replace(/^\.\//, ""), made = ["eval/chats/synthetic.jsonl", "eval/chats/fresh.jsonl"].includes(file), name = file.split("/").pop().replace(/\.jsonl$/, ""), base = made ? `eval/chats/${name}` : `eval/human/${name}`, store = `${made ? "eval/ai-comparison" : "eval/human"}/${name}${arg("tag") ? "." + arg("tag") : ""}.answers.json`, limit = +(arg("limit") || 999), wait = +(arg("wait") || 20) * 1000;
+// Only our own made-up files may leave results in folders that git keeps. Anything else can be a private chat: its answers and report go to eval/human, which git ignores.
+const file = (arg("file") || "eval/chats/synthetic.jsonl").replace(/\\/g, "/").replace(/^\.\//, ""), made = ["eval/chats/synthetic.jsonl", "eval/chats/fresh.jsonl", "eval/chats/round3-new.jsonl"].includes(file), name = file.split("/").pop().replace(/\.jsonl$/, ""), base = made ? `eval/chats/${name}` : `eval/human/${name}`, store = `${made ? "eval/ai-comparison" : "eval/human"}/${name}${arg("tag") ? "." + arg("tag") : ""}.answers.json`, limit = +(arg("limit") || 999), wait = +(arg("wait") || 20) * 1000;
 await build({ entryPoints: ["scripts/score2.ts"], bundle: true, outfile: ".evalbuild/score2.mjs", format: "esm", platform: "node", logLevel: "error", define: { "import.meta.env": "{}" }, banner: { js: "globalThis.location ??= { origin: '' };" } });
 const S = await import(pathToFileURL(process.cwd() + "/.evalbuild/score2.mjs"));
 const source = readFileSync(file, "utf8"), all = source.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("//")).map(l => JSON.parse(l));
@@ -23,7 +23,7 @@ const sha = s => createHash("sha256").update(s).digest("hex").slice(0, 12), git 
 /** The app's own code, as it is on the disk. A run that goes on later must meet the same code. */
 const code = () => sha(git("ls-files", "-co", "--exclude-standard", "--", "src", "../../services/api/app").split("\n").filter(f => /\.(?:tsx?|py)$/.test(f)).sort().map(f => f + readFileSync(f, "utf8").replace(/\r\n/g, "\n")).join("\n"));
 if (live || flag("estimate")) {
-  const ids = arg("ids")?.split(","), todo = cases.filter(c => c.chat && !done(c) && (!ids || ids.includes(c.id))).slice(0, limit), asks = todo.reduce((n, c) => n + (ai[c.id]?.raw ? 1 : 2), 0), chars = todo.reduce((n, c) => n + S.size(c), 0), budget = +(arg("budget") || 250);
+  const ids = arg("ids")?.split(","), todo = cases.filter(c => c.chat && !done(c) && !(flag("read-only") && ai[c.id]?.raw) && (!ids || ids.includes(c.id))).slice(0, limit), asks = todo.reduce((n, c) => n + (ai[c.id]?.raw ? 1 : 2), 0), chars = todo.reduce((n, c) => n + S.size(c), 0), budget = +(arg("budget") || 250);
   console.log(`${todo.length} chats, up to ${asks} questions to the AI, about ${Math.ceil(chars / 1000)} thousand characters of client text plus the fixed instructions each time. At least ${Math.ceil((asks * wait) / 60000)} minutes with the pauses. It never sends more than ${budget} requests in one go.`);
   if (!live) process.exit(0);
   const now = { app: code(), data: sha(source.replace(/\r\n/g, "\n")), reader: arg("reader") ?? "app order", checker: arg("checker") ?? "app order" }, first = ai._runs?.[0];
@@ -47,6 +47,7 @@ if (live || flag("estimate")) {
   for (const c of todo) {
     const { ct } = S.read(c);
     if (!ai[c.id]?.raw) { const r = await ask(c, "read", { text: ct.text }); if (stop) break; if (!r) continue; const { calls, tries, ...x } = r; ai[c.id] = { ...ai[c.id], ...x, readCalls: calls, readTries: tries }; keep(); }
+    if (flag("read-only")) { console.log(c.id, "read by", ai[c.id].by); await pause(wait); continue; } // the second check comes on another day, with the same code
     const points = S.forMeaning(c, ai[c.id]);
     if (!points.length) Object.assign(ai[c.id], { points: [], meaning: [] }); else { const r = await ask(c, "meaning", { text: ct.text, points }); if (stop) break; if (!r) { await pause(wait); continue; } Object.assign(ai[c.id], { points, meaning: r.checks, meaningBy: r.by, meaningMs: r.ms, meaningCalls: r.calls, meaningTries: r.tries, meaningAt: r.at }); }
     keep(); console.log(c.id, "done by", ai[c.id].by, "and", ai[c.id].meaningBy ?? "no check needed"); await pause(wait);

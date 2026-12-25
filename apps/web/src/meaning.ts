@@ -10,8 +10,9 @@ export function toCheck(reqs: Requirement[], text: string, done: { has: (k: stri
   return reqs.filter(r => r.status === "Confirmed" && r.manual === undefined && r.category !== "objective" && !!r.evidence && r.start !== undefined && text.slice(r.start, r.end) === r.evidence
     && !blocks.some(b => r.start! >= b.start && r.start! < b.end) && !done.has(claimKey(r))).slice(0, 60);
 }
-/** "Before 1 April" is a last day. That it is not exactly 1 April is no reason to ask again. */
-const lastDay = (r: Requirement, v: Verdict) => v.says === "partly" && r.weightKey === "deadline" && /^Delivery date: /.test(r.text) && /^\s*(?:by|before|until|till)\b/i.test(r.evidence ?? "");
+/** "Before 1 April" is a last day. That it is not exactly 1 April is no reason to ask again. Any other doubt about the date still counts. */
+const lastDay = (r: Requirement, v: Verdict) => v.says === "partly" && r.weightKey === "deadline" && /^Delivery date: /.test(r.text) && /^\s*(?:by|before)\b/i.test(r.evidence ?? "")
+  && (r.evidence ?? "").toLowerCase().includes(r.text.replace(/^Delivery date: /, "").toLowerCase()) && /\bexact\w*|\bbefore\b|\bon that (?:day|date)\b|\bno later\b/i.test(v.reason) && !/draft|design|photo|content|send|show|meeting|payment|advance|step|not (?:the|a) (?:final|delivery|deadline)/i.test(v.reason);
 /** Moves points that failed the check from clear to "ask the client". It never makes anything clear. */
 export const afterCheck = (reqs: Requirement[], seen: { get: (k: string) => Verdict | undefined }): Requirement[] => reqs.map(r => {
   const v = r.status === "Confirmed" && r.manual === undefined ? seen.get(claimKey(r)) : undefined;

@@ -111,6 +111,8 @@ function copy(t: string, note: (s: string) => void) {
 /** Home is the start page, or the client list when signed in. "clients" is that list for someone without an account. */
 const viewOf = (hash: string) => (hash === "#about" ? "about" : hash === "#clients" ? "clients" : "home") as "home" | "about" | "clients";
 
+const STILL_OPEN = "The old link could not be cancelled, because the server did not answer. The client can still open it and answer it. BriefReady will keep trying. Continue anyway?";
+
 export default function App() {
   const [typed, setTyped] = useTyping("request"); // kept only while the user is still writing it
   const [draft, setDraft] = useState(typed);
@@ -185,7 +187,8 @@ export default function App() {
   const tourPid = useRef(""); // the tour's project, thrown away on leaving it
   const seen = useRef(new Map<string, Verdict>()); // meaning checks already made for this project
   const checking = useRef<"" | "busy" | "done" | "failed">("");
-  const [checkingNow, setCheckingNow] = useState(false);
+  const [checkingNow, setCheckingNow] = useState(false), [checkAgain, setCheckAgain] = useState(0);
+  const checkTries = useRef(0), checkHold = useRef(0), [unchecked, setUnchecked] = useState(0);
   const goneRef = useRef<string[]>([]); // current "removed" list, for answers that arrive later
   const undoRef = useRef<() => void>(() => undefined);
   const shut = useRef(new Set<string>()); // links the server has confirmed as closed
@@ -302,7 +305,7 @@ export default function App() {
   }
   function askAi(text: string, rs: string[], ty: string | undefined, rules: Requirement[], projectType: string, injected: boolean, before?: { reqs: Requirement[]; length: number }) {
     if (!API_URL) return;
-    const id = ++runId.current; setBusy(true); setChecked(null);
+    const id = ++runId.current; setBusy(true); setChecked(null); setUnchecked(0); checkTries.current = 0; checkHold.current = 0;
     analyzeRemote(combine(text, rs), offsetOf(text, rs), ty).then(res => {
       if (id !== runId.current) return;
       setBusy(false);
@@ -514,7 +517,11 @@ export default function App() {
     const no = offerStop(book, o); if (no) return no;
     const id = pid;
     // The client may have answered the link a moment ago. Then that answer counts, not this note.
-    if (o.token && o.state === "sent" && (await stopLink("approvals", o.token, o.key!, false)) === "answered") return "The client has just answered the link. Look at that answer first.";
+    if (o.token && o.state === "sent") {
+      const was = await stopLink("approvals", o.token, o.key!, false);
+      if (was === "answered") return "The client has just answered the link. Look at that answer first.";
+      if (was === "unsure" && pidRef.current === id && !confirm(STILL_OPEN)) return "Nothing was recorded. The old link could not be cancelled yet. BriefReady keeps trying while it is open.";
+    }
     if (pidRef.current !== id) return "";
     remember("Recorded the client’s yes");
     answered1(o, { status: "yes", at: stamp(), how }, book.orders.some(x => x.id === o.id) ? book : { ...book, orders: [...book.orders, o] });
@@ -596,6 +603,7 @@ export default function App() {
     const id = pid, was = await stopLink("approvals", approval.token, approval.key, false);
     if (pidRef.current !== id) return false;
     if (was === "answered") { note("The client has just answered the link. Look at that answer first."); return false; }
+    if (was === "unsure" && !confirm(STILL_OPEN)) { note("Nothing was changed. The old link could not be cancelled yet."); return false; }
     setApproval(a => (a?.token === approval.token ? { ...a, status: "withdrawn" } : a)); return true;
   }
   async function makeLink(): Promise<string> {
@@ -643,6 +651,7 @@ export default function App() {
     if (to < tour) { if (STOPS[tour].act === "reply" || STOPS[tour].act === "approve") undo(); }
     else if (s.act === "read") start(TOUR_CHAT, false, false);
     else if (s.act === "reply") applyReply(REPLIES.ecommerce, "Applied the reply", false);
+    else if (s.act === "price") setBook(b => (b.deal.price ? b : { ...b, deal: { ...b.deal, price: { kind: "fixed", minor: 4000000, cur: "INR" } } }));
     else if (s.act === "approve") {
       remember("Approved the scope"); const rs = reqs.map(r => ({ ...r })), deal: Deal = book.deal.price ? book.deal : { ...book.deal, price: { kind: "fixed", minor: 4000000, cur: "INR" } };
       setBook(b => ({ ...b, deal })); approve("tour", { at: stamp(), how: "told", reqs: rs, deal, agreement: agreementOf(rs, yourName, clientWho, pname, deal, book.assume) });
@@ -684,21 +693,28 @@ export default function App() {
   }, [started, pid, pname, raw, replies, typeOv, weights, signed, reqs, removed, done, extraQs, qGone, qEdits, msgEdit, approval, ask, langPick, book, home, session]); // eslint-disable-line react-hooks/exhaustive-deps
   // The meaning check: once the AI has read the message, every clear point is looked at a second time.
   useEffect(() => {
-    if (!API_URL || !started || busy || tour !== null || !aiNote.startsWith("ok")) return;
+    if (!API_URL || !started || busy || tour !== null || !aiNote.startsWith("ok") || checking.current === "busy" || Date.now() < checkHold.current) return;
     const text = full, points = toCheck(reqs, text, seen.current);
     if (!points.length) { if (checking.current === "done") setChecked(n => n ?? 0); return; } // every point was already checked
     const id = runId.current;
-    for (const r of points) seen.current.set(claimKey(r), { id: r.id, says: "yes", reason: "" }); // asked once, also when it fails
     checking.current = "busy"; setCheckingNow(true);
     void checkMeaning(text, points.map(r => ({ id: r.id, text: r.text, quote: r.evidence!, start: r.start! }))).then(vs => {
       checking.current = vs ? "done" : "failed"; setCheckingNow(false);
-      if (!vs || id !== runId.current) return;
+      if (id !== runId.current) return setCheckAgain(n => n + 1);
+      // A check that failed says nothing about the points. They stay unchecked, and are asked again twice, later.
+      if (!vs) {
+        setUnchecked(points.length); const wait = 20000 * ++checkTries.current;
+        if (checkTries.current > 2) { checkHold.current = Infinity; return; }
+        checkHold.current = Date.now() + wait; window.setTimeout(() => setCheckAgain(n => n + 1), wait + 50); return;
+      }
+      checkTries.current = 0; setUnchecked(points.filter(r => !vs.some(v => v.id === r.id)).length); for (const r of points) seen.current.set(claimKey(r), { id: r.id, says: "yes", reason: "" });
       const byId = new Map(points.map(r => [r.id, r]));
       for (const v of vs) { const r = byId.get(v.id); if (r) seen.current.set(claimKey(r), v); }
       const n = vs.filter(v => v.says !== "yes").length;
-      setChecked(n); if (n) setReqs(cur => afterCheck(cur, seen.current));
+      setCheckAgain(x => x + 1); // more than 60 points: the rest comes next
+      setChecked(m => (m ?? 0) + n); if (n) setReqs(cur => afterCheck(cur, seen.current));
     });
-  }, [started, busy, aiNote, reqs, tour]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [started, busy, aiNote, reqs, tour, checkAgain]); // eslint-disable-line react-hooks/exhaustive-deps
   /** After approval the agreement shows exactly what the client approved, even if the findings are edited later. */
   const agreed = signed?.reqs ?? reqs;
   const drifted = !!signed && (scopeOf(signed.reqs) !== scopeOf(reqs) || (!!signed.deal && termsOf(signed.deal) !== termsOf(book.deal)));
@@ -783,7 +799,7 @@ export default function App() {
             <span className="iav" aria-hidden="true">{(pname || "P")[0].toUpperCase()}</span>
             <div className="phn"><label className="vh" htmlFor="pname">Project name</label><input id="pname" value={pname} onChange={e => setPname(e.target.value)} title="Click to rename" />
               <small aria-live="polite">{isExample(pid) ? "Example, not saved with your projects" : home === "none" ? "Tour, not saved" : home === "device" ? <span className="savd">Saved on this device</span> : sync === "saving" ? "Saving…" : sync === "failed" ? "Not saved to your account yet" : <span className="savd">Saved</span>}
-                {lifeOf(book) ? <>. {lifeOf(book)!.label}</> : null}{signed ? <>. Approved {signed.at.replace(/,.*$/, "")}</> : null}{!lifeOf(book) && original ? <>. {state}</> : null}<span className="aist">{busy ? ". Reading with AI…" : aiNote.startsWith("off") ? ". AI is offline" : aiNote.startsWith("ok") ? (checked === null ? ". Read by AI" : checked ? `. Double check: ${checked} to ask` : ". Double-checked by AI") : ""}</span></small></div>
+                {lifeOf(book) ? <>. {lifeOf(book)!.label}</> : null}{signed ? <>. Approved {signed.at.replace(/,.*$/, "")}</> : null}{!lifeOf(book) && original ? <>. {state}</> : null}<span className="aist">{busy ? ". Reading with AI…" : aiNote.startsWith("off") ? ". AI is offline" : aiNote.startsWith("ok") ? (unchecked ? `. Read by AI. ${unchecked} not double-checked` : checked === null ? ". Read by AI" : checked ? `. Double check: ${checked} to ask` : ". Double-checked by AI") : ""}</span></small></div>
             <Ready value={score.value} reqs={reqs} pid={pid} open={() => setTab("limits")} />
             {home === "device" && !session ? <button className="rbtn" onClick={() => askSignIn("Sign in and this project is added to your account.", true)}>Sign in to back up</button>
               : home !== "account" && !isExample(pid) ? <button className="rbtn" onClick={keepOpenProject}>{session ? "Save to my account" : "Save a copy"}</button>

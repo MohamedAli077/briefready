@@ -34,6 +34,9 @@ const SETTLES: Record<string, RegExp> = {
 /** Client words in Hindi or Telugu script are left to the AI and the meaning check. */
 const canSettle = (r: Requirement) => /[\u0900-\u0c7f]/.test(r.evidence ?? "") || !SETTLES[r.weightKey!] || SETTLES[r.weightKey!].test(r.evidence ?? "");
 
+const UNSETTLED = /\bnot (?:yet )?(?:been )?(?:fixed|decided|final\w*|set|known|sure|confirmed)\b|\bundecided\b|\bto be (?:decided|confirmed)\b/i;
+const PART_PAY = /\b(?:advance|deposit|upfront|instal\w*|before (?:the )?(?:work|start\w*|begin\w*)|monthly|per month|every month|maintenance)\b/i;
+
 /**
  * Combines the built-in rules with a (later) AI result. The AI adds findings, but it can never
  * downgrade or drop a key decision that the rules confirmed with an exact quote.
@@ -50,6 +53,12 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
   // A wish the AI finds unclear ("a blog, but I am not sure") is a yes or no question for the client.
   const wish = (a: Requirement) => (a.status === "Unclear" && a.category === "feature" && !a.weightKey && a.evidence && !/^Vague wording|^Excluded/.test(a.text) ? { ...a, text: a.text.charAt(0).toUpperCase() + a.text.slice(1), doubt: true } : a);
   const fromAi = ai.map(a => {
+    // "The budget is not fixed" is a true sentence, and still an open point.
+    if (a.status === "Confirmed" && (a.weightKey === "budget" || a.weightKey === "deadline" || /\b(?:budget|price|cost|deadline|date)\b/i.test(a.text)) && UNSETTLED.test(a.text)) a = { ...a, status: "Unclear" };
+    // Five pages asked, seven names given: the AI may not pick one of them.
+    if (a.status === "Confirmed" && a.category !== "objective" && saysPages(a) && rules.some(r => /^Page count does not match/.test(r.text))) a = { ...a, status: "Unclear" };
+    // An advance or a monthly fee is money, but not the budget.
+    if (a.weightKey === "budget" && a.status === "Confirmed" && PART_PAY.test(a.text) && !/\bbudget\b/i.test(a.text)) return { ...a, weightKey: undefined };
     if (!a.weightKey || a.status === "Missing") return a;
     // A decision of another kind of project, or a quote that cannot settle this one: still a point, but not that decision.
     if (a.category === "objective" || !keys.has(a.weightKey) || !canSettle(a) && (a.status === "Confirmed" || a.weightKey === "content" || a.weightKey === "gateway") || (a.weightKey === "pages" && a.status === "Confirmed" && !saysPages(a))) return { ...a, weightKey: undefined };
@@ -59,11 +68,13 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
   }).map(wish).filter(a => {
     if (both && overlaps(a, both) && !a.weightKey && /\blogo\b|\bweb ?site\b/i.test(a.text)) return false;
     // The day of the event is not the day the work is due, and it is listed once.
-    if (a.status !== "Missing" && kept.some(k => k.weightKey === "event" && overlaps(a, k) && (a.weightKey === "deadline" || a.text.includes(k.evidence ?? "\0")))) return false;
+    if (a.status !== "Missing" && kept.some(k => (k.weightKey === "event" || k.weightKey === "step") && overlaps(a, k) && (a.weightKey === "deadline" || a.text.includes(k.evidence ?? "\0")))) return false;
     if (!a.weightKey && /\brounds?\b|\brevisions?\b/i.test(a.text) && kept.some(k => /^Revisions: /.test(k.text) && overlaps(a, k))) return false;
     // The same point in other words ("Enable online payments" for "Online payments").
     if (a.status === "Confirmed" && kept.some(k => k.category === a.category && overlaps(a, k) && covers(a.text, k.text))) return false;
     if (kept.some(k => held(k) && overlaps(a, k) && (/^Short/.test(k.text) || covers(k.text.replace(NOT_NOW, ""), a.text) || covers(a.text, k.text.replace(NOT_NOW, "")) || (a.evidence ?? "").length >= (k.evidence ?? "").length))) return false;
+    // The rules saw it left out or put off later in the chat, so an older mention does not bring it back.
+    if (a.status === "Confirmed" && a.category !== "objective" && kept.some(k => NOT_NOW.test(k.text) && a.end !== undefined && k.start !== undefined && a.end <= k.start && !/,|\band\b/i.test(a.text) && covers(a.text, k.text.replace(NOT_NOW, "")))) return false;
     if (kept.some(k => CLASH.test(k.text) && !isConflict(a) && (covers(k.text.replace(CLASH, ""), a.text) || covers(a.text, k.text.replace(CLASH, "")) || (/payments/.test(k.text) && (a.weightKey === "gateway" || /\bpay/i.test(a.text)))))) return false;
     // "The same as this image": the AI has read words only, so it cannot say what is in the picture.
     if (a.category !== "objective" && PICTURE.test(a.text) && kept.some(k => k.text === UNSEEN && overlaps(a, k))) return false;
@@ -82,7 +93,7 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
   const out = [...kept, ...fromAi];
   const have = new Set(out.map(r => r.weightKey).filter(Boolean));
   const rest = rules.filter(r => !used.has(r.id) && (
-    r.status === "Missing" ? !have.has(r.weightKey) : r.status === "Confirmed" ? !fromAi.some(a => overlaps(a, r)) : isConflict(r) || !fromAi.some(a => a.status !== "Confirmed" && overlaps(a, r))));
+    r.status === "Missing" ? !have.has(r.weightKey) : r.status === "Confirmed" ? !fromAi.some(a => overlaps(a, r) && !(r.category === "feature" && (a.category === "objective" || (/\bweb ?site\b|\bapp\b|\bstore\b/i.test(a.text) && !/^(?:online )?(?:booking|payment)/i.test(a.text))))) : isConflict(r) || !fromAi.some(a => a.status !== "Confirmed" && overlaps(a, r))));
   return [...out, ...rest].sort((a, b) => (a.start ?? 1e9) - (b.start ?? 1e9));
 }
 

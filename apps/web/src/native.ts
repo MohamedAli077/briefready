@@ -28,7 +28,9 @@ const MONTHS: [string, string][] = [["जनवरी|जनवरि", "January
 const MONTH = `(?:${MONTHS.flatMap(([w]) => w.split("|")).sort((a, b) => b.length - a.length).map(flex).join("|")})`;
 const monthOf = (s: string) => MONTHS.find(([w]) => w.split("|").some(x => new RegExp("^" + flex(x) + "$").test(s)))?.[1];
 
-const NOT_AFTER = new RegExp(`^${REST}\\s*(?:(?:की|का|के|भी|कोई|ఏమీ|కూడా)\\s*)*(?:${["नहीं चाहिए", "नही चाहिए", "नहीं", "नही", "मत", "जरूरत नहीं", "जरूरत नही", "आवश्यकता नहीं", "వద్దు", "అవసరం లేదు", "అక్కర్లేదు", "అక్కరలేదు", "అవసరంలేదు"].map(flex).join("|")})${REST}`);
+const NOT_AFTER = new RegExp(`^${REST}\\s*(?:(?:की|का|के|भी|कोई|ఏమీ|కూడా)\\s*)*(?:${["नहीं चाहिए", "नही चाहिए", "नहीं", "नही", "मत", "जरूरत नहीं", "जरूरत नही", "आवश्यकता नहीं", "వద్దు", "అవసరం లేదు", "అక్కర్లేదు", "అక్కరలేదు", "అవసరంలేదు", "हटा दो", "हटाओ", "हटा दीजिए", "निकाल दो", "తీసేయండి", "తీసెయ్యండి", "తొలగించండి"].map(flex).join("|")})${REST}`);
+/** "ब्लॉग मत हटाओ" keeps it. */
+const STAYS = new RegExp(`^${REST}\\s*(?:को\\s*)?(?:${["मत हटा", "मत निकाल", "हटाना मत", "हटाओ मत", "తీసేయకండి", "తీసెయ్యకండి", "తీయకండి", "తీయొద్దు", "తొలగించకండి", "తొలగించవద్దు"].map(flex).join("|")})`);
 
 const FEATURES: [string, string, string, string?][] = [
   [any("ऑनलाइन टेबल बुकिंग|टेबल बुकिंग|ऑनलाइन बुकिंग|बुकिंग", "ఆన్లైన్ టేబుల్ బుకింగ్|టేబుల్ బుకింగ్|ఆన్లైన్ బుకింగ్|బుకింగ్"), "Online booking", "booking", "bookreq"],
@@ -92,7 +94,7 @@ export function nativeFinds(t: string): NativeFind[] {
 
   for (const [re, label, word, key] of FEATURES) {
     const m = all(re)[0]; if (!m) continue;
-    const no = t.slice(m.index! + m[0].length, m.index! + m[0].length + 45).match(NOT_AFTER);
+    const next = t.slice(m.index! + m[0].length, m.index! + m[0].length + 45), no = STAYS.test(next) ? null : next.match(NOT_AFTER);
     if (no) add("feature", "Excluded: " + word, "Confirmed", { index: m.index!, len: m[0].length + no[0].length }, "The client says they do not want this. Keep it out of the scope.", word === "login" ? "accounts" : undefined);
     else add("feature", label, "Confirmed", at(m), label === "Online booking" ? "Requested. How it works (reservation or ordering) is still open." : "The capability is explicitly requested. Implementation details may remain open.", key || undefined);
   }

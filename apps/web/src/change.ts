@@ -3,7 +3,9 @@ import { dateKey, pageNames, toNumber } from "./details";
 import type { Requirement } from "./types";
 
 export type ChangeKind = "changed" | "new" | "removed" | "within" | "settled";
-export interface Change { id: string; kind: ChangeKind; label: string; quote: string; start: number; end: number; signed?: string; why: string }
+export interface Change { id: string; kind: ChangeKind; label: string; quote: string; start: number; end: number; signed?: string; why: string;
+  /** What the client tied it to: "only if it's free". */
+  cond?: string }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const value = (r: Requirement) => {
@@ -11,6 +13,7 @@ const value = (r: Requirement) => {
   if (r.weightKey === "deadline" && dateKey(r.text)) return dateKey(r.text)!;
   return norm(r.text.includes(":") ? r.text.slice(r.text.indexOf(":") + 1) : r.evidence ?? r.text);
 };
+const lineOf = (t: string, i: number) => { const a = Math.max(...[".", "?", "!", "\n"].map(c => t.lastIndexOf(c, i - 1))) + 1, b = t.slice(i).search(/[.?!\n]/); return t.slice(a, b < 0 ? undefined : i + b); };
 const overlap = (a: { start: number; end: number }, b: { start: number; end: number }) => a.start < b.end && b.start < a.end;
 const samePages = (a: Requirement, b: Requirement) => {
   const names = (r: Requirement) => { const n = pageNames(r.evidence); return (n.length > 1 ? n : pageNames(r.text)).map(norm).sort(); };
@@ -23,14 +26,32 @@ const core = (s: string) => s.toLowerCase().replace(/^[^:]{2,20}:\s*/, "").repla
 /** True when the agreed item already covers the asked one ("a wishlist" and "Wishlist page"). */
 export const covers = (agreed: string, asked: string) => { const a = new Set(core(agreed)), b = core(asked); return b.length > 0 && b.every(w => a.has(w)); };
 
-const PAIRS = /\b(terms|search|drag|before|privacy|pick|black|shipping|sign in|log ?in) (and|&) (conditions|filters?|drop|after|cookies?|white|returns|sign ?up|register)\b/gi;
+const DO = "(?:add|take out|leave out|get rid of|keep(?!\\s+(?:it|that|this|them)\\b)|remove|delete|drop|include|fix|integrate|build|create|replace|renew|upload|(?:we|i) (?:also )?(?:need|want|would like)|(?:do not|don'?t|don’t) (?:remove|delete|drop|add))";
+const JOIN = new RegExp(`(?<!\\b(?:add|remove|delete|edit|create|upload|change|update|view|to))(?:\\s*[,;]\\s*(?:and\\s+|but\\s+|also\\s+|then\\s+)?|\\s+(?:and|but|then|plus)\\s+)(?=(?:(?:also|please|then|just|can you|could you|kindly)\\s+){0,3}${DO}\\b)|(?<=\\b(?:do|dena|dijiye|karo|hai|hain|raha|rahi|hatao|nahi|andi|cheyy?andi|ledu)),?\\s+(?:aur|mariyu|और|మరియు)\\s+`, "gi");
+/**
+ * "The checkout is broken and please add a wishlist" is two messages in one. Every part becomes its own sentence, and every
+ * letter keeps its place, so quotes still point at the client's own words. A sentence that opens with "if" stays whole.
+ */
+export const clauses = (msg: string) => msg.replace(/[^.?!।\n]+/g, s => (/^\s*(?:only\s+)?(?:if|when|once|after|until|unless|agar|provided|as long as)\b/i.test(s) ? s : s.replace(JOIN, m => "." + " ".repeat(m.length - 1))));
+const TIE = "(?:only (?:if|when|after|once)|if|provided(?: that)?|providing|as long as|unless|on (?:the )?condition(?: that)?|subject to)";
+const COND = new RegExp(`\\s*,?\\s*\\b(?:but\\s+)?(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like)|needed|required)\\b)[^.?!\\n]*)`, "i"), COND_FIRST = new RegExp(`^\\s*(${TIE}\\b(?!\\s+(?:possible|you (?:can|could|want|like))\\b)[^,.?!\\n]*),`, "i");
+/** The condition in one sentence, and where it is. */
+const tied = (s: string) => { const f = s.match(COND_FIRST); if (f) return { text: f[1].trim(), from: 0, to: f[0].length }; const m = s.match(COND); return m && m.index! > 0 ? { text: m[1].trim(), from: m.index!, to: s.length } : undefined; };
+/** "Please remove the gallery": the name of the thing. */
+const REMOVE = /^\s*(?:(?:please|also|and|but|ok(?:ay)?|sorry|actually|now|then|just|kindly|can you|could you|we want to|i want to|let'?s)[\s,]+)*(?:remove|drop|delete|cancel|skip|take out|leave out|get rid of)\s+(?:the\s+|our\s+|that\s+|this\s+)?([^.?!,\n]{3,60}?)(?:\s+(?:from|too|also|please|completely|now|instead|for now)\b.*)?$/i;
+/** Words that make a request bigger or smaller, so they have to stay in it. "Page" and "section" say nothing new. */
+const says = (label: string, phrase: string) => { const has = new Set(core(label)); return core(phrase).some(w => w.length > 1 && !has.has(w) && !/^(?:it|that|this|with|and|of|at|is|be|kar|do|karo|ka|ki|bhi|user|account|customer|login|log|panel|online|booking|payment|free|same|price|budget|instead|now|you|can|we|i|need|want)$/.test(w)); };
+
+const PAIRS = /\b(add|terms|search|drag|before|privacy|pick|black|shipping|sign in|log ?in) (and|&) (remove|edit|delete|update|conditions|filters?|drop|after|cookies?|white|returns|sign ?up|register)\b/gi;
 /** Only the verb of a request ("add kar dena"): the thing itself was already found. */
-const ONLY_VERB = /^(?:but\s+)?(?:no|without)\s+(?:any\s+)?(?:extra|more|additional)\b|^(?:bhi\s+|kuda\s+)?(?:add\s+)?(?:kar\s*(?:do|dena|dijiye|de|na)|chey(?:y?andi|yi|i)|pett?andi|karo|karna|karen|karwa do|please|it|them|na)$/i;
-const NOT_WORK = /^(?:i|we|it|you|my|the budget|budget|please)?\s*(?:need|want|deliver|finish|complete|confirm|check|let me|tell|call|send me|know|think|wonder|budget|is\b|are\b|by\b|before\b|if\b|thanks?)/i;
+const ONLY_VERB = /^(?:but\s+)?(?:no|without)\s+(?:any\s+)?(?:extra|more|additional)\b|^(?:bhi\s+|kuda\s+)?(?:add\s+)?(?:kar\s*(?:do|dena|dijiye|de|na)|(?:jod|daal|laga)\s+(?:do|dena|dijiye|de)(?:\s+na)?|kalap\w+|chey(?:y?andi|yi|i)|pett?andi|karo|karna|karen|karwa do|please|it|them|na)$/i;
+const NOT_WORK = /^(?:i|we|it|you|my|the budget|budget|please)?\s*(?:keep (?:the |it )?(?:at |in |within )?(?:the )?(?:same|price|budget|cost|date)|need|want|deliver|finish|complete|confirm|check|let me|tell|call|send me|know|think|wonder|budget|is\b|are\b|by\b|before\b|if\b|thanks?)/i;
 /** Splits "a blog section, a wishlist and gift cards" into one entry per request, keeping each position. */
-function requests(msg: string): { text: string; start: number; end: number }[] {
+function requests(whole: string): { text: string; start: number; end: number }[] {
+  // What it depends on is kept apart from what is asked. Blanks keep every place the same.
+  const msg = whole.replace(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g, s => { const c = tied(s); return c ? s.slice(0, c.from) + " ".repeat(c.to - c.from) + s.slice(c.to) : s; });
   const spans: { start: number; end: number }[] = [];
-  const LEAD = /\b(?:also|add(?:ing)?|include|including|plus|one more|another|in addition|on top of that|can (?:we|you|i) (?:have|get|make|build))\b/i;
+  const LEAD = /\b(?:also|add(?:ing)?|include|including|plus|one more|another|in addition|on top of that|can (?:we|you|i) (?:have|get|make|build)|jod (?:do|dena|dijiye|de)|daal (?:do|dena|dijiye|de)|laga (?:do|dena|dijiye|de)|kalap\w+)\b/i;
   for (const s of msg.matchAll(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g)) {
     const m = s[0].match(LEAD);
     if (!m || /\b(?:don'?t|do not|no need to|not)\s+$/i.test(s[0].slice(0, m.index))) continue;
@@ -62,7 +83,7 @@ function requests(msg: string): { text: string; start: number; end: number }[] {
     for (const c of [...cuts.map(c => ({ i: c.index!, n: c[0].length })), { i: body.length, n: 0 }]) {
       const raw = body.slice(from, c.i);
       const lead = raw.match(/^(?:\s|:|\b(?:also|and|please|can you|can we|could you|have|get|add(?:ing)?|include|including|plus|in addition|on top of that|to|i|we|want|need|would like|a|an|the|some)\b)*/i)?.[0].length ?? 0;
-      const text = raw.slice(lead).replace(/\u0001/g, " ").replace(/\s*\b(?:too|as well|please|also)\s*$/i, "").trim();
+      const text = raw.slice(lead).replace(/\u0001/g, " ").replace(/\s*\b(?:too|as well|please|also|instead)\s*$/i, "").trim();
       if (text.length > 2) out.push({ text, start: sp.start + from + lead, end: sp.start + c.i });
       from = c.i + c.n;
     }
@@ -75,8 +96,9 @@ function requests(msg: string): { text: string; start: number; end: number }[] {
  * Rule-based: it finds changed values, extra requests and dropped features. It cannot judge
  * whether a vague extra ("make it pop") is work, so the freelancer reviews every row.
  */
-export function checkChange(signed: Requirement[], msg: string, type: string): Change[] {
-  if (!msg.trim()) return [];
+export function checkChange(signed: Requirement[], raw: string, type: string): Change[] {
+  if (!raw.trim()) return [];
+  const msg = clauses(raw), asks = requests(msg);
   const ok = signed.filter(r => r.status === "Confirmed");
   const a = analyze(msg, msg.length, type);
   const out: Omit<Change, "id">[] = [];
@@ -95,6 +117,8 @@ export function checkChange(signed: Requirement[], msg: string, type: string): C
       const prev = ok.find(s => s.weightKey === r.weightKey && !s.text.startsWith("Excluded"));
       if (!prev && r.category === "feature") { out.push({ kind: "new", label: r.text, ...q, why: "Not in the confirmed scope. This is extra work." }); continue; }
       if (!prev) { out.push({ kind: "settled", label: r.text, ...q, why: "Settles a decision that was still open." }); continue; }
+      // "Add Stripe" does not say that the first one goes away.
+      if (r.weightKey === "gateway" && value(prev) !== value(r) && /\b(?:add|integrate|include|also|as well|second|another|too)\b/i.test(lineOf(msg, q.start)) && !/\b(?:instead|replace|switch|change|remove)\b/i.test(lineOf(msg, q.start))) { out.push({ kind: "new", label: r.text.replace(/^Payment gateway:\s*/i, "") + " as one more payment gateway", ...q, why: `“${prev.text}” was agreed, and the client did not say to drop it. Ask whether both should work.` }); continue; }
       if (r.weightKey === "pages" ? samePages(prev, r) : prev.text === r.text || value(prev) === value(r)) out.push({ kind: "within", label: r.text, ...q, signed: prev.text, why: "Same as the confirmed scope." });
       else out.push({ kind: "changed", label: r.text, ...q, signed: prev.text, why: "Different from what was confirmed. Needs a new quote or a new date." });
       continue;
@@ -106,7 +130,7 @@ export function checkChange(signed: Requirement[], msg: string, type: string): C
   }
 
   // Every separate request in the message, including things the feature list does not know ("a wishlist").
-  for (const p of requests(msg)) {
+  for (const p of asks) {
     if (out.some(o => overlap(o, p)) || NOT_WORK.test(p.text) || ONLY_VERB.test(p.text) || /^(?:it|this|that|them)\b/i.test(p.text)) continue;
     // "One more reel" is more than the four that were agreed.
     const same = /^(?:one|two|three|\d+)?\s*(?:more|another|extra|additional)\b/i.test(p.text) ? undefined : ok.find(s => !s.text.startsWith("Excluded") && covers(s.text, p.text));
@@ -114,14 +138,33 @@ export function checkChange(signed: Requirement[], msg: string, type: string): C
       ? { kind: "within", label: same.text, quote: msg.slice(p.start, p.end), start: p.start, end: p.end, signed: same.text, why: "Already in the confirmed scope." }
       : { kind: "new", label: "Extra request: " + p.text, quote: msg.slice(p.start, p.end), start: p.start, end: p.end, why: "Reads as a new request. Not in the confirmed scope." });
   }
+  // "Remove the gallery": things the feature list does not know, but the agreement does.
+  for (const s of msg.matchAll(/[^.?!\n]+/g)) {
+    const m = s[0].match(REMOVE), hit = m && ok.find(x => x.category !== "objective" && !x.weightKey && !/^(?:Excluded|Later)/.test(x.text) && covers(x.text, m[1])); if (!hit) continue;
+    const start = s.index! + s[0].length - s[0].trimStart().length, span = { start, end: s.index! + s[0].trimEnd().length };
+    // "Sorry, keep it" came after it.
+    if (!out.some(o => (o.kind === "removed" || o.signed === hit.text) && overlap(o, span))) out.push({ kind: "removed", label: hit.text, quote: "", ...span, signed: hit.text, why: "The client now says they do not want something that was confirmed. The price or timeline may change." });
+  }
+  // "Admin dashboard with analytics" is more than an admin dashboard, so the client's own words are the name of the work.
+  for (const p of asks) {
+    const fresh = out.filter(o => o.kind === "new" && !o.label.startsWith("Extra request: ") && !/ as one more payment gateway$/.test(o.label) && overlap(o, p));
+    if (fresh.length === 1 && says(fresh[0].label, p.text)) Object.assign(fresh[0], { label: "Extra request: " + p.text, start: Math.min(p.start, fresh[0].start), end: Math.max(p.end, fresh[0].end) });
+  }
+  // "A blog with comments": the blog was agreed, the comments were not.
+  for (const p of asks) {
+    const more = p.text.match(/\b(?:with|including)\s+(.+)$/i)?.[1], i = more ? out.findIndex(o => o.kind === "within" && o.signed && overlap(o, p)) : -1; if (!more || i < 0) continue;
+    const was = out[i], agreed = ok.filter(x => !/^(?:Excluded|Later)/.test(x.text)).map(x => x.text + " " + (x.evidence ?? "")).join(" "); if (!says(agreed, more)) continue;
+    out[i] = { ...was, kind: "new", label: "Extra request: " + p.text, start: p.start, end: p.end, why: `“${was.signed}” was agreed, but the agreement does not mention “${more}”. That part can be extra work.`, signed: undefined };
+  }
+  for (const s of msg.matchAll(/[^.?!\n]+/g)) { const c = tied(s[0]); if (c) for (const o of out) if (o.kind === "new" && o.start < s.index! + s[0].length && s.index! < o.end) { o.cond = c.text; o.why += ` The client wants it only on a condition: “${c.text}”.`; } }
   // Change of mind wording ("instead of", "switch to").
-  for (const m of msg.matchAll(/\b(?:instead of|switch(?:ing)? to|change (?:it |the \w+ )?to|replace)\b[^.?!\n]*/gi)) {
+  for (const m of msg.matchAll(/[^.?!\n]*\b(?:k[eio] (?:badle|bajaye?)|badulu)\b[^.?!\n]*|\b(?:instead of|switch(?:ing)? to|change (?:it |the \w+ )?to|replace)\b[^.?!\n]*/gi)) {
     const span = { start: m.index!, end: m.index! + m[0].length };
     if (out.some(o => o.kind !== "within" && overlap(o, span))) continue;
     for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === "within" && overlap(out[i], span)) out.splice(i, 1);
     out.push({ kind: "changed", label: "Change of decision: " + m[0].trim(), quote: m[0], ...span, why: "The client is changing something. Check which confirmed item it touches." });
   }
-  return out.sort((x, y) => x.start - y.start).map((c, i) => ({ id: "C" + String(i + 1).padStart(2, "0"), ...c }));
+  return out.sort((x, y) => x.start - y.start).map((c, i) => ({ id: "C" + String(i + 1).padStart(2, "0"), ...c, quote: raw.slice(c.start, c.end) || c.quote }));
 }
 
 /** The request in plain words, for messages and for the updated scope. */

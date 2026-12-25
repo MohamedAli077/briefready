@@ -23,7 +23,7 @@ export interface Commercial {
 export const EXPENSES: [RegExp, string][] = [[/\bdomain\b|डोमेन|డొమైన్/i, "Domain name"], [/\bhosting\b|\bserver\b|\bcloud\b|होस्टिंग|హోస్టింగ్/i, "Hosting"], [/\bssl\b/i, "SSL certificate"], [/\bplugins?\b/i, "Plugins"], [/\bapi\b/i, "API usage"], [/\bsms\b|\botp charges\b/i, "SMS charges"],
   [/whatsapp (?:business |api |message |charges)/i, "WhatsApp messages"], [/stock (?:images?|photos?|videos?)/i, "Stock images"], [/\bfonts?\b/i, "Fonts"], [/\bsubscriptions?\b|\blicen[cs]es?\b/i, "Software subscription"], [/\bmaintenance\b|\bamc\b|\bsupport\b/i, "Maintenance"]];
 const ADS = /\b(?:ad|ads|advert\w*|google ads|meta ads|facebook ads|boost\w*)\s*(?:spend\w*|budget|money|kharcha|cost)?\b/i;
-const BUDGET = /\b(?:budget|afford|spend|stretch|kharcha|kharch|maximum|max)\b|बजट|బడ్జెట్/i;
+const BUDGET = /(?:\bnot|n['’]?t) (?:cross|exceed|go (?:above|over|beyond))\b|\bse (?:zyada|jyada|upar) (?:nahi|nahin)\b|\b(?:budget|afford|spend|stretch|kharcha|kharch|maximum|max)\b|बजट|బడ్జెట్/i;
 const PAID = /\b(?:already|have|i'?ve|we'?ve)\s+(?:already\s+)?(?:paid|sent|transferred|given)\b|\b(?:paid|sent|transferred|received|gave|bhej diya|bhej diye|de diya|de diye|kar diya|pampinchanu|ichanu|pay chesanu)\b|भेज दिया|दे दिया|పంపించాను|ఇచ్చాను/i;
 const FUTURE = /\b(?:will|'ll|going to|shall|kal|tomorrow|dunga|dungi|denge|bhejunga|isthanu|istanu|pampistha\w*|after|once|before)\b|दूंगा|दूँगा|భేజ|ఇస్తాను|పంపిస్తాను/i;
 const ADVANCE = /\b(?:advance|upfront|up front|token|deposit|booking amount)\b|एडवांस|అడ్వాన్స్/i;
@@ -34,6 +34,11 @@ const ASKS = /\b(?:can you do|could you do|do it (?:for|in|at)|will you do|how a
 /** "₹10,000 per month plus ₹5,000 setup": paid once, next to something that comes back. */
 const SETUP = /^\s*(?:rupees?\s+|rs\s+)?(?:for\s+)?(?:the\s+)?(?:one[- ]time\s+)?(?:set[- ]?up|joining|onboarding|one[- ]time)\b/i;
 const TOTAL = /\b(?:entire|whole|full|complete|total|poora|pura)\b/i;
+
+/** Paid again and again after the work is finished: not what the client pays for the work itself. */
+const UPKEEP = /\bafter (?:the |it (?:is|goes) )?(?:launch\w*|live|delivery|handover)\b|\bonce (?:it|the \w+) (?:is|goes) live\b|\b(?:maintain\w*|upkeep|look(?:ing)? after)\b|\b(?:keep|update|updating) (?:the |our |my )?(?:web ?site|site|app)\b/i;
+/** "My cousin paid 3,000 for hers": somebody else's money. */
+const THEIR_MONEY = /\b(?:cousin|friend|brother|sister|uncle|aunt\w*|neighbou?r|competitor|rival|someone|somebody|dost)\b[^.?!\n]*\b(?:paid|pays|spent|gave|charged)\b(?!\s+(?:to )?you\b)/i;
 
 /** Splits a message where the subject changes, so "budget is 50k, but your quote is 35k" gives two different facts. */
 function pieces(text: string): { at: number; t: string }[] {
@@ -56,6 +61,8 @@ function roles(line: Line, n: number): Money[] {
     else if (!s.every && SETUP.test(line.text.slice(s.index + s.len)) && found.some(x => x.every)) { role = "expense"; what = "One-time setup"; }
     else if (OLD.test(t)) role = "old";
     else if (ADS.test(t) && !FEE.test(before)) role = "adspend";
+    else if (s.every && UPKEEP.test(t) && !/\bbudget\b/i.test(before)) { role = "expense"; what = "Maintenance"; }
+    else if (line.who === "client" && THEIR_MONEY.test(before)) role = "other";
     else if (cost && !BUDGET.test(before)) { role = "expense"; what = cost[1]; }
     else if (PAID.test(t) && !FUTURE.test(t)) role = "paid";
     else if (ADVANCE.test(t)) role = "advance";

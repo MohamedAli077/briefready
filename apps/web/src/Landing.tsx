@@ -21,7 +21,7 @@ const STEPS = [
 ];
 
 const VAGUE = ["modern", "ASAP", "affordable", "jaldi chahiye", "simple", "premium", "user-friendly", "badhiya", "secure", "quickly", "like Amazon", "budget thoda kam"];
-const NUMS: [number, string, string][] = [[43, "", "test requests, all passing"], [0, "", "invented facts in our tests: every point is quoted"], [3, "", "languages: English, Hindi, Telugu voice"], [9, "", "project types with their own checklist"]];
+const NUMS: [number, string, string][] = [[43, "", "test requests, all passing"], [0, "", "points without a real quote in those tests"], [3, "", "languages: English, Hindi, Telugu voice"], [9, "", "project types with their own checklist"]];
 
 interface Props { tour: () => void; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; whole: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; /** Only for someone who is signed in. */ onClients?: () => void; theme: "light" | "dark"; toggleTheme: () => void }
 export default function Landing({ tour, draft, setDraft, start, demo, whole, me, setMe, exclude, setExclude, from, setFrom, note, account, onSignIn, onClients, theme, toggleTheme }: Props) {
@@ -90,7 +90,7 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, me,
             <p>Only what was said. Everything else becomes a question.</p></div>
         </div>
         <div className="trio">
-          <article><h3>EvidenceGuard</h3><p>Every point is tied to an exact quote from the message. Claims the quote doesn’t support are flagged, not accepted.</p></article>
+          <article><h3>EvidenceGuard</h3><p>Every point is tied to an exact quote from the message. When the meaning looks uncertain, it is marked so you can ask the client.</p></article>
           <article><h3>ContextIQ</h3><p>A shop, a logo and an app need different decisions. Questions change with the kind of project.</p></article>
           <article><h3>ReadyLoop</h3><p>Paste the client’s reply and watch decisions settle, with the earlier evidence kept and a readiness score that shows what still blocks a quote.</p></article>
         </div>

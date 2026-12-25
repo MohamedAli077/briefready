@@ -38,7 +38,7 @@ const ONE = `(?:(${PRE})\\s?)?(${NUM})(?:\\s?(${SCALE})(?![a-zA-Z]))?(?:\\s?(${P
 const RANGE = new RegExp(`(?<![\\w.,/])${ONE}(?:\\s*(?:-|–|to|se|and|से|నుండి|నుంచి)\\s*${ONE})?`, "giu");
 /** Things that are counted, not paid: "10k followers", "5000 words", "2027". */
 const COUNTED = /^\s*(?:\+\s*)?(?:followers?|leads?|views?|likes?|subscribers?|words?|images?|photos?|users?|customers?|products?|rows?|records?|samples?|pages?|reels?|posts?|videos?|days?|weeks?|months?|years?|hours?|hrs?|mins?|minutes?|am\b|pm\b|%|percent|st\b|nd\b|rd\b|th\b|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|x\s?\d|px|mb|gb|din\b|dino?n?\b|kms?\b|pins?\b|दिन|महीने|రోజు|నెల)/i;
-export const MONEY_WORD = /\b(?:budget|price|cost|costs|quote[ds]?|quotation|estimate[ds]?|fees?|charges?|charge|pay|paid|payment|advance|amount|total|spend|kharcha|kharch|paisa|paise|dabbulu|dabbu|rate|deal|offer|afford|stretch|invoice|balance|retainer|salary|worth|refund|discount|final|entha|kitna|kitne)\b|बजट|पैसे|कीमत|खर्च|एडवांस|బడ్జెట్|ధర|ఖర్చు|డబ్బు|అడ్వాన్స్/i;
+export const MONEY_WORD = /\b(?:budget|price|cost|costs|quote[ds]?|quotation|estimate[ds]?|fees?|charges?|charge|pay|paid|payment|advance|amount|total|spend|kharcha|kharch|paisa|paise|dabbulu|dabbu|rate|deal|offer|afford|stretch|invoice|balance|retainer|salary|worth|refund|discount|final|entha|kitna|kitne|max(?:imum)?|go (?:up )?to|(?:is )?(?:what|all) (?:i|we) have|set aside|for (?:all|everything|the (?:whole|entire|full)))\b|बजट|पैसे|कीमत|खर्च|एडवांस|బడ్జెట్|ధర|ఖర్చు|డబ్బు|అడ్వాన్స్/i;
 const COUNT: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, ek: 1, do: 2, teen: 3, chaar: 4, char: 4, paanch: 5, panch: 5, chhe: 6, das: 10 };
 const countOf = (w: string) => (/^\d+$/.test(w) ? +w : COUNT[w.toLowerCase()]);
 const minorOf = (num: string, scale: number) => { const [w, f = ""] = num.replace(/,/g, "").split("."); return Number(w) * 100 * scale + Math.round((Number(f.slice(0, 7)) * 100 * scale) / 10 ** Math.min(f.length, 7)); };
@@ -87,7 +87,7 @@ export function amounts(raw: string): Said[] {
     // "6,000 avutundi" and "6,000 lagega" are prices without a currency.
     const marked = !!cur || !!s1 || (!!second && !!s2) || (/^\d{1,3}(?:,\d{2,3})+$/.test(n1) && /^\s*(?:avutundi|avuthundi|avtundi|lagega|lagenge|padega|hoga|ok(?:ay)?\b|final\b|అవుతుంది|लगेगा|होगा)/i.test(after)), digits = n1.replace(/\D/g, "").length;
     if (s1 === "L" && !cur && !money) continue;
-    if (!marked && (!money || digits < 3 || /^(?:19|20)\d\d$/.test(n1) && !/(?:budget|price|cost|pay|paid|advance)\W+(?:\w+\W+)?$/i.test(text.slice(0, m.index)))) continue;
+    if (!marked && (!money || digits < 3 || /^(?:19|20)\d\d,*$/.test(n1) && !/(?:budget|price|cost|pay|paid|advance)\W+(?:\w+\W+)?$/i.test(text.slice(0, m.index)))) continue;
     if (!cur && COUNTED.test(after)) continue;
     if (!marked && /^\d{10,}$/.test(n1.replace(/,/g, ""))) continue; // a phone number
     const before = text.slice(from, m.index), a = after.replace(/^\s*(?:only|max(?:imum)?)?\s*/i, "");
