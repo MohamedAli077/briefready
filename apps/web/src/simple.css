@@ -61,10 +61,6 @@
 
 /* ── Sign-in ── */
 .authart{background:#0B0D10;--h0:#4A80FF;--h1:#FF7A59;--h2:#A78BFA;--h3:#3DDC97;--h4:#F472B6}.authart .mark{background:#fff;color:#0B0D10}
-.rings{width:min(100%,440px);align-self:center;overflow:visible}
-.rings circle{fill:none;stroke-width:15}.rings .bg{stroke:rgba(255,255,255,.07)}.rings .fg{stroke:var(--h);stroke-linecap:round;animation:ring 1.3s calc(var(--i)*.12s) cubic-bezier(.3,.7,.2,1) backwards}
-@keyframes ring{from{stroke-dasharray:0 100;opacity:0}}
-.rings text{font:600 13px var(--sans);fill:#C3C9D4}.rings .big{font-size:50px;font-weight:700;fill:#fff;letter-spacing:-.03em}.rings .sm{font-size:15px;fill:#A0A6B0}
 
 /* ── Start page: one page that runs on, no boxes ── */
 .mark{background:var(--main);color:var(--btntext)}
@@ -73,17 +69,7 @@
 .hero2 h1{margin:0;font:700 clamp(38px,6.4vw,82px)/1.02 var(--sans);letter-spacing:-.045em;color:var(--ink);text-wrap:balance}@media (max-width:640px){.hero2 h1{font-size:min(8.4vw,46px);line-height:1.08;letter-spacing:-.035em}}
 .hcta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:26px}
 .hero2 .fine{margin-top:18px;margin-bottom:0}
-.tangle{display:block;width:100%;max-width:1320px;margin:26px auto 0;font-family:var(--sans)}
-.tangle .str{fill:none;stroke:var(--h);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:pull 1.9s calc(.35s + var(--i)*.1s) cubic-bezier(.5,.1,.3,1) backwards;transition:opacity var(--m3)}
-.tangle .hit{fill:none;stroke:transparent;stroke-width:26}
-.tangle .open .str{opacity:.6}.tangle circle{fill:var(--h)}.tangle .open circle{fill:var(--paper);stroke:var(--h);stroke-width:3}
-.tangle .k{fill:var(--ink2);font-weight:500}.tangle .v{fill:var(--ink);font-weight:700;letter-spacing:-.02em}.tangle .open .v{fill:var(--h)}
-.tangle circle,.tangle .k,.tangle .v{animation:show .4s calc(1.8s + var(--i)*.1s) backwards}
-.tangle .said{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:7px;stroke-linejoin:round;transition:opacity var(--m3);animation:said 1.3s calc(var(--i)*.1s) backwards}
 /* First the words, then each one takes the colour of its line, then the lines pull straight. */
-@keyframes said{0%{opacity:0}25%,60%{opacity:1;fill:var(--h)}}
-.tangled{position:relative}.replay{display:block;margin:0 auto;min-height:40px;padding:0 12px;font-size:var(--t3);color:var(--ink2);animation:show var(--m5) 2.8s backwards}@media (prefers-reduced-motion:reduce){.replay{display:none}}
-.tangle.has .strand:not(.on),.tangle.has .said:not(.on){opacity:.15}.tangle .said.on{fill:var(--h)}
 @keyframes pull{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes show{from{opacity:0}}
 .land .try,:root[data-theme=dark] .land .try{background:none;color:var(--ink);padding-top:56px;padding-bottom:64px;scroll-margin-top:60px}.land .try .lede2,.land .try .samples>span,.flows .lede2{color:var(--ink2);opacity:1}
 .land .composer{box-shadow:none}
@@ -146,7 +132,7 @@
 .chip.c-m{background:var(--pick);color:var(--pickink);border-color:transparent}.chip.c-v{background:var(--midbg);color:var(--mid);border-color:transparent}.chip.c-c{background:var(--okbg);color:var(--ok);border-color:transparent}
 .changes b.missing,.changes b.unclear{color:var(--ink2)}.changes b.confirmed{color:var(--accent)}
 .savd{color:var(--ok);font-weight:600}.savd::before{content:"✓";margin-right:5px;font-weight:700}
-@media (prefers-reduced-motion:reduce){.tangle *,.rings *,.fan path{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.fan path{animation:none!important}}
 
 /* ── Score page ── */
 .sbars .sst.missing,.scale .low{color:var(--ink2)}

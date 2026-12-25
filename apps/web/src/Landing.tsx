@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import Composer from "./Composer";
-import Tangle from "./landing/Tangle";
+import Reader from "./landing/Reader";
+import { useSeen } from "./landing/useSeen";
 import Fan from "./landing/Fan";
-import { Moon, Spark, Sun, User } from "./icons";
+import { Moon, Sun, User } from "./icons";
 
 const WORDS: Record<string, string[]> = {
   modern: ["Minimal and clean", "Animated and bold", "Futuristic", "Whatever my competitor has"],
@@ -25,6 +26,7 @@ const NUMS: [number, string, string][] = [[43, "", "test requests, all passing"]
 interface Props { tour: () => void; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; whole: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; /** Only for someone who is signed in. */ onClients?: () => void; theme: "light" | "dark"; toggleTheme: () => void }
 export default function Landing({ tour, draft, setDraft, start, demo, whole, me, setMe, exclude, setExclude, from, setFrom, note, account, onSignIn, onClients, theme, toggleTheme }: Props) {
   const [word, setWord] = useState("modern");
+  const steps = useSeen<HTMLOListElement>(), versus = useSeen<HTMLDivElement>();
   useEffect(() => {
     const nav = document.querySelector(".lnav");
     const onScroll = () => nav?.classList.toggle("stuck", window.scrollY > 12);
@@ -47,11 +49,10 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, me,
           <h1>Messy messages in.<br />A clear agreement out.</h1>
           <div className="hcta">
             <button className="btn primary big" onClick={() => go("try")}>Review a request</button>
-            <button className="btn ghost big withi" onClick={tour}><Spark />Take the 60-second tour</button>
-            <button className="link herolink" onClick={demo}>or try a live demo yourself</button>
+            <button className="tourbtn" onClick={tour}><span className="disc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg></span><span>Take the tour<small>60 seconds, with a demo project</small></span></button>
           </div>
+          <Reader />
         </div>
-        <Tangle />
         <p className="wrap fine">No account needed. Emails, phone numbers and addresses are hidden before any text reaches the AI.</p>
       </header>
 
@@ -67,7 +68,7 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, me,
 
       <section id="how" className="wrap flows">
         <h2>From message to clear brief in four steps</h2>
-        <ol className="line4">{STEPS.map(([t, d], i) => <li key={t} style={{ ["--h" as string]: `var(--h${i})` }}><h3>{t}</h3><p>{d}</p></li>)}</ol>
+        <ol className="line4" ref={steps}>{STEPS.map(([t, d], i) => <li key={t} style={{ ["--h" as string]: `var(--h${i})`, ["--i" as string]: i }}><h3>{t}</h3><p>{d}</p></li>)}</ol>
       </section>
 
       <section id="words" className="wrap flows">
@@ -80,12 +81,12 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, me,
       <section id="why" className="wrap flows">
         <h2>Why it’s not just another AI summary</h2>
         <p className="lede2">The client wrote: “Build a website for my clothing store with online payments. My budget is ₹20,000.”</p>
-        <div className="versus">
+        <div className="versus" ref={versus}>
           <div><h3>A generic AI prompt adds</h3>
-            <ul className="made"><li><s>Razorpay integration</s></li><li><s>Google login</s></li><li><s>30-day deadline</s></li><li><s>Admin dashboard</s></li></ul>
+            <ul className="made">{["Razorpay integration", "Google login", "30-day deadline", "Admin dashboard"].map((t, i) => <li key={t} style={{ ["--i" as string]: i }}><s>{t}</s></li>)}</ul>
             <p>Four requirements the client never mentioned, presented as facts.</p></div>
           <div><h3>BriefReady keeps</h3>
-            <ul><li>Clothing store website</li><li>Online payments</li><li>₹20,000 budget</li><li className="open">Which payment gateway?</li><li className="open">By what date?</li></ul>
+            <ul>{["Clothing store website", "Online payments", "₹20,000 budget", "Which payment gateway?", "By what date?"].map((t, i) => <li key={t} className={i > 2 ? "open" : undefined} style={{ ["--i" as string]: i + 1 }}>{t}</li>)}</ul>
             <p>Only what was said. Everything else becomes a question.</p></div>
         </div>
         <div className="trio">
@@ -97,15 +98,6 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, me,
         <p className="fine">Built-in rules work even without the AI service, and every AI result is checked against the client’s own words.</p>
       </section>
 
-      <section id="limits" className="wrap flows">
-        <h2>What it can’t do yet</h2>
-        <ul className="lims">
-          <li><b>Language.</b> The built-in rules read English and Roman Hindi. Devanagari, Telugu and heavy typos need the AI service.</li>
-          <li><b>Meaning.</b> Quotes and numbers are verified. A deeper meaning check needs the AI layer we are building.</li>
-          <li><b>Judgement.</b> The readiness score is a guide, and projects outside websites, shops, restaurants, logos, apps and ML use a general checklist.</li>
-          <li><b>Decisions.</b> It drafts and flags. You and the client still decide.</li>
-        </ul>
-      </section>
       <footer className="lfoot wrap"><b>BriefReady</b><span>From a client’s message to a scope they said yes to.</span><span>© {new Date().getFullYear()} BriefReady</span></footer>
     </div>
   );

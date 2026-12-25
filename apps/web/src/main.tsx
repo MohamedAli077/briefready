@@ -17,6 +17,7 @@ import "./chat.css";
 import "./simple.css";
 import "./client.css";
 import "./deal/deal.css";
+import "./landing/landing.css";
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }

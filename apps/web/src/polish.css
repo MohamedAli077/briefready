@@ -56,6 +56,5 @@ input[aria-invalid=true]{border-color:var(--bad)!important}
 /* ── Continue where you left off ── */
 
 
-.herolink{font-size:var(--t5);padding:10px 4px;white-space:nowrap}
 @media (max-width:820px){.irail{gap:6px}}
 .lfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}

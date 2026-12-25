@@ -96,8 +96,8 @@ function Row({ v, open, peek, answered }: { v: View; open: () => void; peek: () 
 
 const STEPS = ["Read", "Ask", "Approve", "Track"];
 
-export default function Projects({ temporary, answered, email, projects, load, retry, onTour, device, addDevice, open, remove, signOut, exportAll, importFile, composer, theme, toggleTheme }: {
-  /** The server may be cleared at a restart. */ temporary: boolean; answered: Set<string>; email: string; projects: Project[]; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; addDevice: (ids: string[]) => Promise<void>; open: (id: string) => void; remove: (p: Project) => void;
+export default function Projects({ temporary, answered, email, projects, load, retry, onTour, device, removeHere, addDevice, open, remove, signOut, exportAll, importFile, composer, theme, toggleTheme }: {
+  /** The server may be cleared at a restart. */ temporary: boolean; answered: Set<string>; email: string; projects: Project[]; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; removeHere: (id: string) => void; addDevice: (ids: string[]) => Promise<void>; open: (id: string) => void; remove: (p: Project) => void;
   signOut: () => void; exportAll: () => void; importFile: (f?: File) => void; composer: ComposerProps;
   theme: "light" | "dark"; toggleTheme: () => void; 
 }) {
@@ -173,7 +173,7 @@ export default function Projects({ temporary, answered, email, projects, load, r
     {composing && <Dialog label="New review" onClose={() => setComposing(false)}><div className="cbh"><div><h2>New review</h2><p className="muted">Paste the client’s message, import a WhatsApp chat, or speak it.</p></div><button className="close" aria-label="Close" onClick={() => setComposing(false)}>×</button></div>
         <Composer {...composer} autoFocus /></Dialog>}
     {pick && <Dialog label="Add projects from this device" onClose={() => setPick(null)}><div className="cbh"><div><h2>Add projects from this device</h2><p className="muted">Tick what belongs in your account. The rest stays on this device.</p></div><button className="close" aria-label="Close" onClick={() => setPick(null)}>×</button></div>
-      <ul className="dlist">{device.map(p => <li key={p.id}><label><input type="checkbox" checked={pick.has(p.id)} onChange={() => setPick(s => { const n = new Set(s); n.has(p.id) ? n.delete(p.id) : n.add(p.id); return n; })} /><span><b>{p.name}</b>{isDemo(p.raw) && <em className="tagd">Demo</em>}<small>{ago(p.updated) === "now" ? "Edited just now" : `Edited ${ago(p.updated)} ago`}</small></span></label></li>)}</ul>
+      <ul className="dlist">{device.map(p => <li key={p.id}><label><input type="checkbox" checked={pick.has(p.id)} onChange={() => setPick(s => { const n = new Set(s); n.has(p.id) ? n.delete(p.id) : n.add(p.id); return n; })} /><span><b>{p.name}</b>{isDemo(p.raw) && <em className="tagd">Demo</em>}<small>{ago(p.updated) === "now" ? "Edited just now" : `Edited ${ago(p.updated)} ago`}</small></span></label><button className="link" aria-label={`Delete ${p.name}`} onClick={() => { removeHere(p.id); setPick(s => { const n = new Set(s); n.delete(p.id); return n; }); }}>Delete</button></li>)}</ul>
       <div className="row"><button className="btn primary" disabled={!pick.size || adding} onClick={async () => { setAdding(true); await addDevice([...pick]); setAdding(false); setPick(null); }}>{adding ? "Adding…" : pick.size ? `Add ${pick.size} to my account` : "Tick a project to add"}</button><button className="btn ghost" onClick={() => setPick(null)}>Cancel</button></div></Dialog>}
   </div>);
 }

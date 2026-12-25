@@ -277,6 +277,12 @@ export default function App() {
     setProjects(listProjects()); setDevice(listProjects(DEVICE));
     note(n === ids.length ? `${n} project${n === 1 ? "" : "s"} added to your account` : `${n} of ${ids.length} added. The rest are still on this device.`);
   }
+  /** Deletes a project that is only in this browser, and stops the links its client may still have. */
+  function removeHere(id: string) {
+    const p = listProjects(DEVICE).find(x => x.id === id); if (!p || !confirm(`Delete “${p.name}”? This cannot be undone. Links you sent for it stop working.`)) return;
+    if (id === pid) goHome();
+    endLinks(p); deleteProject(id, DEVICE); setDevice(listProjects(DEVICE)); note("Project deleted");
+  }
   const askSignIn = (reason = "", keepOpen = false) => { saveOnSignIn.current = keepOpen; setAuthFor(reason); };
   const keepOpenProject = () => { savedAs.current = ""; setHome(session ? "account" : "device"); if (session && home === "device") deleteProject(pid, DEVICE); if (home === "none") deleteProject(pid, DRAFTS); note(session ? "Saved to your account" : "Saved on this device"); };
 
@@ -756,7 +762,7 @@ export default function App() {
   const toggleTheme = () => { const next = theme === "dark" ? "light" : "dark"; switchTheme(next, () => setTheme(next)); };
   if (wanted && !started) return <div className="boot" role="status"><span className="mark">B</span>Opening your project…</div>;
   if (!started && session && view !== "about") return (<><Projects email={session.user.email ?? ""} answered={answered} projects={projects} temporary={temporary} load={load} retry={() => void loadCloud(uid.current)} onTour={startTour} open={id => void openProject(id)} composer={composer} theme={theme} toggleTheme={toggleTheme}
-    device={device} addDevice={addDevice}
+    device={device} removeHere={removeHere} addDevice={addDevice}
     remove={async p => { if (!confirm(`Delete “${p.name}”? This cannot be undone.`)) return; if (!(await removeProject(p.id))) return note("Could not delete it. Check your connection and try again."); endLinks(p); deleteProject(p.id); setProjects(ps => ps.filter(x => x.id !== p.id)); note("Project deleted"); }}
     signOut={leaveAccount}
     exportAll={() => download("briefready-projects.json", exportProjects(), "application/json")}
@@ -791,6 +797,7 @@ export default function App() {
               <button onClick={() => copy(brief, note)}>Copy brief</button>
               <button onClick={() => copy(questionsText(qs.map(q => ({ ...q, text: qEdits[q.id] ?? q.text }))), note)}>Copy questions</button>
               <button onClick={() => download("brief.md", brief, "text/markdown")}>Download brief</button>
+              {home === "device" && <button className="danger" onClick={() => removeHere(pid)}>Delete project</button>}
               <button onClick={() => download("analysis.json", JSON.stringify({ projectType: type, readiness: score.value, requirements: reqs, questions: qs }, null, 2), "application/json")}>Download data</button>
               <button onClick={() => { setPaper("brief"); setTab("brief"); setTimeout(() => window.print(), 150); }}>Print the full brief or save it as PDF</button></div></details>
           </div>

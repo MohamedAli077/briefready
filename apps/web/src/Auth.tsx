@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import Rings from "./visuals/Rings";
+import Climb from "./visuals/Climb";
 import { serverUp, signIn, signUp } from "./cloud";
 
 /** Full-page sign-in / create-account screen. App closes it when a session starts. */
@@ -41,7 +41,7 @@ export default function Auth({ onClose, reason }: { onClose: () => void; reason?
   return (<div className="authpage" role="main">
     <aside className="authart" aria-hidden="true">
       <span className="brand"><span className="mark">B</span>BriefReady</span>
-      <Rings />
+      <Climb />
       <p className="authfoot">Your projects, approved scopes and client replies, in one place.</p>
     </aside>
     <section className="authside">

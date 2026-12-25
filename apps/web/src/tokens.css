@@ -53,3 +53,4 @@
 [data-lamp] button[aria-label^="Switch to"] svg{animation:lampturn 620ms var(--e-in)}@keyframes lampturn{from{transform:rotate(-120deg) scale(.4)}}
 /* Hints in empty boxes stay readable in both themes. */
 ::placeholder{color:var(--ink2);opacity:1}
+.dlist li{display:flex;align-items:center;gap:12px}.dlist li label{flex:1;min-width:0}.dlist li .link{padding:8px}
