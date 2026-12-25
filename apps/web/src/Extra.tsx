@@ -4,8 +4,9 @@ import { useTyping } from "./route";
 import type { Requirement } from "./types";
 import { fullText } from "./details";
 import { askKey, namedMoney, PRICED, sortRequest, WORK, workReply, type Finding, type WorkKind } from "./deal/work";
-import { creep, dayOf, missing, newDateOf, offerStop, type Draft } from "./deal/orders";
-import { fits, isBlank, NONE, sigOf, wordsOf, type Estimate } from "./deal/request";
+import { creep, missing, offerStop, type Draft } from "./deal/orders";
+import { dayOf, daysText, newDay, realDay, spanOf, timeText, twoTimes, MOST_DAYS } from "./deal/schedule";
+import { baseOf, fits, isBlank, NONE, sameWords, sigOf, wordsOf, type Estimate } from "./deal/request";
 import { dropBox, unread, useBoxes } from "./deal/typing";
 import { active, longDate, moneyOf, uid, iso, type Book, type Method, type Order, type OrderState } from "./deal/book";
 import { CURRENCIES, show } from "./deal/money";
@@ -29,7 +30,7 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
   sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => Promise<string>; cancelOrder: (o: Order) => void; linkText: (o: Order) => string;
 }) {
   const [msg, setMsg] = useTyping("extra." + id);
-  const [mine, setMine] = useState<{ text: string; auto: string } | null>(null), [est, setEst] = useState<Estimate>({ d: NONE, sig: "", words: [] }), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [how, setHow] = useState<Method>("message");
+  const [mine, setMine] = useState<{ text: string; auto: string; words: string[] } | null>(null), [est, setEst] = useState<Estimate>({ d: NONE, sig: "", words: [] }), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [how, setHow] = useState<Method>("message");
   const rounds = book.deal.rounds, used = book.rounds.length;
   const fs = useMemo(() => sortRequest(reqs, msg, type, { n: rounds?.n, used }, book.sorted), [reqs, msg, type, rounds?.n, used, book.sorted]);
   useEffect(() => { onAsked(fs); }, [fs, onAsked]);
@@ -38,19 +39,28 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
   const sig = sigOf(priced, now?.id, date), words = useMemo(() => wordsOf(msg), [msg]), good = fits(est, sig, words), d = good ? est.d : NONE, stale = !good && !isBlank(est.d);
   const setD = (x: Draft) => setEst({ d: x, sig, words }), cur = base || d.cur || "";
   const signedText = (t?: string) => { const r = reqs.find(x => x.text === t); return r ? fullText(r) : t; };
-  const wrong = unread("extra", useBoxes()), ask = !base && !d.free && !!d.cost && !d.cur ? "Choose the currency of the extra cost." : "", next = newDateOf(d, date);
+  const wrong = unread("extra", useBoxes()), ask = !base && !d.free && !!d.cost && !d.cur ? "Choose the currency of the extra cost." : "", next = newDay(d, date);
+  // How far the date moves, always counted from the two dates themselves.
+  const span = spanOf({ days: d.days, working: d.working, oldDate: date, newDate: next ? longDate(next) : date });
   // The same offer the client would get, so this table and their page can never differ.
   const made = locked && real ? offer(priced, msg, wrong || ask || missing(d, date) ? NONE : d) : undefined;
   const need = wrong || missing(d, date) || ask || (made ? offerStop(book, made) : "");
-  const known = !need ? { cost: d.free || !d.cost ? "none" : d.cost < 0 ? show(-d.cost, cur) + " less" : show(d.cost, cur), days: d.days ? `${d.days} ${d.working ? "working " : ""}day${d.days === 1 ? "" : "s"}${next ? `, new date ${longDate(next)}` : ""}` : next && longDate(next) !== date ? `new date ${longDate(next)}` : "none" } : undefined;
-  // The freelancer's own wording stays while the request and the price stay. It may name an old price otherwise.
-  const auto = fs.length ? workReply(fs, known) : "", edit = mine && mine.auto === auto ? mine.text : null, reply = edit ?? auto, setEdit = (t: string | null) => setMine(t === null ? null : { text: t, auto });
+  const known = !need ? { cost: d.free || !d.cost ? "none" : d.cost < 0 ? show(-d.cost, cur) + " less" : show(d.cost, cur), days: timeText(span, next ? longDate(next) : date) } : undefined;
+  // The freelancer's own wording stays while the request and the price stay. It may name an old price otherwise, also one typed by hand.
+  const auto = fs.length ? workReply(fs, known) : "", edit = mine && mine.auto === auto && sameWords(mine.words, words) ? mine.text : null, reply = edit ?? auto, setEdit = (t: string | null) => setMine(t === null ? null : { text: t, auto, words });
   const plan = made?.next?.agreement, over = plan?.open.find(o => o.text === "Money already paid");
   const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => fit(box.current), [reply]); // the reply grows when a price is added
   const Who = cap(who), clear = () => { setMsg(""); setMine(null); setEst({ d: NONE, sig: "", words: [] }); dropBox("extra:cost"); setErr(""); };
   const count = (k: WorkKind) => fs.filter(f => f.kind === k).length, named = namedMoney(msg);
   const make = async (f: (o: Order) => Promise<string> | string) => { if (need || busy) return; setBusy(true); const e = await f(offer(priced, msg, d)); setBusy(false); setErr(e); if (!e) clear(); };
+  /** Puts a saved offer back on the table. Its price and time wait for a check, and days that did not fit its date are left out. */
+  const again = (o: Order) => {
+    const odd = twoTimes(o, o.next?.agreement.change?.oldDate ?? ""), when1 = odd ? {} : o.days !== undefined ? { days: o.days, working: !!o.working } : { date: o.date };
+    setMsg(o.msg); setMine(null); dropBox("extra:cost"); setErr("");
+    setEst({ d: { ...NONE, cost: o.free ? undefined : o.cost, free: !!o.free, hours: o.hours, ...when1 }, sig: sigOf([], o.base ?? ""), words: [] });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const save = (o: Order) => { setBook(b => ({ ...b, orders: [...b.orders, o] })); return ""; };
   return (<div className="xtra">
     <section className="xpaste">
@@ -76,15 +86,15 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
       {real && (locked ? <section className="xoffer" aria-label="Price of this change">
         <h2 className="rph">What does it cost?</h2>
         {named.length > 0 && <p className="hint">{Who} mentioned {named.join(" and ")}. You decide the price.</p>}
-        {stale && <p className="twarn" role="status">This is not the request you priced. Your {[est.d.cost !== undefined && `price of ${show(est.d.cost, base || est.d.cur || "")}`, est.d.free && "“no extra charge”", est.d.days !== undefined && `${est.d.days} extra day${est.d.days === 1 ? "" : "s"}`, est.d.date && `date ${longDate(est.d.date)}`, est.d.hours !== undefined && `${est.d.hours} hours`].filter(Boolean).join(", ") || "estimate"} {est.d.cost !== undefined && est.d.days === undefined && !est.d.date ? "was" : "were"} taken out. <button className="link" onClick={() => setD(est.d)}>It still fits, use it again</button></p>}
+        {stale && <p className="twarn" role="status">{baseOf(est.sig) !== (now?.id ?? "") ? "The agreement has changed since you prepared this estimate." : est.words.length ? "The request has changed since you prepared this estimate." : "This estimate was saved earlier."} Please check the price and the delivery time. You had: {[est.d.cost !== undefined && show(est.d.cost, base || est.d.cur || ""), est.d.free && "“no extra charge”", est.d.days !== undefined && `${est.d.days} extra ${est.d.working ? "working " : ""}day${est.d.days === 1 ? "" : "s"}`, est.d.date && `date ${longDate(est.d.date)}`, est.d.hours !== undefined && `${est.d.hours} hours`].filter(Boolean).join(", ") || "Monday to Friday only"}. <button className="link" onClick={() => setD(est.d)}>Keep the previous estimate</button></p>}
         <div className="xof">
           <div><label>Extra cost<Amount id="extra:cost" label="Extra cost" cur={cur} minus value={d.cost} set={(v, bad) => setD({ ...d, cost: v, free: v === undefined && !bad ? d.free : false })} placeholder={d.free ? "none" : "8000"} /></label>
           {!base && !d.free && <select value={d.cur ?? ""} aria-label="Currency of the extra cost" onChange={e => setD({ ...d, cur: e.target.value || undefined })}><option value="">Currency</option>{CURRENCIES.map(c => <option key={c}>{c}</option>)}</select>}
           <label className="tchk"><input type="checkbox" checked={d.free} onChange={e => { dropBox("extra:cost"); setD({ ...d, free: e.target.checked, cost: undefined }); }} />No extra charge</label>
           {(d.cost ?? 0) < 0 && (now?.deal?.pays.length ?? 0) > 1 && <label className="tchk">Take it off <select value={d.spread ?? "last"} aria-label="Which payments get smaller" onChange={e => setD({ ...d, spread: e.target.value as Draft["spread"] })}><option value="last">the last payment first</option><option value="share">every open payment</option></select></label>}</div>
-          <div><label>Extra days<input type="number" min={0} max={999} value={d.days ?? ""} placeholder="5" onChange={e => setD({ ...d, days: e.target.value === "" ? undefined : Math.max(0, Math.floor(+e.target.value)) })} /></label>
-          <label className="tchk"><input type="checkbox" checked={d.working} onChange={e => setD({ ...d, working: e.target.checked })} />Monday to Friday only</label></div>
-          <div><label>Or a new date<input type="date" value={d.date ?? ""} min={dayOf(date)} onChange={e => setD({ ...d, date: e.target.value || undefined })} /></label></div>
+          <div><label>Extra days<input type="number" min={0} max={MOST_DAYS} value={d.days ?? ""} placeholder={d.date ? "" : "5"} onChange={e => setD({ ...d, days: e.target.value === "" ? undefined : +e.target.value, date: undefined })} /></label>
+          <label className="tchk"><input type="checkbox" checked={d.working} disabled={!!d.date} onChange={e => setD({ ...d, working: e.target.checked })} />Monday to Friday only</label></div>
+          <div><label>Or a new date<input type="date" value={d.date ?? ""} onChange={e => setD({ ...d, date: e.target.value || undefined, ...(e.target.value ? { days: undefined, working: false } : {}) })} /></label>{realDay(d.date) && <small>{span.way === "later" ? `${daysText(span)} later than agreed` : span.way === "earlier" ? `${daysText(span)} earlier than agreed` : span.way === "same" ? "The same as agreed" : "Used instead of extra days"}</small>}</div>
           <div><label>Your hours<input type="number" min={0} step={0.5} value={d.hours ?? ""} placeholder="optional" onChange={e => setD({ ...d, hours: e.target.value === "" ? undefined : Math.max(0, +e.target.value) })} /></label><small>Only you see this</small></div>
         </div>
         {plan && <Compare was={active(book)?.agreement} next={plan} need={need} />}
@@ -101,24 +111,25 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
         {share(reply)}
       </section>
     </div>}
-    <Orders book={book} setBook={setBook} who={who} locked={locked} sendOrder={sendOrder} answerOrder={answerOrder} cancelOrder={cancelOrder} linkText={linkText} />
+    <Orders book={book} setBook={setBook} who={who} locked={locked} sendOrder={sendOrder} answerOrder={answerOrder} cancelOrder={cancelOrder} linkText={linkText} again={again} />
   </div>);
 }
 
 /** Every change offered so far, and what the small ones add up to. */
-function Orders({ book, setBook, who, locked, sendOrder, answerOrder, cancelOrder, linkText }: { book: Book; setBook: (f: (b: Book) => Book) => void; who: string; locked: boolean; sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => Promise<string>; cancelOrder: (o: Order) => void; linkText: (o: Order) => string }) {
+function Orders({ book, setBook, who, locked, sendOrder, answerOrder, cancelOrder, linkText, again }: { again: (o: Order) => void; book: Book; setBook: (f: (b: Book) => Book) => void; who: string; locked: boolean; sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => Promise<string>; cancelOrder: (o: Order) => void; linkText: (o: Order) => string }) {
   const [err, setErr] = useState(""), [how, setHow] = useState<Method>("message"), cur = moneyOf(active(book)?.deal), c = creep(book), now = active(book)?.id;
   if (!book.orders.length) return null;
   const h = (n: number) => `${n} hour${n === 1 ? "" : "s"}`;
   return (<section className="xorders" aria-label="Changes so far"><h2 className="rph">Changes so far</h2>
-    <ul>{[...book.orders].reverse().map(o => { const stale = ["draft", "sent", "asked"].includes(o.state) && o.base !== now, [l, tone] = STATE[stale ? "old" : o.state], ch = o.next?.agreement.change, oc = moneyOf(o.next?.deal) || cur; return (<li key={o.id}>
+    <ul>{[...book.orders].reverse().map(o => { const stale = ["draft", "sent", "asked"].includes(o.state) && o.base !== now, [l, tone] = STATE[stale ? "old" : o.state], ch = o.next?.agreement.change, oc = moneyOf(o.next?.deal) || cur, odd = !stale && ["draft", "asked"].includes(o.state) && twoTimes(o, ch?.oldDate ?? ""); return (<li key={o.id}>
       <div className="xoh"><b>{o.title}</b><em className={"tag " + tone}>{l}</em></div>
       <p>{o.cost === undefined ? "Price open" : o.cost === 0 ? "No extra charge" : o.cost < 0 ? show(-o.cost, oc) + " less" : show(o.cost, oc)}{ch && ch.oldDate !== ch.newDate ? `, delivery ${ch.newDate}` : ""}{o.hours ? `, ${h(o.hours)}` : ""}{o.at ? `. ${o.by ?? cap(who)}, ${o.at}` : ""}</p>
       {o.note && <p><q>{o.note}</q></p>}
       {ch && o.base === now && <details className="xcmp"><summary>Compare with the agreement</summary><Compare was={active(book)?.agreement} next={o.next!.agreement} /></details>}
       {o.state === "sent" && !stale && <LinkBox token={o.token!} text={linkText(o)} cancel={() => cancelOrder(o)} />}
-      {stale && <p className="hint">The agreement changed after this was made, so a yes to it would not count. Check the request again and make a new offer.</p>}
-      {(o.state === "draft" || o.state === "sent" || o.state === "asked") && !stale && locked && <div className="apb">{o.state !== "sent" && <button className="rbtn p" onClick={async () => setErr(await sendOrder(o))}>Make a link</button>}
+      {stale && <p className="hint">The agreement changed after this was made, so a yes to it would not count. {o.msg ? <button className="link" onClick={() => again(o)}>Check the price and the time again</button> : "Make a new offer."}</p>}
+      {odd && <p className="hint">The extra days and the new date in this offer do not fit together. {o.msg ? <button className="link" onClick={() => again(o)}>Check the time again</button> : "Make a new offer."}</p>}
+      {(o.state === "draft" || o.state === "sent" || o.state === "asked") && !stale && !odd && locked && <div className="apb">{o.state !== "sent" && <button className="rbtn p" onClick={async () => setErr(await sendOrder(o))}>Make a link</button>}
         <span className="xsaid"><select value={how} aria-label="How they agreed" onChange={e => setHow(e.target.value as Method)}>{HOW.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select><button className="rbtn" onClick={async () => setErr(await answerOrder(o, how))}>{cap(who)} said yes</button></span></div>}
       {o.state === "approved" && !!o.cost && <label className="tchk"><input type="checkbox" checked={!!o.billed} onChange={e => setBook(b => ({ ...b, orders: b.orders.map(x => (x.id === o.id ? { ...x, billed: e.target.checked } : x)) }))} />Billed</label>}
     </li>); })}</ul>

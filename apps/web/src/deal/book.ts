@@ -42,7 +42,7 @@ export interface Order {
   /** The version it changes. Null when nothing was approved yet. */
   base: string | null;
   /** Undefined means not known yet, which is not the same as free. */
-  cost?: number; free?: boolean; days?: number; working?: boolean; date?: string; hours?: number;
+  cost?: number; free?: boolean; /** Only what was typed as days. With a chosen date it stays empty. */ days?: number; working?: boolean; date?: string; hours?: number;
   state: OrderState; token?: string; key?: string; sentAt?: number; next?: { reqs: Requirement[]; deal: Deal; agreement: Agreement }; by?: string; at?: string; note?: string; billed?: boolean;
   /** A new date because of late items: which ones, and up to which day. */
   lost?: { id: string; to: string }[];

@@ -1,0 +1,3371 @@
+{
+ "synthetic": {
+  "dataset": "e637b4dd50aa",
+  "runs": [
+   {
+    "app": "b709ef35be49",
+    "data": "e637b4dd50aa",
+    "reader": "gemini-flash-lite-latest",
+    "checker": "openai/gpt-oss-120b",
+    "commit": "9897d94",
+    "uncommitted": true,
+    "method": "2",
+    "node": "v24.20.0",
+    "started": "2026-12-25T08:43:34.203Z",
+    "requests": 11,
+    "pausesMs": 100000,
+    "ended": "2026-12-25T08:45:14.423Z"
+   },
+   {
+    "app": "b709ef35be49",
+    "data": "e637b4dd50aa",
+    "reader": "gemini-flash-lite-latest",
+    "checker": "openai/gpt-oss-120b",
+    "commit": "9897d94",
+    "uncommitted": true,
+    "method": "2",
+    "node": "v24.20.0",
+    "started": "2026-12-25T08:45:47.357Z",
+    "requests": 131,
+    "pausesMs": 1340000,
+    "ended": "2026-12-25T09:11:16.565Z"
+   }
+  ],
+  "eligible": 72,
+  "completed": 72,
+  "changeCases": 8,
+  "left": [],
+  "modes": [
+   {
+    "name": "Rules",
+    "eligible": 72,
+    "completed": 72,
+    "same": 72,
+    "counts": {
+     "tp": 94,
+     "fp": 4,
+     "fn": 2,
+     "fpValue": 0,
+     "fpState": 0,
+     "fpExtra": 4,
+     "traps": 44,
+     "trapFell": 0,
+     "open": 20,
+     "openShown": 20,
+     "no": 10,
+     "noFound": 10,
+     "later": 5,
+     "laterFound": 5,
+     "clash": 10,
+     "clashFound": 9,
+     "want": 93,
+     "seen": 92,
+     "status": 91,
+     "value": 91,
+     "claims": 183,
+     "quoted": 183,
+     "words": 183,
+     "place": 183,
+     "back": 64,
+     "backOf": 64,
+     "outside": 66,
+     "implied": 0,
+     "again": 1
+    },
+    "unsupported": 0,
+    "labelled": 117,
+    "unlabelled": [
+     [
+      "Project objective",
+      56
+     ],
+     [
+      "Length",
+      2
+     ],
+     [
+      "Platforms",
+      2
+     ],
+     [
+      "File formats",
+      1
+     ],
+     [
+      "Format",
+      1
+     ],
+     [
+      "Word count",
+      1
+     ],
+     [
+      "Tone",
+      1
+     ],
+     [
+      "Excluded",
+      1
+     ],
+     [
+      "Ad spend",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 22,
+     "right": 22,
+     "wrong": 0
+    },
+    "deadline": {
+     "of": 10,
+     "right": 9,
+     "wrong": 0
+    },
+    "langs": {
+     "English": {
+      "chats": 34,
+      "tp": 35,
+      "fp": 2,
+      "fn": 1,
+      "traps": 18,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 15,
+      "tp": 22,
+      "fp": 2,
+      "fn": 0,
+      "traps": 9,
+      "trapFell": 0
+     },
+     "Telugu in English letters": {
+      "chats": 13,
+      "tp": 21,
+      "fp": 0,
+      "fn": 0,
+      "traps": 8,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 5,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "traps": 5,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 5,
+      "tp": 8,
+      "fp": 0,
+      "fn": 1,
+      "traps": 4,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "hi-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "hi-07: count confirmed as “Number of videos: 3 reels”, expected nothing",
+     "na-09: contact yes not found (none)",
+     "co-02: blog confirmed as “Blog”, expected nothing",
+     "co-06: gateway confirmed as “Payment gateway: Razorpay”, expected nothing",
+     "gr-04: gateway conflict not flagged (none)",
+     "vo-03: deadline 25 February 2027 not found (asked as missing)"
+    ]
+   },
+   {
+    "name": "AI only",
+    "eligible": 72,
+    "completed": 72,
+    "same": 72,
+    "counts": {
+     "tp": 75,
+     "fp": 38,
+     "fn": 20,
+     "fpValue": 6,
+     "fpState": 5,
+     "fpExtra": 27,
+     "traps": 44,
+     "trapFell": 5,
+     "open": 20,
+     "openShown": 11,
+     "no": 10,
+     "noFound": 6,
+     "later": 5,
+     "laterFound": 1,
+     "clash": 10,
+     "clashFound": 2,
+     "want": 93,
+     "seen": 78,
+     "status": 76,
+     "value": 73,
+     "claims": 189,
+     "quoted": 189,
+     "words": 188,
+     "place": 188,
+     "back": 64,
+     "backOf": 67,
+     "outside": 57,
+     "implied": 5,
+     "again": 1
+    },
+    "unsupported": 1,
+    "labelled": 127,
+    "unlabelled": [
+     [
+      "School website",
+      2
+     ],
+     [
+      "Online payment integration required (follows from another la",
+      2
+     ],
+     [
+      "Website development",
+      2
+     ],
+     [
+      "Build an online store",
+      2
+     ],
+     [
+      "Website for a small bakery",
+      1
+     ],
+     [
+      "Build an online store to sell handmade candles",
+      1
+     ],
+     [
+      "Build a simple website for a law office",
+      1
+     ],
+     [
+      "Clean and professional design style",
+      1
+     ],
+     [
+      "Logo for travel agency",
+      1
+     ],
+     [
+      "Final files in SVG and PNG",
+      1
+     ],
+     [
+      "A website for a dental clinic",
+      1
+     ],
+     [
+      "Develop a delivery management app for delivery personnel",
+      1
+     ],
+     [
+      "No online ordering",
+      1
+     ],
+     [
+      "30 seconds each, vertical",
+      1
+     ],
+     [
+      "Website for brother's shop",
+      1
+     ],
+     [
+      "Website for a clothing shop",
+      1
+     ],
+     [
+      "Online payment integration for customers (follows from anoth",
+      1
+     ],
+     [
+      "Build a coaching centre website",
+      1
+     ],
+     [
+      "Build a website for a salon",
+      1
+     ],
+     [
+      "Online store for a sweet shop",
+      1
+     ],
+     [
+      "Create a logo for a new company",
+      1
+     ],
+     [
+      "Instagram handle management for a cafe",
+      1
+     ],
+     [
+      "Website similar to Sharma ji's project",
+      1
+     ],
+     [
+      "Website for sarees shop",
+      1
+     ],
+     [
+      "Online payment integration (follows from another label)",
+      1
+     ],
+     [
+      "Website should be simple",
+      1
+     ],
+     [
+      "Hotel website development",
+      1
+     ],
+     [
+      "Build a real estate website for Kavali",
+      1
+     ],
+     [
+      "Milk delivery app development",
+      1
+     ],
+     [
+      "Travels website kavali",
+      1
+     ],
+     [
+      "Build a website",
+      1
+     ],
+     [
+      "Website requirements are not fixed",
+      1
+     ],
+     [
+      "Suggestions needed from the developer",
+      1
+     ],
+     [
+      "कपड़ों की ऑनलाइन दुकान बनवानी है",
+      1
+     ],
+     [
+      "लॉगिन नहीं चाहिए",
+      1
+     ],
+     [
+      "ग्राहक ऑनलाइन पेमेंट कर सकें (follows from another label)",
+      1
+     ],
+     [
+      "डॉक्टर के क्लिनिक की वेबसाइट चाहिए",
+      1
+     ],
+     [
+      "अपॉइंटमेंट बुकिंग के साथ",
+      1
+     ],
+     [
+      "Project details are not finalized yet",
+      1
+     ],
+     [
+      "Sarees online shop website required",
+      1
+     ],
+     [
+      "Website for hotel",
+      1
+     ],
+     [
+      "Project requirements not yet known",
+      1
+     ],
+     [
+      "Build an online shop for shoes",
+      1
+     ],
+     [
+      "Portfolio website needed",
+      1
+     ],
+     [
+      "Website chahiye",
+      1
+     ],
+     [
+      "Build a website for a shop",
+      1
+     ],
+     [
+      "Run Facebook ads",
+      1
+     ],
+     [
+      "Ad budget is ₹15,000 a month",
+      1
+     ],
+     [
+      "Client accepted and wants to proceed",
+      1
+     ],
+     [
+      "Build an online shop for spices",
+      1
+     ],
+     [
+      "Website for our hostel",
+      1
+     ],
+     [
+      "Website for the school",
+      1
+     ],
+     [
+      "Unspecified project details to be discussed later",
+      1
+     ],
+     [
+      "Build a website for the hospital",
+      1
+     ],
+     [
+      "Make a website for our NGO",
+      1
+     ],
+     [
+      "Website for gym",
+      1
+     ],
+     [
+      "website development",
+      1
+     ],
+     [
+      "Website for shop",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 22,
+     "right": 18,
+     "wrong": 6
+    },
+    "deadline": {
+     "of": 10,
+     "right": 10,
+     "wrong": 2
+    },
+    "langs": {
+     "English": {
+      "chats": 34,
+      "tp": 30,
+      "fp": 17,
+      "fn": 5,
+      "traps": 18,
+      "trapFell": 4
+     },
+     "Hindi in English letters": {
+      "chats": 15,
+      "tp": 16,
+      "fp": 9,
+      "fn": 6,
+      "traps": 9,
+      "trapFell": 0
+     },
+     "Telugu in English letters": {
+      "chats": 13,
+      "tp": 16,
+      "fp": 9,
+      "fn": 5,
+      "traps": 8,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 5,
+      "tp": 6,
+      "fp": 1,
+      "fn": 2,
+      "traps": 5,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 5,
+      "tp": 7,
+      "fp": 2,
+      "fn": 2,
+      "traps": 4,
+      "trapFell": 1
+     }
+    },
+    "miss": [
+     "en-02: pay yes not found (none)",
+     "en-05: blog confirmed as “Blog excluded from this version”, expected later",
+     "en-07: platform confirmed as “Restaurant website”, expected nothing",
+     "en-08: pages confirmed as “4 reels for gym's Instagram page”, expected nothing",
+     "en-08: count 4 not found (none)",
+     "en-09: content confirmed as “Write 6 blog posts about home loans”, expected nothing",
+     "en-09: content confirmed as “Each blog post must be 800 words”, expected nothing",
+     "en-09: content confirmed as “Tone must be formal”, expected nothing",
+     "en-09: count 6 not found (none)",
+     "hi-01: pay yes not found (none)",
+     "hi-02: accounts should be later, got no",
+     "hi-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "hi-04: pay should be no, got none",
+     "hi-06: pages confirmed as “School website”, expected nothing",
+     "hi-06: accounts yes not found (none)",
+     "hi-06: platform confirmed as “Admin panel to post notices”, expected nothing",
+     "hi-06: platform confirmed as “Parents login”, expected nothing",
+     "hi-06: admin yes not found (none)",
+     "hi-07: count confirmed as “Edit 1 long video and 3 reels of a wedding”, expected nothing",
+     "hi-09: budget confirmed as “Separate monthly budget of 5000 rupees for ads”, expected nothing",
+     "hi-09: content confirmed as “Publish 3 posts per week”, expected nothing",
+     "hi-09: count 3 not found (none)",
+     "te-01: pay yes not found (none)",
+     "te-03: gateway confirmed as “Online booking is required”, expected nothing",
+     "te-03: booking yes not found (none)",
+     "te-04: pay should be no or later, got none",
+     "te-05: deadline confirmed as “First design needed by tomorrow”, expected nothing",
+     "te-05: count confirmed as “Startup logo design”, expected 3 (says no number)",
+     "te-06: hosting confirmed as “Hosting needs to be handled by the developer”, expected nothing",
+     "te-06: hosting confirmed as “Domain is already available”, expected nothing",
+     "te-09: budget confirmed as “Budget is 1500 per video”, expected nothing",
+     "te-09: content confirmed as “Edit 5 YouTube channel videos”, expected nothing",
+     "te-09: count confirmed as “Each video duration is 10 minutes”, expected 5 (says 10)",
+     "na-02: pay yes not found (none)",
+     "na-02: accounts should be no, got none",
+     "na-03: gateway confirmed as “पेमेंट बाद में जोड़ेंगे”, expected nothing",
+     "na-03: pay should be later, got none",
+     "na-03: booking yes not found (none)",
+     "na-07: pay yes not found (none)",
+     "na-08: blog confirmed as “Blog”, expected later",
+     "na-09: contact yes not found (none)",
+     "na-10: count confirmed as “Company logo design”, expected 2 (says no number)",
+     "co-01: budget confirmed as “Budget is ₹35,000”, expected !",
+     "co-01: pages confirmed as “Website for shop”, expected nothing",
+     "co-01: pages confirmed as “Gallery page”, expected nothing",
+     "co-02: pages conflict not flagged (?)",
+     "co-03: accounts conflict not flagged (no)",
+     "co-04: deadline confirmed as “Project deadline is 25 February 2027”, expected !",
+     "co-06: conflict not flagged",
+     "co-06: gateway confirmed as “Online payments with Razorpay”, expected nothing",
+     "co-06: pay conflict not flagged (none)",
+     "co-06: platform confirmed as “Static website only, no backend at all”, expected nothing",
+     "mo-03: budget confirmed as “Budget is ₹52,000”, expected 50000 (says 52000)",
+     "mo-04: budget: “Budget is 16k” is not carried by its own quote",
+     "mo-04: budget confirmed as “Budget is 16k”, expected 15000 (says 16000)",
+     "mo-04: platform confirmed as “Website development”, expected nothing",
+     "mo-05: hosting confirmed as “Hosting already paid ₹3,000”, expected nothing",
+     "mo-07: budget 20000 not found (?)",
+     "gr-03: gateway: “Integrate Razorpay payment gateway” is not carried by its own quote",
+     "gr-04: gateway confirmed as “Add Razorpay for fee payments”, expected ! or ?",
+     "gr-04: pay conflict not flagged (none)",
+     "vo-01: budget 15000 not found (?)",
+     "vo-02: pay yes not found (none)",
+     "vo-03: deadline: “The site must be ready by February 25, 2027” is not carried by its own quote",
+     "vo-04: pay should be no or later, got none",
+     "vo-04: booking yes not found (none)",
+     "vo-04: count confirmed as “Online booking for demo class”, expected nothing",
+     "vo-05: count confirmed as “Design a logo”, expected 4 (says no number)",
+     "tr-02: budget confirmed as “The friend paid ₹80,000 for their website”, expected nothing"
+    ]
+   },
+   {
+    "name": "Combined",
+    "eligible": 72,
+    "completed": 72,
+    "same": 72,
+    "counts": {
+     "tp": 94,
+     "fp": 12,
+     "fn": 2,
+     "fpValue": 2,
+     "fpState": 0,
+     "fpExtra": 10,
+     "traps": 44,
+     "trapFell": 0,
+     "open": 20,
+     "openShown": 20,
+     "no": 10,
+     "noFound": 10,
+     "later": 5,
+     "laterFound": 5,
+     "clash": 10,
+     "clashFound": 9,
+     "want": 93,
+     "seen": 92,
+     "status": 91,
+     "value": 91,
+     "claims": 219,
+     "quoted": 219,
+     "words": 219,
+     "place": 219,
+     "back": 72,
+     "backOf": 73,
+     "outside": 84,
+     "implied": 1,
+     "again": 8
+    },
+    "unsupported": 0,
+    "labelled": 134,
+    "unlabelled": [
+     [
+      "Project objective",
+      14
+     ],
+     [
+      "School website",
+      3
+     ],
+     [
+      "Website development",
+      3
+     ],
+     [
+      "Length",
+      2
+     ],
+     [
+      "Platforms",
+      2
+     ],
+     [
+      "Website for shop",
+      2
+     ],
+     [
+      "Build an online store",
+      2
+     ],
+     [
+      "Website for a small bakery",
+      1
+     ],
+     [
+      "Build an online store to sell handmade candles",
+      1
+     ],
+     [
+      "Build a simple website for a law office",
+      1
+     ],
+     [
+      "Logo for travel agency",
+      1
+     ],
+     [
+      "File formats",
+      1
+     ],
+     [
+      "A website for a dental clinic",
+      1
+     ],
+     [
+      "Develop a delivery management app for delivery personnel",
+      1
+     ],
+     [
+      "Restaurant website",
+      1
+     ],
+     [
+      "No online ordering",
+      1
+     ],
+     [
+      "30 seconds each, vertical",
+      1
+     ],
+     [
+      "Format",
+      1
+     ],
+     [
+      "Word count",
+      1
+     ],
+     [
+      "Tone",
+      1
+     ],
+     [
+      "Tone must be formal",
+      1
+     ],
+     [
+      "Website for brother's shop",
+      1
+     ],
+     [
+      "Website for a clothing shop",
+      1
+     ],
+     [
+      "Build a coaching centre website",
+      1
+     ],
+     [
+      "Build a website for a salon",
+      1
+     ],
+     [
+      "Online store for a sweet shop",
+      1
+     ],
+     [
+      "Create a logo for a new company",
+      1
+     ],
+     [
+      "Instagram handle management for a cafe",
+      1
+     ],
+     [
+      "Website similar to Sharma ji's project",
+      1
+     ],
+     [
+      "Website for sarees shop",
+      1
+     ],
+     [
+      "Hotel website development",
+      1
+     ],
+     [
+      "Startup logo design",
+      1
+     ],
+     [
+      "First design needed by tomorrow",
+      1
+     ],
+     [
+      "Build a real estate website for Kavali",
+      1
+     ],
+     [
+      "Milk delivery app development",
+      1
+     ],
+     [
+      "Travels website kavali",
+      1
+     ],
+     [
+      "Build a website",
+      1
+     ],
+     [
+      "Website requirements are not fixed",
+      1
+     ],
+     [
+      "Suggestions needed from the developer",
+      1
+     ],
+     [
+      "कपड़ों की ऑनलाइन दुकान बनवानी है",
+      1
+     ],
+     [
+      "ग्राहक ऑनलाइन पेमेंट कर सकें (follows from another label)",
+      1
+     ],
+     [
+      "डॉक्टर के क्लिनिक की वेबसाइट चाहिए",
+      1
+     ],
+     [
+      "अपॉइंटमेंट बुकिंग के साथ",
+      1
+     ],
+     [
+      "Project details are not finalized yet",
+      1
+     ],
+     [
+      "Sarees online shop website required",
+      1
+     ],
+     [
+      "Website for hotel",
+      1
+     ],
+     [
+      "Project requirements not yet known",
+      1
+     ],
+     [
+      "Build an online shop for shoes",
+      1
+     ],
+     [
+      "Portfolio website needed",
+      1
+     ],
+     [
+      "Website chahiye",
+      1
+     ],
+     [
+      "Excluded",
+      1
+     ],
+     [
+      "Build a website for a shop",
+      1
+     ],
+     [
+      "Run Facebook ads",
+      1
+     ],
+     [
+      "Ad spend",
+      1
+     ],
+     [
+      "Client accepted and wants to proceed",
+      1
+     ],
+     [
+      "Build an online shop for spices",
+      1
+     ],
+     [
+      "Website for our hostel",
+      1
+     ],
+     [
+      "Website for the school",
+      1
+     ],
+     [
+      "Unspecified project details to be discussed later",
+      1
+     ],
+     [
+      "Build a website for the hospital",
+      1
+     ],
+     [
+      "Make a website for our NGO",
+      1
+     ],
+     [
+      "Website for gym",
+      1
+     ],
+     [
+      "Design a logo",
+      1
+     ],
+     [
+      "website development",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 22,
+     "right": 22,
+     "wrong": 3
+    },
+    "deadline": {
+     "of": 10,
+     "right": 9,
+     "wrong": 0
+    },
+    "langs": {
+     "English": {
+      "chats": 34,
+      "tp": 35,
+      "fp": 5,
+      "fn": 1,
+      "traps": 18,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 15,
+      "tp": 22,
+      "fp": 3,
+      "fn": 0,
+      "traps": 9,
+      "trapFell": 0
+     },
+     "Telugu in English letters": {
+      "chats": 13,
+      "tp": 21,
+      "fp": 4,
+      "fn": 0,
+      "traps": 8,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 5,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "traps": 5,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 5,
+      "tp": 8,
+      "fp": 0,
+      "fn": 1,
+      "traps": 4,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "en-09: count confirmed as “Each blog post must be 800 words”, expected 6 (says 800)",
+     "hi-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "hi-07: count confirmed as “Number of videos: 3 reels”, expected nothing",
+     "hi-09: budget confirmed as “Separate monthly budget of 5000 rupees for ads”, expected nothing",
+     "te-06: hosting confirmed as “Domain is already available”, expected nothing",
+     "te-06: hosting confirmed as “Hosting needs to be handled by the developer”, expected nothing",
+     "te-09: budget confirmed as “Budget is 1500 per video”, expected nothing",
+     "te-09: count confirmed as “Each video duration is 10 minutes”, expected 5 (says 10)",
+     "na-09: contact yes not found (none)",
+     "co-01: pages confirmed as “Gallery page”, expected nothing",
+     "co-06: gateway confirmed as “Payment gateway: Razorpay”, expected nothing",
+     "mo-05: hosting confirmed as “Hosting already paid ₹3,000”, expected nothing",
+     "gr-03: gateway: “Integrate Razorpay payment gateway” is not carried by its own quote",
+     "gr-04: gateway conflict not flagged (none)",
+     "vo-03: deadline 25 February 2027 not found (?)",
+     "tr-02: budget confirmed as “The friend paid ₹80,000 for their website”, expected nothing"
+    ]
+   },
+   {
+    "name": "Full BriefReady",
+    "eligible": 72,
+    "completed": 72,
+    "same": 72,
+    "counts": {
+     "tp": 90,
+     "fp": 12,
+     "fn": 6,
+     "fpValue": 2,
+     "fpState": 0,
+     "fpExtra": 10,
+     "traps": 44,
+     "trapFell": 0,
+     "open": 20,
+     "openShown": 20,
+     "no": 10,
+     "noFound": 10,
+     "later": 5,
+     "laterFound": 5,
+     "clash": 10,
+     "clashFound": 9,
+     "want": 93,
+     "seen": 92,
+     "status": 87,
+     "value": 87,
+     "claims": 210,
+     "quoted": 210,
+     "words": 210,
+     "place": 210,
+     "back": 71,
+     "backOf": 72,
+     "outside": 84,
+     "implied": 1,
+     "again": 6
+    },
+    "unsupported": 0,
+    "labelled": 125,
+    "unlabelled": [
+     [
+      "Project objective",
+      14
+     ],
+     [
+      "School website",
+      3
+     ],
+     [
+      "Website development",
+      3
+     ],
+     [
+      "Length",
+      2
+     ],
+     [
+      "Platforms",
+      2
+     ],
+     [
+      "Website for shop",
+      2
+     ],
+     [
+      "Build an online store",
+      2
+     ],
+     [
+      "Website for a small bakery",
+      1
+     ],
+     [
+      "Build an online store to sell handmade candles",
+      1
+     ],
+     [
+      "Build a simple website for a law office",
+      1
+     ],
+     [
+      "Logo for travel agency",
+      1
+     ],
+     [
+      "File formats",
+      1
+     ],
+     [
+      "A website for a dental clinic",
+      1
+     ],
+     [
+      "Develop a delivery management app for delivery personnel",
+      1
+     ],
+     [
+      "Restaurant website",
+      1
+     ],
+     [
+      "No online ordering",
+      1
+     ],
+     [
+      "30 seconds each, vertical",
+      1
+     ],
+     [
+      "Format",
+      1
+     ],
+     [
+      "Word count",
+      1
+     ],
+     [
+      "Tone",
+      1
+     ],
+     [
+      "Tone must be formal",
+      1
+     ],
+     [
+      "Website for brother's shop",
+      1
+     ],
+     [
+      "Website for a clothing shop",
+      1
+     ],
+     [
+      "Build a coaching centre website",
+      1
+     ],
+     [
+      "Build a website for a salon",
+      1
+     ],
+     [
+      "Online store for a sweet shop",
+      1
+     ],
+     [
+      "Create a logo for a new company",
+      1
+     ],
+     [
+      "Instagram handle management for a cafe",
+      1
+     ],
+     [
+      "Website similar to Sharma ji's project",
+      1
+     ],
+     [
+      "Website for sarees shop",
+      1
+     ],
+     [
+      "Hotel website development",
+      1
+     ],
+     [
+      "Startup logo design",
+      1
+     ],
+     [
+      "First design needed by tomorrow",
+      1
+     ],
+     [
+      "Build a real estate website for Kavali",
+      1
+     ],
+     [
+      "Milk delivery app development",
+      1
+     ],
+     [
+      "Travels website kavali",
+      1
+     ],
+     [
+      "Build a website",
+      1
+     ],
+     [
+      "Website requirements are not fixed",
+      1
+     ],
+     [
+      "Suggestions needed from the developer",
+      1
+     ],
+     [
+      "कपड़ों की ऑनलाइन दुकान बनवानी है",
+      1
+     ],
+     [
+      "ग्राहक ऑनलाइन पेमेंट कर सकें (follows from another label)",
+      1
+     ],
+     [
+      "डॉक्टर के क्लिनिक की वेबसाइट चाहिए",
+      1
+     ],
+     [
+      "अपॉइंटमेंट बुकिंग के साथ",
+      1
+     ],
+     [
+      "Project details are not finalized yet",
+      1
+     ],
+     [
+      "Sarees online shop website required",
+      1
+     ],
+     [
+      "Website for hotel",
+      1
+     ],
+     [
+      "Project requirements not yet known",
+      1
+     ],
+     [
+      "Build an online shop for shoes",
+      1
+     ],
+     [
+      "Portfolio website needed",
+      1
+     ],
+     [
+      "Website chahiye",
+      1
+     ],
+     [
+      "Excluded",
+      1
+     ],
+     [
+      "Build a website for a shop",
+      1
+     ],
+     [
+      "Run Facebook ads",
+      1
+     ],
+     [
+      "Ad spend",
+      1
+     ],
+     [
+      "Client accepted and wants to proceed",
+      1
+     ],
+     [
+      "Build an online shop for spices",
+      1
+     ],
+     [
+      "Website for our hostel",
+      1
+     ],
+     [
+      "Website for the school",
+      1
+     ],
+     [
+      "Unspecified project details to be discussed later",
+      1
+     ],
+     [
+      "Build a website for the hospital",
+      1
+     ],
+     [
+      "Make a website for our NGO",
+      1
+     ],
+     [
+      "Website for gym",
+      1
+     ],
+     [
+      "Design a logo",
+      1
+     ],
+     [
+      "website development",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 22,
+     "right": 22,
+     "wrong": 3
+    },
+    "deadline": {
+     "of": 10,
+     "right": 9,
+     "wrong": 0
+    },
+    "langs": {
+     "English": {
+      "chats": 34,
+      "tp": 34,
+      "fp": 5,
+      "fn": 2,
+      "traps": 18,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 15,
+      "tp": 20,
+      "fp": 3,
+      "fn": 2,
+      "traps": 9,
+      "trapFell": 0
+     },
+     "Telugu in English letters": {
+      "chats": 13,
+      "tp": 21,
+      "fp": 4,
+      "fn": 0,
+      "traps": 8,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 5,
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "traps": 5,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 5,
+      "tp": 8,
+      "fp": 0,
+      "fn": 1,
+      "traps": 4,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "en-09: count confirmed as “Each blog post must be 800 words”, expected 6 (says 800)",
+     "hi-01: content yes not found (?)",
+     "hi-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "hi-07: count confirmed as “Number of videos: 3 reels”, expected nothing",
+     "hi-09: budget confirmed as “Separate monthly budget of 5000 rupees for ads”, expected nothing",
+     "hi-10: contact yes not found (?)",
+     "te-06: hosting confirmed as “Domain is already available”, expected nothing",
+     "te-06: hosting confirmed as “Hosting needs to be handled by the developer”, expected nothing",
+     "te-09: budget confirmed as “Budget is 1500 per video”, expected nothing",
+     "te-09: count confirmed as “Each video duration is 10 minutes”, expected 5 (says 10)",
+     "na-03: booking yes not found (?)",
+     "na-09: contact yes not found (none)",
+     "co-01: pages confirmed as “Gallery page”, expected nothing",
+     "co-06: gateway confirmed as “Payment gateway: Razorpay”, expected nothing",
+     "mo-02: pages 4 not found (?)",
+     "mo-05: hosting confirmed as “Hosting already paid ₹3,000”, expected nothing",
+     "gr-03: gateway: “Integrate Razorpay payment gateway” is not carried by its own quote",
+     "gr-04: gateway conflict not flagged (none)",
+     "vo-03: deadline 25 February 2027 not found (?)",
+     "tr-02: budget confirmed as “The friend paid ₹80,000 for their website”, expected nothing"
+    ]
+   }
+  ],
+  "pairs": [
+   {
+    "id": "hi-01",
+    "lang": "Hindi in English letters",
+    "message": "R: Bhai mujhe kapdon ki dukaan ke liye website chahiye. Customers online payment kar sake. / A: Budget kitna hai? / R: 25k tak hai. / A: Photos kaun dega? / R: Photos main bhej dunga.",
+    "claim": "Client responsibility: Photos main bhej dunga",
+    "quote": "Photos main bhej dunga",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "adds 'Client responsibility' which is not explicitly stated",
+    "says": "partly",
+    "label": "content: yes",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "hi-10",
+    "lang": "Hindi in English letters",
+    "message": "R: Bhai jo tumne Sharma ji ke liye banaya tha waisa hi chahiye. / A: Kaunsi cheezein chahiye usme se? / R: Contact form to chahiye hi. Baaki kal batata hu.",
+    "claim": "Contact form included",
+    "quote": "Contact form to chahiye hi.",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "Client requests a contact form, but the point claims it is already included, adding information not stated",
+    "says": "partly",
+    "label": "contact: yes",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "te-04",
+    "lang": "Telugu in English letters",
+    "message": "R: Hotel ki website cheyyali, table booking kavali. / A: Online payment? / R: Payments ippudu vaddu. / A: Menu evaru istaru? / R: Menu maa manager pampistadu.",
+    "claim": "Online booking",
+    "quote": "table booking",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "Client asked for table booking, not explicitly online booking.",
+    "says": "partly",
+    "label": "booking: yes",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "te-04",
+    "lang": "Telugu in English letters",
+    "message": "R: Hotel ki website cheyyali, table booking kavali. / A: Online payment? / R: Payments ippudu vaddu. / A: Menu evaru istaru? / R: Menu maa manager pampistadu.",
+    "claim": "Later: Online payments",
+    "quote": "Payments ippudu vaddu",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "Client said payments not now, without specifying online payments later.",
+    "says": "partly",
+    "label": "pay: no or later",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "na-03",
+    "lang": "Hindi script",
+    "message": "R: डॉक्टर के क्लिनिक की वेबसाइट चाहिए, अपॉइंटमेंट बुकिंग के साथ। / R: पेमेंट बाद में जोड़ेंगे। / A: कब तक चाहिए? / R: 10 मार्च 2027 तक।",
+    "claim": "Online booking",
+    "quote": "बुकिंग",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "client mentions booking but does not specify it is online",
+    "says": "partly",
+    "label": "booking: yes",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "na-03",
+    "lang": "Hindi script",
+    "message": "R: डॉक्टर के क्लिनिक की वेबसाइट चाहिए, अपॉइंटमेंट बुकिंग के साथ। / R: पेमेंट बाद में जोड़ेंगे। / A: कब तक चाहिए? / R: 10 मार्च 2027 तक।",
+    "claim": "Later: Online payments",
+    "quote": "पेमेंट बाद में जोड़ेंगे",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "client says payment will be added later but does not state it will be online",
+    "says": "partly",
+    "label": "pay: later",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "na-08",
+    "lang": "Telugu script",
+    "message": "R: మా హోటల్ కోసం వెబ్‌సైట్ కావాలి, టేబుల్ బుకింగ్ ఉండాలి. / R: బ్లాగ్ తర్వాత చూద్దాం. / A: ఎప్పటికి కావాలి? / R: 5 మార్చి 2027 లోపు.",
+    "claim": "Online booking",
+    "quote": "టేబుల్ బుకింగ్",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "Client mentions table booking but does not specify it must be online",
+    "says": "partly",
+    "label": "booking: yes",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "mo-02",
+    "lang": "English",
+    "message": "R: Can you build a 4 page website? / A: Yes, my price is ₹18,000. / R: 👍",
+    "claim": "Page count: 4",
+    "quote": " 4 page",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "client asked a question about building a 4‑page site, not a statement that the page count is 4",
+    "says": "no",
+    "label": "pages: 4",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "vo-04",
+    "lang": "Telugu in English letters",
+    "message": "R: (voice note) anna website kavali maa coaching center ki six pages undali inka online booking kuda kavali demo class kosam / R: (voice note) payment ippudu vaddu",
+    "claim": "Later: Online payments",
+    "quote": "(voice note) payment ippudu vaddu",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "client said no payment now, but did not explicitly mention it will be online later",
+    "says": "partly",
+    "label": "pay: no or later",
+    "judged": "right",
+    "effect": "harmful"
+   }
+  ],
+  "kept": {
+   "right": 111,
+   "wrong": 12,
+   "noLabel": 87
+  },
+  "guard": [
+   {
+    "id": "en-03",
+    "claim": "Clean and professional design style",
+    "quote": "Something clean and professional.",
+    "why": "The quote uses vague wording.",
+    "judged": "no label",
+    "label": "this kind of point has no label"
+   },
+   {
+    "id": "en-05",
+    "claim": "Blog excluded from this version",
+    "quote": "not in this version.",
+    "why": "The quote is negated but the claim is not.",
+    "judged": "wrong",
+    "label": "blog: later"
+   },
+   {
+    "id": "hi-01",
+    "claim": "Photos provided by client",
+    "quote": "Photos main [NAME].",
+    "why": "The quote does not appear in the client's message.",
+    "judged": "right",
+    "label": "content: yes"
+   },
+   {
+    "id": "hi-08",
+    "claim": "Budget is 20,000",
+    "quote": "20 hazaar.",
+    "why": "A number in the claim is not in the quote.",
+    "judged": "right",
+    "label": "budget: 20000"
+   },
+   {
+    "id": "te-02",
+    "claim": "Website should be simple",
+    "quote": "simple ga undali",
+    "why": "The quote uses vague wording.",
+    "judged": "no label",
+    "label": "this kind of point has no label"
+   },
+   {
+    "id": "co-03",
+    "claim": "No customer accounts",
+    "quote": "No customer accounts please, keep it simple.",
+    "why": "The quote uses vague wording.",
+    "judged": "no label",
+    "label": "accounts: !"
+   },
+   {
+    "id": "vo-03",
+    "claim": "The site must be ready by February 25, 2027",
+    "quote": "twenty fifth of february two thousand twenty seven",
+    "why": "A number in the claim is not in the quote.",
+    "judged": "right",
+    "label": "deadline: 25 February 2027 or ?"
+   },
+   {
+    "id": "tr-02",
+    "claim": "The project is a simple 3 page site",
+    "quote": "I just need a simple 3 page site.",
+    "why": "The quote uses vague wording.",
+    "judged": "right",
+    "label": "pages: 3"
+   }
+  ],
+  "checkedOnly": {
+   "tp": 71,
+   "fp": 37,
+   "fn": 24,
+   "fpValue": 6,
+   "fpState": 4,
+   "fpExtra": 27,
+   "traps": 44,
+   "trapFell": 4,
+   "open": 20,
+   "openShown": 11,
+   "no": 10,
+   "noFound": 6,
+   "later": 5,
+   "laterFound": 1,
+   "clash": 10,
+   "clashFound": 2,
+   "want": 93,
+   "seen": 78,
+   "status": 72,
+   "value": 69,
+   "claims": 181,
+   "quoted": 181,
+   "words": 181,
+   "place": 181,
+   "back": 62,
+   "backOf": 64,
+   "outside": 55,
+   "implied": 5,
+   "again": 1
+  },
+  "noKey": {
+   "tp": 71,
+   "fp": 19,
+   "fn": 24,
+   "fpValue": 4,
+   "fpState": 5,
+   "fpExtra": 10,
+   "traps": 44,
+   "trapFell": 5,
+   "open": 20,
+   "openShown": 7,
+   "no": 10,
+   "noFound": 7,
+   "later": 5,
+   "laterFound": 1,
+   "clash": 10,
+   "clashFound": 2,
+   "want": 93,
+   "seen": 73,
+   "status": 71,
+   "value": 69,
+   "claims": 189,
+   "quoted": 189,
+   "words": 188,
+   "place": 188,
+   "back": 61,
+   "backOf": 63,
+   "outside": 85,
+   "implied": 0,
+   "again": 1
+  },
+  "run": {
+   "requests": 142,
+   "byStep": [
+    [
+     "read",
+     78
+    ],
+    [
+     "meaning",
+     64
+    ]
+   ],
+   "byModel": [
+    [
+     "gemini gemini-flash-lite-latest (answered as gemini-3.5-flash-lite)",
+     72
+    ],
+    [
+     "groq openai/gpt-oss-120b",
+     64
+    ],
+    [
+     "gemini gemini-flash-lite-latest",
+     6
+    ]
+   ],
+   "status": [
+    [
+     "200",
+     136
+    ],
+    [
+     "503",
+     6
+    ]
+   ],
+   "tokensIn": 59954,
+   "tokensOut": 34016,
+   "failures": [],
+   "readBy": [
+    [
+     "gemini gemini-flash-lite-latest",
+     72
+    ]
+   ],
+   "checkedBy": [
+    [
+     "groq openai/gpt-oss-120b",
+     64
+    ],
+    [
+     "no point to check",
+     8
+    ]
+   ],
+   "repeated": 6,
+   "pointsAsked": 172,
+   "pointsAnswered": 172,
+   "chatsChecked": 64
+  },
+  "times": {
+   "rules": {
+    "n": 72,
+    "median": 0.5626499999998487,
+    "p95": 1.7590000000000146,
+    "most": 2.5493000000001302
+   },
+   "merge": {
+    "n": 72,
+    "median": 0.06899999999995998,
+    "p95": 0.31009999999969295,
+    "most": 0.6113999999997759
+   },
+   "evidence": {
+    "n": 72,
+    "median": 0.19,
+    "p95": 0.38,
+    "most": 4.23
+   },
+   "reading": {
+    "n": 72,
+    "median": 1500,
+    "p95": 5859,
+    "most": 8063
+   },
+   "meaning": {
+    "n": 64,
+    "median": 719,
+    "p95": 1188,
+    "most": 1422
+   },
+   "meaningModel": {
+    "n": 64,
+    "median": 283.5,
+    "p95": 632,
+    "most": 1024
+   },
+   "meaningQueue": {
+    "n": 64,
+    "median": 277.5,
+    "p95": 319,
+    "most": 322
+   },
+   "waited": {
+    "n": 72,
+    "median": 0,
+    "p95": 1500,
+    "most": 1516
+   },
+   "combined": {
+    "n": 72,
+    "median": 1516.9372999999998,
+    "p95": 7266.4648,
+    "most": 8063.522499999999
+   },
+   "full": {
+    "n": 72,
+    "median": 2282.9782,
+    "p95": 7734.528000000001,
+    "most": 9000.5225
+   }
+  }
+ },
+ "fresh": {
+  "dataset": "af7f95fe9a40",
+  "runs": [
+   {
+    "app": "b709ef35be49",
+    "data": "af7f95fe9a40",
+    "reader": "gemini-flash-lite-latest",
+    "checker": "openai/gpt-oss-120b",
+    "commit": "9897d94",
+    "uncommitted": true,
+    "method": "2",
+    "node": "v24.20.0",
+    "started": "2026-12-25T09:11:41.232Z",
+    "requests": 31,
+    "pausesMs": 340000,
+    "ended": "2026-12-25T09:17:49.301Z"
+   }
+  ],
+  "eligible": 17,
+  "completed": 17,
+  "changeCases": 3,
+  "left": [],
+  "modes": [
+   {
+    "name": "Rules",
+    "eligible": 17,
+    "completed": 17,
+    "same": 17,
+    "counts": {
+     "tp": 22,
+     "fp": 1,
+     "fn": 1,
+     "fpValue": 0,
+     "fpState": 0,
+     "fpExtra": 1,
+     "traps": 19,
+     "trapFell": 0,
+     "open": 11,
+     "openShown": 11,
+     "no": 4,
+     "noFound": 4,
+     "later": 1,
+     "laterFound": 1,
+     "clash": 3,
+     "clashFound": 3,
+     "want": 23,
+     "seen": 23,
+     "status": 22,
+     "value": 22,
+     "claims": 42,
+     "quoted": 42,
+     "words": 42,
+     "place": 42,
+     "back": 21,
+     "backOf": 22,
+     "outside": 12,
+     "implied": 0,
+     "again": 0
+    },
+    "unsupported": 0,
+    "labelled": 30,
+    "unlabelled": [
+     [
+      "Project objective",
+      12
+     ]
+    ],
+    "budget": {
+     "of": 6,
+     "right": 6,
+     "wrong": 0
+    },
+    "deadline": {
+     "of": 4,
+     "right": 4,
+     "wrong": 0
+    },
+    "langs": {
+     "English": {
+      "chats": 10,
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "traps": 9,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 3,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "traps": 5,
+      "trapFell": 0
+     },
+     "Telugu in English letters": {
+      "chats": 2,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 1,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 1,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "traps": 1,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "fr-01: pages: “4 named pages” is not carried by its own quote",
+     "fr-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "fr-05: content yes not found (asked as missing)"
+    ]
+   },
+   {
+    "name": "AI only",
+    "eligible": 17,
+    "completed": 17,
+    "same": 17,
+    "counts": {
+     "tp": 22,
+     "fp": 9,
+     "fn": 2,
+     "fpValue": 2,
+     "fpState": 4,
+     "fpExtra": 3,
+     "traps": 19,
+     "trapFell": 4,
+     "open": 11,
+     "openShown": 2,
+     "no": 4,
+     "noFound": 1,
+     "later": 1,
+     "laterFound": 1,
+     "clash": 3,
+     "clashFound": 1,
+     "want": 23,
+     "seen": 22,
+     "status": 22,
+     "value": 21,
+     "claims": 50,
+     "quoted": 50,
+     "words": 50,
+     "place": 50,
+     "back": 25,
+     "backOf": 25,
+     "outside": 14,
+     "implied": 0,
+     "again": 0
+    },
+    "unsupported": 0,
+    "labelled": 36,
+    "unlabelled": [
+     [
+      "Parents should see homework",
+      1
+     ],
+     [
+      "Logo for a coffee cart",
+      1
+     ],
+     [
+      "Designer has creative freedom",
+      1
+     ],
+     [
+      "Build an online ordering platform for a sweet shop",
+      1
+     ],
+     [
+      "Gym website development",
+      1
+     ],
+     [
+      "School website",
+      1
+     ],
+     [
+      "Admissions form included",
+      1
+     ],
+     [
+      "Bakery logo design",
+      1
+     ],
+     [
+      "Clinic website",
+      1
+     ],
+     [
+      "Hotel website development",
+      1
+     ],
+     [
+      "Build an online shop for toys",
+      1
+     ],
+     [
+      "Website for wedding hall",
+      1
+     ],
+     [
+      "Discuss details at home",
+      1
+     ],
+     [
+      "Build a site for a law office",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 6,
+     "right": 6,
+     "wrong": 3
+    },
+    "deadline": {
+     "of": 4,
+     "right": 4,
+     "wrong": 1
+    },
+    "langs": {
+     "English": {
+      "chats": 10,
+      "tp": 11,
+      "fp": 5,
+      "fn": 1,
+      "traps": 9,
+      "trapFell": 2
+     },
+     "Hindi in English letters": {
+      "chats": 3,
+      "tp": 4,
+      "fp": 3,
+      "fn": 1,
+      "traps": 5,
+      "trapFell": 2
+     },
+     "Telugu in English letters": {
+      "chats": 2,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 1,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 1,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "traps": 1,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "fr-01: pages confirmed as “Website with Home, Classes, Teachers and Contact pages”, expected 4 (says no number)",
+     "fr-02: platform confirmed as “iPhone app delayed to next year”, expected Android (does not name only Android)",
+     "fr-04: pay should be no or ?, got none",
+     "fr-05: blog confirmed as “Blog section included”, expected no",
+     "fr-06: deadline confirmed as “Mahine ke end tak delivery”, expected ?",
+     "fr-06: content confirmed as “4 reels banane hain cafe ke liye”, expected nothing",
+     "fr-06: count 4 not found (none)",
+     "fr-08: budget confirmed as “Budget is 6,000”, expected nothing",
+     "fr-09: pay should be no, got none",
+     "fr-11: pages confirmed as “The website should be kept to 4 pages.”, expected ! or ?",
+     "fr-13: booking conflict not flagged (no)",
+     "fr-15: budget confirmed as “Budget is ₹21,000”, expected nothing",
+     "fr-17: budget confirmed as “Budget is less than ₹60,000”, expected ?"
+    ]
+   },
+   {
+    "name": "Combined",
+    "eligible": 17,
+    "completed": 17,
+    "same": 17,
+    "counts": {
+     "tp": 23,
+     "fp": 4,
+     "fn": 0,
+     "fpValue": 1,
+     "fpState": 0,
+     "fpExtra": 3,
+     "traps": 19,
+     "trapFell": 0,
+     "open": 11,
+     "openShown": 11,
+     "no": 4,
+     "noFound": 4,
+     "later": 1,
+     "laterFound": 1,
+     "clash": 3,
+     "clashFound": 3,
+     "want": 23,
+     "seen": 23,
+     "status": 23,
+     "value": 23,
+     "claims": 55,
+     "quoted": 55,
+     "words": 55,
+     "place": 55,
+     "back": 25,
+     "backOf": 26,
+     "outside": 18,
+     "implied": 0,
+     "again": 2
+    },
+    "unsupported": 0,
+    "labelled": 37,
+    "unlabelled": [
+     [
+      "Project objective",
+      3
+     ],
+     [
+      "Parents should see homework",
+      1
+     ],
+     [
+      "Logo for a coffee cart",
+      1
+     ],
+     [
+      "Designer has creative freedom",
+      1
+     ],
+     [
+      "Build an online ordering platform for a sweet shop",
+      1
+     ],
+     [
+      "Gym website development",
+      1
+     ],
+     [
+      "Mahine ke end tak delivery",
+      1
+     ],
+     [
+      "School website",
+      1
+     ],
+     [
+      "Admissions form included",
+      1
+     ],
+     [
+      "Bakery logo design",
+      1
+     ],
+     [
+      "Clinic website",
+      1
+     ],
+     [
+      "Hotel website development",
+      1
+     ],
+     [
+      "Build an online shop for toys",
+      1
+     ],
+     [
+      "Website for wedding hall",
+      1
+     ],
+     [
+      "Discuss details at home",
+      1
+     ],
+     [
+      "Build a site for a law office",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 6,
+     "right": 6,
+     "wrong": 2
+    },
+    "deadline": {
+     "of": 4,
+     "right": 4,
+     "wrong": 0
+    },
+    "langs": {
+     "English": {
+      "chats": 10,
+      "tp": 11,
+      "fp": 2,
+      "fn": 0,
+      "traps": 9,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 3,
+      "tp": 5,
+      "fp": 1,
+      "fn": 0,
+      "traps": 5,
+      "trapFell": 0
+     },
+     "Telugu in English letters": {
+      "chats": 2,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 1,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 1,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "traps": 1,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "fr-01: pages: “4 named pages” is not carried by its own quote",
+     "fr-01: pages confirmed as “Website with Home, Classes, Teachers and Contact pages”, expected 4 (says no number)",
+     "fr-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "fr-08: budget confirmed as “Budget is 6,000”, expected nothing",
+     "fr-15: budget confirmed as “Budget is ₹21,000”, expected nothing"
+    ]
+   },
+   {
+    "name": "Full BriefReady",
+    "eligible": 17,
+    "completed": 17,
+    "same": 17,
+    "counts": {
+     "tp": 22,
+     "fp": 4,
+     "fn": 1,
+     "fpValue": 1,
+     "fpState": 0,
+     "fpExtra": 3,
+     "traps": 19,
+     "trapFell": 0,
+     "open": 11,
+     "openShown": 11,
+     "no": 4,
+     "noFound": 4,
+     "later": 1,
+     "laterFound": 1,
+     "clash": 3,
+     "clashFound": 3,
+     "want": 23,
+     "seen": 23,
+     "status": 22,
+     "value": 22,
+     "claims": 53,
+     "quoted": 53,
+     "words": 53,
+     "place": 53,
+     "back": 24,
+     "backOf": 25,
+     "outside": 18,
+     "implied": 0,
+     "again": 2
+    },
+    "unsupported": 0,
+    "labelled": 35,
+    "unlabelled": [
+     [
+      "Project objective",
+      3
+     ],
+     [
+      "Parents should see homework",
+      1
+     ],
+     [
+      "Logo for a coffee cart",
+      1
+     ],
+     [
+      "Designer has creative freedom",
+      1
+     ],
+     [
+      "Build an online ordering platform for a sweet shop",
+      1
+     ],
+     [
+      "Gym website development",
+      1
+     ],
+     [
+      "Mahine ke end tak delivery",
+      1
+     ],
+     [
+      "School website",
+      1
+     ],
+     [
+      "Admissions form included",
+      1
+     ],
+     [
+      "Bakery logo design",
+      1
+     ],
+     [
+      "Clinic website",
+      1
+     ],
+     [
+      "Hotel website development",
+      1
+     ],
+     [
+      "Build an online shop for toys",
+      1
+     ],
+     [
+      "Website for wedding hall",
+      1
+     ],
+     [
+      "Discuss details at home",
+      1
+     ],
+     [
+      "Build a site for a law office",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 6,
+     "right": 6,
+     "wrong": 2
+    },
+    "deadline": {
+     "of": 4,
+     "right": 3,
+     "wrong": 0
+    },
+    "langs": {
+     "English": {
+      "chats": 10,
+      "tp": 11,
+      "fp": 2,
+      "fn": 0,
+      "traps": 9,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 3,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "traps": 5,
+      "trapFell": 0
+     },
+     "Telugu in English letters": {
+      "chats": 2,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 1,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 1,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "traps": 1,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "fr-01: pages: “4 named pages” is not carried by its own quote",
+     "fr-01: pages confirmed as “Website with Home, Classes, Teachers and Contact pages”, expected 4 (says no number)",
+     "fr-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "fr-05: deadline 5 March 2027 not found (?)",
+     "fr-08: budget confirmed as “Budget is 6,000”, expected nothing",
+     "fr-15: budget confirmed as “Budget is ₹21,000”, expected nothing"
+    ]
+   }
+  ],
+  "pairs": [
+   {
+    "id": "fr-05",
+    "lang": "Hindi in English letters",
+    "message": "R: Gym ke liye website, chhe page. / A: Kab tak? / R: 5 March 2027 se pehle. / R: Trainer log ki photo hum bhejenge. Blog rehne do.",
+    "claim": "Delivery date: 5 March 2027",
+    "quote": "5 March 2027",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "client said \"before 5 March 2027\", not exactly that date",
+    "says": "partly",
+    "label": "deadline: 5 March 2027",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "fr-09",
+    "lang": "Hindi script",
+    "message": "R: मुझे अपने क्लिनिक के लिए वेबसाइट चाहिए। चार पेज काफी हैं। / A: बजट? / R: बीस हजार रुपये तक। / R: ऑनलाइन पेमेंट नहीं चाहिए।",
+    "claim": "Excluded: payments",
+    "quote": "ऑनलाइन पेमेंट नहीं चाहिए।",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "client only excluded online payments, not all payments",
+    "says": "partly",
+    "label": "pay: no",
+    "judged": "right",
+    "effect": "harmful"
+   }
+  ],
+  "kept": {
+   "right": 30,
+   "wrong": 4,
+   "noLabel": 19
+  },
+  "guard": [
+   {
+    "id": "fr-04",
+    "claim": "Budget must not exceed 18,000",
+    "quote": "Kharcha 18 hazaar se upar nahi jana chahiye.",
+    "why": "A number in the claim is not in the quote.",
+    "judged": "right",
+    "label": "budget: 18000"
+   },
+   {
+    "id": "fr-17",
+    "claim": "One simple page",
+    "quote": "I just need one simple page.",
+    "why": "The quote uses vague wording.",
+    "judged": "right",
+    "label": "pages: 1 or yes"
+   },
+   {
+    "id": "fr-17",
+    "claim": "Budget is less than ₹60,000",
+    "quote": "He paid ₹60,000. I am not going to pay that.",
+    "why": "The quote is negated but the claim is not.",
+    "judged": "wrong",
+    "label": "budget: ?"
+   }
+  ],
+  "checkedOnly": {
+   "tp": 20,
+   "fp": 8,
+   "fn": 4,
+   "fpValue": 2,
+   "fpState": 3,
+   "fpExtra": 3,
+   "traps": 19,
+   "trapFell": 3,
+   "open": 11,
+   "openShown": 3,
+   "no": 4,
+   "noFound": 1,
+   "later": 1,
+   "laterFound": 1,
+   "clash": 3,
+   "clashFound": 1,
+   "want": 23,
+   "seen": 22,
+   "status": 20,
+   "value": 19,
+   "claims": 47,
+   "quoted": 47,
+   "words": 47,
+   "place": 47,
+   "back": 22,
+   "backOf": 22,
+   "outside": 14,
+   "implied": 0,
+   "again": 0
+  },
+  "noKey": {
+   "tp": 19,
+   "fp": 7,
+   "fn": 5,
+   "fpValue": 2,
+   "fpState": 3,
+   "fpExtra": 2,
+   "traps": 19,
+   "trapFell": 3,
+   "open": 11,
+   "openShown": 1,
+   "no": 4,
+   "noFound": 2,
+   "later": 1,
+   "laterFound": 1,
+   "clash": 3,
+   "clashFound": 1,
+   "want": 23,
+   "seen": 19,
+   "status": 19,
+   "value": 18,
+   "claims": 50,
+   "quoted": 50,
+   "words": 50,
+   "place": 50,
+   "back": 24,
+   "backOf": 24,
+   "outside": 19,
+   "implied": 0,
+   "again": 0
+  },
+  "run": {
+   "requests": 31,
+   "byStep": [
+    [
+     "read",
+     17
+    ],
+    [
+     "meaning",
+     14
+    ]
+   ],
+   "byModel": [
+    [
+     "gemini gemini-flash-lite-latest (answered as gemini-3.5-flash-lite)",
+     17
+    ],
+    [
+     "groq openai/gpt-oss-120b",
+     14
+    ]
+   ],
+   "status": [
+    [
+     "200",
+     31
+    ]
+   ],
+   "tokensIn": 14298,
+   "tokensOut": 8032,
+   "failures": [],
+   "readBy": [
+    [
+     "gemini gemini-flash-lite-latest",
+     17
+    ]
+   ],
+   "checkedBy": [
+    [
+     "groq openai/gpt-oss-120b",
+     14
+    ],
+    [
+     "no point to check",
+     3
+    ]
+   ],
+   "repeated": 0,
+   "pointsAsked": 44,
+   "pointsAnswered": 44,
+   "chatsChecked": 14
+  },
+  "times": {
+   "rules": {
+    "n": 17,
+    "median": 0.6130999999995765,
+    "p95": null,
+    "most": 2.6760999999996784
+   },
+   "merge": {
+    "n": 17,
+    "median": 0.048199999999269494,
+    "p95": null,
+    "most": 0.45160000000032596
+   },
+   "evidence": {
+    "n": 17,
+    "median": 0.21,
+    "p95": null,
+    "most": 0.29
+   },
+   "reading": {
+    "n": 17,
+    "median": 1547,
+    "p95": null,
+    "most": 4750
+   },
+   "meaning": {
+    "n": 14,
+    "median": 687,
+    "p95": null,
+    "most": 1234
+   },
+   "meaningModel": {
+    "n": 14,
+    "median": 288.5,
+    "p95": null,
+    "most": 800
+   },
+   "meaningQueue": {
+    "n": 14,
+    "median": 217,
+    "p95": null,
+    "most": 319
+   },
+   "waited": {
+    "n": 17,
+    "median": 0,
+    "p95": null,
+    "most": 16
+   },
+   "combined": {
+    "n": 17,
+    "median": 1547.6723999999995,
+    "p95": null,
+    "most": 4750.847100000002
+   },
+   "full": {
+    "n": 17,
+    "median": 2469.4836999999998,
+    "p95": null,
+    "most": 5453.847100000002
+   }
+  }
+ },
+ "fresh.flash": {
+  "dataset": "af7f95fe9a40",
+  "runs": [
+   {
+    "app": "b709ef35be49",
+    "data": "af7f95fe9a40",
+    "reader": "gemini-flash-latest",
+    "checker": "openai/gpt-oss-120b",
+    "commit": "9897d94",
+    "uncommitted": true,
+    "method": "2",
+    "node": "v24.20.0",
+    "started": "2026-12-25T09:19:08.243Z",
+    "requests": 24,
+    "pausesMs": 240000,
+    "ended": "2026-12-25T09:33:34.824Z"
+   }
+  ],
+  "eligible": 17,
+  "completed": 8,
+  "changeCases": 3,
+  "left": [
+   "fr-09",
+   "fr-10",
+   "fr-11",
+   "fr-12",
+   "fr-13",
+   "fr-14",
+   "fr-15",
+   "fr-16",
+   "fr-17"
+  ],
+  "modes": [
+   {
+    "name": "Rules",
+    "eligible": 17,
+    "completed": 17,
+    "same": 8,
+    "counts": {
+     "tp": 13,
+     "fp": 1,
+     "fn": 1,
+     "fpValue": 0,
+     "fpState": 0,
+     "fpExtra": 1,
+     "traps": 9,
+     "trapFell": 0,
+     "open": 6,
+     "openShown": 6,
+     "no": 3,
+     "noFound": 3,
+     "later": 0,
+     "laterFound": 0,
+     "clash": 0,
+     "clashFound": 0,
+     "want": 14,
+     "seen": 14,
+     "status": 13,
+     "value": 13,
+     "claims": 24,
+     "quoted": 24,
+     "words": 24,
+     "place": 24,
+     "back": 13,
+     "backOf": 14,
+     "outside": 6,
+     "implied": 0,
+     "again": 0
+    },
+    "unsupported": 0,
+    "labelled": 18,
+    "unlabelled": [
+     [
+      "Project objective",
+      6
+     ]
+    ],
+    "budget": {
+     "of": 4,
+     "right": 4,
+     "wrong": 0
+    },
+    "deadline": {
+     "of": 3,
+     "right": 3,
+     "wrong": 0
+    },
+    "langs": {
+     "English": {
+      "chats": 3,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 3,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "traps": 5,
+      "trapFell": 0
+     },
+     "Telugu in English letters": {
+      "chats": 2,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "traps": 0,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "traps": 0,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "fr-01: pages: “4 named pages” is not carried by its own quote",
+     "fr-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "fr-05: content yes not found (asked as missing)"
+    ]
+   },
+   {
+    "name": "AI only",
+    "eligible": 17,
+    "completed": 8,
+    "same": 8,
+    "counts": {
+     "tp": 13,
+     "fp": 4,
+     "fn": 1,
+     "fpValue": 1,
+     "fpState": 1,
+     "fpExtra": 2,
+     "traps": 9,
+     "trapFell": 1,
+     "open": 6,
+     "openShown": 5,
+     "no": 3,
+     "noFound": 2,
+     "later": 0,
+     "laterFound": 0,
+     "clash": 0,
+     "clashFound": 0,
+     "want": 14,
+     "seen": 14,
+     "status": 14,
+     "value": 13,
+     "claims": 29,
+     "quoted": 29,
+     "words": 29,
+     "place": 29,
+     "back": 14,
+     "backOf": 14,
+     "outside": 10,
+     "implied": 0,
+     "again": 0
+    },
+    "unsupported": 0,
+    "labelled": 19,
+    "unlabelled": [
+     [
+      "Build a website for a dance studio",
+      1
+     ],
+     [
+      "App for tuition classes",
+      1
+     ],
+     [
+      "Parents can view homework",
+      1
+     ],
+     [
+      "Logo design for a coffee cart",
+      1
+     ],
+     [
+      "Designer chooses creative direction",
+      1
+     ],
+     [
+      "Enable online ordering for sweet shop",
+      1
+     ],
+     [
+      "Gym website",
+      1
+     ],
+     [
+      "School website",
+      1
+     ],
+     [
+      "Admissions form",
+      1
+     ],
+     [
+      "Design a logo for a bakery",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 4,
+     "right": 4,
+     "wrong": 1
+    },
+    "deadline": {
+     "of": 3,
+     "right": 3,
+     "wrong": 1
+    },
+    "langs": {
+     "English": {
+      "chats": 3,
+      "tp": 6,
+      "fp": 1,
+      "fn": 1,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 3,
+      "tp": 5,
+      "fp": 2,
+      "fn": 0,
+      "traps": 5,
+      "trapFell": 1
+     },
+     "Telugu in English letters": {
+      "chats": 2,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "traps": 0,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "traps": 0,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "fr-01: pages confirmed as “Website with Home, Classes, Teachers, and Contact pages”, expected 4 (says no number)",
+     "fr-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "fr-04: pay should be no or ?, got none",
+     "fr-06: deadline confirmed as “Delivery by the end of the month”, expected ?",
+     "fr-08: budget confirmed as “Budget of 6,000”, expected nothing"
+    ]
+   },
+   {
+    "name": "Combined",
+    "eligible": 17,
+    "completed": 8,
+    "same": 8,
+    "counts": {
+     "tp": 14,
+     "fp": 4,
+     "fn": 0,
+     "fpValue": 1,
+     "fpState": 1,
+     "fpExtra": 2,
+     "traps": 9,
+     "trapFell": 1,
+     "open": 6,
+     "openShown": 6,
+     "no": 3,
+     "noFound": 3,
+     "later": 0,
+     "laterFound": 0,
+     "clash": 0,
+     "clashFound": 0,
+     "want": 14,
+     "seen": 14,
+     "status": 14,
+     "value": 14,
+     "claims": 32,
+     "quoted": 32,
+     "words": 32,
+     "place": 32,
+     "back": 14,
+     "backOf": 15,
+     "outside": 10,
+     "implied": 0,
+     "again": 0
+    },
+    "unsupported": 0,
+    "labelled": 22,
+    "unlabelled": [
+     [
+      "Build a website for a dance studio",
+      1
+     ],
+     [
+      "App for tuition classes",
+      1
+     ],
+     [
+      "Parents can view homework",
+      1
+     ],
+     [
+      "Logo design for a coffee cart",
+      1
+     ],
+     [
+      "Designer chooses creative direction",
+      1
+     ],
+     [
+      "Enable online ordering for sweet shop",
+      1
+     ],
+     [
+      "Gym website",
+      1
+     ],
+     [
+      "School website",
+      1
+     ],
+     [
+      "Admissions form",
+      1
+     ],
+     [
+      "Design a logo for a bakery",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 4,
+     "right": 4,
+     "wrong": 1
+    },
+    "deadline": {
+     "of": 3,
+     "right": 3,
+     "wrong": 1
+    },
+    "langs": {
+     "English": {
+      "chats": 3,
+      "tp": 7,
+      "fp": 1,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 3,
+      "tp": 5,
+      "fp": 2,
+      "fn": 0,
+      "traps": 5,
+      "trapFell": 1
+     },
+     "Telugu in English letters": {
+      "chats": 2,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "traps": 0,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "traps": 0,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "fr-01: pages: “4 named pages” is not carried by its own quote",
+     "fr-01: pages confirmed as “Website with Home, Classes, Teachers, and Contact pages”, expected 4 (says no number)",
+     "fr-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "fr-06: deadline confirmed as “Delivery by the end of the month”, expected ?",
+     "fr-08: budget confirmed as “Budget of 6,000”, expected nothing"
+    ]
+   },
+   {
+    "name": "Full BriefReady",
+    "eligible": 17,
+    "completed": 8,
+    "same": 8,
+    "counts": {
+     "tp": 13,
+     "fp": 4,
+     "fn": 1,
+     "fpValue": 1,
+     "fpState": 1,
+     "fpExtra": 2,
+     "traps": 9,
+     "trapFell": 1,
+     "open": 6,
+     "openShown": 6,
+     "no": 3,
+     "noFound": 3,
+     "later": 0,
+     "laterFound": 0,
+     "clash": 0,
+     "clashFound": 0,
+     "want": 14,
+     "seen": 14,
+     "status": 13,
+     "value": 13,
+     "claims": 30,
+     "quoted": 30,
+     "words": 30,
+     "place": 30,
+     "back": 13,
+     "backOf": 14,
+     "outside": 10,
+     "implied": 0,
+     "again": 0
+    },
+    "unsupported": 0,
+    "labelled": 20,
+    "unlabelled": [
+     [
+      "Build a website for a dance studio",
+      1
+     ],
+     [
+      "App for tuition classes",
+      1
+     ],
+     [
+      "Parents can view homework",
+      1
+     ],
+     [
+      "Logo design for a coffee cart",
+      1
+     ],
+     [
+      "Designer chooses creative direction",
+      1
+     ],
+     [
+      "Enable online ordering for sweet shop",
+      1
+     ],
+     [
+      "Gym website",
+      1
+     ],
+     [
+      "School website",
+      1
+     ],
+     [
+      "Admissions form",
+      1
+     ],
+     [
+      "Design a logo for a bakery",
+      1
+     ]
+    ],
+    "budget": {
+     "of": 4,
+     "right": 4,
+     "wrong": 1
+    },
+    "deadline": {
+     "of": 3,
+     "right": 2,
+     "wrong": 1
+    },
+    "langs": {
+     "English": {
+      "chats": 3,
+      "tp": 7,
+      "fp": 1,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi in English letters": {
+      "chats": 3,
+      "tp": 4,
+      "fp": 2,
+      "fn": 1,
+      "traps": 5,
+      "trapFell": 1
+     },
+     "Telugu in English letters": {
+      "chats": 2,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "traps": 2,
+      "trapFell": 0
+     },
+     "Hindi script": {
+      "chats": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "traps": 0,
+      "trapFell": 0
+     },
+     "Telugu script": {
+      "chats": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "traps": 0,
+      "trapFell": 0
+     }
+    },
+    "miss": [
+     "fr-01: pages: “4 named pages” is not carried by its own quote",
+     "fr-01: pages confirmed as “Website with Home, Classes, Teachers, and Contact pages”, expected 4 (says no number)",
+     "fr-04: gateway confirmed as “Cash on delivery only”, expected nothing",
+     "fr-05: deadline 5 March 2027 not found (?)",
+     "fr-06: deadline confirmed as “Delivery by the end of the month”, expected ?",
+     "fr-08: budget confirmed as “Budget of 6,000”, expected nothing"
+    ]
+   }
+  ],
+  "pairs": [
+   {
+    "id": "fr-05",
+    "lang": "Hindi in English letters",
+    "message": "R: Gym ke liye website, chhe page. / A: Kab tak? / R: 5 March 2027 se pehle. / R: Trainer log ki photo hum bhejenge. Blog rehne do.",
+    "claim": "Delivery date: 5 March 2027",
+    "quote": "5 March 2027",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "client said \"5 March 2027 se pehle\" (before), not exactly that date",
+    "says": "partly",
+    "label": "deadline: 5 March 2027",
+    "judged": "right",
+    "effect": "harmful"
+   },
+   {
+    "id": "fr-05",
+    "lang": "Hindi in English letters",
+    "message": "R: Gym ke liye website, chhe page. / A: Kab tak? / R: 5 March 2027 se pehle. / R: Trainer log ki photo hum bhejenge. Blog rehne do.",
+    "claim": "Excluded: blog",
+    "quote": "Blog rehne do",
+    "before": "Clear",
+    "after": "Ask the client",
+    "reason": "client said \"Blog rehne do\" (keep the blog), not exclude it",
+    "says": "no",
+    "label": "blog: no",
+    "judged": "right",
+    "effect": "harmful"
+   }
+  ],
+  "kept": {
+   "right": 15,
+   "wrong": 4,
+   "noLabel": 11
+  },
+  "guard": [
+   {
+    "id": "fr-04",
+    "claim": "Budget must not exceed 18,000",
+    "quote": "Kharcha 18 hazaar se upar nahi jana chahiye.",
+    "why": "A number in the claim is not in the quote.",
+    "judged": "right",
+    "label": "budget: 18000"
+   },
+   {
+    "id": "fr-07",
+    "claim": "Budget within 40,000",
+    "quote": "40 velu lopala",
+    "why": "A number in the claim is not in the quote.",
+    "judged": "right",
+    "label": "budget: 40000"
+   }
+  ],
+  "checkedOnly": {
+   "tp": 11,
+   "fp": 4,
+   "fn": 3,
+   "fpValue": 1,
+   "fpState": 1,
+   "fpExtra": 2,
+   "traps": 9,
+   "trapFell": 1,
+   "open": 6,
+   "openShown": 5,
+   "no": 3,
+   "noFound": 2,
+   "later": 0,
+   "laterFound": 0,
+   "clash": 0,
+   "clashFound": 0,
+   "want": 14,
+   "seen": 14,
+   "status": 12,
+   "value": 11,
+   "claims": 27,
+   "quoted": 27,
+   "words": 27,
+   "place": 27,
+   "back": 12,
+   "backOf": 12,
+   "outside": 10,
+   "implied": 0,
+   "again": 0
+  },
+  "noKey": {
+   "tp": 10,
+   "fp": 4,
+   "fn": 4,
+   "fpValue": 1,
+   "fpState": 1,
+   "fpExtra": 2,
+   "traps": 9,
+   "trapFell": 1,
+   "open": 6,
+   "openShown": 4,
+   "no": 3,
+   "noFound": 2,
+   "later": 0,
+   "laterFound": 0,
+   "clash": 0,
+   "clashFound": 0,
+   "want": 14,
+   "seen": 11,
+   "status": 11,
+   "value": 10,
+   "claims": 29,
+   "quoted": 29,
+   "words": 29,
+   "place": 29,
+   "back": 12,
+   "backOf": 12,
+   "outside": 13,
+   "implied": 0,
+   "again": 0
+  },
+  "run": {
+   "requests": 24,
+   "byStep": [
+    [
+     "read",
+     15
+    ],
+    [
+     "meaning",
+     9
+    ]
+   ],
+   "byModel": [
+    [
+     "gemini gemini-flash-latest (answered as gemini-3.8-flash)",
+     9
+    ],
+    [
+     "groq openai/gpt-oss-120b",
+     9
+    ],
+    [
+     "gemini gemini-flash-latest",
+     6
+    ]
+   ],
+   "status": [
+    [
+     "200",
+     17
+    ],
+    [
+     "503",
+     5
+    ],
+    [
+     "no answer",
+     1
+    ],
+    [
+     "429",
+     1
+    ]
+   ],
+   "tokensIn": 7948,
+   "tokensOut": 5362,
+   "failures": [
+    {
+     "id": "fr-06",
+     "step": "read",
+     "error": "ReadTimeout: The read operation timed out",
+     "at": "2026-12-25T09:27:14.145Z"
+    },
+    {
+     "id": "fr-09",
+     "step": "read",
+     "error": "503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+     "at": "2026-12-25T09:31:54.327Z"
+    },
+    {
+     "id": "fr-09",
+     "step": "meaning",
+     "error": "429 Rate limit reached for model `openai/gpt-oss-120b` in organization `org` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/b",
+     "at": "2026-12-25T09:33:34.824Z"
+    }
+   ],
+   "readBy": [
+    [
+     "gemini gemini-flash-latest",
+     8
+    ]
+   ],
+   "checkedBy": [
+    [
+     "groq openai/gpt-oss-120b",
+     8
+    ]
+   ],
+   "repeated": 2,
+   "pointsAsked": 25,
+   "pointsAnswered": 25,
+   "chatsChecked": 8
+  },
+  "times": {
+   "rules": {
+    "n": 8,
+    "median": 0.6361000000006243,
+    "p95": null,
+    "most": 1.7880999999997584
+   },
+   "merge": {
+    "n": 8,
+    "median": 0.08685000000014043,
+    "p95": null,
+    "most": 1.7577999999994063
+   },
+   "evidence": {
+    "n": 8,
+    "median": 0.34,
+    "p95": null,
+    "most": 0.44
+   },
+   "reading": {
+    "n": 8,
+    "median": 54671.5,
+    "p95": null,
+    "most": 70829
+   },
+   "meaning": {
+    "n": 8,
+    "median": 633,
+    "p95": null,
+    "most": 1422
+   },
+   "meaningModel": {
+    "n": 8,
+    "median": 287.5,
+    "p95": null,
+    "most": 733
+   },
+   "meaningQueue": {
+    "n": 8,
+    "median": 297.5,
+    "p95": null,
+    "most": 319
+   },
+   "waited": {
+    "n": 8,
+    "median": 0,
+    "p95": null,
+    "most": 1500
+   },
+   "combined": {
+    "n": 8,
+    "median": 55954.5055,
+    "p95": null,
+    "most": 75719.7906
+   },
+   "full": {
+    "n": 8,
+    "median": 56642.0055,
+    "p95": null,
+    "most": 76625.7906
+   }
+  }
+ }
+}

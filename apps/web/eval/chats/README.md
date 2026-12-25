@@ -10,13 +10,14 @@
 | `fresh.jsonl` | 20 more made-up chats, first run while the rules were frozen |
 | `fresh.FIRST-RUN.md` | Their first result. **The only unseen one we have**, with the old counting |
 | `fresh.RESULTS.md` | Their last result with the old counting, after some mistakes were fixed |
-| `synthetic.ai.json` | The AI's saved answers. It exists only after a `--live` run |
+| `../ai-comparison/*.answers.json` | The AI's saved answers. `RESULTS.md` next to them has every table |
 | `real.jsonl` | Real chats, shared with consent and made anonymous. Not in the project yet |
 
 Run from `apps/web`:
 
 - `npm run eval:chats` uses the built-in rules only. It is free and needs no internet.
-- `npm run eval:chats -- --live` also asks the real AI. It uses your free quota (about 145 calls, two for each of the 72 chats). It saves after every chat, so you can stop and run it again.
+- `npm run eval:chats -- --live --tag name` also asks the real AI. It uses your free quota (about 145 questions, two for each of the 72 chats). It saves after every chat, so you can stop and run it again.
+- `npm run eval:compare` puts rules, AI, both and the full app side by side, from the saved answers. It asks nothing.
 - `npm run eval:chats -- --file eval/chats/real.jsonl` scores another file.
 - `npm run eval:chats:v1` counts the old way and shows the result without saving it.
 - `npm run eval:cases -- eval/human/mine.csv` checks test chats written by people. See `eval/human/README.md`.

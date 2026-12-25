@@ -4,7 +4,8 @@
 Not online yet.
 - **Answer link:** the client answers the questions by tapping, on a phone, in English, Hindi or Telugu.
 - **Meaning check:** the AI must show a quote, and the quote must really say what the point says.
-- **Test on 80 made-up chats**, and 20 fresh ones, with every mistake published.
+- **Test on 80 made-up chats**, and 20 fresh ones, with every mistake published, and a comparison of rules, AI and both.
+- Extra days and a chosen date can no longer disagree. A changed request asks for a new price, also when only one word was added.
 - The agreement has your price, payments, other costs, rounds of changes, support, things for later and things not included. The client's budget is never used as your price.
 - Extra work becomes a priced change with its own link. Every approved version is kept.
 - Bugs, small changes, extra work, upkeep and outside problems are told apart.

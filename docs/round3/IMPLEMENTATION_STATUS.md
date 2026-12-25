@@ -4,7 +4,7 @@ Last change: 25 December 2026.
 
 | Where | What is there |
 |---|---|
-| Saved in git on this computer, branch `round-3` | Round 3 (commit `f0c5b1c`) and the corrections of the [engineering audit](ENGINEERING_AUDIT.md) (the commit after it) |
+| Saved in git on this computer, branch `round-3` | Round 3 (commit `f0c5b1c`) and the corrections of the [engineering audit](ENGINEERING_AUDIT.md) (commit `9897d94`). The two last corrections and the AI comparison come after it |
 | On GitHub | The Round 2 version (`main`). `round-3` is not published |
 | Live site | The Round 2 version. Nothing of Round 3 was tried there |
 
@@ -15,7 +15,7 @@ Last change: 25 December 2026.
 | Promise | State | What is left |
 |---|---|---|
 | 1. The client answers by link | COMPLETED AND VERIFIED | Permanent database on the live site |
-| 2. Meaning check, and a test on 80 chats | PARTIALLY IMPLEMENTED | The check is built. The test is done for rules only, and its counting was corrected. The comparison with the real AI is ready but **not run** |
+| 2. Meaning check, and a test on 80 chats | COMPLETED AND VERIFIED | The comparison was run with the real AI on 72 + 17 made-up chats ([short version](AI_EVALUATION_SUMMARY.md)). The check works, but it did not improve the result yet |
 | 3. Hindi and Telugu for the client | IMPLEMENTED BUT NOT FULLY VERIFIED | A native reader has to check the wording |
 
 ## First priority (P0)
@@ -31,7 +31,7 @@ Last change: 25 December 2026.
 | 8 | Numbered versions | COMPLETED AND VERIFIED |
 | 9 | Bug, change or extra work | COMPLETED AND VERIFIED |
 | 10 | Private data hidden, voice asks first, links can be cancelled | COMPLETED AND VERIFIED |
-| 11 | Test on many chats | PARTIALLY IMPLEMENTED. Rules only, made-up chats. Real chats: REQUIRES REAL USER DATA |
+| 11 | Test on many chats | PARTIALLY IMPLEMENTED. Rules and AI, made-up chats. Real chats: REQUIRES REAL USER DATA |
 
 ## Second priority (P1)
 

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Agreement, ChangeLines, CostLine } from "./agreement";
+import { spanOf } from "../deal/schedule";
 
 /** t is fixed wording, L is a line of the agreement. On the client's page both follow the client's language. */
 export interface Say { t: (en: string, ...x: (string | number)[]) => string; L: (line: string) => ReactNode; /** Set on the freelancer's own card: the client's name as shown there. */ who?: string }
@@ -33,7 +34,7 @@ export function Added({ a, say }: { a: Agreement; say: Say }) {
 }
 /** What one change does: the work, the price and the date, old next to new. */
 export function ChangeBox({ c, say }: { c: ChangeLines; say: Say }) {
-  const { t, L } = say;
+  const { t, L } = say, span = spanOf(c);
   const row = (title: string, was: ReactNode, now: ReactNode, same: boolean) => <div className="cgr"><span>{t(title)}</span>{same ? <b>{now}<small>{t("Stays the same")}</small></b> : <b>{was && <s>{was}</s>}{now}</b>}</div>;
   return (<section className="cgb" aria-label={t("What changes")}>
     {(c.added.length > 0 || c.removed.length > 0 || c.modified.length > 0) && <ul className="alines">
@@ -44,6 +45,6 @@ export function ChangeBox({ c, say }: { c: ChangeLines; say: Say }) {
     {c.newTotal && row("New total", c.oldTotal, c.newTotal, c.oldTotal === c.newTotal)}
     {c.pays?.map((p, i) => <div className="cgr" key={"p" + i}><span>{L(p.title)}</span><b><s>{p.was}</s>{p.now}</b></div>)}
     {(c.newDate || c.oldDate) && row("Ready by", L(c.oldDate), L(c.newDate), c.oldDate === c.newDate)}
-    {c.days > 0 && <div className="cgr"><span>{t("Extra time")}</span><b>{t(c.working ? "{0} working days" : c.days === 1 ? "{0} day" : "{0} days", c.days)}</b></div>}
+    {span.n > 0 && <div className="cgr"><span>{t(span.way === "earlier" ? "Earlier by" : "Extra time")}</span><b>{t(span.working ? "{0} working days" : span.n === 1 ? "{0} day" : "{0} days", span.n)}</b></div>}
   </section>);
 }

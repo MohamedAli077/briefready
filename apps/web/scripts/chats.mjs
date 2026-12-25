@@ -1,44 +1,58 @@
 // The chat test, scoring method 2. Rules only, free, no internet: npm run eval:chats
 //   --file eval/human/cases.jsonl   another file      --estimate   what a live run would ask, without asking anything
 //   --live --limit 5                a small pilot with the real AI (it uses your quota), then --live for the rest
+//   --reader M --checker M          hold the run to one model for reading and one for the meaning check   --ids a,b   --budget 250   --tag name
 import { build } from "esbuild";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 const arg = n => { const i = process.argv.indexOf("--" + n); return i < 0 ? undefined : process.argv[i + 1] ?? ""; }, flag = n => process.argv.includes("--" + n), live = flag("live");
-const file = arg("file") || "eval/chats/synthetic.jsonl", base = file.replace(/\.jsonl$/, ""), store = base + ".ai.json", limit = +(arg("limit") || 999), wait = +(arg("wait") || 7) * 1000;
+const file = arg("file") || "eval/chats/synthetic.jsonl", base = file.replace(/\.jsonl$/, ""), store = `eval/ai-comparison/${file.split("/").pop().replace(/\.jsonl$/, "")}${arg("tag") ? "." + arg("tag") : ""}.answers.json`, limit = +(arg("limit") || 999), wait = +(arg("wait") || 20) * 1000;
 await build({ entryPoints: ["scripts/score2.ts"], bundle: true, outfile: ".evalbuild/score2.mjs", format: "esm", platform: "node", logLevel: "error", define: { "import.meta.env": "{}" }, banner: { js: "globalThis.location ??= { origin: '' };" } });
 const S = await import(pathToFileURL(process.cwd() + "/.evalbuild/score2.mjs"));
 const source = readFileSync(file, "utf8"), made = /synthetic|fresh/.test(file), all = source.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("//")).map(l => JSON.parse(l));
 /** Cases written by people count only once a second person has checked the labels. Held-out cases stay closed until they are asked for. */
 const open = c => made || c.annotation === "checked", closed = c => c.split === "held-out" && !flag("held-out");
 const cases = all.filter(c => open(c) && !closed(c)), drafts = all.filter(c => !open(c)).length, held = all.filter(c => open(c) && closed(c)).length;
-const ai = existsSync(store) ? JSON.parse(readFileSync(store, "utf8")) : {}, done = c => ai[c.id]?.raw && ai[c.id]?.meaning, keep = () => writeFileSync(store, JSON.stringify(ai, null, 1));
+const ai = existsSync(store) ? JSON.parse(readFileSync(store, "utf8")) : {}, done = c => ai[c.id]?.raw && ai[c.id]?.meaning, keep = () => { mkdirSync("eval/ai-comparison", { recursive: true }); writeFileSync(store, JSON.stringify(ai, null, 1)); };
 
+const sha = s => createHash("sha256").update(s).digest("hex").slice(0, 12), git = (...a) => { try { return execFileSync("git", a, { encoding: "utf8" }).trim(); } catch { return ""; } }, dirty = git("status", "--porcelain", "--", "src", "../../services/api/app").length > 0;
+/** The app's own code, as it is on the disk. A run that goes on later must meet the same code. */
+const code = () => sha(git("ls-files", "-co", "--exclude-standard", "--", "src", "../../services/api/app").split("\n").filter(f => /\.(?:tsx?|py)$/.test(f)).sort().map(f => f + readFileSync(f, "utf8").replace(/\r\n/g, "\n")).join("\n"));
 if (live || flag("estimate")) {
-  const todo = cases.filter(c => c.chat && !done(c)).slice(0, limit), calls = todo.reduce((n, c) => n + (ai[c.id]?.raw ? 1 : 2), 0), chars = todo.reduce((n, c) => n + S.size(c), 0);
-  console.log(`${todo.length} chats, up to ${calls} questions to the AI, about ${Math.ceil(chars / 1000)} thousand characters of client text plus the fixed instructions each time. At least ${Math.ceil((calls * wait) / 60000)} minutes with the pauses. A busy model is asked again, so the real number can be higher.`);
+  const ids = arg("ids")?.split(","), todo = cases.filter(c => c.chat && !done(c) && (!ids || ids.includes(c.id))).slice(0, limit), asks = todo.reduce((n, c) => n + (ai[c.id]?.raw ? 1 : 2), 0), chars = todo.reduce((n, c) => n + S.size(c), 0), budget = +(arg("budget") || 250);
+  console.log(`${todo.length} chats, up to ${asks} questions to the AI, about ${Math.ceil(chars / 1000)} thousand characters of client text plus the fixed instructions each time. At least ${Math.ceil((asks * wait) / 60000)} minutes with the pauses. It never sends more than ${budget} requests in one go.`);
   if (!live) process.exit(0);
-  const py = spawn("../../services/api/.venv/Scripts/python.exe", ["../../services/api/eval_ai.py"], { stdio: ["pipe", "pipe", "inherit"], env: { ...process.env, PYTHONUTF8: "1" } });
-  const lines = createInterface({ input: py.stdout })[Symbol.asyncIterator](), pause = ms => new Promise(r => setTimeout(r, ms));
-  const ask = async q => { py.stdin.write(JSON.stringify(q) + "\n"); const { value, done } = await lines.next(); if (done) throw new Error("The AI helper stopped"); return JSON.parse(value); };
-  let bad = 0;
-  /** A failure is written down and never replaced by the rules. */
-  const failed = (c, step, e) => { (ai[c.id] ??= {}).failures = [...(ai[c.id].failures ?? []), { step, error: String(e).slice(0, 200), at: new Date().toISOString() }]; bad++; console.log(c.id, step, "failed:", e); keep(); };
+  const now = { app: code(), data: sha(source.replace(/\r\n/g, "\n")), reader: arg("reader") ?? "app order", checker: arg("checker") ?? "app order" }, first = ai._runs?.[0];
+  for (const k of Object.keys(now)) if (first && first[k] !== now[k]) { console.log(`This run was started with another ${k} (${first[k]}, now ${now[k]}). Use --tag to keep a new run on its own.`); process.exit(1); }
+  const run = { ...now, commit: git("rev-parse", "--short", "HEAD"), uncommitted: dirty, method: S.METHOD, node: process.version, started: new Date().toISOString(), requests: 0, pausesMs: 0 }; ai._runs = [...(ai._runs ?? []), run];
+  const py = spawn("../../services/api/.venv/Scripts/python.exe", ["../../services/api/eval_ai.py"], { stdio: ["pipe", "pipe", "inherit"], env: { ...process.env, PYTHONUTF8: "1", EVAL_READER: arg("reader") ?? "", EVAL_CHECKER: arg("checker") ?? "" } });
+  const lines = createInterface({ input: py.stdout })[Symbol.asyncIterator](), pause = async ms => { run.pausesMs += ms; await new Promise(r => setTimeout(r, ms)); };
+  let bad = 0, stop = "";
+  /** One question, at most three tries. A failure is written down and never replaced by the rules. */
+  const ask = async (c, op, q) => {
+    for (let turn = 0; turn < 3 && !stop; turn++) {
+      if (run.requests >= budget) { stop = `The limit of ${budget} requests is reached.`; break; }
+      py.stdin.write(JSON.stringify({ op, ...q }) + "\n"); const { value, done } = await lines.next(); if (done) throw new Error("The AI helper stopped");
+      const r = JSON.parse(value), at = new Date().toISOString(); run.requests += r.calls.length; run.ended = at;
+      if (!r.error) { bad = 0; return { ...r, at, tries: turn + 1 }; }
+      (ai[c.id] ??= {}).failures = [...(ai[c.id].failures ?? []), { step: op, error: String(r.error).replace(/org_\w+/g, "org").slice(0, 300), ms: r.ms, calls: r.calls, at }]; bad++; keep(); console.log(c.id, op, "failed:", String(r.error).slice(0, 160));
+      if (r.final || r.calls.some(x => x.day)) stop = "The free limit for today is used up."; else if (bad >= 4) stop = "Four in a row failed.";
+      else await pause(Math.min(90000, Math.max(wait * 2, ...r.calls.map(x => (x.retryAfter ?? 0) * 1000 + 1000))));
+    }
+  };
   for (const c of todo) {
-    if (bad >= 4) { console.log("Four in a row failed, so this stops here. Run the same command later: it goes on where it stopped."); break; }
     const { ct } = S.read(c);
-    if (!ai[c.id]?.raw) { const t0 = Date.now(), r = await ask({ op: "read", text: ct.text }); if (r.error) { failed(c, "reading", r.error); if (r.final) break; await pause(wait * 2); continue; } ai[c.id] = { ...ai[c.id], ...r, ms: Date.now() - t0, at: new Date().toISOString() }; keep(); await pause(wait); }
+    if (!ai[c.id]?.raw) { const r = await ask(c, "read", { text: ct.text }); if (stop) break; if (!r) continue; const { calls, tries, ...x } = r; ai[c.id] = { ...ai[c.id], ...x, readCalls: calls, readTries: tries }; keep(); }
     const points = S.forMeaning(c, ai[c.id]);
-    if (!points.length) ai[c.id].meaning = []; else { const t0 = Date.now(), r = await ask({ op: "meaning", text: ct.text, points }); if (!r.checks) { failed(c, "meaning", r.error); await pause(wait * 2); continue; } Object.assign(ai[c.id], { meaning: r.checks, meaningBy: r.by, meaningMs: Date.now() - t0 }); await pause(wait); }
-    bad = 0; keep(); console.log(c.id, "done by", ai[c.id].by);
+    if (!points.length) Object.assign(ai[c.id], { points: [], meaning: [] }); else { const r = await ask(c, "meaning", { text: ct.text, points }); if (stop) break; if (!r) { await pause(wait); continue; } Object.assign(ai[c.id], { points, meaning: r.checks, meaningBy: r.by, meaningMs: r.ms, meaningCalls: r.calls, meaningTries: r.tries, meaningAt: r.at }); }
+    keep(); console.log(c.id, "done by", ai[c.id].by, "and", ai[c.id].meaningBy ?? "no check needed"); await pause(wait);
   }
-  py.stdin.end(); keep();
+  if (stop) console.log(stop, "Run the same command later: it goes on where it stopped."); py.stdin.end(); keep();
 }
 
-const git = (...a) => { try { return execFileSync("git", a, { encoding: "utf8" }).trim(); } catch { return ""; } }, dirty = git("status", "--porcelain", "--", "src").length > 0;
 const chats = cases.filter(c => c.chat), withAi = chats.filter(c => ai[c.id]?.raw), withAll = withAi.filter(c => ai[c.id].meaning);
 const text = c => S.read(c).ct.text, rules = c => { const t = performance.now(), { a, ct } = S.rulesFor(c), ms = performance.now() - t; return { ...S.score(c, a.reqs, ct.text), ms, injection: a.injection }; };
 const ARMS = [["A. Rules only", chats, rules], ["B. AI only, unchecked", withAi, c => S.score(c, S.aiOnly(ai[c.id], text(c)), text(c))], ["C. Rules and AI, quotes checked", withAi, c => S.score(c, S.together(c, ai[c.id]), text(c))], ["D. C with the meaning check", withAll, c => S.score(c, S.full(c, ai[c.id]), text(c))]];
@@ -66,5 +80,5 @@ out.push(`## Every mistake (${best[0]}): ${wrong.length} in ${new Set(wrong.map(
 const un = best[1].flatMap(c => best[2](c).unjudged.map(m => [c, m])), names = [...un.reduce((o, [, m]) => o.set(m.split(":")[0], (o.get(m.split(":")[0]) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
 out.push(`## Confirmed points nobody labelled: ${un.length}`, "", "They are not in precision or recall. A person has to read them, and more labels would bring them in.", "", names.map(([k, n]) => `${k}${n > 1 ? ` (${n})` : ""}`).join("; ") || "None.", "",
   "## Not measured at all", "", "Assumptions the app adds, payment and content dates, outside costs and balances have no labels in these files, so nothing is claimed about them.", "");
-const to = arg("out") || `${base}.METHOD-${S.METHOD}.md`; if (/FIRST-RUN|\.RESULTS\.md$/.test(to)) throw new Error("That file is a record of an earlier run. Choose another name.");
+const to = arg("out") || `${arg("tag") ? store.replace(/\.answers\.json$/, "") : base}.METHOD-${S.METHOD}.md`; if (/FIRST-RUN|\.RESULTS\.md$/.test(to)) throw new Error("That file is a record of an earlier run. Choose another name.");
 writeFileSync(to, out.join("\n")); console.log(out.join("\n")); console.log("Saved in " + to);

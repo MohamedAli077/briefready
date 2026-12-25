@@ -1,0 +1,2228 @@
+{
+ "_runs": [
+  {
+   "app": "b709ef35be49",
+   "data": "af7f95fe9a40",
+   "reader": "gemini-flash-lite-latest",
+   "checker": "openai/gpt-oss-120b",
+   "commit": "9897d94",
+   "uncommitted": true,
+   "method": "2",
+   "node": "v24.20.0",
+   "started": "2026-12-25T09:11:41.232Z",
+   "requests": 31,
+   "pausesMs": 340000,
+   "ended": "2026-12-25T09:17:49.301Z"
+  }
+ ],
+ "fr-01": {
+  "raw": [
+   {
+    "category": "feature",
+    "text": "Website with Home, Classes, Teachers and Contact pages",
+    "status": "Confirmed",
+    "quote": "We want a site with Home, Classes, Teachers and Contact.",
+    "why": "The client explicitly listed the required pages.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Site ready by 1 March 2027",
+    "status": "Confirmed",
+    "quote": "site has to be ready by 1 March 2027",
+    "why": "The client provided a specific deadline date.",
+    "key": "deadline"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget up to 28,000 rupees",
+    "status": "Confirmed",
+    "quote": "We can spend up to 28,000 rupees.",
+    "why": "The client stated a clear maximum budget amount.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "feature",
+    "text": "Website with Home, Classes, Teachers and Contact pages",
+    "status": "Confirmed",
+    "quote": "We want a site with Home, Classes, Teachers and Contact.",
+    "why": "The client explicitly listed the required pages.",
+    "key": "pages",
+    "start": 41,
+    "end": 97,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Site ready by 1 March 2027",
+    "status": "Confirmed",
+    "quote": "site has to be ready by 1 March 2027",
+    "why": "The client provided a specific deadline date.",
+    "key": "deadline",
+    "start": 144,
+    "end": 180,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget up to 28,000 rupees",
+    "status": "Confirmed",
+    "quote": "We can spend up to 28,000 rupees.",
+    "why": "The client stated a clear maximum budget amount.",
+    "key": "budget",
+    "start": 183,
+    "end": 216,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.29,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1547,
+  "at": "2026-12-25T09:11:46.077Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1547,
+    "in": 412,
+    "out": 249,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "A01",
+    "text": "Website with Home, Classes, Teachers and Contact pages",
+    "quote": "We want a site with Home, Classes, Teachers and Contact.",
+    "start": 41
+   },
+   {
+    "id": "R02",
+    "text": "4 named pages",
+    "quote": "Home, Classes, Teachers and Contact",
+    "start": 61
+   },
+   {
+    "id": "R04",
+    "text": "Delivery date: 1 March 2027",
+    "quote": "by 1 March 2027",
+    "start": 165
+   },
+   {
+    "id": "R03",
+    "text": "Budget: ₹28,000",
+    "quote": "28,000 rupees",
+    "start": 202
+   }
+  ],
+  "meaning": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 562,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 562,
+    "in": 741,
+    "out": 218,
+    "modelMs": 273,
+    "queueMs": 158
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:11:46.719Z"
+ },
+ "fr-02": {
+  "raw": [
+   {
+    "category": "platform",
+    "text": "Android app for tuition classes",
+    "status": "Confirmed",
+    "quote": "I need an Android app for my tuition classes.",
+    "why": "The client explicitly stated the need for an Android app.",
+    "key": "platform"
+   },
+   {
+    "category": "feature",
+    "text": "Parents should see homework",
+    "status": "Confirmed",
+    "quote": "Parents should see homework.",
+    "why": "The client explicitly defined the homework viewing feature for parents.",
+    "key": null
+   },
+   {
+    "category": "platform",
+    "text": "iPhone app delayed to next year",
+    "status": "Confirmed",
+    "quote": "iPhone can wait for next year.",
+    "why": "The client confirmed that the iOS version is postponed.",
+    "key": "platform"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is not decided",
+    "status": "Unclear",
+    "quote": "I have not decided.",
+    "why": "The client has not yet determined their budget.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "platform",
+    "text": "Android app for tuition classes",
+    "status": "Confirmed",
+    "quote": "I need an Android app for my tuition classes.",
+    "why": "The client explicitly stated the need for an Android app.",
+    "key": "platform",
+    "start": 0,
+    "end": 45,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Parents should see homework",
+    "status": "Confirmed",
+    "quote": "Parents should see homework.",
+    "why": "The client explicitly defined the homework viewing feature for parents.",
+    "key": null,
+    "start": 46,
+    "end": 74,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "platform",
+    "text": "iPhone app delayed to next year",
+    "status": "Confirmed",
+    "quote": "iPhone can wait for next year.",
+    "why": "The client confirmed that the iOS version is postponed.",
+    "key": "platform",
+    "start": 76,
+    "end": 106,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is not decided",
+    "status": "Unclear",
+    "quote": "I have not decided.",
+    "why": "The client has not yet determined their budget.",
+    "key": "budget",
+    "start": 108,
+    "end": 127,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.21,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 953,
+  "at": "2026-12-25T09:12:07.685Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 953,
+    "in": 375,
+    "out": 285,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R02",
+    "text": "Platforms: Android",
+    "quote": "Android",
+    "start": 10
+   },
+   {
+    "id": "A01",
+    "text": "Parents should see homework",
+    "quote": "Parents should see homework.",
+    "start": 46
+   },
+   {
+    "id": "R03",
+    "text": "Later: IPhone can wait",
+    "quote": "iPhone can wait for next year",
+    "start": 76
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 547,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 547,
+    "in": 541,
+    "out": 220,
+    "modelMs": 281,
+    "queueMs": 158
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:12:08.278Z"
+ },
+ "fr-03": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "Logo for a coffee cart",
+    "status": "Confirmed",
+    "quote": "Logo for a coffee cart please.",
+    "why": "The client explicitly requested a logo for their coffee cart.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "Provide two design options",
+    "status": "Confirmed",
+    "quote": "Two options are enough.",
+    "why": "The client specified the exact number of options required.",
+    "key": "concepts"
+   },
+   {
+    "category": "decision",
+    "text": "Designer has creative freedom",
+    "status": "Confirmed",
+    "quote": "You choose.",
+    "why": "The client explicitly gave the designer freedom to choose the style.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is ₹4,500",
+    "status": "Confirmed",
+    "quote": "I can pay ₹4,500",
+    "why": "The exact budget amount was provided.",
+    "key": "budget"
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline is 10 February 2027",
+    "status": "Confirmed",
+    "quote": "10 February 2027",
+    "why": "The exact completion date was provided.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "Logo for a coffee cart",
+    "status": "Confirmed",
+    "quote": "Logo for a coffee cart please.",
+    "why": "The client explicitly requested a logo for their coffee cart.",
+    "key": null,
+    "start": 0,
+    "end": 30,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Provide two design options",
+    "status": "Confirmed",
+    "quote": "Two options are enough.",
+    "why": "The client specified the exact number of options required.",
+    "key": "concepts",
+    "start": 31,
+    "end": 54,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "decision",
+    "text": "Designer has creative freedom",
+    "status": "Confirmed",
+    "quote": "You choose.",
+    "why": "The client explicitly gave the designer freedom to choose the style.",
+    "key": null,
+    "start": 56,
+    "end": 67,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is ₹4,500",
+    "status": "Confirmed",
+    "quote": "I can pay ₹4,500",
+    "why": "The exact budget amount was provided.",
+    "key": "budget",
+    "start": 69,
+    "end": 85,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline is 10 February 2027",
+    "status": "Confirmed",
+    "quote": "10 February 2027",
+    "why": "The exact completion date was provided.",
+    "key": "deadline",
+    "start": 107,
+    "end": 123,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.24,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 4750,
+  "at": "2026-12-25T09:12:33.026Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 4750,
+    "in": 381,
+    "out": 358,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "A01",
+    "text": "Logo for a coffee cart",
+    "quote": "Logo for a coffee cart please.",
+    "start": 0
+   },
+   {
+    "id": "R02",
+    "text": "Concepts: Two options",
+    "quote": "Two options",
+    "start": 31
+   },
+   {
+    "id": "A02",
+    "text": "Designer has creative freedom",
+    "quote": "You choose.",
+    "start": 56
+   },
+   {
+    "id": "R03",
+    "text": "Budget: ₹4,500",
+    "quote": "pay ₹4,500",
+    "start": 75
+   },
+   {
+    "id": "R04",
+    "text": "Delivery date: 10 February 2027",
+    "quote": "before 10 February 2027",
+    "start": 100
+   }
+  ],
+  "meaning": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 703,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 703,
+    "in": 690,
+    "out": 238,
+    "modelMs": 289,
+    "queueMs": 277
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:12:33.787Z"
+ },
+ "fr-04": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Build an online ordering platform for a sweet shop",
+    "status": "Confirmed",
+    "quote": "Bhaiya mithai ki dukaan hai, online order lena hai.",
+    "why": "The client explicitly stated they need online ordering for their sweet shop.",
+    "key": "platform"
+   },
+   {
+    "category": "constraint",
+    "text": "Only cash on delivery is allowed, no online gateway",
+    "status": "Confirmed",
+    "quote": "Nahi, sirf cash on delivery.",
+    "why": "The client explicitly confirmed that only cash on delivery should be used.",
+    "key": "gateway"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget must not exceed 18,000",
+    "status": "Confirmed",
+    "quote": "Kharcha 18 hazaar se upar nahi jana chahiye.",
+    "why": "The client set a strict maximum budget limit of 18k.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Build an online ordering platform for a sweet shop",
+    "status": "Confirmed",
+    "quote": "Bhaiya mithai ki dukaan hai, online order lena hai.",
+    "why": "The client explicitly stated they need online ordering for their sweet shop.",
+    "key": "platform",
+    "start": 0,
+    "end": 51,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Only cash on delivery is allowed, no online gateway",
+    "status": "Confirmed",
+    "quote": "Nahi, sirf cash on delivery.",
+    "why": "The client explicitly confirmed that only cash on delivery should be used.",
+    "key": "gateway",
+    "start": 53,
+    "end": 81,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget must not exceed 18,000",
+    "status": "Unclear",
+    "quote": "Kharcha 18 hazaar se upar nahi jana chahiye.",
+    "why": "The client set a strict maximum budget limit of 18k.",
+    "key": "budget",
+    "start": 83,
+    "end": 127,
+    "validation": "downgraded",
+    "notes": [
+     "A number in the claim is not in the quote."
+    ]
+   }
+  ],
+  "checkMs": 0.29,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1329,
+  "at": "2026-12-25T09:12:55.123Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1329,
+    "in": 380,
+    "out": 258,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R03",
+    "text": "Excluded: online payments",
+    "quote": "sirf cash on delivery",
+    "start": 59
+   },
+   {
+    "id": "R02",
+    "text": "Cash on delivery only",
+    "quote": "sirf cash on delivery",
+    "start": 59
+   },
+   {
+    "id": "R01",
+    "text": "Budget: 18 hazaar",
+    "quote": "Kharcha 18 hazaar",
+    "start": 83
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R01",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 593,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 593,
+    "in": 564,
+    "out": 225,
+    "modelMs": 288,
+    "queueMs": 156
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:12:55.727Z"
+ },
+ "fr-05": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Gym website development",
+    "status": "Confirmed",
+    "quote": "Gym ke liye website",
+    "why": "The client explicitly stated the website is for a gym.",
+    "key": "platform"
+   },
+   {
+    "category": "deliverable",
+    "text": "Six pages website",
+    "status": "Confirmed",
+    "quote": "chhe page",
+    "why": "The client specified the exact number of pages.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline before 5 March 2027",
+    "status": "Confirmed",
+    "quote": "5 March 2027 se pehle.",
+    "why": "The client provided a clear deadline date.",
+    "key": "deadline"
+   },
+   {
+    "category": "content",
+    "text": "Client will provide trainer photos",
+    "status": "Confirmed",
+    "quote": "Trainer log ki photo hum bhejenge.",
+    "why": "The client stated they will supply the photos of the trainers.",
+    "key": "content"
+   },
+   {
+    "category": "feature",
+    "text": "Blog section included",
+    "status": "Confirmed",
+    "quote": "Blog rehne do.",
+    "why": "The client explicitly requested to keep the blog.",
+    "key": null
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Gym website development",
+    "status": "Confirmed",
+    "quote": "Gym ke liye website",
+    "why": "The client explicitly stated the website is for a gym.",
+    "key": "platform",
+    "start": 0,
+    "end": 19,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "Six pages website",
+    "status": "Confirmed",
+    "quote": "chhe page",
+    "why": "The client specified the exact number of pages.",
+    "key": "pages",
+    "start": 21,
+    "end": 30,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline before 5 March 2027",
+    "status": "Confirmed",
+    "quote": "5 March 2027 se pehle.",
+    "why": "The client provided a clear deadline date.",
+    "key": "deadline",
+    "start": 33,
+    "end": 55,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "content",
+    "text": "Client will provide trainer photos",
+    "status": "Confirmed",
+    "quote": "Trainer log ki photo hum bhejenge.",
+    "why": "The client stated they will supply the photos of the trainers.",
+    "key": "content",
+    "start": 57,
+    "end": 91,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Blog section included",
+    "status": "Confirmed",
+    "quote": "Blog rehne do.",
+    "why": "The client explicitly requested to keep the blog.",
+    "key": null,
+    "start": 92,
+    "end": 106,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.23,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 2156,
+  "at": "2026-12-25T09:13:17.896Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 2156,
+    "in": 376,
+    "out": 354,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R02",
+    "text": "Page count: 6",
+    "quote": "chhe page",
+    "start": 21
+   },
+   {
+    "id": "R04",
+    "text": "Delivery date: 5 March 2027",
+    "quote": "5 March 2027",
+    "start": 33
+   },
+   {
+    "id": "R06",
+    "text": "Client will provide trainer photos",
+    "quote": "Trainer log ki photo hum bhejenge.",
+    "start": 57
+   },
+   {
+    "id": "R03",
+    "text": "Excluded: blog",
+    "quote": "Blog rehne do",
+    "start": 92
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "partly",
+    "reason": "client said \"before 5 March 2027\", not exactly that date"
+   },
+   {
+    "id": "R06",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 1234,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1234,
+    "in": 617,
+    "out": 589,
+    "modelMs": 800,
+    "queueMs": 318
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:13:19.139Z"
+ },
+ "fr-06": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "4 reels banane hain cafe ke liye",
+    "status": "Confirmed",
+    "quote": "4 reels banane hain cafe ke liye.",
+    "why": "The client clearly specified the exact deliverable and quantity for the specific venue.",
+    "key": "content"
+   },
+   {
+    "category": "constraint",
+    "text": "Mahine ke end tak delivery",
+    "status": "Confirmed",
+    "quote": "Mahine ke end tak.",
+    "why": "The deadline is explicitly stated as the end of the month.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "4 reels banane hain cafe ke liye",
+    "status": "Confirmed",
+    "quote": "4 reels banane hain cafe ke liye.",
+    "why": "The client clearly specified the exact deliverable and quantity for the specific venue.",
+    "key": "content",
+    "start": 0,
+    "end": 33,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Mahine ke end tak delivery",
+    "status": "Confirmed",
+    "quote": "Mahine ke end tak.",
+    "why": "The deadline is explicitly stated as the end of the month.",
+    "key": "deadline",
+    "start": 56,
+    "end": 74,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.2,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1031,
+  "at": "2026-12-25T09:13:40.169Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1031,
+    "in": 363,
+    "out": 156,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R01",
+    "text": "Number of videos: 4 reels",
+    "quote": "4 reels",
+    "start": 0
+   },
+   {
+    "id": "A01",
+    "text": "Mahine ke end tak delivery",
+    "quote": "Mahine ke end tak.",
+    "start": 56
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 735,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 735,
+    "in": 459,
+    "out": 201,
+    "modelMs": 258,
+    "queueMs": 319
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:13:40.953Z"
+ },
+ "fr-07": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "School website",
+    "status": "Confirmed",
+    "quote": "Maa school ki website kavali",
+    "why": "The client explicitly stated they want a school website.",
+    "key": null
+   },
+   {
+    "category": "deliverable",
+    "text": "7 pages",
+    "status": "Confirmed",
+    "quote": "7 pages.",
+    "why": "The client specified the exact number of pages.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget under 40k",
+    "status": "Confirmed",
+    "quote": "40 velu lopala.",
+    "why": "The client defined a clear budget limit.",
+    "key": "budget"
+   },
+   {
+    "category": "feature",
+    "text": "Admissions form included",
+    "status": "Confirmed",
+    "quote": "Admissions form undali.",
+    "why": "The client explicitly requested an admissions form.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "No login required",
+    "status": "Confirmed",
+    "quote": "Login avasaram ledu.",
+    "why": "The client explicitly stated login is not needed.",
+    "key": null
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "School website",
+    "status": "Confirmed",
+    "quote": "Maa school ki website kavali",
+    "why": "The client explicitly stated they want a school website.",
+    "key": null,
+    "start": 0,
+    "end": 28,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "7 pages",
+    "status": "Confirmed",
+    "quote": "7 pages.",
+    "why": "The client specified the exact number of pages.",
+    "key": "pages",
+    "start": 30,
+    "end": 38,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget under 40k",
+    "status": "Confirmed",
+    "quote": "40 velu lopala.",
+    "why": "The client defined a clear budget limit.",
+    "key": "budget",
+    "start": 40,
+    "end": 55,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Admissions form included",
+    "status": "Confirmed",
+    "quote": "Admissions form undali.",
+    "why": "The client explicitly requested an admissions form.",
+    "key": null,
+    "start": 57,
+    "end": 80,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "No login required",
+    "status": "Confirmed",
+    "quote": "Login avasaram ledu.",
+    "why": "The client explicitly stated login is not needed.",
+    "key": null,
+    "start": 81,
+    "end": 101,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.25,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 2141,
+  "at": "2026-12-25T09:14:03.118Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 2141,
+    "in": 374,
+    "out": 335,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R02",
+    "text": "Page count: 7",
+    "quote": "7 pages",
+    "start": 30
+   },
+   {
+    "id": "R04",
+    "text": "Budget: 40 velu",
+    "quote": "40 velu",
+    "start": 40
+   },
+   {
+    "id": "A02",
+    "text": "Admissions form included",
+    "quote": "Admissions form undali.",
+    "start": 57
+   },
+   {
+    "id": "R03",
+    "text": "Excluded: user accounts",
+    "quote": "Login avasaram ledu",
+    "start": 81
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 671,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 671,
+    "in": 596,
+    "out": 278,
+    "modelMs": 404,
+    "queueMs": 158
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:14:03.800Z"
+ },
+ "fr-08": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Bakery logo design",
+    "status": "Confirmed",
+    "quote": "Bakery ki logo kavali.",
+    "why": "The client clearly requests a logo for a bakery.",
+    "key": "concepts"
+   },
+   {
+    "category": "constraint",
+    "text": "Urgent delivery",
+    "status": "Unclear",
+    "quote": "Tondaraga ivvandi.",
+    "why": "The timeline is vague because 'tondaraga' (quickly) lacks a specific deadline.",
+    "key": "deadline"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 6,000",
+    "status": "Confirmed",
+    "quote": "6,000 ok.",
+    "why": "The client explicitly confirms the budget of 6,000.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Bakery logo design",
+    "status": "Confirmed",
+    "quote": "Bakery ki logo kavali.",
+    "why": "The client clearly requests a logo for a bakery.",
+    "key": "concepts",
+    "start": 0,
+    "end": 22,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Urgent delivery",
+    "status": "Unclear",
+    "quote": "Tondaraga ivvandi.",
+    "why": "The timeline is vague because 'tondaraga' (quickly) lacks a specific deadline.",
+    "key": "deadline",
+    "start": 24,
+    "end": 42,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 6,000",
+    "status": "Confirmed",
+    "quote": "6,000 ok.",
+    "why": "The client explicitly confirms the budget of 6,000.",
+    "key": "budget",
+    "start": 50,
+    "end": 59,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.14,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 2891,
+  "at": "2026-12-25T09:14:26.710Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 2891,
+    "in": 373,
+    "out": 230,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R02",
+    "text": "Budget is 6,000",
+    "quote": "6,000 ok.",
+    "start": 50
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 453,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 453,
+    "in": 405,
+    "out": 121,
+    "modelMs": 156,
+    "queueMs": 158
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:14:27.175Z"
+ },
+ "fr-09": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "Clinic website",
+    "status": "Confirmed",
+    "quote": "मुझे अपने क्लिनिक के लिए वेबसाइट चाहिए।",
+    "why": "The client explicitly requested a website for their clinic.",
+    "key": null
+   },
+   {
+    "category": "pages",
+    "text": "Four pages",
+    "status": "Confirmed",
+    "quote": "चार पेज काफी हैं।",
+    "why": "The client specified that four pages are enough.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget up to twenty thousand rupees",
+    "status": "Confirmed",
+    "quote": "बीस हजार रुपये तक।",
+    "why": "The client stated the maximum budget limit.",
+    "key": "budget"
+   },
+   {
+    "category": "gateway",
+    "text": "No online payment required",
+    "status": "Confirmed",
+    "quote": "ऑनलाइन पेमेंट नहीं चाहिए।",
+    "why": "The client explicitly negated the need for online payment.",
+    "key": "gateway"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "Clinic website",
+    "status": "Confirmed",
+    "quote": "मुझे अपने क्लिनिक के लिए वेबसाइट चाहिए।",
+    "why": "The client explicitly requested a website for their clinic.",
+    "key": null,
+    "start": 0,
+    "end": 39,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "pages",
+    "text": "Four pages",
+    "status": "Confirmed",
+    "quote": "चार पेज काफी हैं।",
+    "why": "The client specified that four pages are enough.",
+    "key": "pages",
+    "start": 40,
+    "end": 57,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget up to twenty thousand rupees",
+    "status": "Confirmed",
+    "quote": "बीस हजार रुपये तक।",
+    "why": "The client stated the maximum budget limit.",
+    "key": "budget",
+    "start": 59,
+    "end": 77,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "gateway",
+    "text": "No online payment required",
+    "status": "Confirmed",
+    "quote": "ऑनलाइन पेमेंट नहीं चाहिए।",
+    "why": "The client explicitly negated the need for online payment.",
+    "key": "gateway",
+    "start": 79,
+    "end": 104,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.26,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1985,
+  "at": "2026-12-25T09:14:49.160Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1985,
+    "in": 368,
+    "out": 279,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "A01",
+    "text": "Clinic website",
+    "quote": "मुझे अपने क्लिनिक के लिए वेबसाइट चाहिए।",
+    "start": 0
+   },
+   {
+    "id": "R04",
+    "text": "Page count: 4",
+    "quote": "चार पेज",
+    "start": 40
+   },
+   {
+    "id": "A02",
+    "text": "Four pages",
+    "quote": "चार पेज काफी हैं।",
+    "start": 40
+   },
+   {
+    "id": "R02",
+    "text": "Budget: 20,000",
+    "quote": "बीस हजार रुपये",
+    "start": 59
+   },
+   {
+    "id": "R01",
+    "text": "Excluded: online payments",
+    "quote": "ऑनलाइन पेमेंट नहीं चाहिए",
+    "start": 79
+   },
+   {
+    "id": "R05",
+    "text": "Excluded: payments",
+    "quote": "ऑनलाइन पेमेंट नहीं चाहिए।",
+    "start": 79
+   }
+  ],
+  "meaning": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R05",
+    "says": "partly",
+    "reason": "client only excluded online payments, not all payments"
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 985,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 985,
+    "in": 755,
+    "out": 602,
+    "modelMs": 721,
+    "queueMs": 154
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:14:50.325Z"
+ },
+ "fr-10": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Hotel website development",
+    "status": "Confirmed",
+    "quote": "మా హోటల్ కి వెబ్‌సైట్ కావాలి.",
+    "why": "The client explicitly requested a website for their hotel.",
+    "key": null
+   },
+   {
+    "category": "deliverable",
+    "text": "Six pages website",
+    "status": "Confirmed",
+    "quote": "ఆరు పేజీలు.",
+    "why": "The client specified the exact number of pages required.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline by March 20",
+    "status": "Confirmed",
+    "quote": "మార్చి 20 లోపు కావాలి.",
+    "why": "The client gave a clear deadline date.",
+    "key": "deadline"
+   },
+   {
+    "category": "content",
+    "text": "Photos will be provided by the client",
+    "status": "Confirmed",
+    "quote": "ఫోటోలు మేము పంపిస్తాం.",
+    "why": "The client stated they will supply the photos themselves.",
+    "key": "content"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Hotel website development",
+    "status": "Confirmed",
+    "quote": "మా హోటల్ కి వెబ్‌సైట్ కావాలి.",
+    "why": "The client explicitly requested a website for their hotel.",
+    "key": null,
+    "start": 0,
+    "end": 29,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "Six pages website",
+    "status": "Confirmed",
+    "quote": "ఆరు పేజీలు.",
+    "why": "The client specified the exact number of pages required.",
+    "key": "pages",
+    "start": 30,
+    "end": 41,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline by March 20",
+    "status": "Confirmed",
+    "quote": "మార్చి 20 లోపు కావాలి.",
+    "why": "The client gave a clear deadline date.",
+    "key": "deadline",
+    "start": 43,
+    "end": 65,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "content",
+    "text": "Photos will be provided by the client",
+    "status": "Confirmed",
+    "quote": "ఫోటోలు మేము పంపిస్తాం.",
+    "why": "The client stated they will supply the photos themselves.",
+    "key": "content",
+    "start": 67,
+    "end": 89,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.29,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 3062,
+  "at": "2026-12-25T09:15:13.391Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 3062,
+    "in": 380,
+    "out": 293,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R02",
+    "text": "Page count: 6",
+    "quote": "ఆరు పేజీలు",
+    "start": 30
+   },
+   {
+    "id": "A02",
+    "text": "Six pages website",
+    "quote": "ఆరు పేజీలు.",
+    "start": 30
+   },
+   {
+    "id": "R03",
+    "text": "Delivery date: 20 March",
+    "quote": "మార్చి 20",
+    "start": 43
+   },
+   {
+    "id": "R04",
+    "text": "Client responsibility: ఫోటోలు మేము పంపిస్తాం",
+    "quote": "ఫోటోలు మేము పంపిస్తాం",
+    "start": 67
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 906,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 906,
+    "in": 654,
+    "out": 300,
+    "modelMs": 406,
+    "queueMs": 317
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:15:14.341Z"
+ },
+ "fr-11": {
+  "raw": [
+   {
+    "category": "constraint",
+    "text": "The website should be kept to 4 pages.",
+    "status": "Confirmed",
+    "quote": "Keep it to 4 pages.",
+    "why": "The client explicitly stated the maximum number of pages.",
+    "key": "pages"
+   },
+   {
+    "category": "feature",
+    "text": "The website includes Home, About, Rooms, Gallery, Offers and Contact pages, which conflicts with the 4-page constraint.",
+    "status": "Unclear",
+    "quote": "Home, About, Rooms, Gallery, Offers and Contact.",
+    "why": "Six pages are listed, but the client also requested a 4-page limit.",
+    "key": "pages"
+   }
+  ],
+  "checked": [
+   {
+    "category": "constraint",
+    "text": "The website should be kept to 4 pages.",
+    "status": "Confirmed",
+    "quote": "Keep it to 4 pages.",
+    "why": "The client explicitly stated the maximum number of pages.",
+    "key": "pages",
+    "start": 0,
+    "end": 19,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "The website includes Home, About, Rooms, Gallery, Offers and Contact pages, which conflicts with the 4-page constraint.",
+    "status": "Unclear",
+    "quote": "Home, About, Rooms, Gallery, Offers and Contact.",
+    "why": "Six pages are listed, but the client also requested a 4-page limit.",
+    "key": "pages",
+    "start": 21,
+    "end": 69,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.19,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 2469,
+  "at": "2026-12-25T09:15:36.832Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 2469,
+    "in": 360,
+    "out": 182,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [],
+  "meaning": []
+ },
+ "fr-12": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Build an online shop for toys",
+    "status": "Confirmed",
+    "quote": "Online shop for toys.",
+    "why": "The client clearly stated the primary project type and purpose.",
+    "key": "platform"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is ₹35,000",
+    "status": "Confirmed",
+    "quote": "Also our budget is ₹35,000, please plan with that.",
+    "why": "The client provided a revised budget amount which supersedes the earlier figure.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Build an online shop for toys",
+    "status": "Confirmed",
+    "quote": "Online shop for toys.",
+    "why": "The client clearly stated the primary project type and purpose.",
+    "key": "platform",
+    "start": 0,
+    "end": 21,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is ₹35,000",
+    "status": "Confirmed",
+    "quote": "Also our budget is ₹35,000, please plan with that.",
+    "why": "The client provided a revised budget amount which supersedes the earlier figure.",
+    "key": "budget",
+    "start": 46,
+    "end": 96,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.14,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 2734,
+  "at": "2026-12-25T09:15:59.595Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 2734,
+    "in": 374,
+    "out": 163,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [],
+  "meaning": []
+ },
+ "fr-13": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Website for wedding hall",
+    "status": "Confirmed",
+    "quote": "Website for our wedding hall.",
+    "why": "The client clearly stated they want a website for their wedding hall.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "No online booking",
+    "status": "Confirmed",
+    "quote": "No online booking, people should call us.",
+    "why": "The client explicitly negated online booking and specified phone calls instead.",
+    "key": null
+   },
+   {
+    "category": "decision",
+    "text": "Discuss details at home",
+    "status": "Confirmed",
+    "quote": "Will discuss at home.",
+    "why": "The client noted they will discuss further at home.",
+    "key": null
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Website for wedding hall",
+    "status": "Confirmed",
+    "quote": "Website for our wedding hall.",
+    "why": "The client clearly stated they want a website for their wedding hall.",
+    "key": null,
+    "start": 0,
+    "end": 29,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "No online booking",
+    "status": "Confirmed",
+    "quote": "No online booking, people should call us.",
+    "why": "The client explicitly negated online booking and specified phone calls instead.",
+    "key": null,
+    "start": 51,
+    "end": 92,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "decision",
+    "text": "Discuss details at home",
+    "status": "Confirmed",
+    "quote": "Will discuss at home.",
+    "why": "The client noted they will discuss further at home.",
+    "key": null,
+    "start": 94,
+    "end": 115,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.24,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1219,
+  "at": "2026-12-25T09:16:20.823Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1203,
+    "in": 366,
+    "out": 210,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "A02",
+    "text": "Discuss details at home",
+    "quote": "Will discuss at home.",
+    "start": 94
+   }
+  ],
+  "meaning": [
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 500,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 500,
+    "in": 397,
+    "out": 163,
+    "modelMs": 217,
+    "queueMs": 153
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:16:21.327Z"
+ },
+ "fr-14": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Build a site for a law office",
+    "status": "Confirmed",
+    "quote": "Need a site for my law office.",
+    "why": "The client explicitly stated the core objective of the project.",
+    "key": null
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Build a site for a law office",
+    "status": "Confirmed",
+    "quote": "Need a site for my law office.",
+    "why": "The client explicitly stated the core objective of the project.",
+    "key": null,
+    "start": 0,
+    "end": 30,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.1,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1250,
+  "at": "2026-12-25T09:16:42.601Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1250,
+    "in": 350,
+    "out": 76,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [],
+  "meaning": []
+ },
+ "fr-15": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "Five page site",
+    "status": "Confirmed",
+    "quote": "What will a five page site cost?",
+    "why": "The client explicitly asked for a five page site.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is ₹21,000",
+    "status": "Confirmed",
+    "quote": "Great, confirmed at ₹21,000.",
+    "why": "The client confirmed the budget amount of ₹21,000.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "Five page site",
+    "status": "Confirmed",
+    "quote": "What will a five page site cost?",
+    "why": "The client explicitly asked for a five page site.",
+    "key": "pages",
+    "start": 0,
+    "end": 32,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is ₹21,000",
+    "status": "Confirmed",
+    "quote": "Great, confirmed at ₹21,000.",
+    "why": "The client confirmed the budget amount of ₹21,000.",
+    "key": "budget",
+    "start": 60,
+    "end": 88,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.16,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1171,
+  "at": "2026-12-25T09:17:03.799Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1171,
+    "in": 374,
+    "out": 159,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R02",
+    "text": "Page count: 5",
+    "quote": " five page",
+    "start": 11
+   },
+   {
+    "id": "R03",
+    "text": "Budget is ₹21,000",
+    "quote": "Great, confirmed at ₹21,000.",
+    "start": 60
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 954,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 938,
+    "in": 464,
+    "out": 375,
+    "modelMs": 517,
+    "queueMs": 318
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:17:04.757Z"
+ },
+ "fr-16": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "six pages for the travel agency",
+    "status": "Confirmed",
+    "quote": "six pages for the travel agency",
+    "why": "The client explicitly specified the exact number of pages and the type of business.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "budget is thirty five thousand rupees",
+    "status": "Confirmed",
+    "quote": "budget is thirty five thousand rupees",
+    "why": "The client stated a clear and specific budget amount.",
+    "key": "budget"
+   },
+   {
+    "category": "feature",
+    "text": "no login for now maybe later",
+    "status": "Confirmed",
+    "quote": "no we do not need any login for now maybe later",
+    "why": "The client explicitly negated the need for a login feature.",
+    "key": null
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "six pages for the travel agency",
+    "status": "Confirmed",
+    "quote": "six pages for the travel agency",
+    "why": "The client explicitly specified the exact number of pages and the type of business.",
+    "key": "pages",
+    "start": 32,
+    "end": 63,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "budget is thirty five thousand rupees",
+    "status": "Confirmed",
+    "quote": "budget is thirty five thousand rupees",
+    "why": "The client stated a clear and specific budget amount.",
+    "key": "budget",
+    "start": 72,
+    "end": 109,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "no login for now maybe later",
+    "status": "Confirmed",
+    "quote": "no we do not need any login for now maybe later",
+    "why": "The client explicitly negated the need for a login feature.",
+    "key": null,
+    "start": 128,
+    "end": 175,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.19,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1547,
+  "at": "2026-12-25T09:17:26.313Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1531,
+    "in": 380,
+    "out": 229,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R01",
+    "text": "Page count: 6",
+    "quote": " six pages",
+    "start": 31
+   },
+   {
+    "id": "R03",
+    "text": "Budget: 35,000",
+    "quote": "thirty five thousand rupees",
+    "start": 82
+   },
+   {
+    "id": "R02",
+    "text": "Later: User accounts",
+    "quote": "(voice note) and no we do not need any login for now maybe later",
+    "start": 111
+   },
+   {
+    "id": "A01",
+    "text": "no login for now maybe later",
+    "quote": "no we do not need any login for now maybe later",
+    "start": 128
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 922,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 922,
+    "in": 645,
+    "out": 370,
+    "modelMs": 453,
+    "queueMs": 317
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:17:27.237Z"
+ },
+ "fr-17": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "One simple page",
+    "status": "Confirmed",
+    "quote": "I just need one simple page.",
+    "why": "The client explicitly stated they only require a single simple page.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is less than ₹60,000",
+    "status": "Confirmed",
+    "quote": "He paid ₹60,000. I am not going to pay that.",
+    "why": "The client explicitly refused to pay the competitor's price of ₹60,000.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "One simple page",
+    "status": "Unclear",
+    "quote": "I just need one simple page.",
+    "why": "The client explicitly stated they only require a single simple page.",
+    "key": "pages",
+    "start": 52,
+    "end": 80,
+    "validation": "downgraded",
+    "notes": [
+     "The quote uses vague wording."
+    ]
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is less than ₹60,000",
+    "status": "Unclear",
+    "quote": "He paid ₹60,000. I am not going to pay that.",
+    "why": "The client explicitly refused to pay the competitor's price of ₹60,000.",
+    "key": "budget",
+    "start": 82,
+    "end": 126,
+    "validation": "downgraded",
+    "notes": [
+     "The quote is negated but the claim is not."
+    ]
+   }
+  ],
+  "checkMs": 0.12,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1484,
+  "at": "2026-12-25T09:17:48.718Z",
+  "readCalls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1484,
+    "in": 379,
+    "out": 173,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ],
+  "readTries": 1,
+  "points": [
+   {
+    "id": "R02",
+    "text": "Page count: 1",
+    "quote": " one simple page",
+    "start": 63
+   }
+  ],
+  "meaning": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "meaningBy": "groq openai/gpt-oss-120b",
+  "meaningMs": 562,
+  "meaningCalls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 562,
+    "in": 405,
+    "out": 143,
+    "modelMs": 188,
+    "queueMs": 276
+   }
+  ],
+  "meaningTries": 1,
+  "meaningAt": "2026-12-25T09:17:49.301Z"
+ }
+}

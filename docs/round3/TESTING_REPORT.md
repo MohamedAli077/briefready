@@ -1,12 +1,12 @@
 # Testing report
 
-Run on 25 December 2026, on Windows 11, on the code in this folder: commit `f0c5b1c` and the changes of the [engineering audit](ENGINEERING_AUDIT.md), in the commit after it. Nothing here was tested on the live site.
+Run on 25 December 2026, on Windows 11, on the code in this folder: commit `9897d94` and the two corrections after it (extra days against a chosen date, and an old price on a changed request). Nothing here was tested on the live site.
 
 ## Automatic tests
 
 | What | Result |
 |---|---|
-| App tests (`npm test`) | 500 of 500 pass. It was 274 before the audit |
+| App tests (`npm test`) | 583 of 583 pass. It was 274 before the audit and 500 after it |
 | Server tests, file database | 111 of 111 pass. It was 66 |
 | Server tests, a real PostgreSQL 16 on this computer | 108 pass, 3 skipped because they are only about the file database |
 | Older evaluation (`npm run eval`) | 43/43 requests, 6/6 change requests, 11/11 WhatsApp chats |
@@ -41,7 +41,18 @@ Money was the weakest part of the fresh run: it knew if a price was really agree
 
 Every mistake is listed in `apps/web/eval/chats/*.md`.
 
-**Not run:** AI only, rules with AI, and with the meaning check. The test is ready (`npm run eval:chats -- --live`), but it needs about 144 questions to the AI and at least 17 minutes of the free quota. No number is claimed.
+## With the AI (run on 25 December 2026)
+
+89 made-up chats, already seen. Every chat was answered. The full report is [AI_COMPARATIVE_EVALUATION.md](AI_COMPARATIVE_EVALUATION.md), the short one is [AI_EVALUATION_SUMMARY.md](AI_EVALUATION_SUMMARY.md).
+
+| Both sets | Rules only | AI only | Rules + AI | Full BriefReady |
+|---|---|---|---|---|
+| Points that must stay open, but were confirmed | 0 of 63 | 9 of 63 | 0 of 63 | 0 of 63, and 1 when read by hand |
+| Wrong points confirmed, where a label exists | 5 | 47 | 16 | 16 |
+| Right among confirmed | 96% (116/121) | 67% (97/144) | 88% (117/133) | 88% (112/128) |
+| Found | 97% (116/119) | 82% (97/119) | 98% (117/119) | 94% (112/119) |
+
+The meaning check did not improve the result: it took back 11 points, all 11 were right.
 
 ## In a real browser (Chrome, controlled by a script, pictures looked at by eye)
 
@@ -56,6 +67,9 @@ Every mistake is listed in `apps/web/eval/chats/*.md`.
 | Seven stories from start to end, A to G, with money, late photos, extra work and three versions | All steps right. They found five faults, all fixed |
 | Two tabs, two devices, offline and back, slow server, signing out while saving, a second account (22 checks) | Works. Nothing is lost, and "saved" is only shown when it is |
 | Cancel a link while offline | It says that the client may still open it, tries again by itself, and only then says cancelled |
+| Extra days, then another date (30 January), then an earlier date. Looked at in the form, the reply, the client's page in three languages, the version history and the PDF | One date and the right number of days everywhere. The old "5 days" is gone |
+| A price for a dashboard, then "with analytics", then "with OTP and PDF export" | The price is taken out and asked again. A "!", a spelling or "Hi … Thanks" keeps it. Changed back, the price is back |
+| A saved offer, then another change is approved, then the saved one is opened | It is called old and cannot be sent. Checked again, it counts from the new date and price. No version changes |
 | The guided tour, on a computer and at phone size | All 8 stops, no errors |
 | The steps of the Dockerfile done by hand, then 16 checks | Works, also after a restart. This is not a real Docker build |
 | Client link in Telugu and Hindi: open, answer, send | Works |

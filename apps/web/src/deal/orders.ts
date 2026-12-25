@@ -3,26 +3,13 @@ import { covers, name, type Change } from "../change";
 import { SEP } from "../details";
 import type { Requirement } from "../types";
 import type { Edits } from "../assume";
-import { active, addVersion, iso, longDate, moneyOf, paySum, say2 as say, totalOf, type Book, type Deal, type Method, type Order } from "./book";
+import { active, addVersion, longDate, moneyOf, paySum, say2 as say, totalOf, type Book, type Deal, type Method, type Order } from "./book";
 import { amountsOf, moneyStop, replan, withRecords, type Spread } from "./plan";
 import { show } from "./money";
+import { longDay, newDay, oneWay, spanOf, timeStop, twoTimes } from "./schedule";
 import type { Finding } from "./work";
 
-const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-/** "20 Jan 2027" as 2027-01-20. Without a year, or in a form that can be read two ways, there is no answer. */
-export function dayOf(s: string): string | undefined {
-  const m = s.toLowerCase().match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/), y = s.match(/\b20\d\d\b/)?.[0], d = s.replace(/\b20\d\d\b/, "").match(/\d{1,2}/)?.[0];
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s.trim())) return s.trim();
-  if (!m || !y || !d) return;
-  const day = new Date(+y, MONTHS.indexOf(m[1]), +d); return day.getDate() === +d ? iso(day) : undefined;
-}
-/** Working days are Monday to Friday. Holidays are not known here, so they are never guessed. */
-export function plusDays(date: string, n: number, working = false): string {
-  const d = new Date(date + "T00:00:00");
-  if (!working) { d.setDate(d.getDate() + n); return iso(d); }
-  for (let left = n; left > 0;) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) left--; }
-  return iso(d);
-}
+export { dayOf, plusDays } from "./schedule";
 
 const LINK = (r: Requirement) => ["budget", "deadline"].includes(r.weightKey ?? "");
 /** The scope as it would be after the change. Pure: the approved version it starts from is not touched. */
@@ -49,17 +36,14 @@ export interface Draft { cost?: number; free: boolean; days?: number; working: b
 /** What is still missing before the client can be asked to agree. "" when nothing is. */
 export function missing(d: Draft, oldDate: string): string {
   if (!d.free && d.cost === undefined) return "Enter the extra cost, or tick “No extra charge”.";
-  if (d.days === undefined && !d.date) return "Enter the extra time. Write 0 if the date stays the same.";
-  if (d.days && !d.date && !dayOf(oldDate)) return "The agreed delivery date is not exact, so choose the new date yourself.";
-  return "";
+  return timeStop(oneWay(d), oldDate);
 }
-export const newDateOf = (d: Draft, oldDate: string) => d.date || (d.days ? (dayOf(oldDate) ? plusDays(dayOf(oldDate)!, d.days, d.working) : undefined) : undefined);
 export const titleOf = (fs: Finding[]) => { const main = fs.filter(f => ["new", "changed", "over", "maintenance", "urgent", "removed", "settled"].includes(f.kind) && !/^Budget/.test(f.label)), n = main.map(f => (f.kind === "removed" ? "without " : "") + name(f as Change).replace(/^(?:Needed fast|Redo): /, "")); return n.length ? n.slice(0, 3).join(", ") + (n.length > 3 ? ` and ${n.length - 3} more` : "") : "Change"; };
 
 /** Everything the client decides on: the new full agreement, and what is different from the approved one. */
-export function propose(b: Book, fs: Finding[], msg: string, d: Draft, who: { from: string; who: string; project: string; kind?: string }, edits: Edits = {}, id = "o" + Date.now().toString(36)): Order {
+export function propose(b: Book, fs: Finding[], msg: string, typed: Draft, who: { from: string; who: string; project: string; kind?: string }, edits: Edits = {}, id = "o" + Date.now().toString(36)): Order {
   const v = active(b)!, was: Agreement = v.agreement ?? agreementOf(v.reqs, who.from, who.who, who.project, v.deal, edits);
-  const cost = d.free ? 0 : d.cost ?? 0, date = newDateOf(d, was.date), reqs = afterChange(v.reqs, fs, id, date), title = titleOf(fs);
+  const d = oneWay(typed), cost = d.free ? 0 : d.cost ?? 0, date = newDay(d, was.date), newDate = longDay(date) || was.date, span = spanOf({ days: d.days, working: d.working, oldDate: was.date, newDate }), reqs = afterChange(v.reqs, fs, id, date), title = titleOf(fs);
   const agreed = v.deal ?? { pays: [], costs: [], added: [] }, cur = moneyOf(agreed) || d.cur || "";
   // The approved terms, with the payments that have come in since.
   const old: Deal = { ...agreed, pays: withRecords(agreed.pays, b.deal.pays, amountsOf(b.deal)) };
@@ -75,13 +59,15 @@ export function propose(b: Book, fs: Finding[], msg: string, d: Draft, who: { fr
     modified: changed.map(f => ({ was: f.signed && !f.label.startsWith("Redo: ") ? f.signed : "", now: f.label.replace(/^Change of decision: /, "") })),
     cost: cost ? show(Math.abs(cost), cur) : "", less: cost < 0, oldTotal: t0.minor === undefined ? "" : show(t0.minor, cur), newTotal: t1.minor === undefined ? "" : show(t1.minor, cur),
     ...(cut.length ? { pays: cut.map(r => ({ title: r.pay.title, was: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor!, cur), now: show(r.minor!, cur), by: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor! - r.minor!, cur) })) } : {}),
-    days: d.days ?? 0, working: d.working, oldDate: was.date, newDate: date ? longDate(date) : was.date };
+    days: span.way === "earlier" ? -span.n : span.n, working: span.working, oldDate: was.date, newDate };
   return { id, ts: Date.now(), msg, title, items: fs.map(f => ({ kind: f.kind, label: f.label, quote: f.quote.trim(), was: f.signed, start: f.start })), base: v.id, cost: d.free ? 0 : d.cost, free: d.free, days: d.days, working: d.working, date, hours: d.hours, state: "draft", next: { reqs, deal, agreement: next } };
 }
 
 /** Why this offer cannot be sent or recorded now. "" when it can. */
 export function offerStop(b: Book, o: Order): string {
   if (!o.next) return "This offer is incomplete. Make it again.";
+  if (o.base !== active(b)?.id) return "The agreement changed after this was made. Check the price and the time again.";
+  if (twoTimes(o, o.next.agreement.change?.oldDate ?? "")) return "The extra days and the new date in this offer do not fit together. Check the time again.";
   const at = amountsOf(b.deal), then = new Map(o.next.deal.pays.map(p => [p.id, p]));
   const more = b.deal.pays.some(p => { const x = then.get(p.id), got = p.state === "paid" ? p.got ?? at(p.id) ?? 0 : p.state === "partial" ? p.got ?? 0 : 0, had = x?.state === "paid" ? x.got ?? x.minor ?? 0 : x?.state === "partial" ? x.got ?? 0 : 0; return !!x && (got !== had || (p.state !== x.state && [p.state, x.state].some(s => s === "waived" || s === "refunded"))); });
   if (more && (o.cost ?? 0) < 0) return "The payments you noted have changed since you prepared this. Make the offer again, so the credit comes off the right payment.";

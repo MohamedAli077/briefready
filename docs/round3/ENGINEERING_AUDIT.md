@@ -43,7 +43,7 @@ Everything here was tried on one computer with **made-up** data. Nothing was tri
 
 These are **not** accuracy on new chats. The only unseen result is still the first run of the 20 chats: 90% (18/20) and 78% (18/23), with the old, more generous counting. It cannot be counted again, because the rules of that day were not kept.
 
-**10. Comparison with the AI:** **not run.** It is ready. It needs about 144 questions to the AI and at least 17 minutes of the free quota, and an OK from the team.
+**10. Comparison with the AI:** not run during this audit. **It was run later the same day**, see [AI_COMPARATIVE_EVALUATION.md](AI_COMPARATIVE_EVALUATION.md).
 
 **11. Database:** works on SQLite and on a local PostgreSQL 16, with restart, backup and restore. The live site has no permanent database yet.
 
@@ -228,9 +228,8 @@ Tests are in `apps/web/tests` and `services/api/tests`. "Browser" means Chrome, 
 - **Severity:** high
 - **Result:** the four ways were already separate. The runner now also notes which AI model answered, keeps failures, stops after four in a row, and goes on where it stopped.
 - **Files:** `scripts/chats.mjs`, `services/api/eval_ai.py`
-- **Tests:** only the rules were run. **No AI number exists.**
-- **Limit:** about 144 questions, at least 17 minutes, free quota. Start with 5 chats.
-- **Status:** REQUIRES EXTERNAL AUTHORIZATION
+- **Tests:** during the audit only the rules were run. The AI was asked later the same day: 89 of 89 chats answered, [report](AI_COMPARATIVE_EVALUATION.md)
+- **Status:** EVALUATION COMPLETED, on made-up chats
 
 ### 17. Test chats written by people
 - **Severity:** medium
@@ -298,6 +297,13 @@ Tests are in `apps/web/tests` and `services/api/tests`. "Browser" means Chrome, 
 - **Status:** FIXED AND VERIFIED
 
 ---
+
+# After the audit: two more corrections
+
+Both were found by a second review and reproduced before they were changed.
+
+- **Extra days next to another date.** 5 days, then 30 January chosen by hand, showed "+5 days" with 30 January. Now the days and the date are two ways to say one thing: filling one empties the other. The number of days is always counted from the two dates, on every page, also for old offers. An earlier date is called earlier. Without an exact agreed date no number is made up. An old offer whose days and date disagree must be checked before it can be sent. Approved versions are not rewritten. `deal/schedule.ts`, `tests/schedule.test.ts` (27). **FIXED AND VERIFIED**
+- **An old price on a changed request.** "Add a dashboard" priced, then "with analytics" or "with OTP" added, kept the price. Now every word counts, except greetings and small grammar words, so no list of special words is needed. A comma, capitals, one wrong letter or "please" keep the price. Otherwise the app says that the request changed and asks. A reply edited by hand goes too. `deal/request.ts`, `tests/request.test.ts` (56). **FIXED AND VERIFIED**
 
 # More faults found on the way
 
