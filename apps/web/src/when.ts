@@ -61,6 +61,23 @@ export function relative(raw: string, from?: string): When | undefined {
   if (!wait) for (const [re, f] of RULES) { const m = text.match(re); if (!m) continue; const day = from ? f(m, from) : undefined; take({ index: m.index!, len: m[0].length, words: words(m.index!, m[0].length), kind: "soon", iso: day, why: from ? "" : "The day this was written is not known, so the exact date is open." }); if (best?.index === m.index) break; }
   return best;
 }
+/** The hour of a deadline, in the client's own words. A place or a zone is kept only when they name one: it is never guessed. */
+export interface Clock { index: number; len: number; words: string; zone: string }
+const HOUR = "(?:\\b(?:shaam|sham|subah|raat|dopahar|sayantram|udayam|ratri)\\s+(?:ko\\s+|ke\\s+)?|(?:शाम|सुबह|रात|दोपहर)\\s+(?:को\\s+|के\\s+)?|(?:సాయంత్రం|ఉదయం|రాత్రి|మధ్యాహ్నం)\\s+)?(?<![\\d:.,₹$/-])(?:\\d{1,2}(?:[:.][0-5]\\d)?\\s*(?:[ap]\\.?m\\b\\.?|(?:o'?clock|baje|gant\\w+)\\b|बजे|గంటల\\p{L}*\\p{M}*)|(?:[01]?\\d|2[0-3]):[0-5]\\d(?:\\s*hrs?\\b)?)|\\b(?:midnight|noon)\\b";
+const ZONE = /^\s*,?\s*\(?((?:IST|GST|EST|EDT|ET|CST|CDT|CT|MST|MDT|MT|PST|PDT|PT|GMT|UTC|BST|CET|CEST|EET|SGT|HKT|JST|AEST|AEDT|AST|PKT)(?:\s?[+-]\s?\d{1,2}(?::?\d{2})?)?\b|(?:in |by )?(?:[A-Z][a-z]+\s){1,2}(?:standard )?time\b|(?:in )?(?:my|our|your|local) time\b|(?:Indian|Dubai|London|New York|Singapore|US|UK|UAE|India|dubai|india|new york|london|singapore)\s+(?:standard )?time\b)/;
+const LAST_DAY = /\b(?:deliver\w*|deadline|before|by|till|until|latest|finish\w*|complete\w*|launch\w*|submit\w*|go live|ready|tak|kalla|lopu|lopala)\b|तक|లోపు|కల్లా/i;
+/** Hours that are not about the delivery: opening times, bookings, calls. */
+const OTHER_HOURS = /\b(?:open\w*|clos(?:e|es|ing)|timings?|hours|slots?|book\w*|class\w*|shifts?|show\w*|call|meet\w*|talk|event|every ?day|daily|reminder|backup)\b|खुल|తెరిచ/i;
+export function clockIn(raw: string): Clock | undefined {
+  const text = western(raw); let best: Clock | undefined;
+  for (const m of text.matchAll(new RegExp(HOUR, "giu"))) {
+    const i = m.index!, end = i + m[0].trimEnd().length, a = Math.max(0, ...[...text.slice(0, i).matchAll(/[?!\n।]|\.(?=\s)/g)].map(x => x.index! + 1)), rest = text.slice(end).search(/[?!\n।]|\.(?=\s|$)/), s = text.slice(a, rest < 0 ? undefined : end + rest);
+    if (!LAST_DAY.test(s) || OTHER_HOURS.test(s) || /^\s*(?:to|-|–|se)\s*\d/i.test(text.slice(end))) continue;
+    const zone = text.slice(end).match(ZONE), len = zone ? end - i + zone[0].length : m[0].trimEnd().replace(/^([^.]*)\.$/, "$1").length;
+    best = { index: i, len, words: raw.slice(i, i + len).replace(/\s+/g, " ").replace(/\($/, "").replace(/^([^.]*)\.$/, "$1").trim(), zone: zone ? zone[1].trim() : "" };
+  }
+  return best;
+}
 export const orderFrom = (msgs: ChatMsg[]) => orderOf(msgs.map(m => m.date));
 /** What the rules may use from a chat export besides its words. */
 export function contextOf(msgs: ChatMsg[], spans: Span[], doubts: Doubt[]): { sent: (i: number) => string | undefined; who: (i: number) => string | undefined; doubts: Doubt[]; offers: number[] } {

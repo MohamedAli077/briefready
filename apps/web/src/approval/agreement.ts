@@ -1,18 +1,21 @@
 import { assumptionsFrom, type Edits } from "../assume";
 import { fullText, isConflict } from "../details";
 import { known, type Lang } from "../lang";
-import { baseTotal, longDate, NO_DEAL, paySum, priceText, totalOf, type Deal } from "../deal/book";
+import { baseTotal, longDate, moneyOf, NO_DEAL, paySum, priced, priceText, totalOf, type Deal } from "../deal/book";
 import { show } from "../deal/money";
 import { veilAll } from "../privacy";
 import type { Requirement } from "../types";
 
-export interface PayLine { title: string; amount: string; when: string }
+/** "when" is a condition, "due" is a day. A payment can have both, and neither of them replaces the other. Agreements from before had the day in "when". */
+export interface PayLine { title: string; amount: string; when: string; due?: string }
 export interface CostLine { what: string; amount: string; every: "" | "month" | "year"; who: "client" | "me" | ""; included: boolean; sure: "confirmed" | "estimated" | "unknown" }
 /** What a change does to the approved version, for the client to decide on. */
 export interface ChangeLines {
   from: number; to: number; added: string[]; removed: string[]; modified: { was: string; now: string }[];
   /** "₹8,000", or "" when there is no extra charge. */
   cost: string; less: boolean; oldTotal: string; newTotal: string; days: number; working: boolean; oldDate: string; newDate: string;
+  /** Payments that become smaller. */
+  pays?: { title: string; was: string; now: string; by: string }[];
 }
 /**
  * The one description of what is being agreed. The card, the client's page, the message, the brief, the PDF and
@@ -29,11 +32,17 @@ export interface Agreement {
   budget?: string; limits?: string[]; excluded?: string[]; later?: string[];
   added?: { title: string; amount: string }[]; total?: string; pays?: PayLine[]; costs?: CostLine[]; terms?: string[];
   n?: number; made?: string; change?: ChangeLines;
+  /** The kind of project, in words, when this was made. */
+  kind?: string;
+  /** Worked out later from an approval that did not keep the client's page. Never set on a page a client has seen. */
+  rebuilt?: boolean;
 }
+/** For approvals from before the client's page was kept. Assumptions and open points are left out: nobody knows whether the client saw them. */
+export const rebuilt = (reqs: Requirement[], from: string, who: string, project: string, deal?: Deal): Agreement => ({ ...agreementOf(reqs, from, who, project, deal), assumed: [], open: [], rebuilt: true });
 const costLines = (a: Agreement) => (a.costs ?? []).flatMap(c => [c.what]);
 /** Every line on the page that is not fixed text. */
 export const linesOf = (a: Agreement) => [...new Set([a.price, a.date, a.budget ?? "", ...a.confirmed, ...a.provides, ...(a.limits ?? []), ...(a.excluded ?? []), ...(a.later ?? []), ...a.assumed.flatMap(x => [x.label, x.text]), ...a.open.flatMap(x => [x.text, x.note]),
-  ...(a.added ?? []).map(x => x.title), ...(a.pays ?? []).flatMap(p => [p.title, p.when]), ...costLines(a), ...(a.terms ?? []), ...(a.change ? [...a.change.added, ...a.change.removed, ...a.change.modified.flatMap(m => [m.was, m.now])] : [])].filter(Boolean))];
+  ...(a.added ?? []).map(x => x.title), ...(a.pays ?? []).flatMap(p => [p.title, p.when, p.due ?? ""]), ...costLines(a), ...(a.terms ?? []), ...(a.change ? [...a.change.added, ...a.change.removed, ...a.change.modified.flatMap(m => [m.was, m.now])] : [])].filter(Boolean))];
 export const withLang = (a: Agreement, lang: Lang): Agreement => ({ ...a, lang, own: linesOf(a).filter(l => known(l, "hi") === undefined || known(l, "te") === undefined) });
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const LATER = /^(?:Later|Only if):\s*/;
@@ -48,11 +57,11 @@ export function agreementOf(reqs: Requirement[], from: string, who: string, proj
   const paidHost = deal.costs.some(c => /hosting|domain/i.test(c.what) && c.by), all = assumptionsFrom(reqs, edits).filter(a => !(a.key === "hosting" && paidHost && !a.mine)), assumed = all.filter(a => !a.firm), firm = all.filter(a => a.firm);
   const conflicts = reqs.filter(isConflict), vague = reqs.filter(r => r.status === "Unclear" && !isConflict(r) && !isLater(r));
   // Points with no standard assumption still need to be visible to the client. With a price set, the budget is no longer a question.
-  const unsaid = reqs.filter(r => r.status === "Missing" && !all.some(a => a.id === r.id) && !edits[r.weightKey ?? ""]?.off && !(r.weightKey === "budget" && deal.price) && !(r.weightKey === "hosting" && paidHost));
+  const unsaid = reqs.filter(r => r.status === "Missing" && !all.some(a => a.id === r.id) && !edits[r.weightKey ?? ""]?.off && !(r.weightKey === "budget" && priced(deal.price)) && !(r.weightKey === "hosting" && paidHost));
   const clash = (f: (r: Requirement) => boolean) => conflicts.some(f);
   const main = ok.filter(r => !["budget", "deadline"].includes(r.weightKey ?? "") && !provides(r) && !isExcluded(r) && !isLater(r));
   const uniq = (xs: string[]) => [...new Set(xs)];
-  const p = paySum(deal), t = totalOf(deal), cur = deal.price?.cur ?? "", money = (n?: number) => (n === undefined ? "" : show(n, cur));
+  const p = paySum(deal), t = totalOf(deal), cur = moneyOf(deal), money = (n?: number) => (n === undefined ? "" : show(n, cur));
   // A password or an account number in the chat never reaches the agreement, the link or the PDF.
   return veilAll<Agreement>({
     v: 2, from: from.trim(), who, project,
@@ -72,7 +81,7 @@ export function agreementOf(reqs: Requirement[], from: string, who: string, proj
     date: clash(r => r.weightKey === "deadline" || /dates/i.test(r.text)) ? "" : val("deadline", /^Delivery date:\s*/i),
     added: deal.added.map(a => ({ title: a.title, amount: show(a.minor, cur) })),
     total: deal.added.length || baseTotal(deal.price).basis ? money(t.minor) : "",
-    pays: p.rows.map(r => ({ title: r.pay.title, amount: r.minor === undefined ? (r.pay.pct !== undefined ? r.pay.pct + "%" : "") : money(r.minor) + (r.pay.pct !== undefined ? ` (${r.pay.pct}%)` : ""), when: r.pay.when || (r.pay.due ? longDate(r.pay.due) : "") })),
+    pays: p.rows.map(r => ({ title: r.pay.title, amount: r.minor === undefined ? (r.pay.pct !== undefined ? r.pay.pct + "%" : "") : money(r.minor) + (r.pay.pct !== undefined ? ` (${r.pay.pct}%)` : ""), when: r.pay.when?.trim() ?? "", ...(r.pay.due ? { due: longDate(r.pay.due) } : {}) })),
     costs: deal.costs.map(c => ({ what: c.what, amount: c.minor === undefined ? "" : show(c.minor, c.cur), every: c.every, who: c.by, included: c.included, sure: c.sure })),
     terms: [...(deal.rounds ? [`Rounds of changes included: ${deal.rounds.n}`, ...(deal.rounds.means ? [`One round means: ${deal.rounds.means}`] : []), ...(deal.rounds.extra ? [`Each extra round: ${show(deal.rounds.extra, cur)}`] : [])] : []),
       ...(deal.support ? [`Support after delivery: ${deal.support}`] : []), ...(deal.handover ? [`Ownership and handover: ${deal.handover}`] : []), ...(deal.terms ? [cap(deal.terms)] : [])],
@@ -81,4 +90,4 @@ export function agreementOf(reqs: Requirement[], from: string, who: string, proj
 /** The price line in one form for v 1 and v 2: in old links the budget was shown as the price, and it stays what the client saw. */
 export const hasPrice = (a: Agreement) => !!a.price;
 export const costText = (c: CostLine) => `${c.what}: ${c.amount ? c.amount + (c.every ? " per " + c.every : "") : "cost not known yet"}${c.included ? ", included in the price" : c.who === "client" ? ", you pay this separately" : c.who === "me" ? ", paid by us" : ", who pays is open"}${c.sure === "estimated" ? " (estimate)" : ""}`;
-export const payText = (p: PayLine) => [p.title, p.amount].filter(Boolean).join(": ") + (p.when ? `, ${p.when}` : "");
+export const payText = (p: PayLine) => [p.title, p.amount].filter(Boolean).join(": ") + (p.when ? `, ${p.when}` : "") + (p.due ? `, due ${p.due}` : "");

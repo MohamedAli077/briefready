@@ -1,6 +1,12 @@
 # Round 3: what is done and what is not
 
-Last change: 25 December 2026. Nothing here is saved in git or live yet. The live site runs the Round 2 version.
+Last change: 25 December 2026.
+
+| Where | What is there |
+|---|---|
+| Saved in git on this computer, branch `round-3` | Round 3 (commit `f0c5b1c`) and the corrections of the [engineering audit](ENGINEERING_AUDIT.md) (the commit after it) |
+| On GitHub | The Round 2 version (`main`). `round-3` is not published |
+| Live site | The Round 2 version. Nothing of Round 3 was tried there |
 
 "Verified" means automatic tests pass, or it was tried in a real browser on this computer with **made-up** data. Nobody outside the team has used it yet. The numbers are in [TESTING_REPORT.md](TESTING_REPORT.md).
 
@@ -9,7 +15,7 @@ Last change: 25 December 2026. Nothing here is saved in git or live yet. The liv
 | Promise | State | What is left |
 |---|---|---|
 | 1. The client answers by link | COMPLETED AND VERIFIED | Permanent database on the live site |
-| 2. Meaning check, and a test on 80 chats | PARTIALLY IMPLEMENTED | The check is built. The test is published for rules only. The comparison with the real AI is ready but **not run** |
+| 2. Meaning check, and a test on 80 chats | PARTIALLY IMPLEMENTED | The check is built. The test is done for rules only, and its counting was corrected. The comparison with the real AI is ready but **not run** |
 | 3. Hindi and Telugu for the client | IMPLEMENTED BUT NOT FULLY VERIFIED | A native reader has to check the wording |
 
 ## First priority (P0)
@@ -37,9 +43,9 @@ Last change: 25 December 2026. Nothing here is saved in git or live yet. The liv
 | 15 | Later, only if, not | COMPLETED AND VERIFIED |
 | 16, 17, 18 | Warnings before sending, ready or not, risky guesses | COMPLETED AND VERIFIED |
 | 19 | Rounds of changes counted | COMPLETED AND VERIFIED |
-| 20 | A yes to only a part | COMPLETED AND VERIFIED |
-| 21 | Delivered, changes asked, accepted | PARTIALLY IMPLEMENTED. The freelancer marks it. The client accepting by link: DEFERRED, it needs a new kind of link and more testing than there was time for |
-| 22 | Mixed languages | IMPLEMENTED BUT NOT FULLY VERIFIED. Needs native readers |
+| 20 | A yes to only a part | COMPLETED AND VERIFIED. Every line can be ticked on its own |
+| 21 | Delivered, changes asked, accepted | COMPLETED AND VERIFIED. The client can accept the work by link, item by item, or the freelancer writes it down |
+| 22 | Mixed languages | IMPLEMENTED BUT NOT FULLY VERIFIED. Needs native readers, the [sheet](LANGUAGE_REVIEW.md) is ready |
 | 23 | Demo project and script | COMPLETED AND VERIFIED |
 
 ## Third priority (P2)
@@ -51,7 +57,7 @@ Last change: 25 December 2026. Nothing here is saved in git or live yet. The liv
 | 26 | Upkeep and handover list for each kind of work | COMPLETED AND VERIFIED |
 | 27 | Pause, cancel, finish, start again | COMPLETED AND VERIFIED |
 | 28 | Project record with dates, and download | COMPLETED AND VERIFIED |
-| 29 | Reading pictures and screenshots | DEFERRED. It needs more AI calls and was marked optional |
+| 29 | Reading pictures and screenshots | DEFERRED. The app says that it did not read the picture, and asks |
 | 30 | 30 real-life cases | COMPLETED AND VERIFIED, except case 1, which is checked by hand only. See [REAL_WORLD_SCENARIOS.md](REAL_WORLD_SCENARIOS.md) |
 
 ## Research and evidence
@@ -60,3 +66,4 @@ Last change: 25 December 2026. Nothing here is saved in git or live yet. The liv
 |---|---|
 | Forms for interviews, tests with clients, consent | REQUIRES REAL USER DATA. The forms are ready and **empty** |
 | Labels of the 100 test chats checked by people | REQUIRES REAL USER DATA |
+| Test chats written by people | REQUIRES REAL USER DATA. The empty sheet and the check are ready in `apps/web/eval/human` |

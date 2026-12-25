@@ -11,7 +11,7 @@ const SHAPES = Object.keys(WORDS).filter(k => /\{0\}/.test(k) && /[“:]/.test(k
   .map(k => ({ k, re: new RegExp("^" + esc(k).replace(/\\\{\d\\\}/g, "([^]+?)") + "$") }));
 const VALUE = /^[\d\s,.₹/:%+-]*$/;
 /** Reads as names, numbers and codes, which stay the same in every language. */
-const same = (s: string) => VALUE.test(s) || /[\u0900-\u097f\u0c00-\u0c7f]/.test(s) || /^(?:UPI|Razorpay|PhonePe|Paytm|Stripe|PayPal|Google(?: Ads)?|Instagram|Facebook|LinkedIn|YouTube|Android|iPhone|iOS|API|PNG|SVG|PDF|JPG)$/i.test(s);
+const same = (s: string) => VALUE.test(s) || /^\d{1,2}(?:[:.]\d\d)?\s*[ap]\.?m\.?(?:\s+[A-Z]{2,5})?$/i.test(s) || /[\u0900-\u097f\u0c00-\u0c7f]/.test(s) || /^(?:UPI|Razorpay|PhonePe|Paytm|Stripe|PayPal|Google(?: Ads)?|Instagram|Facebook|LinkedIn|YouTube|Android|iPhone|iOS|API|PNG|SVG|PDF|JPG)$/i.test(s);
 
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS: Record<"hi" | "te", string[]> = {

@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .sanitize import redact
+from .sanitize import blank, redact
 
 PROMPT = """You check a project summary against what a client really wrote.
 You get JSON: a list of points. Each has "id", "point" (what the summary claims), "quote" (the client's exact words) and "around" (the text around that quote).
@@ -48,10 +48,21 @@ def check_meaning(req: MeaningRequest, provider) -> list[Verdict]:
     if not hasattr(provider, "ask_json"):
         raise RuntimeError("No AI is set up for the meaning check")
     ask = []
+    safe, hidden = blank(req.text)  # hide first, cut second
+    parts = {w for h in hidden for w in [h, *h.split()] if len(w) > 4 and re.search(r"[\d@]", w)}
+
+    def clean(t: str) -> str:
+        return re.sub("•+", "[HIDDEN]", t)
+
+    def point(t: str) -> str:
+        for w in sorted(parts, key=len, reverse=True):
+            t = t.replace(w, "•")
+        return clean(redact(t)[0])
+
     for p in req.points:
         if req.text[p.start:p.start + len(p.quote)] != p.quote:
             continue  # not a real quote: EvidenceGuard already deals with that
-        ask.append({"id": p.id, "point": redact(p.text)[0], "quote": redact(p.quote)[0], "around": redact(around(req.text, p.start, p.start + len(p.quote)))[0]})
+        ask.append({"id": p.id, "point": point(p.text), "quote": clean(safe[p.start:p.start + len(p.quote)]), "around": clean(around(safe, p.start, p.start + len(p.quote)))})
     if not ask:
         return []
     raw = provider.ask_json(PROMPT, json.dumps(ask, ensure_ascii=False), second=True)

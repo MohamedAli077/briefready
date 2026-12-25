@@ -10,12 +10,16 @@ export interface Delay { days: number; from: Wait[]; date?: string; /** Somethin
  * It only suggests a date. The agreed date moves when the client says yes to it.
  */
 export function delayOf(ws: Wait[], agreed: string, today: string, working = false): Delay {
-  const late = ws.filter(w => w.blocks && w.due && w.state !== "dropped" && (w.got ?? today) > w.due), spans = late.map(w => [w.due!, w.state === "received" ? w.got ?? today : today] as const).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const from = (w: Wait) => (w.counted && w.counted > w.due! ? w.counted : w.due!), late = ws.filter(w => w.blocks && w.due && w.state !== "dropped" && (w.got ?? today) > from(w)), spans = late.map(w => [from(w), w.state === "received" ? w.got ?? today : today] as const).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   let days = 0, end = "";
-  for (const [a, b] of spans) { const from = end && a < end ? end : a; if (b > from) { days += gap(from, b, working); end = b; } }
+  for (const [a, b] of spans) { const start = end && a < end ? end : a; if (b > start) { days += gap(start, b, working); end = b; } }
   const base = dayOf(agreed);
   return { days, from: late, date: days && base ? plusDays(base, days, working) : undefined, open: late.some(w => w.state !== "received") };
 }
+/** What a new date would settle, kept with the offer, so the same days are not asked for twice after a yes. */
+export const lostIn = (d: Delay, today: string) => d.from.map(w => ({ id: w.id, to: w.state === "received" ? w.got ?? today : today }));
+/** After Undo the items stay as they are now, but a yes that was taken back no longer settles any days. */
+export const waitsBack = (now: Wait[], was: Wait[]): Wait[] => now.map(w => ({ ...w, counted: was.find(x => x.id === w.id)?.counted }));
 const and = (xs: string[]) => (xs.length > 1 ? xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1] : xs[0] ?? "");
 export function delayMessage(d: Delay, agreed: string, date: string, who: string): string {
   const hi = who === "the client" ? "Hi!" : `Hi ${who}!`;

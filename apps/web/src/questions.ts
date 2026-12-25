@@ -16,6 +16,8 @@ export function askFor(r: Requirement): string {
   const account = r.text.match(/^Possible conflict: no accounts, but “(.+?)”/)?.[1];
   if (account) return `You said no customer accounts, but “${account}” usually needs them. Should customers be able to sign in?`;
   if (/^Possible conflict: no backend/.test(r.text)) return "You asked for a site with no backend, but also for accounts or payments, which need one. Is a small ready-made service for that okay?";
+  const hour = r.text.match(/^Delivery time: ([^]+)$/)?.[1];
+  if (hour) return /after this hour/.test(r.why) ? `You first said ${hour}, and then gave a new date. Does the hour still count?` : `You wrote “${hour}”. In which city or time zone is that?`;
   const amounts = r.why.match(/\(([^)]+ vs [^)]+)\)/);
   if (amounts) return `Which amount should I plan for: ${[...new Set(amounts[1].split(/\s+vs\s+/))].join(" or ")}?`;
   const vague = r.text.match(/^Vague wording:\s*[“"](.+?)[”"]/i);

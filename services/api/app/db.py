@@ -10,7 +10,7 @@ import re
 import secrets
 import time
 
-from .storage import connect
+from .storage import connect, taken
 
 SESSION_DAYS = 30
 LINK_DAYS = 60
@@ -103,7 +103,7 @@ class AlreadyAnswered(Exception):
     """The client answered the link that was about to be replaced."""
 
 
-def create_link(payload: str, replaces: tuple[str, str] | None = None) -> dict:
+def create_link(payload: str, replaces: tuple[str, str] | None = None, group: str = "") -> dict:
     """Returns the token for the client and a separate key that only the sender keeps. The link it replaces stops working
     in the same step. If the client answered that one a moment ago, no new link is made."""
     token, key = secrets.token_hex(16), secrets.token_hex(16)
@@ -115,7 +115,11 @@ def create_link(payload: str, replaces: tuple[str, str] | None = None) -> dict:
             r = con.execute("select status from approvals where token = ? and key_hash = ?", (replaces[0], _sha(replaces[1]))).fetchone()
             if r and r["status"] != "withdrawn":
                 raise AlreadyAnswered
-        con.execute("insert into approvals (token, key_hash, payload, created) values (?, ?, ?, ?)", (token, _sha(key), payload, time.time()))
+        # An offer made after the yes is a new one, so the old group must not block it.
+        grp = _sha(group) if group else None
+        if grp and con.execute("select 1 from approvals where grp = ? and status = 'yes'", (grp,)).fetchone():
+            grp = None
+        con.execute("insert into approvals (token, key_hash, payload, created, grp) values (?, ?, ?, ?, ?)", (token, _sha(key), payload, time.time(), grp))
     return {"token": token, "key": key}
 
 
@@ -126,15 +130,34 @@ def read_link(token: str) -> dict | None:
 
 
 def answer_link(token: str, status: str, name: str, note: str, parts: list[str] | None = None) -> None:
-    """The client answers once. A second answer, or an answer to a withdrawn link, changes nothing."""
-    with connect() as con:
-        con.execute("update approvals set status = ?, name = ?, note = ?, answered = ?, parts = ? where token = ? and status = 'pending'",
-                    (status, name, note or None, time.time(), json.dumps(parts, ensure_ascii=False) if parts else None, token))
+    """The client answers once. A second answer, or an answer to a withdrawn link, changes nothing.
+    Of several offers for the same version only one can get a yes. The others stop working."""
+    try:
+        with connect() as con:
+            con.execute("update approvals set status = ?, name = ?, note = ?, answered = ?, parts = ? where token = ? and status = 'pending'",
+                        (status, name, note or None, time.time(), json.dumps(parts, ensure_ascii=False) if parts else None, token))
+    except Exception as e:
+        if not taken(e):
+            raise
+        with connect() as con:  # another offer for this version got its yes first
+            con.execute("update approvals set status = 'withdrawn' where token = ? and status = 'pending'", (token,))
+        return
+    if status == "yes":
+        # A step of its own: two answers that wait for each other inside one step would block both.
+        with connect() as con:
+            con.execute("update approvals set status = 'withdrawn' where status = 'pending' and grp = (select grp from approvals where token = ? and status = 'yes')", (token,))
 
 
-def withdraw_link(token: str, key: str) -> bool:
+def _stop(table: str, token: str, key: str) -> str:
+    """Withdraws an unanswered link and says what it is now. Asking twice is safe."""
     with connect() as con:
-        return con.execute("update approvals set status = 'withdrawn' where token = ? and key_hash = ? and status = 'pending'", (token, _sha(key))).rowcount > 0
+        con.execute(f"update {table} set status = 'withdrawn' where token = ? and key_hash = ? and status = 'pending'", (token, _sha(key)))
+        r = con.execute(f"select status, key_hash from {table} where token = ?", (token,)).fetchone()
+    return "gone" if not r else r["status"] if owns(r["key_hash"], key) else "refused"
+
+
+def withdraw_link(token: str, key: str) -> str:
+    return _stop("approvals", token, key)
 
 
 def owns(key_hash: str, key: str) -> bool:
@@ -164,9 +187,8 @@ def answer_ask(token: str, answers: str) -> bool:
         return con.execute("update asks set status = 'done', answers = ?, answered = ? where token = ? and status = 'pending'", (answers, time.time(), token)).rowcount > 0
 
 
-def withdraw_ask(token: str, key: str) -> bool:
-    with connect() as con:
-        return con.execute("update asks set status = 'withdrawn' where token = ? and key_hash = ? and status = 'pending'", (token, _sha(key))).rowcount > 0
+def withdraw_ask(token: str, key: str) -> str:
+    return _stop("asks", token, key)
 
 
 def read_translation(link: str, lang: str) -> str | None:

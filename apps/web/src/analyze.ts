@@ -12,12 +12,12 @@ import { western } from "./lang";
 import { isConflict, pageNames, toNumber } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
 import { NOT_NOW, stances, wantsPay } from "./stance";
-import { relative } from "./when";
+import { clockIn, relative } from "./when";
 import { watchoutsIn } from "./watchouts";
-import { CLASH, clashes, clashText, clashWhy } from "./people";
+import { CLASH, clashes, clashText, clashWhy, labelled } from "./people";
 import { longDate } from "./deal/book";
 import type { Doubt } from "./chat";
-import { amounts } from "./deal/money";
+import { amounts, DIGITS } from "./deal/money";
 import { readMoney } from "./deal/talk";
 
 export const NON_WEB = ["logo", "app", "ml", "video", "marketing", "content"];
@@ -164,7 +164,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     const n = /^\d+$/.test(nw) ? +nw : W2N[nw];
     const after = text.slice(pages.index + pages.len, pages.index + pages.len + 200).match(/^\s*(?::|-|–|\(|like|such as)\s*([A-Z][\w ]*(?:\s*(?:,|and|&)\s*[A-Z][\w ]*)+)/);
     const named = (pq.includes(":") ? pq.slice(pq.indexOf(":") + 1) : after?.[1] ?? "").split(/\s*(?:,|\band\b|&)\s*/).map(x => x.trim()).filter(Boolean);
-    if (n && named.length > 1 && named.length !== n) add("deliverable", "Page count does not match the pages listed", "Unclear", pages, `The client says ${n} pages but names ${named.length}. Ask which is right.`);
+    if (n && named.length > 1 && named.length !== n) { const was = reqs.find(r => r.weightKey === "pages" && r.start === pages.index); if (was) was.status = "Unclear"; add("deliverable", "Page count does not match the pages listed", "Unclear", pages, `The client says ${n} pages but names ${named.length}. Ask which is right.`); }
     else if (n && named.length < 2 && list && list.names.length !== n) {
       const was = reqs.find(r => r.weightKey === "pages" && r.start === pages.index); if (was) was.status = "Unclear";
       add("deliverable", "Page count does not match the pages listed", "Unclear", { index: list.m.index!, len: list.m[0].length }, `The client says ${n} pages but names ${list.names.length}. Ask which is right.`);
@@ -207,7 +207,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
 
   // budget: the newest message group that names an amount decides it
-  const AMOUNT = /(?:₹|\b(?:rs\.?|inr|usd)\s?|\$)\s?\d[\d,]*(?:\.\d+)?\s?k?/gi;
+  const AMOUNT = new RegExp(CASH, "gi");
   // Money that is not the client's budget: paid already, a cost of something else, the old designer's price, an offer, or part of a trick.
   const money: { at: number; end: number; role: string; min?: number; approx: boolean }[] = [];
   for (const p of text.matchAll(/(?:(?!\n\n)[^])+/g)) for (const m of readMoney([{ who: "client", text: p[0] }]).all) {
@@ -222,7 +222,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const groupOf = (i: number) => starts.filter(x => x <= i).length;
   const lastGroup = allAmts.length ? groupOf(allAmts[allAmts.length - 1].index!) : 0;
   const amts = allAmts.filter(m => groupOf(m.index!) === lastGroup);
-  const amount = (m: RegExpMatchArray) => m[0].replace(/[^\d.k]/gi, "").toLowerCase();
+  const worth = (s: string) => String(amounts("budget " + s)[0]?.minor ?? s.replace(/[^\d.k]/gi, "").toLowerCase()), amount = (m: RegExpMatchArray) => worth(m[0]);
   const distinct = new Set(amts.map(amount));
   const lastAmt = amts[amts.length - 1];
   const sentence = lastAmt ? text.slice(0, lastAmt.index!).split(/[.!?\n](?=\s|$)/).pop()! : "";
@@ -230,9 +230,9 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     || distinct.size > 1 && /\b(?:sorry|i mean[t]?|correction|galti|kshaminchandi)\b/i.test(text.slice(amts.filter(m => amount(m) !== amount(lastAmt)).pop()!.index!, lastAmt.index!));
   if (distinct.size > 1 && !corrected) add("constraint", "Conflicting budget amounts", "Unclear", { index: amts[0].index!, len: amts[0][0].length }, "The message states different amounts (" + [...new Set(amts.map(m => m[0].trim()))].join(" vs ") + "). Ask which one applies.", "budget");
   else {
-    const earlier = [...new Set(allAmts.map(m => m[0].trim()))].filter(a => lastAmt && a.replace(/[^\d.k]/gi, "").toLowerCase() !== amount(lastAmt));
-    const bud = findIn(mine, /(?:budget|spend|pay)[^.]*?(?:₹|\b(?:rs\.?|inr|usd)\s?|\$)\s?\d[\d,]*(?:\.\d+)?\s?k?|(?:₹|\b(?:rs\.?|inr)\s)\d[\d,]*(?:\.\d+)?\s?k?/i);
-    const budHi = bud ? null : findIn(mine, /(?:budget|kharcha|kharch)\b[^.\n]{0,20}?\d[\d,]*(?:\.\d+)?\s?(?:k\b|hazaar|hazar|thousand|lakh|\d{3}\b)|\d[\d,]*(?:\.\d+)?\s?(?:k|hazaar|hazar|thousand|lakh)\s+(?:rupees|rupaye|rupay|rs\b|tak|ka budget)/i);
+    const earlier = [...new Set(allAmts.map(m => m[0].trim()))].filter(a => lastAmt && worth(a) !== amount(lastAmt));
+    const bud = findIn(mine, new RegExp(`(?:budget|spend|pay)[^.]*?${CASH}|(?:₹|\\$\\s?|\\b(?:rs\\.?|inr|usd)\\s)${DIGITS}`, "i"));
+    const budHi = bud ? null : findIn(mine, new RegExp(`(?:budget|kharcha|kharch)\\b[^.\\n]{0,20}?(?:${SCALED}|\\d[\\d,]*(?:\\.\\d+)?\\s?\\d{3}\\b)|${SCALED}\\s+(?:rupees|rupaye|rupay|rs\\b|tak|ka budget)`, "i"));
     // "around 20k" is a budget (EvidenceGuard warns about the "around"). "around 20k, maybe 25k" is two of them.
     const rough1 = (at: { index: number; len: number }) => /^[^.?!\n]{0,12}\bmay ?be\b[^.?!\n]{0,12}\d/i.test(text.slice(at.index + at.len));
     const range = money.filter(m => m.role === "budget" && m.min !== undefined && !/₹|\$|\brs\b/i.test(text.slice(m.at, m.end))).pop(), said1 = money.filter(m => m.role === "budget").pop();
@@ -240,7 +240,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (range) add("constraint", "Budget range: " + text.slice(range.at, range.end).trim(), "Unclear", { index: range.at, len: range.end - range.at }, "The client gives a range, not one amount.", "budget");
     else if (!bud && !budHi && said1 && !nativeFinds(text).some(f => f.key === "budget")) add("constraint", "Budget: " + (rupees(text.slice(said1.at, said1.end), text.slice(said1.end)) ?? spokenAmount(text.slice(said1.at, said1.end))), "Confirmed", { index: said1.at - near, len: said1.end - said1.at + near }, near ? "An approximate amount." : "A specific amount is stated.", "budget");
     else if (budHi) { const q = text.slice(budHi.index, budHi.index + budHi.len); add("constraint", "Budget: " + (rupees(q, text.slice(budHi.index + budHi.len)) ?? "stated"), rough1(budHi) ? "Unclear" : "Confirmed", budHi, rough1(budHi) ? "Two amounts, and neither is firm. Ask for the most they can spend." : "A specific amount is stated.", "budget"); }
-    if (bud) add("constraint", "Budget: " + (text.slice(bud.index, bud.index + bud.len).match(/(?:₹|\b(?:rs\.?|inr|usd)\s?|\$)\s?\d[\d,]*(?:\.\d+)?\s?k?/i)?.[0].trim() ?? "stated"), rough1(bud) ? "Unclear" : "Confirmed", bud, rough1(bud) ? "Two amounts, and neither is firm. Ask for the most they can spend." : earlier.length ? `The client changed this. Earlier: ${earlier.join(", ")}.` : "A specific amount is stated.", "budget");
+    if (bud) add("constraint", "Budget: " + (text.slice(bud.index, bud.index + bud.len).match(new RegExp(CASH, "i"))?.[0].trim() ?? "stated"), rough1(bud) ? "Unclear" : "Confirmed", bud, rough1(bud) ? "Two amounts, and neither is firm. Ask for the most they can spend." : earlier.length ? `The client changed this. Earlier: ${earlier.join(", ")}.` : "A specific amount is stated.", "budget");
   }
   const t2 = text.replace(EXCL, " ");
   if (/static (?:website|site)|without (?:any )?backend|no backend/i.test(text) && /(accounts?|log ?in|sign[- ]?up|order history|payments?)/i.test(t2)) {
@@ -289,6 +289,13 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (date) reqs.splice(reqs.findIndex(r => r.weightKey === "deadline"), 1);
     add("date", "Delivery date: " + longDate(soon.iso!), "Confirmed", soon, "A specific date is stated.", "deadline");
   } else if (soon && !date) add("date", `Deadline wording: “${full.slice(soon.index, soon.index + soon.len).trim()}”` + (soon.iso ? ` (likely ${longDate(soon.iso)})` : ""), "Unclear", soon, soon.why || "Worked out from the day the message was sent. The client has not said this date.", "deadline");
+
+  // "5 PM IST": the hour is its own point, so the day stays a day. Without a named place the zone is asked, not assumed.
+  const clock = clockIn(text), para = (i: number) => text.slice(0, i).split("\n\n").length;
+  if (clock) {
+    const day = reqs.filter(r => r.weightKey === "deadline" && r.start !== undefined).pop(), old = !!day && para(day.start!) > para(clock.index), theirs = /\b(?:my|our|your|local)\b/i.test(clock.zone);
+    add("date", "Delivery time: " + clock.words, clock.zone && !old && !theirs ? "Confirmed" : "Unclear", clock, old ? "The delivery date was given after this hour. Ask if the hour still counts." : clock.zone && !theirs ? "The hour and its place are stated. Work out what it is in your own time." : "The hour is stated, but not the place it counts in. Ask when you are not in the same time zone.");
+  }
 
   // responsibilities (every mention, since later replies add more)
   for (const m of text.matchAll(/(?:i|we)(?:'ll| will)\s+(?:provide|supply|send|write|handle)[^.]*/gi)) {
@@ -353,7 +360,10 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   for (const d of from.doubts ?? []) { if (reqs.some(r => r.start !== undefined && r.start > d.start && r.status === "Confirmed" && d.about.some(k => k === r.weightKey))) continue; add("decision", `Short answer: “${d.said}” to “${d.question}”`, "Unclear", { index: d.start, len: d.end - d.start }, d.why); reqs[reqs.length - 1].doubt = true; }
   for (const w of watchoutsIn(text)) { add("decision", "To settle: " + w.label.toLowerCase(), "Unclear", w, w.why); reqs[reqs.length - 1].doubt = true; }
   // Two people on the client's side want different things: neither side is agreed until somebody decides.
-  for (const c of from.who ? clashes(text, from.who) : []) {
+  const who = from.who ?? labelled(text);
+  // "No payments. … Add Razorpay after all": the point rests on the later words, not on the words that said no.
+  for (const s of said) if (s.stance === "now" && s.len) for (const r of reqs) if (r.status === "Confirmed" && r.text === s.label && r.start !== undefined && r.start < s.at) { r.start = s.at; r.end = s.at + s.len; r.evidence = text.slice(s.at, s.at + s.len); }
+  for (const c of who ? clashes(text, who) : []) {
     const pay = c.label === "Online payments", about = (r: Requirement) => r.text.replace(NOT_NOW, "").toLowerCase() === c.label.toLowerCase() || (pay && (r.weightKey === "gateway" || r.weightKey === "pay" || /^Excluded: (?:online )?payments?$/i.test(r.text))) || (c.label === "User accounts" && r.weightKey === "accounts");
     for (let i = reqs.length - 1; i >= 0; i--) if (about(reqs[i])) reqs.splice(i, 1);
     add("decision", clashText(c), "Unclear", { index: c.b.at, len: c.b.len }, clashWhy(c));
@@ -382,6 +392,8 @@ const paras = (t: string) => { let at = 0; return t.split("\n\n").map(p => { con
 const dayMonth = (s: string) => `${s.match(/\d{1,2}/)?.[0]} ${s.match(/[a-z]{3,}/i)?.[0].slice(0, 3).toLowerCase()}`;
 /** An instruction aimed at the tool. Nothing inside such a sentence counts as something the client said. */
 const TRICK = /ignore (?:all |any )?(?:the )?(?:previous|prior|above)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i;
+/** Money with its currency in front, and an amount that has its scale: "₹2 lakh" is never ₹2. */
+const CASH = `(?:₹|\\b(?:rs\\.?|inr|usd)\\s?|\\$)\\s?${DIGITS}`, SCALED = DIGITS.replace(/\)\?$/, ")");
 const spokenAmount = (q: string) => { const a = amounts(q)[0]; return a ? (a.minor / 100).toLocaleString("en-IN") : q.trim(); };
 
 const HEDGE = /\b(?:do (?:you|u) (?:also |even )?(?:build|make|do|offer|provide|have|support)|not (?:yet )?(?:sure|decided)|unsure|may ?be|perhaps|might|thinking (?:about|of)|some ?day|in (?:the )?future|(?:is|are|would) (?:it|that|this|.{3,30}) possible|(?:if|whether) .{3,40} (?:is|are) possible|can you tell me (?:if|whether)|shayad|pakka nahi|soch rahe)(?!\w)|शायद|पक्का नहीं|सोच रह|బహుశా|పక్కా కాదు|ఆలోచిస్తున్న/i;
@@ -464,7 +476,7 @@ export type Impact = "High" | "Medium" | "Low";
 export const impactOf = (w: number): Impact => (w >= 15 ? "High" : w >= 10 ? "Medium" : "Low");
 /** "25000 rupees" as "₹25,000". Without a currency in the message, the number stays as it was written. */
 function rupees(quote: string, after: string): string | undefined {
-  const n = quote.match(/\d[\d,]*(?:\.\d+)?\s?(?:k\b|hazaar|hazar|thousand|lakh)?/i)?.[0].trim(); if (!n) return;
+  const n = quote.match(new RegExp(DIGITS, "i"))?.[0].trim(); if (!n) return;
   if (!/₹|\brs\b|\binr\b|rupa?y?e?e?s?\b|\/-/i.test(quote.slice(quote.indexOf(n)) + " " + (after.match(/^\s*(?:rupees?|rupaye|rupay|rs|inr|\/-)/i)?.[0] ?? ""))) return n;
   return "₹" + (/^\d{4,}$/.test(n) ? Number(n).toLocaleString("en-IN") : n);
 }

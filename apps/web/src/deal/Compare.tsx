@@ -1,5 +1,5 @@
 import type { Agreement } from "../approval/agreement";
-import { active, totalOf, type Book } from "./book";
+import { active, moneyOf, totalOf, type Book } from "./book";
 import { creep } from "./orders";
 import { show } from "./money";
 
@@ -14,6 +14,7 @@ export function compareRows(was: Agreement, next: Agreement, need = ""): [string
     ["Price", c.oldTotal || "Not set", need ? "" : c.newTotal || "Not set", need ? "" : c.cost ? (c.less ? "−" : "+") + c.cost : "No extra charge", c.cost ? (c.less ? "less" : "more") : ""],
     ["Delivery", c.oldDate || "Open", need ? "" : c.newDate || "Open", need ? "" : days, c.oldDate !== c.newDate ? "more" : ""],
     ["Agreed work", s(points(was)), s(points(next)), what.join(", ") || "Same work", what.length ? "more" : ""],
+    ...(need ? [] : c.pays ?? []).map(p => [p.title, p.was, p.now, "−" + p.by, "less"] as [string, string, string, string, "less"]),
   ];
 }
 /** What was agreed, what it becomes, and the difference. */
@@ -26,7 +27,7 @@ export default function Compare({ was, next, need }: { was?: Agreement; next?: A
 
 /** The first price and every paid change after it, in one bar. Only shown when all the amounts are known. */
 export function Grown({ book }: { book: Book }) {
-  const cur = book.deal.price?.cur ?? "INR", first = book.versions[0]?.deal, start = first && totalOf(first).minor, paid = creep(book).approved.filter(o => (o.cost ?? 0) > 0), end = active(book)?.deal && totalOf(active(book)!.deal!).minor;
+  const cur = moneyOf(active(book)?.deal), first = book.versions[0]?.deal, start = first && totalOf(first).minor, paid = creep(book).approved.filter(o => (o.cost ?? 0) > 0), end = active(book)?.deal && totalOf(active(book)!.deal!).minor;
   if (!start || !end || !paid.length || start + paid.reduce((n, o) => n + o.cost!, 0) !== end) return null;
   return (<figure className="grown"><div aria-hidden="true"><i style={{ flexGrow: start }} />{paid.map(o => <i key={o.id} className="more" style={{ flexGrow: o.cost }} title={o.title} />)}</div>
     <figcaption><span>First price <b>{show(start, cur)}</b></span>{paid.map(o => <span key={o.id} className="more">{o.title} <b>+{show(o.cost!, cur)}</b></span>)}<span>Now <b>{show(end, cur)}</b></span></figcaption></figure>);

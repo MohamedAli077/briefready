@@ -5,6 +5,17 @@
 **/__pycache__
 **/data
 **/logs
+# Nothing private and nothing that the website or the API does not need.
+**/.env.*
+**/*.db*
+**/*.log
+**/*backup*
+**/tests
+**/.evalbuild
+**/.pytest_cache
+apps/web/eval
+.claude
+.serena
 docs
 submission
 ui-*

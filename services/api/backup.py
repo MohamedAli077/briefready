@@ -7,6 +7,7 @@ To move from the file to PostgreSQL: save without DATABASE_URL, set DATABASE_URL
 The backup holds clients' messages and password hashes. Keep it private and never commit it.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +19,15 @@ TABLES = ["users", "sessions", "projects", "approvals", "asks", "translations"]
 def save(to: Path) -> int:
     with connect() as con:
         data = {t: [dict(r) for r in con.execute(f"select * from {t}").fetchall()] for t in TABLES}
-    to.write_text(json.dumps({"app": "BriefReady database", "step": len(STEPS), "tables": data}, ensure_ascii=False), encoding="utf-8")
+    text = json.dumps({"app": "BriefReady database", "step": len(STEPS), "tables": data}, ensure_ascii=False)
+    # Only the owner may read it, from the first moment, and an older backup is never replaced.
+    # Windows ignores the 0o600 and uses the folder's own rights.
+    try:
+        fd = os.open(to, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        raise SystemExit(f"{to} is already there. Choose another name. Nothing was changed.") from None
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
     return sum(map(len, data.values()))
 
 

@@ -7,11 +7,11 @@ const RULES: [string, RegExp, boolean, ((m: string) => boolean)?][] = [
   ["access key", /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{8,}|\brzp_(?:live|test)_[A-Za-z0-9]{8,}|\bsk-[A-Za-z0-9_-]{16,}|\bAIza[A-Za-z0-9_-]{30,}|\bAKIA[A-Z0-9]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgsk_[A-Za-z0-9]{20,}|\b(?:api|secret|access)[ _-]?(?:key|token)\s*(?:is|:|=)\s*\S{8,}/gi, true],
   ["card number", /(?<![\d,.])\d(?:[ -]?\d){12,18}(?![\d,])/g, true, luhn],
   ["card code", /\b(?:cvv|cvc)\b\D{0,6}\d{3,4}\b/gi, true],
-  ["bank account", /\b(?:a\/?c|acc(?:oun)?t)\.?\s*(?:no|num|number|#)?\.?\s*(?:is|:|-)?\s*\d{9,18}\b|\b[A-Z]{4}0[A-Z0-9]{6}\b/gi, true],
+  ["bank account", /\b(?:a\/?c|acc(?:oun)?t)\.?\s*(?:(?:(?:no|num|number|#)\.?|\.)\s*)?(?:(?:is|:|-)\s*)?\d{9,18}\b|\b[A-Z]{4}0[A-Z0-9]{6}\b/gi, true],
   ["Aadhaar number", /(?<!\d)(?:aadhaa?r\D{0,12})\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)/gi, true], ["PAN", /\b[A-Z]{5}\d{4}[A-Z]\b/g, true],
-  ["email", /[\w.+-]+@[\w-]+\.[\w.-]*\w/g, false], ["UPI ID", /\b[\w.-]{3,}@(?:ok\w+|ybl|ibl|axl|paytm|upi|apl|sbi|icici|hdfc\w*)\b/gi, false],
+  ["email", /[\w.+-]{1,64}@[\w-]+\.[\w.-]*\w/g, false], ["UPI ID", /\b[\w.-]{3,64}@(?:ok\w+|ybl|ibl|axl|paytm|upi|apl|sbi|icici|hdfc\w*)\b/gi, false],
   ["phone number", /(?<![\d,.₹$-])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d|,\d)|(?<![\d,.])\+\d{1,3}(?:[\s-]?\d){8,12}(?!\d)/g, false],
-  ["address", /\b(?:flat|house|plot|door|h\.?\s?no|d\.?\s?no)\.?\s*(?:no\.?)?\s*[\w/-]{1,10},?\s[^\n.]{5,80}?(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society|\d{6})\b/gi, false],
+  ["address", /\b(?:flat|house|plot|door|h\.?\s?no|d\.?\s?no)\.?\s*(?:no\.?\s*)?[\w/-]{1,10},?\s[^\n.]{5,80}?(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society|\d{6})\b/gi, false],
 ];
 export function secrets(text: string): Secret[] {
   const out: Secret[] = [];
@@ -31,6 +31,31 @@ export function mask(text: string, onlyHard = false): string {
 export const veil = (text: string) => { let out = "", at = 0; for (const s of secrets(text)) if (s.hard) { out += text.slice(at, s.start) + text.slice(s.start, s.end).replace(/[^\s]/g, "•"); at = s.end; } return out + text.slice(at); };
 /** The same for everything inside an agreement or a list of questions. */
 export const veilAll = <T,>(x: T): T => (typeof x === "string" ? veil(x) : Array.isArray(x) ? x.map(veilAll) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, veilAll(v)])) : x) as T;
+/** Not the client's words: an id or a link's key must stay as it is. */
+const FIXED = new Set(["id", "key", "token", "base", "order", "item", "done", "gone"]);
+/**
+ * Hides what can open an account or move money in everything a project keeps. The same detail can be there again without the word
+ * that gives it away ("password:"), in a quote for example, so what was found once is hidden wherever it is. Lengths never change.
+ */
+export function purger(full: string, all: unknown): <T>(x: T) => T {
+  const safe = veil(full), known = new Set<string>();
+  const learn = (t: string) => { for (const s of secrets(t)) if (s.hard) { const x = t.slice(s.start, s.end).replace(/[.,;:!?)]+$/, "");
+    for (const w of [x, ...x.split(/[\s:=]+/), ...(x.match(/\d[\d -]{4,}\d/g) ?? [])]) if (/^[\d -]+$/.test(w) ? w.replace(/\D/g, "").length > 5 : w.length > 3 && /[\d@#$%^&*!+]/.test(w)) known.add(w); } };
+  const look = (x: unknown): void => { if (typeof x === "string") learn(x); else if (x && typeof x === "object") Object.values(x).forEach(look); };
+  learn(full); look(all);
+  const words = [...known].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), re = words.length ? new RegExp(words.join("|"), "gi") : null;
+  const one = (t: string) => { const v = veil(t); return re ? v.replace(re, m => m.replace(/\S/g, "•")) : v; };
+  const go = (x: unknown): unknown => {
+    if (typeof x === "string") return one(x);
+    if (Array.isArray(x)) return x.map(go);
+    if (!x || typeof x !== "object") return x;
+    const r = x as Record<string, unknown>, out = Object.fromEntries(Object.entries(r).map(([k, v]) => [one(k), FIXED.has(k) ? v : go(v)]));
+    // A quote keeps its place in the message, so take it from the hidden message.
+    if (typeof r.evidence === "string" && typeof r.start === "number" && typeof r.end === "number" && r.evidence && full.slice(r.start, r.end) === r.evidence) out.evidence = one(safe.slice(r.start, r.end));
+    return out;
+  };
+  return go as <T>(x: T) => T;
+}
 /** "a password and 2 phone numbers" */
 export function named(xs: Secret[]): string {
   const n = new Map<string, number>(); for (const s of xs) n.set(s.kind, (n.get(s.kind) ?? 0) + 1);

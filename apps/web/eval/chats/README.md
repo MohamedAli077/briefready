@@ -2,12 +2,14 @@
 
 | File | What it is |
 |---|---|
+| `synthetic.METHOD-2.md`, `fresh.METHOD-2.md` | **The newest results, counted the corrected way** |
+| `synthetic.METHOD-2-FIRST-RUN.md`, `fresh.METHOD-2-FIRST-RUN.md` | The first results of the corrected counting, before the app was changed because of them |
 | `synthetic.jsonl` | 80 made-up chats with the right answers written next to them |
 | `synthetic.FIRST-RUN.md` | The result before any fix. The only unseen result for these 80 chats |
-| `synthetic.RESULTS.md` | The newest result. The chats were already seen, so this shows fixes, not real accuracy |
+| `synthetic.RESULTS.md` | The last result of the old counting. The chats were already seen, so this shows fixes, not real accuracy |
 | `fresh.jsonl` | 20 more made-up chats, first run while the rules were frozen |
-| `fresh.FIRST-RUN.md` | Their first result. **The fairest number we have** |
-| `fresh.RESULTS.md` | Their newest result, after some mistakes were fixed |
+| `fresh.FIRST-RUN.md` | Their first result. **The only unseen one we have**, with the old counting |
+| `fresh.RESULTS.md` | Their last result with the old counting, after some mistakes were fixed |
 | `synthetic.ai.json` | The AI's saved answers. It exists only after a `--live` run |
 | `real.jsonl` | Real chats, shared with consent and made anonymous. Not in the project yet |
 
@@ -16,13 +18,29 @@ Run from `apps/web`:
 - `npm run eval:chats` uses the built-in rules only. It is free and needs no internet.
 - `npm run eval:chats -- --live` also asks the real AI. It uses your free quota (about 145 calls, two for each of the 72 chats). It saves after every chat, so you can stop and run it again.
 - `npm run eval:chats -- --file eval/chats/real.jsonl` scores another file.
+- `npm run eval:chats:v1` counts the old way and shows the result without saving it.
+- `npm run eval:cases -- eval/human/mine.csv` checks test chats written by people. See `eval/human/README.md`.
+
+No command writes over a FIRST-RUN file or an old result.
+
+## Two ways of counting
+
+| | Method 1 (`scripts/chat80.ts`) | Method 2 (`scripts/score2.ts`) |
+|---|---|---|
+| Dates | Day and month only. A wrong year was right | The full date |
+| Amounts, numbers, names | Right when the value **or its quote** had the answer | Only the value. The quote is judged apart |
+| "Later" and "no" | One number together | One number each |
+| Confirmed points without a label | Skipped | Counted and listed by name |
+| The same thing twice | Not seen | Not two right answers |
+
+Method 1 is kept so that the old numbers can be checked. The two cannot be compared line by line.
 
 ## What is honest to say about it
 
 - The 80 chats are **made up**. They were written with an AI coding assistant. They are not client data.
 - After the first run, the mistakes in **all** the chats were read and some rules were fixed. The plan was to hold half of them back, but that was not kept. So a later score is not a measure of accuracy on new chats.
 - The labels were written by the same assistant and are drafts until teammates check them. Hindi and Telugu need a person who reads them.
-- Labels that look wrong are listed here and **not** quietly changed: `sc-02` (a letterhead is extra work too), `hi-07` (3 reels are really stated).
+- Labels that look wrong are listed here and **not** quietly changed: `sc-02` (a letterhead is extra work too), `hi-07` (3 reels are really stated), `gr-04` (the two people disagree about online payment, which is noticed, but only one of them names a gateway).
 - `mo-06` counts "Ad spend" as a budget because the test looks for the word "budget". The app itself keeps the two apart.
 
 ## One line of a file

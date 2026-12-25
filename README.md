@@ -10,8 +10,9 @@ Freelancers paste a client's message or WhatsApp chat. BriefReady:
 2. **Asks the client** – questions ranked by how much they affect price and time, sent as a link the client answers by tapping, in English, Hindi or Telugu.
 3. **Gets approval** – one agreement with your price, payments and date. The client says yes by link, WhatsApp, Gmail or PDF.
 4. **Catches extra work** – tells a bug, a small change and new work apart, and turns new work into a priced change the client can approve.
+5. **Hands it over** – the client accepts the finished work by link, item by item.
 
-The version online is still the Round 2 one. What is new, and what is not finished, is in [docs/round3](docs/round3/IMPLEMENTATION_STATUS.md).
+The version online is still the Round 2 one. What is new, and what is not finished, is in [docs/round3](docs/round3/IMPLEMENTATION_STATUS.md). What was wrong and how it was fixed is in the [engineering audit](docs/round3/ENGINEERING_AUDIT.md).
 
 ## Run it on Windows (one click)
 
@@ -58,10 +59,11 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 
 | Where | Command | Result |
 |---|---|---|
-| `apps/web` | `npm test` | 274 tests pass |
+| `apps/web` | `npm test` | 500 tests pass |
 | `apps/web` | `npm run eval` | 43/43 cases, 6/6 change cases, 11/11 WhatsApp cases |
-| `apps/web` | `npm run eval:chats` | Made-up chats, rules only. On 20 unseen chats: 90% of clear points right, 78% found. [Details](docs/round3/TESTING_REPORT.md) |
-| `services/api` | `.venv\Scripts\python -m pytest` | 66 tests pass |
+| `apps/web` | `npm run eval:chats` | Made-up chats, rules only. First run on 20 unseen chats: 90% of clear points right, 78% found, with an older way of counting. [Details](docs/round3/TESTING_REPORT.md) |
+| `apps/web` | `npm run eval:cases -- file.csv` | Checks test chats written by people. [How](apps/web/eval/human/README.md) |
+| `services/api` | `.venv\Scripts\python -m pytest` | 111 tests pass |
 
 ## Notes
 

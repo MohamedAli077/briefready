@@ -1,20 +1,22 @@
 # Testing report
 
-Run on 25 December 2026, on Windows 11, on the code in this folder. Nothing here was tested on the live site.
+Run on 25 December 2026, on Windows 11, on the code in this folder: commit `f0c5b1c` and the changes of the [engineering audit](ENGINEERING_AUDIT.md), in the commit after it. Nothing here was tested on the live site.
 
 ## Automatic tests
 
 | What | Result |
 |---|---|
-| App tests (`npm test`) | 274 of 274 pass |
-| Server tests, file database | 66 of 66 pass |
-| Server tests, a real PostgreSQL 16 on this computer | 63 pass, 3 skipped because they are only about the file database |
+| App tests (`npm test`) | 500 of 500 pass. It was 274 before the audit |
+| Server tests, file database | 111 of 111 pass. It was 66 |
+| Server tests, a real PostgreSQL 16 on this computer | 108 pass, 3 skipped because they are only about the file database |
 | Older evaluation (`npm run eval`) | 43/43 requests, 6/6 change requests, 11/11 WhatsApp chats |
-| Type check and production build | Pass. The app is 208 KB of scripts when sent. A client's link needs only 83 KB |
+| Type check and production build | Pass. The app is about 230 KB of scripts when sent. A client's link needs about 87 KB |
 
 ## How well does it read chats? (built-in rules only, no AI)
 
 All these chats are **made up**. The labels still need a check by people, and by Hindi and Telugu readers.
+
+**Counted the old way (method 1).** We found later that it was too generous: it ignored the year of a date, and it accepted a wrong value when the right one was in the quote. These numbers stay as they were recorded.
 
 | Test | Clear points that are right | Clear points found | Unclear points wrongly made clear | Is this a fair test? |
 |---|---|---|---|---|
@@ -23,12 +25,23 @@ All these chats are **made up**. The labels still need a check by people, and by
 | 80 chats, now | 95% (93/98) | 98% (91/93) | 0% (0/44) | No, their mistakes were read and fixed |
 | 20 fresh chats, now | 96% (22/23) | 96% (22/23) | 0% (0/19) | No, their mistakes were read and fixed |
 
-Use the bold row when you tell people how good it is. 20 chats is a small number.
+**Counted the corrected way (method 2).** Every wrong value counts, and nothing is skipped without being listed.
+
+| Test | Right among confirmed | Found | F1 | Wrongly confirmed | Is this a fair test? |
+|---|---|---|---|---|---|
+| 80 chats, before the audit's fixes | 95% (94/99) | 98% (94/96) | 0.96 | 2% (1/44) | No, already seen |
+| 80 chats, now | 96% (94/98) | 98% (94/96) | 0.97 | 0% (0/44) | No, already seen |
+| 20 fresh chats, before the audit's fixes | 91% (21/23) | 91% (21/23) | 0.91 | 0% (0/19) | No, already seen |
+| 20 fresh chats, now | 96% (22/23) | 96% (22/23) | 0.96 | 0% (0/19) | No, already seen |
+
+The two tables cannot be compared line by line. The first runs cannot be counted again, because the rules of that day were not kept.
+
+Use the bold row when you tell people how good it is, and say that it is from the old counting. 20 chats is a small number.
 Money was the weakest part of the fresh run: it knew if a price was really agreed in only 1 of 3 cases. That is fixed and has its own tests now.
 
 Every mistake is listed in `apps/web/eval/chats/*.md`.
 
-**Not run:** AI only, rules with AI, and with the meaning check. The test is ready (`npm run eval:chats -- --live`), but it uses the free AI quota. No number is claimed.
+**Not run:** AI only, rules with AI, and with the meaning check. The test is ready (`npm run eval:chats -- --live`), but it needs about 144 questions to the AI and at least 17 minutes of the free quota. No number is claimed.
 
 ## In a real browser (Chrome, controlled by a script, pictures looked at by eye)
 
@@ -38,6 +51,13 @@ Every mistake is listed in `apps/web/eval/chats/*.md`.
 | The full journey, 32 screens, on a computer and a phone, light and dark. Also at 320 wide, and with motion switched off | Works, no errors on the page. The pictures were looked at by eye |
 | Approval slider: half a drag, no name, server not reachable, slow server, second tap while saving | Works. "Approved" is shown only after the server has saved it. The second tap was sent twice before, now fixed |
 | 40 fast step changes, 30 fast tab changes, 9 theme changes, resize while a chart draws, zoom 200%, a very long message, a price of ₹9,99,99,999 | Works. Nothing typed is lost |
+| The client's pages (agreement and finished work) at 8 widths and at half a laptop screen, light and dark, in three languages: 108 screens, in Chrome and again in Edge | Nothing sticks out, is cut off or too pale. On small phones the slider covered the word "yes" in Hindi and Telugu, now fixed |
+| Finished work accepted with the keyboard only | Works. The chosen button is always visible |
+| Seven stories from start to end, A to G, with money, late photos, extra work and three versions | All steps right. They found five faults, all fixed |
+| Two tabs, two devices, offline and back, slow server, signing out while saving, a second account (22 checks) | Works. Nothing is lost, and "saved" is only shown when it is |
+| Cancel a link while offline | It says that the client may still open it, tries again by itself, and only then says cancelled |
+| The guided tour, on a computer and at phone size | All 8 stops, no errors |
+| The steps of the Dockerfile done by hand, then 16 checks | Works, also after a restart. This is not a real Docker build |
 | Client link in Telugu and Hindi: open, answer, send | Works |
 | Approve on a phone, priced change, approve the change, new version | Works. Totals and dates are right |
 | Reload, offline, server down, triple tap, cancelled or wrong link | Works. Nothing typed is lost |
@@ -56,8 +76,8 @@ Every mistake is listed in `apps/web/eval/chats/*.md`.
 ## Not tested
 
 - The live site with the new code, and the Docker image.
-- Safari, Firefox and real phones. Only Chrome, with phone sizes.
+- Safari, Firefox and real phones. Only Chrome and Edge, which share one engine, with phone sizes set in the browser.
 - Screen readers. Only keyboard use and labels were looked at.
-- Many people at the same time.
+- Many people at the same time. Only races between a few answers were tested.
 - The Hindi and Telugu wording by a native reader.
 - Real clients and real freelancers.

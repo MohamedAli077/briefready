@@ -109,8 +109,18 @@ export function amounts(raw: string): Said[] {
     for (const r of rest) { const i = r.index - MONEY_PAD.length + at; if (i >= at && !out.some(o => i < o.index + o.len && o.index < i + r.len)) out.push({ ...r, index: i }); }
   }
   for (const s of spoken(raw)) if (!out.some(o => o.index < s.index + s.len && s.index < o.index + o.len)) out.push(s);
-  return out.sort((x, y) => x.index - y.index);
+  out.sort((x, y) => x.index - y.index);
+  // "2 lakh 50 thousand" is one amount.
+  for (let i = out.length - 2; i >= 0; i--) {
+    const a = out[i], b = out[i + 1], big = a.quote.match(LAST_SCALE)?.[1], small = b.quote.match(LAST_SCALE)?.[1];
+    if (!big || !small || a.min !== undefined || b.min !== undefined || scaleOf(small) >= scaleOf(big) || b.minor >= scaleOf(big) * 100 || /^\D/.test(western(b.quote)) || !/^\s+$/.test(raw.slice(a.index + a.len, b.index))) continue;
+    const len = b.index + b.len - a.index; out.splice(i, 2, { ...a, ...{ every: b.every, unit: b.unit, count: b.count, cap: a.cap || b.cap }, minor: a.minor + b.minor, cur: a.cur || b.cur, len, quote: raw.slice(a.index, a.index + len) });
+  }
+  return out;
 }
+const LAST_SCALE = new RegExp(`(${SCALE})\\s*(?:${POST})?$`, "iu");
+/** An amount in digits with its scale: "25,000", "25k", "2 lakh", "2 lakh 50 thousand". For places that need the words, not the sum. */
+export const DIGITS = `${NUM}(?:\\s?(?:${SCALE})(?![a-zA-Z])(?:\\s\\d{1,2}(?:\\.\\d+)?\\s?(?:${SCALE})(?![a-zA-Z]))?)?`;
 const MONEY_PAD = "price ";
 
 /** "₹1,20,000" or "$1,200.50". An amount without a currency stays without one. */
@@ -118,10 +128,18 @@ export function show(minor: number, cur = "INR"): string {
   const neg = minor < 0, v = Math.abs(minor), whole = Math.floor(v / 100), rest = v % 100;
   return (neg ? "− " : "") + (SYMBOL[cur] ?? (cur ? cur + " " : "")) + whole.toLocaleString(cur === "INR" || !cur ? "en-IN" : "en-US") + (rest ? "." + String(rest).padStart(2, "0") : "");
 }
-/** What somebody typed in a money box: "18000", "18k", "1.5 lakh". Null when it is not an amount. */
-export function typed(s: string): number | null {
-  const m = western(s).trim().match(new RegExp(`^(?:${PRE})?\\s?(${NUM})\\s?(${SCALE})?\\s?(?:${POST})?$`, "iu")); if (!m) return null;
-  const v = minorOf(m[1], scaleOf(m[2])); return Number.isSafeInteger(v) ? v : null;
+/** Commas the way people write them: 1,50,000 or 150,000 or none. "25,00" is a slip, not an amount. */
+const GROUPS = /^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d+)?$/;
+/** Larger than any project here. It keeps every sum far away from numbers a computer cannot hold exactly. */
+export const MOST = 1e12;
+/** What somebody typed in a money box: "18000", "18k", "1.5 lakh". Null when it is not an amount. With a currency, "$100" is not an amount in rupees. */
+export function typed(s: string, cur = ""): number | null {
+  const m = western(s).trim().match(new RegExp(`^(${PRE})?\\s?(${NUM})\\s?(${SCALE})?\\s?(${POST})?$`, "iu")); if (!m || !GROUPS.test(m[2])) return null;
+  const said = curOf(m[1] ?? "") || curOf(m[4] ?? "");
+  if (cur && said && said !== cur && !(/^\$$/.test(m[1] ?? "") && /^(?:SGD|AUD|CAD)$/.test(cur))) return null;
+  // Nothing is smaller than one paisa or cent, and nothing is rounded here.
+  const scale = scaleOf(m[3]), rest = (m[2].split(".")[1] ?? "").replace(/0+$/, ""); if (rest.length > 2 + Math.log10(scale)) return null;
+  const v = minorOf(m[2], scale); return v <= MOST ? v : null;
 }
 /** An amount from a conversation, in words that keep "up to", "about" and "per month". */
 export const showSaid = (s: Said) => `${s.approx ? "about " : ""}${s.min !== undefined ? show(s.min, s.cur) + " to " : s.cap ? "up to " : ""}${show(s.minor, s.cur)}${s.every ? " per " + s.every : s.unit ? " per " + s.unit : ""}${s.count ? ` for ${s.count} ${s.every ?? s.unit}${s.count === 1 ? "" : "s"}` : ""}`;

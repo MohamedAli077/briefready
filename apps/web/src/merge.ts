@@ -2,8 +2,10 @@ import { CLASH } from "./people";
 import { covers } from "./change";
 import { fullText, isConflict, pageNames, sameValue, toNumber } from "./details";
 import { NOT_NOW } from "./stance";
+import { UNSEEN } from "./watchouts";
 import type { Requirement, Status } from "./types";
 
+const PICTURE = /screen ?shot|image|picture|\bpics?\b|photo|reference|mock ?up|sketch|attach|\blink\b|https?:|\b(?:same|match\w*|copy|like)\b/i;
 /** Wishes for later, exclusions and unclear short answers: the AI may not turn these into agreed work. */
 const held = (r: Requirement) => NOT_NOW.test(r.text) || /^Short answer:/.test(r.text);
 
@@ -35,7 +37,7 @@ const canSettle = (r: Requirement) => /[\u0900-\u0c7f]/.test(r.evidence ?? "") |
  * downgrade or drop a key decision that the rules confirmed with an exact quote.
  */
 export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<string>): Requirement[] {
-  const kept = rules.filter(r => held(r) || CLASH.test(r.text) || (r.weightKey && (r.status === "Confirmed" || isConflict(r))));
+  const kept = rules.filter(r => held(r) || CLASH.test(r.text) || r.text === UNSEEN || (/^Delivery time: /.test(r.text) && !ai.some(a => a.evidence && r.evidence && a.text.includes(r.evidence))) || (r.weightKey && (r.status === "Confirmed" || isConflict(r))));
   const keptKeys = new Set(kept.map(r => r.weightKey));
   const used = new Set(kept.map(r => r.id));
   const goal = rules.find(r => r.category === "objective" && r.status === "Confirmed");
@@ -55,6 +57,8 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
     if (a.status === "Confirmed" && kept.some(k => k.category === a.category && overlaps(a, k) && covers(a.text, k.text))) return false;
     if (kept.some(k => held(k) && overlaps(a, k) && (/^Short/.test(k.text) || covers(k.text.replace(NOT_NOW, ""), a.text) || covers(a.text, k.text.replace(NOT_NOW, "")) || (a.evidence ?? "").length >= (k.evidence ?? "").length))) return false;
     if (kept.some(k => CLASH.test(k.text) && !isConflict(a) && (covers(k.text.replace(CLASH, ""), a.text) || covers(a.text, k.text.replace(CLASH, "")) || (/payments/.test(k.text) && (a.weightKey === "gateway" || /\bpay/i.test(a.text)))))) return false;
+    // "The same as this image": the AI has read words only, so it cannot say what is in the picture.
+    if (a.category !== "objective" && PICTURE.test(a.text) && kept.some(k => k.text === UNSEEN && overlaps(a, k))) return false;
     if (a.weightKey === "gateway" && kept.some(k => NOT_NOW.test(k.text) && /pay/i.test(k.text))) return false;
     if (a.weightKey && keptKeys.has(a.weightKey)) return false;
     if (a.status === "Missing" && a.weightKey && !keys.has(a.weightKey)) return false;

@@ -50,8 +50,8 @@ type Point = Omit<Requirement, "id" | "source">;
  * The last thing said about a feature counts. This returns only what the plain feature list would get wrong:
  * "later" and "only if" wishes, and things the client no longer wants.
  */
-export function stances(text: string): { label: string; stance: Stance; at: number; point?: Point }[] {
-  const out: { label: string; stance: Stance; at: number; point?: Point }[] = [];
+export function stances(text: string): { label: string; stance: Stance; at: number; len?: number; point?: Point }[] {
+  const out: { label: string; stance: Stance; at: number; len?: number; point?: Point }[] = [];
   const make = (label: string, s: Seen): Point => ({ category: s.stance === "not" ? "feature" : "decision", text: (s.stance === "later" ? "Later: " : s.stance === "only" ? "Only if: " : "Excluded: ") + (s.stance === "not" ? label.toLowerCase() : label), status: s.stance === "only" ? "Unclear" : "Confirmed", evidence: text.slice(s.index, s.index + s.len), start: s.index, end: s.index + s.len, doubt: s.stance === "only" || undefined,
     why: s.stance === "later" ? "The client wants this later. It is not part of the current price." : s.stance === "only" ? "The client wants this only under a condition. Ask whether to include it now." : "The client says they do not want this. Keep it out of the scope." });
   const covered: [number, number][] = [];
@@ -59,7 +59,7 @@ export function stances(text: string): { label: string; stance: Stance; at: numb
     const all = [...text.matchAll(new RegExp(re.source, re.flags + "g"))].map(m => ({ i: m.index!, s: stanceOf(text, m.index!, m[0].length) }));
     if (!all.length) continue;
     const end = all[all.length - 1]; covered.push([end.s.index, end.s.index + end.s.len]);
-    if (all.some(x => x.s.stance !== "now")) out.push({ label, stance: end.s.stance, at: end.i, point: end.s.stance === "now" ? undefined : make(label, end.s) });
+    if (all.some(x => x.s.stance !== "now")) out.push({ label, stance: end.s.stance, at: end.i, len: end.s.len, point: end.s.stance === "now" ? undefined : make(label, end.s) });
   }
   for (const m of text.matchAll(/[^.?!।\n]+/g)) {
     const s = m[0], a = m.index! + (s.length - s.trimStart().length), len = s.trim().length;

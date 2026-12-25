@@ -74,7 +74,7 @@ export function nativeFinds(t: string): NativeFind[] {
   const designs = last(`${NUM}\\s*(?:अलग\\s*)?${any("डिजाइन|कॉन्सेप्ट|विकल्प|लोगो", "డిజైన్|కాన్సెప్ట్|ఆప్షన్|లోగో")}${REST}`);
   if (designs && new RegExp(TYPE_WORDS[2][0]).test(t)) add("deliverable", "Concepts: " + toNum(designs[0].match(new RegExp(NUM))![0]), "Confirmed", at(designs), "The number of concepts is stated.", "concepts");
 
-  const UNIT = `(?:${["हजार", "लाख", "వేల", "వేలు", "వెయ్యి", "లక్ష"].map(flex).join("|")}|k\\b|K\\b)`;
+  const UNIT = `(?:${["हजार", "लाख", "వేలు", "వేల", "వెయ్యి", "లక్ష"].map(flex).join("|")}|k\\b|K\\b)`;
   const AMOUNT = `(?:₹\\s*)?\\d[\\d,]*(?:\\.\\d+)?\\s*(?:${UNIT}|(?:${["रुपये", "रुपए", "रूपये", "रु", "రూపాయ", "రూ"].map(flex).join("|")}))`;
   const MONEY = any("बजट|खर्च|कीमत", "బడ్జెట్|ఖర్చు|ధర");
   const budget = last(`${MONEY}${REST}[^.।!?\\n]{0,25}?(?:${AMOUNT}|₹\\s*\\d[\\d,]*|\\d[\\d,]{3,})|${AMOUNT}${REST}[^.।!?\\n]{0,14}?${MONEY}|${AMOUNT}${REST}\\s*(?:${["तक", "में", "के अंदर", "లోపు", "వరకు"].map(flex).join("|")})${END}`);

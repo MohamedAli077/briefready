@@ -100,7 +100,8 @@ def answer_ask(token: str, b: Answers, r: Request):
 
 @router.post("/asks/{token}/withdraw")
 def withdraw_ask(token: str, b: Key):
-    return {"ok": db.withdraw_ask(token, b.key)}
+    now = db.withdraw_ask(token, b.key)
+    return {"ok": now == "withdrawn", "status": now}
 
 
 def _translated(kind: str, token: str, payload: str, lang: str, p: Provider, r: Request) -> dict:

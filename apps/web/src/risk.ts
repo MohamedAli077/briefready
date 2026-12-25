@@ -1,6 +1,6 @@
 import { impactOf, NON_WEB } from "./analyze";
 import type { Agreement } from "./approval/agreement";
-import { paySum, type Book, type Deal } from "./deal/book";
+import { moneyOf, paySum, priced as hasPrice, type Book, type Deal } from "./deal/book";
 import { show, showSaid } from "./deal/money";
 import type { Commercial } from "./deal/talk";
 import { FRAMEWORK } from "./data";
@@ -17,17 +17,18 @@ export const LEVEL: Record<Level, string> = { high: "Important", medium: "Worth 
 export interface About { reqs: Requirement[]; type: string; deal: Deal; card: Agreement; said: Commercial; waits: Book["waits"]; boss?: string; na: Book["na"] }
 
 export function risksOf({ reqs, type, deal, card, said, waits, boss, na }: About): Risk[] {
-  const out: Risk[] = [], add = (r: Risk) => { if (!(r.id in na)) out.push(r); }, p = deal.price, cur = p?.cur || "INR";
+  const out: Risk[] = [], add = (r: Risk) => { if (!(r.id in na)) out.push(r); }, p = deal.price, cur = moneyOf(deal), comparable = (c: string) => !c || !cur || c === cur;
   for (const r of reqs.filter(isConflict)) add({ id: "clash:" + r.text, level: "high", text: r.text.replace(/^Conflicting wishes: (.+)$/, "People on the client’s side disagree about $1"), why: r.why + (isClash(r) && boss ? ` You marked ${boss} as the one who decides, so ask ${boss}.` : ""), quote: r.evidence, act: "ask", clash: isClash(r) });
-  const priced = !!p && (p.kind === "free" || p.minor > 0);
+  const priced = hasPrice(p);
   if (!priced) add({ id: "price", level: "high", text: "Your price is not set", why: said.budget && !said.quote ? "The client gave a budget. A budget is not a price, so nothing is agreed about money yet." : "Without a price, the client’s yes does not settle the money.", act: "price" });
   const agreed = said.agreed?.money ?? said.quote;
-  if (priced && p!.kind === "fixed" && agreed && agreed.min === undefined && !agreed.every && !agreed.unit && agreed.minor !== p!.minor)
+  if (priced && p!.kind === "fixed" && agreed && agreed.min === undefined && !agreed.every && !agreed.unit && (agreed.minor !== p!.minor || !comparable(agreed.cur)))
     add({ id: "quote", level: said.agreed ? "high" : "medium", text: `Your price is not the one ${said.agreed ? "agreed" : "you gave"} in the chat`, why: `The chat says ${showSaid(agreed)} and the agreement says ${show(p!.minor, cur)}. The client may expect the first one.`, quote: agreed.quote, act: "price" });
-  if (priced && p!.kind === "fixed" && said.budget && !said.agreed && p!.minor > said.budget.max)
-    add({ id: "over", level: "medium", text: "Your price is above their budget", why: `They said ${show(said.budget.max, said.budget.cur || cur)}. Say why it costs more, or make the scope smaller.`, act: "price" });
+  if (priced && p!.kind === "fixed" && said.budget && !said.budget.every && comparable(said.budget.cur) && !said.agreed && p!.minor > said.budget.max)
+    add({ id: "over", level: "medium", text: "Your price is above their budget", why: `They said ${show(said.budget.max, said.budget.cur)}${said.budget.cur ? "" : ", without a currency"}. Say why it costs more, or make the scope smaller.`, act: "price" });
+  if (priced && p!.guess) add({ id: "currency", level: "high", text: "The currency is not confirmed", why: `The chat never says which currency. The agreement would say ${p!.cur}.`, act: "price" });
   const sum = paySum(deal);
-  if (deal.pays.length && sum.diff) add({ id: "pays", level: "high", text: "The payments do not add up to the price", why: "The client would see two different totals.", act: "price" });
+  if (deal.pays.length && sum.diff && !(sum.over >= sum.diff && sum.rows.every(r => !r.left))) add({ id: "pays", level: "high", text: "The payments do not add up to the price", why: "The client would see two different totals.", act: "price" });
 
   // Decisions this kind of project needs. The heavy ones are named one by one, the rest in one line.
   const items = [...FRAMEWORK.general, ...(!NON_WEB.includes(type) ? FRAMEWORK.website : []), ...(FRAMEWORK[type] ?? [])];

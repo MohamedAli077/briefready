@@ -31,6 +31,8 @@ const OLD = /\b(?:old|earlier|previous|last|original|initial|first|pehle (?:ka|k
 const FEE = /\b(?:quote[ds]?|quotation|estimate[ds]?|(?:management |design |development |professional |service |my |your )fees?|charge[ds]?|(?:my|your|our|aapka|aapki|tumhara|final|total)\s+(?:\w+\s+)?(?:price|rate|cost|quote|quotation|amount|charges?)|will cost|it costs|can (?:do|complete|build|make|finish|deliver) (?:it|this|that|the \w+)?|development)\b/i;
 const YOURS = /\b(?:your|aapka|aapki|aapke|tumhara|mee|nee)\s+(?:\S+\s+){0,2}?(?:quote|quotation|price|rate|fees?|estimate|charges?|cost)\b|\byou (?:quoted|said|charge)\b/i;
 const ASKS = /\b(?:can you do|could you do|do it (?:for|in|at)|will you do|how about|what about|make it|kar do(?:ge|gi)?|kar denge|karoge|mein ho jay?ega|me ho jay?ega|mein karo|lo avutunda|ki chestara|ki chesthara|final kar\w*|reduce|negotia\w*|discount|settle)\b|में हो जाएगा|कर दोगे|లో అవుతుందా|కి చేస్తారా/i;
+/** "₹10,000 per month plus ₹5,000 setup": paid once, next to something that comes back. */
+const SETUP = /^\s*(?:rupees?\s+|rs\s+)?(?:for\s+)?(?:the\s+)?(?:one[- ]time\s+)?(?:set[- ]?up|joining|onboarding|one[- ]time)\b/i;
 const TOTAL = /\b(?:entire|whole|full|complete|total|poora|pura)\b/i;
 
 /** Splits a message where the subject changes, so "budget is 50k, but your quote is 35k" gives two different facts. */
@@ -51,6 +53,7 @@ function roles(line: Line, n: number): Money[] {
     const outOf = prev && /\bout of\b|\bof the\b|\bmein se\b|\bme se\b|में से/i.test(line.text.slice(prev.index + prev.len, s.index));
     const cost = included.length ? undefined : EXPENSES.find(([re]) => re.test(before)) ?? EXPENSES.find(([re]) => re.test(after));
     if (outOf) role = "total";
+    else if (!s.every && SETUP.test(line.text.slice(s.index + s.len)) && found.some(x => x.every)) { role = "expense"; what = "One-time setup"; }
     else if (OLD.test(t)) role = "old";
     else if (ADS.test(t) && !FEE.test(before)) role = "adspend";
     else if (cost && !BUDGET.test(before)) { role = "expense"; what = cost[1]; }
@@ -84,7 +87,7 @@ export function readMoney(lines: Line[]): Commercial {
   const c: Commercial = { all, quote: late("quote"), counter: late("counter"), old: of("old"), paid: of("paid"), advance: late("advance"), expenses: of("expense"), adspend: late("adspend") };
   const bs = of("budget");
   if (bs.length) {
-    const at = last(bs)!.line, now = bs.filter(b => b.line === at), top = now.reduce((a, b) => (b.minor > a.minor ? b : a)), low = Math.min(...now.map(b => b.min ?? b.minor));
+    const at = last(bs)!.line, same = bs.filter(b => b.line === at), per = same.find(b => b.every)?.every, now = same.filter(b => b.every === per), top = now.reduce((a, b) => (b.minor > a.minor ? b : a)), low = Math.min(...now.map(b => b.min ?? b.minor));
     c.budget = { min: low < top.minor ? low : undefined, max: top.minor, cur: now.find(b => b.cur)?.cur ?? "", cap: top.cap, approx: now.some(b => b.approx), every: top.every, quote: lines[at].text.slice(now[0].index, last(now)!.index + last(now)!.len), line: at };
   }
   let open: Offer | undefined;

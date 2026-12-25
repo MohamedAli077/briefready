@@ -23,6 +23,24 @@ Not online yet.
 - Fixed: "Copied" was shown even when the browser refused to copy. The clients page said "No price yet" for a project with a price. The approved stamp made the page too wide on phones.
 - Fixed: a client who repeated the price in their yes ("confirmed for ₹9,000") was not counted as a yes.
 
+Corrections after a full check, with the details in [ENGINEERING_AUDIT.md](docs/round3/ENGINEERING_AUDIT.md):
+- **Finished work link:** the client accepts each item, or says what is missing.
+- The client can agree to single lines of the agreement.
+- Fixed: a payment's date was left out when it also had a condition.
+- Fixed: after a credit, the payments did not add up to the new total.
+- Fixed: an amount that could not be read kept the old one. Now nothing can be sent until it is clear.
+- Fixed: an old estimate stayed when the client's request was another one.
+- Fixed: an amount without a currency became rupees. Now it asks.
+- Fixed: "₹2 lakh" was read as ₹2.
+- Fixed: "Link cancelled" was shown before the server had done it.
+- Fixed: two offers for the same version could both get a yes.
+- Fixed: an old agreement printed with today's names.
+- Fixed: work done offline could be lost, a deleted project could come back, and "saved" could be shown too early.
+- Fixed: lost days could be asked for twice, and the client's own tasks were on the freelancer's delivery list.
+- Hours and time zones are kept as written. A picture that nobody read stays an open point.
+- Safer: long messages cannot freeze the server, private details are hidden before a text is cut, backups are not readable by others.
+- The accuracy test counts more strictly. The old results are kept next to the new ones.
+
 ## [0.16.1] - 2026-12-24
 - One service, one address: the API can serve the website too, with a Dockerfile and Render settings.
 - Extra work no longer calls something new when the AI had worded the agreed item differently ("Add a blog section" and "Blog").

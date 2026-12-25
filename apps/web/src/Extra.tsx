@@ -4,9 +4,11 @@ import { useTyping } from "./route";
 import type { Requirement } from "./types";
 import { fullText } from "./details";
 import { askKey, namedMoney, PRICED, sortRequest, WORK, workReply, type Finding, type WorkKind } from "./deal/work";
-import { creep, dayOf, missing, newDateOf, type Draft } from "./deal/orders";
-import { active, longDate, totalOf, uid, iso, type Book, type Method, type Order, type OrderState } from "./deal/book";
-import { show } from "./deal/money";
+import { creep, dayOf, missing, newDateOf, offerStop, type Draft } from "./deal/orders";
+import { fits, isBlank, NONE, sigOf, wordsOf, type Estimate } from "./deal/request";
+import { dropBox, unread, useBoxes } from "./deal/typing";
+import { active, longDate, moneyOf, uid, iso, type Book, type Method, type Order, type OrderState } from "./deal/book";
+import { CURRENCIES, show } from "./deal/money";
 import { Amount } from "./deal/TermsEdit";
 import { HOW } from "./deal/After";
 import { LinkBox } from "./approval/LinkPanel";
@@ -15,7 +17,6 @@ import Compare, { Grown } from "./deal/Compare";
 const split = (s?: string) => { const m = s?.match(/^([^:]{2,40}):\s*(.+)$/); return m ? { k: m[1].trim(), v: m[2].trim() } : { k: "", v: s?.trim() ?? "" }; };
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const STATE: Record<OrderState, [string, string]> = { draft: ["Not sent", ""], sent: ["Waiting for an answer", "am"], approved: ["Agreed", "add"], declined: ["Kept as it was", ""], asked: ["Wants something different", "am"], withdrawn: ["Cancelled by you", ""], old: ["Agreement changed since", "op"] };
-const NONE: Draft = { free: false, working: false };
 
 /** Step 4: sort a new client message, reply, and offer a price and a date for what is extra. Nothing changes until the client agrees. */
 export default function Extra({ id, reqs, type, who, signedAt, sample, share, onDraft, onAsked, book, setBook, date, offer, sendOrder, answerOrder, cancelOrder, linkText }: {
@@ -25,31 +26,37 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
   onDraft: (msg: string, fs: Finding[]) => void;
   book: Book; setBook: (f: (b: Book) => Book) => void; date: string;
   offer: (fs: Finding[], msg: string, d: Draft) => Order;
-  sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => void; cancelOrder: (o: Order) => void; linkText: (o: Order) => string;
+  sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => Promise<string>; cancelOrder: (o: Order) => void; linkText: (o: Order) => string;
 }) {
   const [msg, setMsg] = useTyping("extra." + id);
-  const [edit, setEdit] = useState<string | null>(null), [d, setD] = useState<Draft>(NONE), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [how, setHow] = useState<Method>("message");
+  const [mine, setMine] = useState<{ text: string; auto: string } | null>(null), [est, setEst] = useState<Estimate>({ d: NONE, sig: "", words: [] }), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [how, setHow] = useState<Method>("message");
   const rounds = book.deal.rounds, used = book.rounds.length;
   const fs = useMemo(() => sortRequest(reqs, msg, type, { n: rounds?.n, used }, book.sorted), [reqs, msg, type, rounds?.n, used, book.sorted]);
   useEffect(() => { onAsked(fs); }, [fs, onAsked]);
-  const priced = fs.filter(f => PRICED.includes(f.kind)), real = priced.some(f => f.kind !== "settled"), locked = !!signedAt, cur = book.deal.price?.cur ?? "INR";
+  const priced = fs.filter(f => PRICED.includes(f.kind)), real = priced.some(f => f.kind !== "settled"), locked = !!signedAt, now = active(book), base = moneyOf(now?.deal);
+  // An estimate counts only for the request and the version it was made for. When either changes it waits until the freelancer says it still fits.
+  const sig = sigOf(priced, now?.id, date), words = useMemo(() => wordsOf(msg), [msg]), good = fits(est, sig, words), d = good ? est.d : NONE, stale = !good && !isBlank(est.d);
+  const setD = (x: Draft) => setEst({ d: x, sig, words }), cur = base || d.cur || "";
   const signedText = (t?: string) => { const r = reqs.find(x => x.text === t); return r ? fullText(r) : t; };
-  const need = missing(d, date), next = newDateOf(d, date), total = totalOf(book.deal).minor;
-  const known = !need ? { cost: d.free || !d.cost ? "none" : d.cost < 0 ? show(-d.cost, cur) + " less" : show(d.cost, cur), days: d.days ? `${d.days} ${d.working ? "working " : ""}day${d.days === 1 ? "" : "s"}${next ? `, new date ${longDate(next)}` : ""}` : next && longDate(next) !== date ? `new date ${longDate(next)}` : "none" } : undefined;
-  const reply = edit ?? (fs.length ? workReply(fs, known) : "");
+  const wrong = unread("extra", useBoxes()), ask = !base && !d.free && !!d.cost && !d.cur ? "Choose the currency of the extra cost." : "", next = newDateOf(d, date);
   // The same offer the client would get, so this table and their page can never differ.
-  const plan = locked && real ? offer(priced, msg, need ? NONE : d).next?.agreement : undefined;
+  const made = locked && real ? offer(priced, msg, wrong || ask || missing(d, date) ? NONE : d) : undefined;
+  const need = wrong || missing(d, date) || ask || (made ? offerStop(book, made) : "");
+  const known = !need ? { cost: d.free || !d.cost ? "none" : d.cost < 0 ? show(-d.cost, cur) + " less" : show(d.cost, cur), days: d.days ? `${d.days} ${d.working ? "working " : ""}day${d.days === 1 ? "" : "s"}${next ? `, new date ${longDate(next)}` : ""}` : next && longDate(next) !== date ? `new date ${longDate(next)}` : "none" } : undefined;
+  // The freelancer's own wording stays while the request and the price stay. It may name an old price otherwise.
+  const auto = fs.length ? workReply(fs, known) : "", edit = mine && mine.auto === auto ? mine.text : null, reply = edit ?? auto, setEdit = (t: string | null) => setMine(t === null ? null : { text: t, auto });
+  const plan = made?.next?.agreement, over = plan?.open.find(o => o.text === "Money already paid");
   const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => fit(box.current), [reply]); // the reply grows when a price is added
-  const Who = cap(who), clear = () => { setMsg(""); setEdit(null); setD(NONE); setErr(""); };
+  const Who = cap(who), clear = () => { setMsg(""); setMine(null); setEst({ d: NONE, sig: "", words: [] }); dropBox("extra:cost"); setErr(""); };
   const count = (k: WorkKind) => fs.filter(f => f.kind === k).length, named = namedMoney(msg);
-  const make = async (f: (o: Order) => Promise<string> | string) => { setBusy(true); const e = await f(offer(priced, msg, d)); setBusy(false); setErr(e); if (!e) clear(); };
+  const make = async (f: (o: Order) => Promise<string> | string) => { if (need || busy) return; setBusy(true); const e = await f(offer(priced, msg, d)); setBusy(false); setErr(e); if (!e) clear(); };
   const save = (o: Order) => { setBook(b => ({ ...b, orders: [...b.orders, o] })); return ""; };
   return (<div className="xtra">
     <section className="xpaste">
       <div className="rth"><b>New message from {who}</b>{signedAt ? <span>Compared with version {active(book)?.n ?? 1}, approved {signedAt}</span> : <span className="warn">{book.versions.length ? "You are editing the agreement: comparing with your draft" : "Nothing is approved yet: comparing with the current brief"}</span>}</div>
-      <textarea value={msg} onChange={e => { setMsg(e.target.value); setEdit(null); }} placeholder={`Paste what ${who} sent after the scope was agreed…`} aria-label="New client message" rows={3} />
-      <div className="xpa"><button className="rbtn" onClick={() => { setMsg(sample); setEdit(null); }}>Try a sample</button>{msg && <button className="rbtn" onClick={clear}>Clear</button>}</div>
+      <textarea value={msg} onChange={e => setMsg(e.target.value)} placeholder={`Paste what ${who} sent after the scope was agreed…`} aria-label="New client message" rows={3} />
+      <div className="xpa"><button className="rbtn" onClick={() => setMsg(sample)}>Try a sample</button>{msg && <button className="rbtn" onClick={clear}>Clear</button>}</div>
     </section>
     {msg.trim() && fs.length === 0 && <p className="xnone">No change found against the agreed scope. Read the message yourself too: this only knows the items BriefReady can extract.</p>}
     {fs.length > 0 && <div className="xgrid">
@@ -62,26 +69,30 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
             <span className="xo">{fresh ? <small>Not in the agreement</small> : f.kind === "changed" && now.v !== old.v && !now.v.startsWith("Redo") ? <s>{old.v}</s> : old.v || now.v}</span>
             <span className="xn">{f.kind === "removed" ? <s>{now.v}</s> : <b>{cap(now.v)}</b>}</span></summary>
             <div className="xwhy"><p>{f.why}</p><p className="hint">{who} wrote “{f.quote.trim()}”.{f.review ? " Decide about the price or the date before you say yes." : ""}</p>
-              <label>Not right? This is <select value={f.kind} onChange={e => { const k = e.target.value; setBook(b => ({ ...b, sorted: { ...b.sorted, [askKey(f.quote)]: k } })); setEdit(null); }}>{(Object.keys(WORK) as WorkKind[]).map(k => <option key={k} value={k}>{WORK[k].label}</option>)}</select></label></div>
+              <label>Not right? This is <select value={f.kind} onChange={e => { const k = e.target.value; setBook(b => ({ ...b, sorted: { ...b.sorted, [askKey(f.quote)]: k } })); }}>{(Object.keys(WORK) as WorkKind[]).map(k => <option key={k} value={k}>{WORK[k].label}</option>)}</select></label></div>
           </details>); })}
         {(count("revision") > 0 || count("over") > 0) && <div className="xrounds"><span>{rounds ? `${used} of ${rounds.n} rounds of changes used` : "No number of rounds is agreed"}</span><button className="rbtn" onClick={() => { setBook(b => ({ ...b, rounds: [...b.rounds, { id: uid(), at: iso(new Date()), what: msg.trim().slice(0, 200) }] })); }}>Count this message as one round</button></div>}
       </section>
       {real && (locked ? <section className="xoffer" aria-label="Price of this change">
         <h2 className="rph">What does it cost?</h2>
         {named.length > 0 && <p className="hint">{Who} mentioned {named.join(" and ")}. You decide the price.</p>}
+        {stale && <p className="twarn" role="status">This is not the request you priced. Your {[est.d.cost !== undefined && `price of ${show(est.d.cost, base || est.d.cur || "")}`, est.d.free && "“no extra charge”", est.d.days !== undefined && `${est.d.days} extra day${est.d.days === 1 ? "" : "s"}`, est.d.date && `date ${longDate(est.d.date)}`, est.d.hours !== undefined && `${est.d.hours} hours`].filter(Boolean).join(", ") || "estimate"} {est.d.cost !== undefined && est.d.days === undefined && !est.d.date ? "was" : "were"} taken out. <button className="link" onClick={() => setD(est.d)}>It still fits, use it again</button></p>}
         <div className="xof">
-          <div><label>Extra cost<Amount key={"c" + msg.length} label="Extra cost" cur={cur} minus value={d.cost} set={v => setD({ ...d, cost: v, free: v === undefined ? d.free : false })} placeholder={d.free ? "none" : "8000"} /></label>
-          <label className="tchk"><input type="checkbox" checked={d.free} onChange={e => setD({ ...d, free: e.target.checked, cost: undefined })} />No extra charge</label></div>
+          <div><label>Extra cost<Amount id="extra:cost" label="Extra cost" cur={cur} minus value={d.cost} set={(v, bad) => setD({ ...d, cost: v, free: v === undefined && !bad ? d.free : false })} placeholder={d.free ? "none" : "8000"} /></label>
+          {!base && !d.free && <select value={d.cur ?? ""} aria-label="Currency of the extra cost" onChange={e => setD({ ...d, cur: e.target.value || undefined })}><option value="">Currency</option>{CURRENCIES.map(c => <option key={c}>{c}</option>)}</select>}
+          <label className="tchk"><input type="checkbox" checked={d.free} onChange={e => { dropBox("extra:cost"); setD({ ...d, free: e.target.checked, cost: undefined }); }} />No extra charge</label>
+          {(d.cost ?? 0) < 0 && (now?.deal?.pays.length ?? 0) > 1 && <label className="tchk">Take it off <select value={d.spread ?? "last"} aria-label="Which payments get smaller" onChange={e => setD({ ...d, spread: e.target.value as Draft["spread"] })}><option value="last">the last payment first</option><option value="share">every open payment</option></select></label>}</div>
           <div><label>Extra days<input type="number" min={0} max={999} value={d.days ?? ""} placeholder="5" onChange={e => setD({ ...d, days: e.target.value === "" ? undefined : Math.max(0, Math.floor(+e.target.value)) })} /></label>
           <label className="tchk"><input type="checkbox" checked={d.working} onChange={e => setD({ ...d, working: e.target.checked })} />Monday to Friday only</label></div>
           <div><label>Or a new date<input type="date" value={d.date ?? ""} min={dayOf(date)} onChange={e => setD({ ...d, date: e.target.value || undefined })} /></label></div>
           <div><label>Your hours<input type="number" min={0} step={0.5} value={d.hours ?? ""} placeholder="optional" onChange={e => setD({ ...d, hours: e.target.value === "" ? undefined : Math.max(0, +e.target.value) })} /></label><small>Only you see this</small></div>
         </div>
         {plan && <Compare was={active(book)?.agreement} next={plan} need={need} />}
-        {!need && <p className={active(book)?.agreement ? "vh" : "xnew"} role="status">{total !== undefined && `New total ${show(total + (d.free ? 0 : d.cost ?? 0), cur)}. `}Delivery {next ? longDate(next) : date || "still open"}.</p>}
-        <div className="apb"><button className="btn primary" disabled={!!need || busy} onClick={() => void make(async o => sendOrder(o))}>{busy ? "Making the link…" : `Make a link for ${who}`}</button><button className="rbtn" disabled={!!need} onClick={() => void make(save)}>Save for later</button></div>
+        {over && !need && <p className="twarn" role="status">{over.note} The client sees this line too. BriefReady does not promise a refund.</p>}
+        {!need && <p className={active(book)?.agreement ? "vh" : "xnew"} role="status">{plan?.change?.newTotal && `New total ${plan.change.newTotal}. `}Delivery {next ? longDate(next) : date || "still open"}.</p>}
+        <div className="apb"><button className="btn primary" disabled={!!need || busy} onClick={() => void make(async o => sendOrder(o))}>{busy ? "Making the link…" : `Make a link for ${who}`}</button><button className="rbtn" disabled={!!need || busy} onClick={() => void make(save)}>Save for later</button></div>
         <p className="hint">{need || `${Who} sees the price and the date, and can say yes, ask for something else, or keep the original plan.`}</p>
-        {!need && <div className="xsaid"><span>{Who} already agreed</span><select value={how} aria-label="How they agreed" onChange={e => setHow(e.target.value as Method)}>{HOW.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><button className="rbtn" onClick={() => void make(o => { answerOrder(o, how); return ""; })}>Record the yes</button></div>}
+        {!need && <div className="xsaid"><span>{Who} already agreed</span><select value={how} aria-label="How they agreed" onChange={e => setHow(e.target.value as Method)}>{HOW.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><button className="rbtn" disabled={busy} onClick={() => void make(o => answerOrder(o, how))}>Record the yes</button></div>}
         {err && <p className="ferr" role="alert">{err}</p>}
       </section> : <section className="xoffer"><button className="ayes wide" onClick={() => { onDraft(msg, priced); clear(); }}>Add this to the draft agreement</button><p className="hint">Nothing is approved yet, so this only updates your draft. {Who} approves everything together in step 3.</p></section>)}
       <section className="apreview">
@@ -95,26 +106,26 @@ export default function Extra({ id, reqs, type, who, signedAt, sample, share, on
 }
 
 /** Every change offered so far, and what the small ones add up to. */
-function Orders({ book, setBook, who, locked, sendOrder, answerOrder, cancelOrder, linkText }: { book: Book; setBook: (f: (b: Book) => Book) => void; who: string; locked: boolean; sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => void; cancelOrder: (o: Order) => void; linkText: (o: Order) => string }) {
-  const [err, setErr] = useState(""), [how, setHow] = useState<Method>("message"), cur = book.deal.price?.cur ?? "INR", c = creep(book), now = active(book)?.id;
+function Orders({ book, setBook, who, locked, sendOrder, answerOrder, cancelOrder, linkText }: { book: Book; setBook: (f: (b: Book) => Book) => void; who: string; locked: boolean; sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => Promise<string>; cancelOrder: (o: Order) => void; linkText: (o: Order) => string }) {
+  const [err, setErr] = useState(""), [how, setHow] = useState<Method>("message"), cur = moneyOf(active(book)?.deal), c = creep(book), now = active(book)?.id;
   if (!book.orders.length) return null;
   const h = (n: number) => `${n} hour${n === 1 ? "" : "s"}`;
   return (<section className="xorders" aria-label="Changes so far"><h2 className="rph">Changes so far</h2>
-    <ul>{[...book.orders].reverse().map(o => { const stale = ["draft", "sent", "asked"].includes(o.state) && o.base !== now, [l, tone] = STATE[stale ? "old" : o.state], ch = o.next?.agreement.change; return (<li key={o.id}>
+    <ul>{[...book.orders].reverse().map(o => { const stale = ["draft", "sent", "asked"].includes(o.state) && o.base !== now, [l, tone] = STATE[stale ? "old" : o.state], ch = o.next?.agreement.change, oc = moneyOf(o.next?.deal) || cur; return (<li key={o.id}>
       <div className="xoh"><b>{o.title}</b><em className={"tag " + tone}>{l}</em></div>
-      <p>{o.cost === undefined ? "Price open" : o.cost === 0 ? "No extra charge" : o.cost < 0 ? show(-o.cost, cur) + " less" : show(o.cost, cur)}{ch && ch.oldDate !== ch.newDate ? `, delivery ${ch.newDate}` : ""}{o.hours ? `, ${h(o.hours)}` : ""}{o.at ? `. ${o.by ?? cap(who)}, ${o.at}` : ""}</p>
+      <p>{o.cost === undefined ? "Price open" : o.cost === 0 ? "No extra charge" : o.cost < 0 ? show(-o.cost, oc) + " less" : show(o.cost, oc)}{ch && ch.oldDate !== ch.newDate ? `, delivery ${ch.newDate}` : ""}{o.hours ? `, ${h(o.hours)}` : ""}{o.at ? `. ${o.by ?? cap(who)}, ${o.at}` : ""}</p>
       {o.note && <p><q>{o.note}</q></p>}
       {ch && o.base === now && <details className="xcmp"><summary>Compare with the agreement</summary><Compare was={active(book)?.agreement} next={o.next!.agreement} /></details>}
       {o.state === "sent" && !stale && <LinkBox token={o.token!} text={linkText(o)} cancel={() => cancelOrder(o)} />}
       {stale && <p className="hint">The agreement changed after this was made, so a yes to it would not count. Check the request again and make a new offer.</p>}
       {(o.state === "draft" || o.state === "sent" || o.state === "asked") && !stale && locked && <div className="apb">{o.state !== "sent" && <button className="rbtn p" onClick={async () => setErr(await sendOrder(o))}>Make a link</button>}
-        <span className="xsaid"><select value={how} aria-label="How they agreed" onChange={e => setHow(e.target.value as Method)}>{HOW.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select><button className="rbtn" onClick={() => answerOrder(o, how)}>{cap(who)} said yes</button></span></div>}
+        <span className="xsaid"><select value={how} aria-label="How they agreed" onChange={e => setHow(e.target.value as Method)}>{HOW.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select><button className="rbtn" onClick={async () => setErr(await answerOrder(o, how))}>{cap(who)} said yes</button></span></div>}
       {o.state === "approved" && !!o.cost && <label className="tchk"><input type="checkbox" checked={!!o.billed} onChange={e => setBook(b => ({ ...b, orders: b.orders.map(x => (x.id === o.id ? { ...x, billed: e.target.checked } : x)) }))} />Billed</label>}
     </li>); })}</ul>
     {err && <p className="ferr" role="alert">{err}</p>}
     <Grown book={book} />
-    <div className="creep"><p><b>Added up:</b> {c.approved.length} agreed{c.billed ? ` for ${show(c.billed, cur)}` : ""}, {c.free.length} of them without charge, {c.declined.length} not wanted, {c.offered.length} still open.{c.hours ? ` Extra effort: ${h(c.hours)}${c.hoursFree ? `, ${h(c.hoursFree)} of it unpaid` : ""}.` : ""}{c.worth ? ` At your rate that is about ${show(c.worth, cur)}. This is an estimate, not money owed.` : ""}</p>
-      {c.hours > 0 && <label>Your hourly rate, for this estimate only <Amount label="Your hourly rate" cur={cur} placeholder="800" value={book.rate} set={v => setBook(b => ({ ...b, rate: v }))} /></label>}</div>
+    <div className="creep"><p><b>Added up:</b> {c.approved.length} agreed{c.billed ? ` for ${show(c.billed, cur)}` : ""}{c.credit ? `${c.billed ? " and" : ""} ${show(c.credit, cur)} taken off` : ""}, {c.free.length} of them without charge, {c.declined.length} not wanted, {c.offered.length} still open.{c.hours ? ` Extra effort: ${h(c.hours)}${c.hoursFree ? `, ${h(c.hoursFree)} of it unpaid` : ""}.` : ""}{c.worth ? ` At your rate that is about ${show(c.worth, cur)}. This is an estimate, not money owed.` : ""}</p>
+      {c.hours > 0 && <label>Your hourly rate, for this estimate only <Amount id="rate:hour" label="Your hourly rate" cur={cur} placeholder="800" value={book.rate} set={v => setBook(b => ({ ...b, rate: v }))} /></label>}</div>
     {book.orders.some(o => o.state === "approved" && o.next) && <p className="hint">Each agreed change made a new version. See them under “What changed”.</p>}
   </section>);
 }

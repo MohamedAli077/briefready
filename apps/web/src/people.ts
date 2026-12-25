@@ -6,10 +6,17 @@ export interface Clash { label: string; a: Side; b: Side }
 interface Side { who: string; at: number; len: number; words: string; stance: Stance }
 const same = (a: Stance, b: Stance) => a === b || (a === "only" && b === "later") || (a === "later" && b === "only");
 
+const ROLE = /^[ \t]*((?:the |our |my )?(?:shop |store |business |project |marketing |office )?(?:owner|manager|accountant|designer|boss|partner|co-?founder|founder|director|ceo|cto|cfo|wife|husband|brother|sister|father|mother|son|daughter))[ \t]*:[ \t]*(?=\S)/gim;
+/** "Owner: no payments. Manager: add Razorpay." typed or pasted without times: who wrote which line. Nothing when fewer than two people are named. */
+export function labelled(text: string): ((i: number) => string | undefined) | undefined {
+  const at = [...text.matchAll(ROLE)].map(m => ({ i: m.index!, who: m[1].trim().replace(/^(?:the|our|my) /i, "") }));
+  if (new Set(at.map(x => x.who.toLowerCase())).size < 2) return;
+  return i => { const last = at.filter(x => x.i <= i).pop(); return last && !text.slice(last.i, i).includes("\n\n") ? last.who : undefined; };
+}
 /** `who` gives the sender of a place in the text, or nothing for replies added later. Those are the client's final answers. */
 export function clashes(text: string, who: (i: number) => string | undefined): Clash[] {
   const out: Clash[] = [], paras: { start: number; text: string; who?: string }[] = [];
-  let at = 0; for (const p of text.split("\n\n")) { paras.push({ start: at, text: p, who: who(at) }); at += p.length + 2; }
+  let at = 0; for (const p of text.split("\n\n")) { let from = 0; for (const c of [...[...p.matchAll(ROLE)].map(m => m.index!).filter(i => i > 0), p.length]) { paras.push({ start: at + from, text: p.slice(from, c), who: who(at + from) }); from = c; } at += p.length + 2; }
   if (new Set(paras.map(p => p.who).filter(Boolean)).size < 2) return [];
   for (const [re, label] of FEATURES) {
     const last = new Map<string, Side>();

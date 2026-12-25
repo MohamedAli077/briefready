@@ -21,7 +21,7 @@ export function Terms({ a, say }: { a: Agreement; say: Say }) {
   return (<>
     {list("Not included", (a.excluded ?? []).map((x, i) => <li key={i} className="no"><span>{L(x)}</span><i aria-hidden="true">✕</i></li>))}
     {list("For later, not in this price", (a.later ?? []).map((x, i) => <li key={i} className="as"><span>{L(x)}</span></li>))}
-    {list("Payments", (a.pays ?? []).map((p, i) => <li key={i}><span>{L(p.title)}{p.when && <small>{L(p.when)}</small>}</span>{p.amount && <b className="amt">{p.amount}</b>}</li>))}
+    {list("Payments", (a.pays ?? []).map((p, i) => <li key={i}><span>{L(p.title)}{(p.when || p.due) && <small>{p.when && L(p.when)}{p.when && p.due && ". "}{p.due && <>{t("Due:")} {L(p.due)}</>}</small>}</span>{p.amount && <b className="amt">{p.amount}</b>}</li>))}
     {list("Other costs", (a.costs ?? []).map((c, i) => <li key={i}><span>{L(c.what)}<small>{costNote(c, say)}</small></span><b className="amt">{costAmount(c, say)}</b></li>))}
     {list("Terms", (a.terms ?? []).map((x, i) => <li key={i}><span>{L(x)}</span></li>))}
   </>);
@@ -42,6 +42,7 @@ export function ChangeBox({ c, say }: { c: ChangeLines; say: Say }) {
       {c.removed.map((x, i) => <li key={"r" + i} className="no"><span><s>{L(x)}</s></span><em className="tag op">{t("Removed")}</em></li>)}</ul>}
     <div className="cgr"><span>{t(c.less ? "Price goes down by" : "Extra cost")}</span><b>{c.cost || t("No extra charge")}</b></div>
     {c.newTotal && row("New total", c.oldTotal, c.newTotal, c.oldTotal === c.newTotal)}
+    {c.pays?.map((p, i) => <div className="cgr" key={"p" + i}><span>{L(p.title)}</span><b><s>{p.was}</s>{p.now}</b></div>)}
     {(c.newDate || c.oldDate) && row("Ready by", L(c.oldDate), L(c.newDate), c.oldDate === c.newDate)}
     {c.days > 0 && <div className="cgr"><span>{t("Extra time")}</span><b>{t(c.working ? "{0} working days" : c.days === 1 ? "{0} day" : "{0} days", c.days)}</b></div>}
   </section>);

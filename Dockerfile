@@ -9,8 +9,8 @@ RUN npm run build
 
 FROM python:3.12-slim
 WORKDIR /srv
-COPY services/api/requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+COPY services/api/requirements.txt services/api/constraints.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt
 COPY services/api/app ./app
 COPY --from=web /web/dist ./web
 ENV WEB_DIR=/srv/web DATABASE_PATH=/srv/data/briefready.db

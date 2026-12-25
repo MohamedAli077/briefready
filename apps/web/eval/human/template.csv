@@ -1,0 +1,6 @@
+id,source,language,project_type,conversation,expected_requirements,expected_missing,expected_price,expected_dates,expected_exclusions,expected_change,notes,reviewer,annotation_status,split
+ex-01,written-by-person,en,website,"R: EXAMPLE ONLY, delete this row. I need a website with 5 pages and a contact form.
+A: When do you need it?
+R: By 20 February 2027. My budget is 18000 rupees. No blog please.",pages=5; contact=yes,hosting,budget=18000,deadline=2027-02-20,blog=no,,Shows how to fill the columns,,draft,development
+ex-02,written-by-person,en,website,"R: EXAMPLE ONLY, delete this row. Website with contact form and 5 pages.
+R: Please add an admin dashboard.",,,,,,dashboard=new,A later request: agreed work first and the new message second,,draft,development

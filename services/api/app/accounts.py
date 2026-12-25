@@ -24,7 +24,7 @@ class Answer(BaseModel):
     status: Literal["yes", "change", "no", "partial"]
     name: str = Field(max_length=200)
     note: str = Field(default="", max_length=5000)
-    parts: list[Annotated[str, Field(max_length=40)]] = Field(default=[], max_length=12)  # what the client approves, for "partial"
+    parts: list[Annotated[str, Field(max_length=40)]] = Field(default=[], max_length=300)  # what the client approves, for "partial"
 
 
 class Key(BaseModel):
@@ -115,13 +115,13 @@ def _shown(token: str) -> dict:
 
 
 @router.post("/approvals")
-def new_link(body: dict[str, Any], r: Request, x_replaces: str = Header(default="", max_length=40), x_link_key: str = Header(default="", max_length=40)):
+def new_link(body: dict[str, Any], r: Request, x_replaces: str = Header(default="", max_length=40), x_link_key: str = Header(default="", max_length=40), x_group: str = Header(default="", max_length=200)):
     _limit("link:" + _ip(r), 30)
     payload = json.dumps(body, ensure_ascii=False)
     if len(payload.encode()) > MAX_AGREEMENT:
         raise HTTPException(413, "This agreement is too long for a link.")
     try:
-        return db.create_link(payload, (x_replaces, x_link_key) if x_replaces and x_link_key else None)
+        return db.create_link(payload, (x_replaces, x_link_key) if x_replaces and x_link_key else None, x_group)
     except db.AlreadyAnswered:
         raise HTTPException(409, "The client has just answered the last link. Look at the answer first.") from None
 
@@ -130,6 +130,30 @@ def new_link(body: dict[str, Any], r: Request, x_replaces: str = Header(default=
 def get_link(token: str, r: Request):
     _limit("read:" + _ip(r), 120)
     return _shown(token)
+
+
+def _point(shown: dict, part: str) -> bool:
+    """True when this part is really in the agreement: "price", "date", or a list and a place in it, like "confirmed:2"."""
+    if part in ("scope", "price", "date"):  # "scope" comes from pages that were opened before single points existed
+        return True
+    name, _, at = part.partition(":")
+    xs = shown.get(name) if name in ("confirmed", "limits", "provides", "excluded", "pays", "costs", "terms", "assumed") else None
+    return isinstance(xs, list) and at.isascii() and at.isdigit() and len(at) < 5 and int(at) < len(xs)
+
+
+def _checked(shown: dict, b: Answer) -> None:
+    """Finished work: every item gets exactly one answer, and the status has to fit them. It is never a yes to an agreement."""
+    items = shown["delivery"].get("items") if isinstance(shown["delivery"], dict) else None
+    n = len(items) if isinstance(items, list) else 0
+    if b.status == "yes":
+        return
+    said = dict(p.split(":", 1)[::-1] for p in set(b.parts) if ":" in p)
+    whole = len(set(b.parts)) == n == len(said) and all(said.get(str(i)) in ("ok", "fix", "none") for i in range(n))
+    ok = sum(v == "ok" for v in said.values())
+    if not whole or b.status not in ("partial", "change") or (b.status == "partial") != (0 < ok < n) or ok == n:
+        raise HTTPException(400, "Choose an answer for every part.")
+    if len(b.note.strip()) < 3:
+        raise HTTPException(400, "Write in a few words what is missing or wrong.")
 
 
 @router.post("/approvals/{token}/answer")
@@ -141,17 +165,21 @@ def answer(token: str, b: Answer, r: Request):
     if b.status == "change" and len(note) < 3:
         raise HTTPException(400, "Say what should change.")
     a = db.read_link(token)
-    if a and b.status in ("no", "partial"):
-        shown = json.loads(a["payload"])
+    shown = json.loads(a["payload"]) if a else {}
+    work = "delivery" in shown
+    if work:
+        _checked(shown, b)
+    elif a and b.status in ("no", "partial"):
         # "Keep it as agreed" only makes sense for a change, and only listed parts can be approved.
         if b.status == "no" and not shown.get("change"):
             raise HTTPException(400, "Only a change can be declined. Say what should change instead.")
-        if b.status == "partial" and (not b.parts or not set(b.parts) <= {"scope", "price", "date"} or shown.get("change")):
+        if b.status == "partial" and (not b.parts or not all(_point(shown, p) for p in b.parts) or shown.get("change")):
             raise HTTPException(400, "Choose the parts you agree with.")
-    db.answer_link(token, b.status, name, note, sorted(set(b.parts)) if b.status == "partial" else None)
+    db.answer_link(token, b.status, name, note, sorted(set(b.parts)) if b.status == "partial" or (work and b.status == "change") else None)
     return _shown(token)
 
 
 @router.post("/approvals/{token}/withdraw")
 def withdraw(token: str, b: Key):
-    return {"ok": db.withdraw_link(token, b.key)}
+    now = db.withdraw_link(token, b.key)
+    return {"ok": now == "withdrawn", "status": now}

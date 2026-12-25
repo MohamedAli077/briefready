@@ -40,7 +40,17 @@ drop table approvals;
 alter table approvals_2 rename to approvals;
 create index if not exists approvals_created on approvals (created);
 """
-STEPS = [FIRST, SECOND]
+# Offers for the same version of an agreement share a group. The index lets only one of them ever get a yes, also when two arrive together.
+THIRD = """
+alter table approvals add column grp text;
+create unique index approvals_one_yes on approvals (grp) where status = 'yes';
+"""
+STEPS = [FIRST, SECOND, THIRD]
+
+
+def taken(e: Exception) -> bool:
+    """True when a unique index refused the change."""
+    return isinstance(e, sqlite3.IntegrityError) or getattr(e, "sqlstate", "") == "23505"
 
 
 class StorageError(RuntimeError):

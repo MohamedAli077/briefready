@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CancelLink, CancelNote } from "../approval/LinkPanel";
 import { isLocal } from "../approval/links";
 import { LANGS, say, type Lang } from "../lang";
 import { askUrl, EXTRA, online, type AskLink } from "./links";
@@ -19,11 +20,13 @@ export default function AskPanel({ link, count, stale, who, yourName, setYourNam
   return (<section className="apl askl" aria-label="Answer link">
     <div className="apt"><b>{live ? `Waiting for ${who}` : link?.status === "done" ? `${link.name} answered ${got} of ${link.asked.length}` : `Let ${who} answer on their phone`}</b>
       <p>{live ? "The answers come into this project by themselves." : link?.status === "done" ? (again ? "You took these answers out of the project." : "The score, the brief and the agreement are already updated.")
+        : link?.gone ? "The server no longer knows the last link, so the client cannot open it. Make a new one."
         : link?.status === "pending" ? "You changed the questions after making the last link. Make a new one so the client sees them."
         : `${Who} opens one link and taps the answers. No account, no typing, and nothing for you to copy back.`}</p></div>
     {live ? <>
       <div className="apu"><input readOnly value={url} aria-label="Answer link" onFocus={e => e.target.select()} /><button className={"rbtn cpy" + (ok ? " done" : "")} onClick={async () => note((await put(url)) ? "Link copied" : "Select the link and copy it.")}><span>Copy link</span>{ok && <span className="cpok"><i className="tk" aria-hidden="true" />Copied</span>}</button></div>
-      <div className="apb"><a className="rbtn p" href={"https://wa.me/?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a><a className="rbtn" href={url} target="_blank" rel="noopener noreferrer">See what the client sees</a><button className="rbtn" onClick={withdraw}>Cancel this link</button></div>
+      <div className="apb"><a className="rbtn p" href={"https://wa.me/?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a><a className="rbtn" href={url} target="_blank" rel="noopener noreferrer">See what the client sees</a><CancelLink token={link.token} cancel={withdraw} /></div>
+      <CancelNote token={link.token} />
       {isLocal() && <p className="apn">You are running BriefReady on this computer, so the link opens only here. It works on any phone once the app is online.</p>}
     </> : <>
       {link?.status === "done" && <div className="apb">{again ? <button className="rbtn p" onClick={again}>Put the answers back</button> : <button className="rbtn p" onClick={onSeeAnswers}>See the answers</button>}</div>}

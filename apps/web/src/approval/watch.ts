@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { failed, readLink, type Answer } from "./links";
 
-/** Looks for the client's answer to every open link while the project is on screen. Each answer is handed over once. */
-export function useAnswers(tokens: string[], onAnswer: (token: string, a: Answer) => void) {
+/** Looks for the client's answer to every open link while the project is on screen. Each answer is handed over once. Null means the server does not know the link. */
+export function useAnswers(tokens: string[], onAnswer: (token: string, a: Answer | null) => void) {
   const latest = useRef(onAnswer); latest.current = onAnswer;
   const key = tokens.join(" ");
   useEffect(() => {
@@ -13,7 +13,7 @@ export function useAnswers(tokens: string[], onAnswer: (token: string, a: Answer
       for (const t of key.split(" ")) {
         if (gone || done.has(t)) continue;
         const r = await readLink(t);
-        if (gone || !r || failed(r) || r.status === "pending") continue;
+        if (gone || failed(r) || r?.status === "pending") continue;
         done.add(t); latest.current(t, r);
         return; // the next one is read after this answer is in place
       }

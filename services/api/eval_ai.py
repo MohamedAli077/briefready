@@ -16,13 +16,19 @@ from app.providers import get_provider  # noqa: E402
 from app.sanitize import redact  # noqa: E402
 
 
+def who(p) -> str:
+    """The service and the model that really gave the last answer, also when the backup had to."""
+    used = p if not hasattr(p, "primary") else p.primary if p.name == p.primary.name else p.backup
+    return f"{used.name} {getattr(used, 'model', '')}".strip()
+
+
 def answer(q: dict, p) -> dict:
     if p.name == "mock":
-        return {"error": "No AI key in services/api/.env"}
+        return {"error": "No AI key in services/api/.env", "final": True}
     if q["op"] == "meaning":
-        return {"checks": [v.model_dump() for v in check_meaning(MeaningRequest(text=q["text"], points=q["points"]), p)]}
+        return {"checks": [v.model_dump() for v in check_meaning(MeaningRequest(text=q["text"], points=q["points"]), p)], "by": who(p)}
     items = p.extract(re.sub(r"<\s*/?\s*client\s*>", " ", redact(q["text"])[0], flags=re.I), None)
-    return {"raw": [i.model_dump() for i in items], "checked": [validate(i, q["text"]).model_dump() for i in items], "by": p.name}
+    return {"raw": [i.model_dump() for i in items], "checked": [validate(i, q["text"]).model_dump() for i in items], "by": who(p)}
 
 
 def main() -> None:

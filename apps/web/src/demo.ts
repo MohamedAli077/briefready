@@ -31,7 +31,7 @@ export function exampleProject(today = new Date()): Project {
     pays: [{ id: "p1", title: "Advance", minor: 5000_00, when: "Before work starts", state: "paid", on: iso(day(START + 1)) }, { id: "p2", title: "Final payment", minor: 15000_00, when: "On delivery", state: "unpaid" }],
     costs: [{ id: "c1", what: "Hosting", cur: "INR", every: "year", by: "client", included: false, sure: "unknown" }],
   };
-  const agreement = { ...agreementOf(a.reqs, "Ali", EXAMPLE_CLIENT, name, deal), n: 1 }, at = day(START + 1, 9, 30);
+  const agreement = { ...agreementOf(a.reqs, "Ali", EXAMPLE_CLIENT, name, deal), n: 1, kind: "Website" }, at = day(START + 1, 9, 30);
   const said = at.toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
   const book: Book = { ...newBook(), deal,
     versions: [{ id: "demo-v1", n: 1, at: said, ts: +at, by: EXAMPLE_CLIENT, method: "message", reqs: a.reqs, deal, agreement, what: "First approved scope" }],

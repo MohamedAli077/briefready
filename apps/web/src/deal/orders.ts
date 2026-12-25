@@ -3,7 +3,8 @@ import { covers, name, type Change } from "../change";
 import { SEP } from "../details";
 import type { Requirement } from "../types";
 import type { Edits } from "../assume";
-import { active, addVersion, iso, longDate, say2, totalOf, type Book, type Deal, type Method, type Order } from "./book";
+import { active, addVersion, iso, longDate, moneyOf, paySum, say2 as say, totalOf, type Book, type Deal, type Method, type Order } from "./book";
+import { amountsOf, moneyStop, replan, withRecords, type Spread } from "./plan";
 import { show } from "./money";
 import type { Finding } from "./work";
 
@@ -44,7 +45,7 @@ export function afterChange(base: Requirement[], fs: Finding[], id: string, newD
   return rs;
 }
 
-export interface Draft { cost?: number; free: boolean; days?: number; working: boolean; date?: string; hours?: number }
+export interface Draft { cost?: number; free: boolean; days?: number; working: boolean; date?: string; hours?: number; /** Only asked when the agreement has no price yet. */ cur?: string; /** Where a credit comes off. */ spread?: Spread }
 /** What is still missing before the client can be asked to agree. "" when nothing is. */
 export function missing(d: Draft, oldDate: string): string {
   if (!d.free && d.cost === undefined) return "Enter the extra cost, or tick “No extra charge”.";
@@ -56,37 +57,54 @@ export const newDateOf = (d: Draft, oldDate: string) => d.date || (d.days ? (day
 export const titleOf = (fs: Finding[]) => { const main = fs.filter(f => ["new", "changed", "over", "maintenance", "urgent", "removed", "settled"].includes(f.kind) && !/^Budget/.test(f.label)), n = main.map(f => (f.kind === "removed" ? "without " : "") + name(f as Change).replace(/^(?:Needed fast|Redo): /, "")); return n.length ? n.slice(0, 3).join(", ") + (n.length > 3 ? ` and ${n.length - 3} more` : "") : "Change"; };
 
 /** Everything the client decides on: the new full agreement, and what is different from the approved one. */
-export function propose(b: Book, fs: Finding[], msg: string, d: Draft, who: { from: string; who: string; project: string }, edits: Edits = {}, id = "o" + Date.now().toString(36)): Order {
+export function propose(b: Book, fs: Finding[], msg: string, d: Draft, who: { from: string; who: string; project: string; kind?: string }, edits: Edits = {}, id = "o" + Date.now().toString(36)): Order {
   const v = active(b)!, was: Agreement = v.agreement ?? agreementOf(v.reqs, who.from, who.who, who.project, v.deal, edits);
   const cost = d.free ? 0 : d.cost ?? 0, date = newDateOf(d, was.date), reqs = afterChange(v.reqs, fs, id, date), title = titleOf(fs);
-  const old = v.deal ?? { pays: [], costs: [], added: [] };
-  const deal: Deal = { ...old, added: cost ? [...old.added, { id, title, minor: cost }] : old.added,
-    // The new amount gets its own line in the payment plan, so the plan still adds up. A credit is for the freelancer to place.
-    pays: cost > 0 && old.pays.length ? [...old.pays, { id: "p-" + id, title: "Extra: " + title, minor: cost, when: "When the change is delivered", state: "unpaid", order: id }] : old.pays };
-  const next = agreementOf(reqs, who.from, who.who, who.project, deal, edits), cur = old.price?.cur ?? "INR", t0 = totalOf(old), t1 = totalOf(deal);
+  const agreed = v.deal ?? { pays: [], costs: [], added: [] }, cur = moneyOf(agreed) || d.cur || "";
+  // The approved terms, with the payments that have come in since.
+  const old: Deal = { ...agreed, pays: withRecords(agreed.pays, b.deal.pays, amountsOf(b.deal)) };
+  const plan = replan(old, cost, { id: "p-" + id, title: "Extra: " + title, minor: cost, when: "When the change is delivered", state: "unpaid", order: id }, d.spread);
+  const deal: Deal = { ...old, ...(old.price || !cost ? {} : { cur }), added: cost ? [...old.added, { id, title, minor: cost }] : old.added, pays: plan.pays };
+  const next = agreementOf(reqs, who.from, who.who, who.project, deal, edits), t0 = totalOf(old), t1 = totalOf(deal);
   const changed = fs.filter(f => f.kind === "changed" && !(f.signed && LINK({ weightKey: v.reqs.find(r => r.text === f.signed)?.weightKey } as Requirement)));
-  next.n = v.n + 1;
+  next.n = v.n + 1; if (who.kind) next.kind = who.kind;
+  const s0 = paySum(old), s1 = paySum(deal), cut = s1.rows.filter((r, i) => s0.rows[i] && s0.rows[i].minor !== r.minor);
+  // Nobody promises money back here. It only says that this still has to be settled.
+  if (cost < 0 && s1.over > 0) next.open.push({ text: "Money already paid", note: `Paid so far: ${show(s1.received, cur)}. That is ${show(s1.over, cur)} more than the new total. What happens with it is not agreed yet.` });
   next.change = { from: v.n, to: v.n + 1, added: fs.filter(f => ["new", "over", "maintenance", "settled"].includes(f.kind)).map(f => name(f as Change)), removed: fs.filter(f => f.kind === "removed").map(f => f.signed ?? f.label),
     modified: changed.map(f => ({ was: f.signed && !f.label.startsWith("Redo: ") ? f.signed : "", now: f.label.replace(/^Change of decision: /, "") })),
     cost: cost ? show(Math.abs(cost), cur) : "", less: cost < 0, oldTotal: t0.minor === undefined ? "" : show(t0.minor, cur), newTotal: t1.minor === undefined ? "" : show(t1.minor, cur),
+    ...(cut.length ? { pays: cut.map(r => ({ title: r.pay.title, was: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor!, cur), now: show(r.minor!, cur), by: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor! - r.minor!, cur) })) } : {}),
     days: d.days ?? 0, working: d.working, oldDate: was.date, newDate: date ? longDate(date) : was.date };
   return { id, ts: Date.now(), msg, title, items: fs.map(f => ({ kind: f.kind, label: f.label, quote: f.quote.trim(), was: f.signed, start: f.start })), base: v.id, cost: d.free ? 0 : d.cost, free: d.free, days: d.days, working: d.working, date, hours: d.hours, state: "draft", next: { reqs, deal, agreement: next } };
 }
 
+/** Why this offer cannot be sent or recorded now. "" when it can. */
+export function offerStop(b: Book, o: Order): string {
+  if (!o.next) return "This offer is incomplete. Make it again.";
+  const at = amountsOf(b.deal), then = new Map(o.next.deal.pays.map(p => [p.id, p]));
+  const more = b.deal.pays.some(p => { const x = then.get(p.id), got = p.state === "paid" ? p.got ?? at(p.id) ?? 0 : p.state === "partial" ? p.got ?? 0 : 0, had = x?.state === "paid" ? x.got ?? x.minor ?? 0 : x?.state === "partial" ? x.got ?? 0 : 0; return !!x && (got !== had || (p.state !== x.state && [p.state, x.state].some(s => s === "waived" || s === "refunded"))); });
+  if (more && (o.cost ?? 0) < 0) return "The payments you noted have changed since you prepared this. Make the offer again, so the credit comes off the right payment.";
+  return moneyStop(o.next.deal);
+}
+
 export interface Settled { book: Book; /** Set when a new version is now in force. */ now?: { reqs: Requirement[]; deal: Deal; agreement: Agreement }; result: "active" | "declined" | "asked" | "old" | "same" }
 /** Records the client's answer. Only a yes to the version that is still in force makes a new version. */
-export function settle(b: Book, orderId: string, a: { status: "yes" | "no" | "change" | "partial"; by?: string; note?: string; at: string; how: Method }): Settled {
+export function settle(b: Book, orderId: string, a: { status: "yes" | "no" | "change" | "partial"; by?: string; note?: string; at: string; /** When the server saved it. The same on every device. */ ts?: number; how: Method }): Settled {
   const o = b.orders.find(x => x.id === orderId);
-  if (!o || ["approved", "declined", "old"].includes(o.state)) return { book: b, result: "same" };
+  const say2 = (x: Book, t: string, w: "client", h?: string) => say(x, t, w, h, a.ts);
+  // Whatever the client says to an offer that was taken back or overtaken, it changes nothing.
+  if (!o || ["approved", "declined", "old", "withdrawn"].includes(o.state)) return { book: b, result: "same" };
   const put = (patch: Partial<Order>): Book => ({ ...b, orders: b.orders.map(x => (x.id === orderId ? { ...x, by: a.by, at: a.at, note: a.note, ...patch } : x)) });
   const name1 = a.by ?? "The client";
   if (a.status === "no") return { book: say2(put({ state: "declined" }), `${name1} kept the original plan instead of “${o.title}”.`, "client", a.how), result: "declined" };
   if (a.status !== "yes") return { book: say2(put({ state: "asked" }), `${name1} asked to change the offer for “${o.title}”.`, "client", a.how), result: "asked" };
   if (!o.next || o.base !== active(b)?.id) return { book: say2(put({ state: "old" }), `${name1} said yes to “${o.title}”, but the agreement had changed since. Nothing was updated.`, "client", a.how), result: "old" };
-  const book = addVersion(put({ state: "approved" }), { id: "o-" + o.id, at: a.at, ts: Date.now(), by: a.by, method: a.how, note: a.note, reqs: o.next.reqs, deal: o.next.deal, agreement: o.next.agreement, what: o.title, order: o.id });
+  const book = addVersion(put({ state: "approved" }), { id: "o-" + o.id, at: a.at, ts: a.ts ?? Date.now(), by: a.by, method: a.how, note: a.note, reqs: o.next.reqs, deal: o.next.deal, agreement: o.next.agreement, what: o.title, order: o.id });
   // Payments the freelancer has ticked since the offer was made stay ticked.
-  const now = new Map(b.deal.pays.map(p => [p.id, p])), deal = { ...o.next.deal, pays: o.next.deal.pays.map(p => { const x = now.get(p.id); return x ? { ...p, state: x.state, got: x.got, on: x.on, ref: x.ref, note: x.note } : p; }) };
-  return { book: say2({ ...book, deal }, `Version ${active(book)!.n} approved: ${o.title}.`, "client", a.how), now: { ...o.next, deal }, result: "active" };
+  const deal = { ...o.next.deal, pays: withRecords(o.next.deal.pays, b.deal.pays, amountsOf(b.deal)) };
+  const waits = b.waits.map(w => { const x = o.lost?.find(l => l.id === w.id); return x && x.to > (w.counted ?? "") ? { ...w, counted: x.to } : w; });
+  return { book: say2({ ...book, deal, waits }, `Version ${active(book)!.n} approved: ${o.title}.`, "client", a.how), now: { ...o.next, deal }, result: "active" };
 }
 /** Puts the request into the project's text and points each new item at its own quote there. */
 export function placed(full: string, reqs: Requirement[], o: Order): Requirement[] {
@@ -94,9 +112,9 @@ export function placed(full: string, reqs: Requirement[], o: Order): Requirement
   return reqs.map(r => { if (!r.id.startsWith(o.id) || !r.evidence) return r; const it = o.items.find(i => i.quote === r.evidence), i = o.msg.indexOf(r.evidence, Math.max(0, (it?.start ?? 0) - 2)); return i < 0 ? { ...r, evidence: undefined } : { ...r, start: at + i, end: at + i + r.evidence.length }; });
 }
 
-export interface Creep { offered: Order[]; approved: Order[]; declined: Order[]; free: Order[]; hours: number; hoursOpen: number; billed: number; hoursFree: number; worth?: number }
+export interface Creep { offered: Order[]; approved: Order[]; declined: Order[]; free: Order[]; hours: number; hoursOpen: number; billed: number; /** Taken off by approved credits. */ credit: number; hoursFree: number; worth?: number }
 /** What small requests add up to. The money is only an estimate from the freelancer's own hourly rate, and each change counts once. */
 export function creep(b: Book): Creep {
   const ok = b.orders.filter(o => o.state === "approved"), free = ok.filter(o => !o.cost), wait = b.orders.filter(o => o.state === "sent" || o.state === "asked" || o.state === "draft"), sum = (xs: Order[]) => xs.reduce((n, o) => n + (o.hours ?? 0), 0);
-  return { offered: wait, approved: ok, declined: b.orders.filter(o => o.state === "declined"), free, hours: sum(ok), hoursOpen: sum(wait), hoursFree: sum(free), billed: ok.reduce((n, o) => n + Math.max(0, o.cost ?? 0), 0), worth: b.rate ? Math.round(sum(ok) * b.rate) : undefined };
+  return { offered: wait, approved: ok, declined: b.orders.filter(o => o.state === "declined"), free, hours: sum(ok), hoursOpen: sum(wait), hoursFree: sum(free), billed: ok.reduce((n, o) => n + Math.max(0, o.cost ?? 0), 0), credit: ok.reduce((n, o) => n + Math.max(0, -(o.cost ?? 0)), 0), worth: b.rate ? Math.round(sum(ok) * b.rate) : undefined };
 }

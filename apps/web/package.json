@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "eval": "node scripts/eval.mjs",
     "eval:chats": "node scripts/chats.mjs",
+    "eval:chats:v1": "node scripts/chats-v1.mjs",
+    "eval:cases": "node scripts/cases.mjs",
     "test": "vitest run"
   },
   "dependencies": {

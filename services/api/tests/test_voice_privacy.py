@@ -1,7 +1,11 @@
+import subprocess
+import sys
+
 import httpx
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.meaning import MeaningRequest, Point, check_meaning
 from app.providers import GeminiProvider, MockProvider, get_provider
 from app.sanitize import redact
 
@@ -61,3 +65,34 @@ def test_transcribe_with_gemini(monkeypatch):
     app.dependency_overrides.clear()
     assert r.status_code == 200 and r.json()["text"] == "Budget 25k hai, jaldi chahiye"
     assert b"audio/ogg" in seen["body"] and b"inline_data" in seen["body"]
+
+
+def test_awkward_text_cannot_freeze_the_server():
+    """Rules that try every split of a long run of spaces or letters took minutes on one message."""
+    n, code = 40000, "import sys; from app.sanitize import redact, has_injection; t = eval(sys.argv[1]); redact(t); has_injection(t)"
+    for t in ("'ac' + ' ' * N + 'x'", "'a' * N", "'a.' * (N // 2)", "'1' + '-' * N", "'1-' * (N // 2)", "'1' * N", "'a/c no ' * (N // 7)", "'password ' * (N // 9)", "'a@' * (N // 2)", "'1 a ' * (N // 4)"):
+        subprocess.run([sys.executable, "-c", code, t.replace("N", str(n))], timeout=5, check=True)  # its own process, so a freeze is a failure and not a hang
+
+
+def test_account_numbers_are_still_found():
+    for t in ("a/c no 123456789012", "account number: 123456789012", "acct. 123456789012", "A/C   No.  is   123456789012", "acc 123456789012", "account - 123456789012"):
+        assert "123456789012" not in redact(t)[0], t
+    assert "@" not in redact("mail " + "a" * 60 + "@shop.co.in please")[0]
+
+
+def test_meaning_check_hides_before_it_cuts():
+    """A detail that is cut in half, or parted from the word before it, no longer looks like one."""
+    class Fake:
+        def ask_json(self, prompt, data, second=False):
+            self.sent = data
+            return '{"checks": [{"id": "1", "says": "yes"}]}'
+
+    for secret, lead in (("Zebra@7788", "Admin password: "), ("4111 1111 1111 1111", "card "), ("ravi.kumar@shopmail.com", "mail "), ("98765 43210", "call ")):
+        for gap in range(140, 172):  # the piece that is sent starts 160 letters before the quote
+            text = "Hello. " + lead + secret + " " + "x" * gap + " five pages"
+            at, fake = text.index("five pages"), Fake()
+            check_meaning(MeaningRequest(text=text, points=[Point(id="1", text="Five pages", quote="five pages", start=at)]), fake)
+            assert not any(part in fake.sent for part in (secret, secret[3:], secret[-6:])), (secret, gap)
+        text, fake = lead + secret + " and five pages", Fake()
+        check_meaning(MeaningRequest(text=text, points=[Point(id="1", text="Login is " + secret, quote=secret, start=len(lead))]), fake)
+        assert secret not in fake.sent and secret[-6:] not in fake.sent, secret

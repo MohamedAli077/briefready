@@ -55,12 +55,19 @@ const idOf = (id: string) => (current?.user.id ?? "") + "/" + id;
 export const seen = (list: Project[], unsent: string[]) => keep(b => { for (const p of list) if (!unsent.includes(p.id)) b[idOf(p.id)] = p.updated; });
 
 export async function cloudList(): Promise<Project[] | null> { const r = await call<Project[]>("GET", "/projects"); return r.ok ? r.data : null; }
+/** The times of the versions this browser has sent. A save can arrive while its answer is lost, and then the server holds one of these. */
+const SENT = "briefready.sent.v1";
+const sentAll = (): string[] => { try { const v = JSON.parse(localStorage.getItem(SENT) ?? "[]") as string[]; return Array.isArray(v) ? v : []; } catch { return []; } };
+const stampOf = (p: Project) => idOf(p.id) + "@" + p.updated;
+export const wasMine = (p: Project) => sentAll().includes(stampOf(p));
 /** Returns the other version when somebody saved this project on another device in the meantime. Nothing is overwritten then. */
 export async function cloudPut(p: Project): Promise<{ ok: boolean; other?: Project }> {
-  const base = bases()[idOf(p.id)], r = await call("PUT", "/projects/" + encodeURIComponent(p.id), p, base === undefined ? {} : { "X-Base": String(base) });
-  if (r.ok) { keep(b => { b[idOf(p.id)] = p.updated; }); return { ok: true }; }
+  try { localStorage.setItem(SENT, JSON.stringify([...sentAll().filter(x => x !== stampOf(p)), stampOf(p)].slice(-300))); } catch { /* only costs an extra copy */ }
+  // 0 means "I have never seen this project on the server", so a version that is there is reported and not overwritten.
+  const key = idOf(p.id), r = await call("PUT", "/projects/" + encodeURIComponent(p.id), p, { "X-Base": String(bases()[key] ?? 0) });
+  if (r.ok) { keep(b => { b[key] = p.updated; }); return { ok: true }; }
   const other = r.status === 409 ? (r.body as { current?: Project } | null)?.current : undefined;
-  if (other) keep(b => { b[idOf(p.id)] = other.updated; });
+  if (other) keep(b => { b[key] = other.updated; });
   return { ok: false, other };
 }
 export const cloudSave = async (p: Project) => (await cloudPut(p)).ok;

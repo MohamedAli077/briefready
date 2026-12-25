@@ -69,3 +69,10 @@
 }
 @media (max-width:480px){.csteps{gap:clamp(8px,3.6vw,22px)}.next{flex-direction:column;align-items:flex-start}}
 @media (max-width:380px){.cstep{font-size:var(--t3)}}
+/* Money boxes that cannot be read, and points agreed one by one */
+.ambe{display:block;flex:1 1 100%;color:var(--bad);font-size:var(--t3);line-height:1.4;margin-top:4px}
+.amb,.tamt{flex-wrap:wrap}.tprice .amb:has(.ambe){flex:0 1 330px}.clparts input[type=checkbox]{margin:0;flex:none}.xof .tchk:has(select){flex-wrap:wrap}
+.ptt{display:block;margin:14px 0 2px;font-size:var(--t3)}.ptl{margin:4px 0 8px;padding-left:18px;text-align:left}.ptl li{padding:2px 0;overflow-wrap:anywhere}.ptd summary{cursor:pointer;min-height:32px}
+.clparts label span{min-width:0;overflow-wrap:anywhere}
+.hwhere{overflow-wrap:anywhere;margin:0 0 12px}.hwhere a{color:var(--accent)}.hchk fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:0 0 10px;min-width:0}.hchk legend{font-weight:600;padding:16px 0 0;overflow-wrap:anywhere}.hchk fieldset>div{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}.hchk label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;font-weight:400}.hchk input{margin:0;flex:none;width:auto}
+.hsaid{flex-basis:100%;grid-column:1/-1;color:var(--ink2);font-size:var(--t3)}.dcheck li{flex-wrap:wrap}.hnote{margin:10px 0}.hopen{margin:14px 0}.hopen>b{display:block;margin-bottom:8px}.hask{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}.hask label{flex:1 1 260px}.hask input{width:100%;margin-top:4px}.hask .ferr{flex-basis:100%;margin:0}

@@ -1,4 +1,5 @@
 """Data must survive restarts, upgrades and two devices saving at once."""
+import os
 import sqlite3
 import threading
 
@@ -180,6 +181,12 @@ def test_backup_and_restore(tmp_path, monkeypatch):
     a = c.post("/approvals", json={"project": "Shop"}).json()["token"]
     f = tmp_path / "b.json"
     assert backup.save(f) == 4
+    if os.name != "nt":  # Windows has no owner-only bits
+        assert f.stat().st_mode & 0o077 == 0
+    before = f.read_bytes()
+    with pytest.raises(SystemExit):
+        backup.save(f)  # never over an older backup
+    assert f.read_bytes() == before
     with pytest.raises(SystemExit):
         backup.load(f)  # never on top of existing data
     monkeypatch.delenv("DATABASE_URL", raising=False)

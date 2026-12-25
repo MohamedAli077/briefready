@@ -3,7 +3,7 @@ import { analyze, pointQuestions, questionsFor } from "../src/analyze";
 import { agreementOf } from "../src/approval/agreement";
 import { clientText, parseChat } from "../src/chat";
 import { mergeAi } from "../src/merge";
-import { mask, named, secrets } from "../src/privacy";
+import { mask, named, purger, secrets } from "../src/privacy";
 import type { Requirement } from "../src/types";
 import { contextOf, orderOf, relative, sentOn } from "../src/when";
 
@@ -118,6 +118,25 @@ describe("private details", () => {
   });
   it("leaves prices, dates and ordinary words alone", () => {
     for (const t of ["Budget is ₹1,50,000 and deliver by 25/01/2027", "Order ids look like 1234567890123", "Users can reset their password by email", "Add OTP login", "Accounts for 5000 customers"]) expect(mask(t), t).toBe(t);
+  });
+  it("hides a detail everywhere the project keeps it, also where the word before it is missing", () => {
+    const full = "Need a shop site. Password: Shop@123. OTP is 482913, a/c no 123456789012. Budget ₹20,000 by 25/01/2027.", at = full.indexOf("Shop@123");
+    const kept = { raw: full, reqs: [{ id: "o1766650000000", text: "Login Shop@123", evidence: "Shop@123", start: at, end: at + 8 }], signed: { agreement: { lines: ["Use shop@123 to sign in"], price: "₹20,000" } },
+      ask: { token: "0123456789abcdef0123456789abcdef", key: "k", given: [{ id: "q1", text: "it is still Shop@123" }], reply: "code 482913" }, book: { waits: [{ quote: "123456789012" }], orders: [{ msg: "new password is Zebra-77x" }], log: [{ text: "Zebra-77x arrived" }], sorted: { "use Shop@123": "bug" } }, edits: { q2: "Is Shop@123 right?" }, msg: null };
+    const p = purger(full, kept), out = p(kept), text = JSON.stringify(out);
+    expect(text).not.toMatch(/shop@123|482913|123456789012|Zebra-77x/i);
+    expect(out.raw).toHaveLength(full.length); expect(out.reqs[0].evidence).toHaveLength(8);
+    expect(out.reqs[0].evidence).toBe(out.raw.slice(at, at + 8)); // the quote still fits the message
+    expect(text).toContain("₹20,000"); expect(text).toContain("25/01/2027"); expect(out.msg).toBeNull();
+    expect(out.ask.token).toBe(kept.ask.token); expect(out.reqs[0].id).toBe(kept.reqs[0].id);
+    expect(p(out)).toEqual(out);
+  });
+  it("does not hide ordinary words or prices because they were once a code", () => {
+    expect(purger("password is website", [])({ a: "A website with 5 pages" })).toEqual({ a: "A website with 5 pages" });
+    expect(purger("otp 5000", [])({ a: "Budget 5000" })).toEqual({ a: "Budget 5000" });
+  });
+  it("stays quick on awkward text", () => {
+    for (const t of ["ac" + " ".repeat(20000) + "x", "a".repeat(20000), "a.".repeat(10000), "flat" + " ".repeat(20000), "1-".repeat(10000)]) { const at = performance.now(); secrets(t); expect(performance.now() - at, t.slice(0, 6)).toBeLessThan(1500); }
   });
   it("names what it found", () => { expect(named(secrets("Call 9876543210 or 9123456780, mail a@b.com"))).toBe("2 phone numbers and an email"); });
 });

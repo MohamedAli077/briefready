@@ -88,7 +88,8 @@ export function reconcile(cloud: Project[], local: Project[], pending: string[])
   for (const p of local) {
     const c = byId.get(p.id);
     // Two seconds of tolerance: older versions stamped the two copies a few milliseconds apart.
-    if (!c || (pending.includes(p.id) && p.updated >= c.updated) || p.updated > c.updated + 2000) { byId.set(p.id, p); push.push(p); }
+    // Edits that were never sent are sent now, even when the account has a later version. The server then reports that one, and it is kept as a copy.
+    if (!c || pending.includes(p.id) || p.updated > c.updated + 2000) { byId.set(p.id, p); push.push(p); }
   }
   return { list: [...byId.values()].sort(byDate), push };
 }
