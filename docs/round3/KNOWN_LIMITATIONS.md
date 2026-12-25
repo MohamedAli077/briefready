@@ -27,7 +27,7 @@
 - Hiding phone numbers, emails, passwords and cards works by pattern. Unusual forms can slip through.
 - A voice recording cannot be cleaned before the AI hears it. The app asks first.
 - Dictation uses the browser. Chrome sends the sound to Google.
-- The live site still runs the Round 2 version, without the corrections of the [engineering audit](ENGINEERING_AUDIT.md).
+- The live site runs Round 3 since 25 December 2026, but without a permanent database: accounts and client links are lost when it restarts.
 
 **Two devices**
 - When two devices change the same project, both versions are kept, one as a copy. They are not merged.

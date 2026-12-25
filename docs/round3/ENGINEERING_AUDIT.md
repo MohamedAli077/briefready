@@ -2,7 +2,7 @@
 
 25 December 2026, Windows 11. Checked on the code in this folder: commit `f0c5b1c` on branch `round-3`, plus the changes of this audit, which are in the commit after it. Both are only on this computer.
 
-Everything here was tried on one computer with **made-up** data. Nothing was tried on the live site, which still runs the Round 2 version.
+Everything here was tried on one computer with **made-up** data. Nothing was tried on the live site, which at that time still ran the Round 2 version.
 
 ## Contents
 1. [Summary](#summary)
