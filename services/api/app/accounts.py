@@ -75,7 +75,7 @@ def _mail_limit(r: Request, to: str) -> None:
         raise HTTPException(503, "This server cannot send emails.")
     _limit("mailip:" + _ip(r), 30, 3600)
     _limit("mailto:" + to, 5, 3600)
-    _limit("mail:everyone", 60, 3600)  # the free mail plan has a daily limit
+    _limit("mailall", 60, 3600)  # the free mail plan has a daily limit
 
 
 @router.post("/auth/verify/send")
@@ -119,7 +119,7 @@ def reset(b: Reset, r: Request):
 def new_email(b: Login, r: Request, later: BackgroundTasks, u: dict = Depends(_user)):
     """Asks for the password again, then sends a code to the new address. Nothing changes until that code comes back."""
     _limit("in:" + _ip(r), 20)
-    _limit("mail:" + u["email"], 10)
+    _limit("signin:" + u["email"], 10)
     to = b.email.strip().lower()
     if not db.EMAIL.match(to):
         raise HTTPException(400, "That does not look like an email address.")
@@ -172,7 +172,7 @@ def signup(b: Login, r: Request, later: BackgroundTasks):
 @router.post("/auth/signin")
 def signin(b: Login, r: Request):
     _limit("in:" + _ip(r), 20)
-    _limit("mail:" + b.email.strip().lower(), 10)  # slows guessing one account's password from many places
+    _limit("signin:" + b.email.strip().lower(), 10)  # slows guessing one account's password from many places
     s = db.sign_in(b.email, b.password)
     if not s:
         raise HTTPException(401, "Wrong email or password.")

@@ -70,7 +70,7 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 | `apps/web` | `npm run eval:chats` | Made-up chats, rules only. First run on 20 unseen chats: 90% of clear points right, 78% found, with an older way of counting. [Details](docs/round3/TESTING_REPORT.md) |
 | `apps/web` | `npm run eval:compare` | Rules, AI, both, and the full app on 89 made-up chats, from saved answers. [Short version](docs/round3/AI_EVALUATION_SUMMARY.md) |
 | `apps/web` | `npm run eval:cases -- file.csv` | Checks test chats written by people. [How](apps/web/eval/human/README.md) |
-| `services/api` | `.venv\Scripts\python -m pytest` | 159 tests pass |
+| `services/api` | `.venv\Scripts\python -m pytest` | 163 tests pass |
 
 ## Notes
 

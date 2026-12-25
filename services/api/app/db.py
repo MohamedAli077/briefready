@@ -44,6 +44,7 @@ _NOBODY = hash_password(secrets.token_hex(8))  # checked when the email is unkno
 def _open_session(con, user_id: str) -> str:
     token = secrets.token_urlsafe(32)
     con.execute("delete from sessions where expires < ?", (time.time(),))
+    _purge(con)
     con.execute("insert into sessions values (?, ?, ?)", (_sha(token), user_id, time.time() + SESSION_DAYS * 86400))
     return token
 
@@ -163,6 +164,13 @@ class Deleted(Exception):
     """This project was deleted, maybe on another device. Only a restore brings it back."""
 
 
+def _purge(con) -> None:
+    """A month after a project was deleted, every copy of it goes, for all accounts. Runs at each sign-in and each delete."""
+    old = time.time() - KEEP_DELETED
+    con.execute("delete from copies where exists (select 1 from gone g where g.user_id = copies.user_id and g.id = copies.project and g.at < ?)", (old,))
+    con.execute("delete from copies where why = 'deleted' and at < ?", (old,))
+
+
 def _copy(con, uid: str, pid: str, row, why: str) -> None:
     con.execute("insert into copies values (?, ?, ?, ?, ?, ?, ?, ?)", (secrets.token_hex(12), uid, pid, str(json.loads(row["data"]).get("name", ""))[:200], row["data"], row["updated"], time.time(), why))
 
@@ -178,13 +186,14 @@ def _keep_old(con, uid: str, pid: str, row) -> None:
 
 def list_copies(uid: str) -> list[dict]:
     with connect() as con:
-        con.execute("delete from copies where user_id = ? and why = 'deleted' and at < ?", (uid, time.time() - KEEP_DELETED))
+        _purge(con)
         rows = con.execute("select c.id, c.project, c.name, c.at, c.why, g.id as dead from copies c left join gone g on g.user_id = c.user_id and g.id = c.project where c.user_id = ? order by c.at desc limit 300", (uid,)).fetchall()
     return [{"id": r["id"], "project": r["project"], "name": r["name"], "at": r["at"], "deleted": r["dead"] is not None} for r in rows]
 
 
 def read_copy(uid: str, cid: str) -> str | None:
     with connect() as con:
+        _purge(con)
         r = con.execute("select data from copies where user_id = ? and id = ?", (uid, cid)).fetchone()
         return r["data"] if r else None
 
@@ -223,6 +232,7 @@ def delete_project(uid: str, pid: str) -> None:
         was = con.execute("select data, updated from projects where user_id = ? and id = ?", (uid, pid)).fetchone()
         if not was:
             return
+        _purge(con)
         _copy(con, uid, pid, was, "deleted")
         con.execute("delete from projects where user_id = ? and id = ?", (uid, pid))
         con.execute("insert into gone values (?, ?, ?) on conflict do nothing", (uid, pid, time.time()))

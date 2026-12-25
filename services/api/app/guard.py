@@ -20,6 +20,7 @@ def client_ip(r: Request) -> str:
 
 def limit(key: str, most: int, seconds: int = 60) -> None:
     """At most this many calls a minute, or in another number of seconds, for one key."""
+    key = f"{seconds}|{key}"  # a short limit can never clear the list of a long one
     now = time.monotonic()
     if len(hits) > 5000:
         for k in [k for k, v in hits.items() if not v or now - v[-1] > 3600]:

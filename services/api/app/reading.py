@@ -3,11 +3,17 @@
 A PDF with real text is read right here, without any AI. A scan or a picture has to go to the AI, so the website asks first.
 """
 import io
+import json
 import logging
 import re
+import subprocess
+import sys
+import threading
 
 IMAGES = {b"\x89PNG\r\n\x1a\n": "image/png", b"\xff\xd8\xff": "image/jpeg"}
 MAX_FILE, MAX_PAGES, MAX_TEXT = 10 * 1024 * 1024, 30, 20_000
+MAX_PAGE, SECONDS, MEMORY = 5 * 1024 * 1024, 20, 300 * 1024 * 1024
+_turn = threading.BoundedSemaphore(2)  # not more than two PDFs at once
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 
@@ -25,7 +31,25 @@ def kind(data: bytes) -> str:
 
 
 def pdf_text(data: bytes) -> tuple[str, bool]:
-    """The text in a PDF, and whether some pages hold only a picture."""
+    """The text in a PDF, and whether some pages hold only a picture. It is opened in a program of its own, which is
+    stopped when it takes too long or too much memory, so a file made to be heavy cannot slow down the website."""
+    if not _turn.acquire(timeout=10):
+        raise Unreadable("Many files are being read right now. Try again in a minute.")
+    try:
+        r = subprocess.run([sys.executable, "-I", __file__], input=data, capture_output=True, timeout=SECONDS)
+        out = json.loads(r.stdout)
+    except subprocess.TimeoutExpired:
+        raise Unreadable("This PDF is too heavy to read. Paste the text instead.") from None
+    except ValueError:  # it was stopped, or it broke
+        raise Unreadable("This PDF could not be opened.") from None
+    finally:
+        _turn.release()
+    if "error" in out:
+        raise Unreadable(out["error"])
+    return out["text"], out["scan"]
+
+
+def _parse(data: bytes) -> tuple[str, bool]:
     from pypdf import PdfReader
 
     try:
@@ -34,7 +58,15 @@ def pdf_text(data: bytes) -> tuple[str, bool]:
             raise Unreadable("This PDF has a password. Save a copy without one, or paste the text.")
         if len(r.pages) > MAX_PAGES:
             raise Unreadable(f"This PDF has {len(r.pages)} pages. The most is {MAX_PAGES}.")
-        pages = [re.sub(r"[ \t]+", " ", p.extract_text() or "").strip() for p in r.pages]
+        pages, size = [], 0
+        for p in r.pages:
+            raw = p.get_contents()
+            if raw is not None and len(raw.get_data()) > MAX_PAGE:
+                raise Unreadable("This PDF is too heavy to read. Paste the text instead.")
+            pages.append(re.sub(r"[ \t]+", " ", p.extract_text() or "").strip())
+            size += len(pages[-1])
+            if size > MAX_TEXT:
+                break
     except Unreadable:
         raise
     except Exception:  # a broken file can fail in many ways inside the reader
@@ -51,3 +83,19 @@ If a word cannot be read, write [unclear]. If there is no text at all, write [no
 def tidy(text: str) -> str:
     text = re.sub(r"^```\w*\n?|\n?```$", "", text.strip()).strip()
     return "" if text.lower().strip("[]. ") == "no text" else text[:MAX_TEXT]
+
+
+if __name__ == "__main__":
+    try:
+        import resource  # Linux, where the live site runs
+
+        resource.setrlimit(resource.RLIMIT_AS, (MEMORY, MEMORY))
+        resource.setrlimit(resource.RLIMIT_CPU, (SECONDS, SECONDS))
+    except ImportError:
+        pass
+    try:
+        text, scan = _parse(sys.stdin.buffer.read())
+        answer = {"text": text, "scan": scan}
+    except Unreadable as e:
+        answer = {"error": str(e)}
+    sys.stdout.write(json.dumps(answer))

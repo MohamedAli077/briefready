@@ -93,3 +93,16 @@ def test_groq_reads_pictures(monkeypatch):
     assert g.read(PNG, "image/png") == "Hello" and b"data:image/png;base64," in seen[0]
     with pytest.raises(ValueError):
         g.read(b"%PDF", "application/pdf")
+
+
+def test_heavy_pdfs_are_stopped(monkeypatch):
+    from app import reading
+    big = pdf("A" * (reading.MAX_PAGE + 10))
+    assert "too heavy" in send(big).json()["detail"]
+    monkeypatch.setattr(reading, "SECONDS", 0.001)
+    assert "too heavy" in send(pdf("hello")).json()["detail"]
+
+
+def test_a_long_pdf_is_cut():
+    r = send(pdf("word " * 6000)).json()
+    assert r["cut"] is True and len(r["text"]) == 20_000

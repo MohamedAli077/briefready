@@ -68,3 +68,19 @@ def test_deleted_projects_go_for_good_after_a_month():
     c.delete("/projects/p1", headers=h)
     older(db.KEEP_DELETED + 10)
     assert c.get("/copies", headers=h).json() == [] and c.get("/gone", headers=h).json() == ["p1"]
+
+
+def test_every_copy_of_a_deleted_project_goes_also_when_nobody_opens_backups():
+    h = join()
+    put(h, 1); put(h, 2, base=1)  # one automatic copy
+    put(h, 1, "p2"); put(h, 2, "p2", base=1)
+    c.delete("/projects/p1", headers=h)
+    kept = c.get("/copies", headers=h).json()
+    assert len(kept) == 3
+    with storage.connect() as con:
+        con.execute("update gone set at = at - ?", (db.KEEP_DELETED + 10,))
+    join("sara@example.com")  # any sign-in, in any account
+    with storage.connect() as con:
+        assert [r["project"] for r in con.execute("select project from copies").fetchall()] == ["p2"]
+    old = next(k["id"] for k in kept if k["project"] == "p1")
+    assert c.get("/copies/" + old, headers=h).status_code == 404

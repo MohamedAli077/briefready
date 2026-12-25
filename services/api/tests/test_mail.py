@@ -128,6 +128,21 @@ def test_codes_are_not_stored_or_printed(box, capsys, monkeypatch):
 def test_many_sign_ups_from_one_place_cannot_use_up_the_mail_plan(box):
     from app import guard
     for n in range(35):
-        guard.hits.pop("in:testclient", None)
+        guard.hits.pop("60|in:testclient", None)
         join(f"p{n}@example.com")  # the account is made either way
     assert len(box) == 30
+
+
+def test_a_sign_in_cannot_reset_the_email_limits(box, monkeypatch):
+    from app import guard
+    clock = [1000.0]
+    monkeypatch.setattr(guard.time, "monotonic", lambda: clock[0])
+    for _ in range(5):
+        guard.limit("mailall", 5, 3600)
+    clock[0] += 120
+    for name in ("mailall", "everyone", "all"):
+        c.post("/auth/signin", json={"email": name, "password": "x"})
+    guard.limit("mailall", 5)  # the same name with a short window is another list
+    with pytest.raises(Exception) as e:
+        guard.limit("mailall", 5, 3600)
+    assert e.value.status_code == 429
