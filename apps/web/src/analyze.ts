@@ -59,6 +59,23 @@ function otherDay(t: string, at: number, len: number): boolean {
   return STEP.test(about) && !DUE_WORD.test(about.replace(STEP, " "));
 }
 
+const KIND = "web ?sites?|sites?|(?:(?:mobile|android|ios) )?apps?|logos?";
+const kindOf = (w: string) => (/app/i.test(w) ? "app" : /logo/i.test(w) ? "logo" : "site");
+/** "Not a website, I need an android app": the kind of work that was dropped no longer counts, here and in everything said before. Places stay the same. */
+function withoutDropped(t: string): string {
+  let out = t;
+  for (const line of t.matchAll(/[^.?!।\n]+/g)) {
+    const d = line[0].match(new RegExp(`\\b(?:not|instead of|forget|drop|skip|no need (?:for|of))\\s+(?:a |an |the |any )?(${KIND})\\b(?!\\s+(?:only|alone|just|like|design|page|also))|\\b(${KIND})\\s+(?:nahi|nahin|vaddu|nakko)\\b(?!\\s+(?:khul|chal|load|open|ho ))`, "i"));
+    if (!d) continue;
+    const kind = kindOf(d[1] ?? d[2]), rest = line[0].slice(0, d.index!) + " " + line[0].slice(d.index! + d[0].length);
+    const other = [...rest.matchAll(new RegExp(`\\b(?:${KIND})\\b`, "gi"))].some(m => kindOf(m[0]) !== kind);
+    if (!other || !/\b(?:need|want|make|build|prefer|only|just|but|chahiye|chahie|chaiye|kavali|banana|banani|banao|bana do|sirf|instead)\b/i.test(line[0])) continue;
+    const end = line.index! + d.index! + d[0].length;
+    out = out.slice(0, end).replace(new RegExp(`\\b(?:${KIND})\\b`, "gi"), w => (kindOf(w) === kind ? " ".repeat(w.length) : w)) + out.slice(end);
+  }
+  return out;
+}
+
 function detectType(t: string): string {
   const s = t.toLowerCase();
   if (/e-?commerce|online store|product catalog|sell (products|online)|shopping|clothing|store|dukaan|dukan|bechna|bechne/.test(s) && /(pay|purchase|buy|product|cart|shop|saman|samaan|order)/.test(s)) return "ecommerce";
@@ -96,7 +113,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     return m ? { index: m.index!, len: m[0].length } : null;
   };
   const findIn = (where: string, re: RegExp) => { const all = [...where.matchAll(new RegExp(re.source, re.flags + "g"))], m = all[all.length - 1]; return m ? { index: m.index!, len: m[0].length } : null; };
-  const type = typeOverride ?? detectType(text + " " + nativeHints(text));
+  const kinds = withoutDropped(text), type = typeOverride ?? detectType(kinds + " " + nativeHints(text));
   const EXCL = /\b(?:don'?t|do not|no need for|without|no)\s+(?:need\s+|want\s+|require\s+)?(?:any\s+|a\s+|an\s+)?(customer accounts?|accounts?|log ?in|admin (?:panel|dashboard)|blog|online payments?|payments?|booking|backend|contact form)\b/gi;
   const negated = (i: number) => /\b(?:don'?t|do not|no need for|without|no|not)\s+(?:need\s+|want\s+|require\s+)?(?:any\s+|a\s+|an\s+)?$/i.test(text.slice(Math.max(0, i - 30), i));
   // Hindi / Hinglish negation after the word: "login nahi chahiye", "blog ki zarurat nahi"
@@ -105,7 +122,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const injection = /ignore (?:all |any )?(?:the )?(?:previous|prior|above) (?:instructions|prompts?)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i.test(full) || nativeInjection(full);
 
   // objective
-  const obj = find(/\blogo\s*(?:and|&|,|\+)\s*(?:an?\s+)?website\b|\bwebsite\s*(?:and|&|,|\+)\s*(?:an?\s+)?logo\b/i, true) ?? find(/(?:e-?commerce |online )?(?:websit\w?|web app|app|application|logo|site|platform)\b/i, true);
+  const first1 = (re: RegExp) => { const m = kinds.match(re); return m ? { index: m.index!, len: m[0].length } : null; };
+  const obj = first1(/\blogo\s*(?:and|&|,|\+)\s*(?:an?\s+)?website\b|\bwebsite\s*(?:and|&|,|\+)\s*(?:an?\s+)?logo\b/i) ?? first1(/(?:e-?commerce |online )?(?:websit\w?|web app|app|application|logo|site|platform)\b/i);
   if (obj) add("objective", "Project objective: " + text.slice(obj.index, obj.index + obj.len), "Confirmed", obj, "The client states what they want built.");
 
   // logo deliverables
@@ -285,12 +303,16 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const corrected = distinct.size > 1 && /\b(?:sorry|now|actually|instead|chang\w*|updat\w*|revis\w*|increas\w*|reduc\w*|correction)\b/i.test(sentence)
     || distinct.size > 1 && /\b(?:sorry|i mean[t]?|correction|galti|kshaminchandi)\b/i.test(text.slice(amts.filter(m => amount(m) !== amount(lastAmt)).pop()!.index!, lastAmt.index!));
   // "Fine, I can stretch to 32,000" in a later message replaces the first amount.
-  const raised = distinct.size > 1 && text.slice(amts[0].index!, lastAmt.index!).includes("\n\n") && /\b(?:stretch\w*|go (?:up )?to|raise|extend)\b[^.?!\n]*$/i.test(sentence);
-  if (distinct.size > 1 && !corrected && !raised) add("constraint", "Conflicting budget amounts", "Unclear", { index: amts[0].index!, len: amts[0][0].length }, "The message states different amounts (" + [...new Set(amts.map(m => m[0].trim()))].join(" vs ") + "). Ask which one applies.", "budget");
+  const raised = distinct.size > 1 && text.slice(amts[0].index!, lastAmt.index!).includes("\n\n") && /\b(?:stretch\w*|go (?:up )?to|raise|extend|bump|lower)\b[^.?!\n]*$/i.test(sentence)
+    // "Budget 35,000 kar do" sets a new one.
+    || distinct.size > 1 && /\b(?:budget|kharcha)\b/i.test(sentence) && /^\s*(?:rupees|rs|tak)?\s*(?:kar\s?(?:do|dena|dijiye|lo|lete|denge)|karo|cheyandi|cheyyandi|cheddam)\b/i.test(text.slice(lastAmt.index! + lastAmt[0].length));
+  // "We can increase to 35000" in a later message, without the word budget.
+  const mineNow = money.filter(m => m.role === "budget"), top = mineNow[mineNow.length - 1], up = top && !(lastAmt && lastAmt.index! >= top.at) && mineNow.length > 1 && text.slice(mineNow[0].at, top.at).includes("\n\n") && /\b(?:increase|raise|extend|bump|stretch|lower|reduce|go)\b (?:it |this |the \w+ )?(?:up )?to\s*(?:₹|rs\.?|inr)?\s*$/i.test(text.slice(0, top.at)) ? top : undefined;
+  if (distinct.size > 1 && !corrected && !raised && !up) add("constraint", "Conflicting budget amounts", "Unclear", { index: amts[0].index!, len: amts[0][0].length }, "The message states different amounts (" + [...new Set(amts.map(m => m[0].trim()))].join(" vs ") + "). Ask which one applies.", "budget");
   else {
     const earlier = [...new Set(allAmts.map(m => m[0].trim()))].filter(a => lastAmt && worth(a) !== amount(lastAmt));
-    const bud = findIn(mine, new RegExp(`(?:budget|spend|pay)[^.]*?${CASH}|(?:₹|\\$\\s?|\\b(?:rs\\.?|inr|usd)\\s)${DIGITS}`, "i"));
-    const budHi = bud ? null : findIn(mine, new RegExp(`(?:budget|kharcha|kharch)\\b[^.\\n]{0,20}?(?:${SCALED}|\\d[\\d,]*(?:\\.\\d+)?\\s?\\d{3}\\b)|${SCALED}\\s+(?:rupees|rupaye|rupay|rs\\b|tak|ka budget)`, "i"));
+    const bud = up ? null : findIn(mine, new RegExp(`(?:budget|spend|pay)[^.]*?${CASH}|(?:₹|\\$\\s?|\\b(?:rs\\.?|inr|usd)\\s)${DIGITS}`, "i"));
+    const budHi = bud || up ? null : findIn(mine, new RegExp(`(?:budget|kharcha|kharch)\\b[^.\\n]{0,20}?(?:${SCALED}|\\d[\\d,]*(?:\\.\\d+)?\\s?\\d{3}\\b)|${SCALED}\\s+(?:rupees|rupaye|rupay|rs\\b|tak|ka budget)`, "i"));
     // "around 20k" is a budget (EvidenceGuard warns about the "around"). "around 20k, maybe 25k" is two of them.
     const rough1 = (at: { index: number; len: number }) => { const rest = text.slice(at.index + at.len), lead = text.slice(0, at.index + at.len).split(/[.?!\n](?=\s)/).pop()!; return /\bbudget\b[^.?!\n]*\b(?:pakka nahi|not (?:yet )?(?:sure|fixed|final|decided)|shayad|may ?be|perhaps)\b[^.?!\n]*\d/i.test(lead) || /^[^.?!\n]{0,12}\b(?:may ?be|could be|might be|can be)\b[^.?!\n]{0,12}\d/i.test(rest) || NOT_FINAL.test(rest) || money.some(m => m.role === "counter" && m.at < at.index + at.len && at.index < m.end); };
     const range = money.filter(m => m.role === "budget" && m.min !== undefined && !/₹|\$|\brs\b/i.test(text.slice(m.at, m.end))).pop(), said1 = money.filter(m => m.role === "budget").pop();

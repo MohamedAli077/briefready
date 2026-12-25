@@ -31,6 +31,8 @@ const OLD = /\b(?:old|earlier|previous|last|original|initial|first|pehle (?:ka|k
 const FEE = /\b(?:quote[ds]?|quotation|estimate[ds]?|(?:management |design |development |professional |service |my |your )fees?|charge[ds]?|(?:my|your|our|aapka|aapki|tumhara|final|total)\s+(?:\w+\s+)?(?:price|rate|cost|quote|quotation|amount|charges?)|will cost|it costs|can (?:do|complete|build|make|finish|deliver) (?:it|this|that|the \w+)?|development)\b/i;
 const YOURS = /\b(?:your|aapka|aapki|aapke|tumhara|mee|nee)\s+(?:\S+\s+){0,2}?(?:quote|quotation|price|rate|fees?|estimate|charges?|cost)\b|\byou (?:quoted|said|charge)\b/i;
 const ASKS = /\b(?:can you do|could you do|do it (?:for|in|at)|will you do|how about|what about|make it|kar do(?:ge|gi)?|kar denge|karoge|mein ho jay?ega|me ho jay?ega|mein karo|lo avutunda|ki chestara|ki chesthara|final kar\w*|reduce|negotia\w*|discount|settle)\b|में हो जाएगा|कर दोगे|లో అవుతుందా|కి చేస్తారా/i;
+/** "Budget 35,000 kar do": the client sets a new budget. "35,000 mein kar do" without that word is still an offer. */
+const SETS = /\b(?:budget|kharcha)\b[^?]*$/i, SET_DO = /^\s*(?:rupees|rs|tak)?\s*(?:kar\s?(?:do|dena|dijiye|lo|lete|denge)|karo|cheyandi|cheyyandi|cheddam)\b/i;
 /** "₹10,000 per month plus ₹5,000 setup": paid once, next to something that comes back. */
 const SETUP = /^\s*(?:rupees?\s+|rs\s+)?(?:for\s+)?(?:the\s+)?(?:one[- ]time\s+)?(?:set[- ]?up|joining|onboarding|one[- ]time)\b/i;
 const TOTAL = /\b(?:entire|whole|full|complete|total|poora|pura)\b/i;
@@ -77,6 +79,7 @@ function roles(line: Line, n: number): Money[] {
     else if (cost && !BUDGET.test(before)) { role = "expense"; what = cost[1]; }
     else if (PAID.test(t) && !FUTURE.test(t)) role = "paid";
     else if (ADVANCE.test(t)) role = "advance";
+    else if (line.who === "client" && SETS.test(before) && SET_DO.test(after) && !/\?/.test(t) && !YOURS.test(t)) role = "budget";
     else if (line.who === "client" && YOURS.test(t)) role = "quote";
     else if (line.who === "client" && (ASKS.test(t) || (/\?\s*$/.test(t) && !BUDGET.test(before)))) role = "counter";
     else if (BUDGET.test(t) && line.who === "client") role = "budget";

@@ -77,7 +77,7 @@ const STEPS: StepDef[] = [
   { label: "Catch extra work", short: "Extra work", desc: "Check new requests", tabs: [["scope", ""], ["history", ""]] },
 ];
 interface Snapshot { label: string; reqs: Requirement[]; replies: string[]; removed: string[]; signed?: Signed; baseline: Requirement[] | null; scoreFrom: number | null; book: Book }
-const stamp = () => new Date().toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+const stamp = () => when(null);
 /** What a client agreed to one by one, for the project record. It stays there when a newer link takes the place of this one. */
 function partLog(by: string | undefined, a: Agreement | null | undefined, parts: string[], note1?: string): string {
   const s = a ? split(a, parts) : undefined;

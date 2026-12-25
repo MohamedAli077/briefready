@@ -60,7 +60,7 @@ export default function Auth({ onClose, reason }: { onClose: () => void; reason?
         {err && <p className="err" role="alert">{err}</p>}
         <button className="btn primary wide" disabled={busy}>{busy ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}</button>
         <p className="swap">{mode === "in" ? "New to BriefReady? " : "Already have an account? "}<button type="button" className="link" onClick={swap}>{mode === "in" ? "Create an account" : "Sign in"}</button></p>
-        <p className="fine center">No account needed to try the app. Sign in to keep your work in your account.</p>
+        <p className="fine center">{mode === "up" ? "Keep your password safe. It cannot be reset yet." : "No account needed to try the app. Sign in to keep your work in your account."}</p>
       </form>}
     </section>
   </div>);

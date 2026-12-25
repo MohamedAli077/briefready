@@ -3,9 +3,17 @@ import re
 # Every rule here must stay fast on any text a stranger can send: no two repeats side by side that can match the same letters.
 EMAIL = re.compile(r"[\w.+-]{1,64}@[\w-]+\.[\w.-]+")
 PHONE = re.compile(r"(?<!\d)(?:\+?\d[\d\s-]{8,14}\d)(?!\d)")
+# "This is not final" and "main bhej dunga" are no names. Hiding them would change what the client said.
+NO_NAME = (
+    r"(?!(?:not|no|the|a|an|my|our|your|his|her|their|final|urgent|ok|okay|fine|good|great|nice|bad|important|optional|required|needed|only|just|for|very|too|so|also|all|enough"
+    r"|confirmed|approved|perfect|correct|wrong|right|looking|planning|ready|happy|sure|interested|sorry|busy|waiting|open|closed|free|expensive|cheap|new|old|what|how|where|why|it|in|at|on|of|to|from|here"
+    r"|abhi|kal|aaj|khud|nahi|nahin|sirf|bhi|aap|aapko|photos?|logo|content|text|images?|videos?|website|site|app|menu|payment|paise|paisa|advance|budget)\b"
+    r"|(?:[a-z]+\s+){0,2}[a-z]*(?:unga|ungi|oonga|oongi|enge|sakta|sakti|chahta|chahti)\b)"
+)
 NAME = re.compile(
     r"(?:(?<=\bmy name is )|(?<=\bthis is )|(?<=\bi am )|(?<=\bi'm )|(?<=\bmera naam )|(?<=\bmain ))"
-    r"[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}(?=\s+(?:here|from|hai|hoon|and)\b|[,.!\n]|$)"
+    + NO_NAME
+    + r"[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}(?=\s+(?:here|from|hai|hoon|and)\b|[,.!\n]|$)"
     r"|\b(?:Mr|Mrs|Ms|Dr|Shri|Smt|Sri)\.?\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}",
     re.I,
 )

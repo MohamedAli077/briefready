@@ -42,4 +42,4 @@ export const answerLink = (token: string, status: "yes" | "change" | "no" | "par
 export const linkUrl = (token: string) => ((import.meta.env.VITE_PUBLIC_URL as string | undefined)?.replace(/\/$/, "") ?? location.origin) + "/#a/" + token;
 export const clientToken = (hash: string) => hash.match(/^#a\/([0-9a-f]{32})$/)?.[1] ?? null;
 export const isLocal = () => !import.meta.env.VITE_PUBLIC_URL && /^(localhost|127\.|\[::1\])/.test(location.hostname);
-export const when = (iso: string | null) => new Date(iso ?? Date.now()).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+export const when = (iso: string | null) => new Date(iso ?? Date.now()).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
