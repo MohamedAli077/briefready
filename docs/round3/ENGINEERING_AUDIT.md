@@ -45,7 +45,7 @@ These are **not** accuracy on new chats. The only unseen result is still the fir
 
 **10. Comparison with the AI:** not run during this audit. **It was run later the same day**, see [AI_COMPARATIVE_EVALUATION.md](AI_COMPARATIVE_EVALUATION.md).
 
-**11. Database:** works on SQLite and on a local PostgreSQL 16, with restart, backup and restore. The live site has no permanent database yet.
+**11. Database:** works on SQLite and on a local PostgreSQL 16, with restart, backup and restore. Update, 25 December 2026: the live site has a permanent database now.
 
 **12. Docker:** the image was **never built**. Docker is not installed here. Every step of the Dockerfile was done by hand in a clean folder, on Windows, and the result ran.
 
@@ -339,10 +339,10 @@ Hiding works by pattern. Unusual forms can still slip through.
 - [ ] Put it online at the same time. This report names a weakness that the live site still has
 
 **…putting Round 3 online**
-- [ ] A PostgreSQL database, `DATABASE_URL`, then `REQUIRE_PERSISTENT=1`
+- [x] A PostgreSQL database, `DATABASE_URL`, then `REQUIRE_PERSISTENT=1`
 - [ ] A backup of what is there
 - [ ] The first real build of the Docker image, on Render
-- [ ] `/health` says `"permanent": true`, and a link still works after a restart
+- [x] `/health` says `"permanent": true`, and a link still works after a restart
 
 **…giving it to testers**
 - [ ] It is online, and the 5-minute check in the deployment list is done on a real phone

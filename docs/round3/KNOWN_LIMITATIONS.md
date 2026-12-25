@@ -27,7 +27,7 @@
 - Hiding phone numbers, emails, passwords and cards works by pattern. Unusual forms can slip through.
 - A voice recording cannot be cleaned before the AI hears it. The app asks first.
 - Dictation uses the browser. Chrome sends the sound to Google.
-- The live site runs Round 3 since 25 December 2026, but without a permanent database: accounts and client links are lost when it restarts.
+- The live site runs Round 3 and keeps its data in a PostgreSQL database since 25 December 2026. No automatic backup is set up by us.
 
 **Two devices**
 - When two devices change the same project, both versions are kept, one as a copy. They are not merged.
@@ -37,7 +37,6 @@
 **Running it**
 - The Docker image was never built here. Its steps were done by hand.
 - Not tested: Firefox, Safari, real phones, screen readers, many people at once.
-- On Render's free plan, accounts, saved projects and links are cleared at every restart until a permanent database is connected.
 - The free plan sleeps. The first visit can take about a minute.
 - Free AI limits are small: Groq allows 100 questions a day, and Google's bigger model only about 20. On 25 December 2026 that bigger model took about a minute per chat, so the app would switch to the backup after 15 seconds.
 - Free AI limits can run out. The app then uses its built-in rules and says so.

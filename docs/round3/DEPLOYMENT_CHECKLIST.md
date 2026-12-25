@@ -1,6 +1,6 @@
 # Before going live
 
-Round 3 is online since 25 December 2026 (part 4). The permanent database (part 1) is still to do, so `/health` says `"permanent": false`.
+Round 3 is online since 25 December 2026 (part 4). The permanent database (part 1) is connected since the same day, and `/health` says `"permanent": true`.
 
 ## 1. A permanent database (needed, or client links disappear at a restart)
 1. Make a free PostgreSQL database, for example at Neon or Supabase.
@@ -29,7 +29,7 @@ The file holds clients' messages. Keep it private.
 - [ ] Make a question link, answer it on a phone in Hindi or Telugu.
 - [ ] Make an approval link and say yes on the phone.
 - [ ] Sign up, save a project, press **Restart** in Render, sign in again. The project must be there.
-- [ ] Open the links again after the restart.
+- [x] Open the links again after the restart. (An approval link, 25 December 2026, made-up data.)
 - [ ] Cancel a link, and check on the phone that it no longer opens.
 - [ ] Send finished work from the Checklist and accept it on the phone.
 - [ ] Open the site 10 minutes before the judges do, so it is awake.

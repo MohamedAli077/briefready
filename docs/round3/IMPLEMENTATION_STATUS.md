@@ -5,7 +5,7 @@ Last change: 25 December 2026.
 | Where | What is there |
 |---|---|
 | On GitHub, branches `main` and `round-3` | All of Round 3, with the corrections of the [engineering audit](ENGINEERING_AUDIT.md), the AI comparison and the new home page |
-| Live site | Round 3, since 25 December 2026. Tried there with made-up data: reading a message with the AI, an approval link on a phone-sized screen, deleting the project. It has no permanent database yet, so accounts and links are lost at a restart |
+| Live site | Round 3, since 25 December 2026. Tried there with made-up data: reading a message with the AI, an approval link on a phone-sized screen, deleting the project. It keeps its data in a PostgreSQL database, and an approval link still opened after a restart. Accounts were not tried there |
 
 "Verified" means automatic tests pass, or it was tried in a real browser on this computer with **made-up** data. Nobody outside the team has used it yet. The numbers are in [TESTING_REPORT.md](TESTING_REPORT.md).
 
@@ -13,7 +13,7 @@ Last change: 25 December 2026.
 
 | Promise | State | What is left |
 |---|---|---|
-| 1. The client answers by link | COMPLETED AND VERIFIED | Permanent database on the live site |
+| 1. The client answers by link | COMPLETED AND VERIFIED | Nothing |
 | 2. Meaning check, and a test on 80 chats | COMPLETED AND VERIFIED | The comparison was run with the real AI on 72 + 17 made-up chats ([short version](AI_EVALUATION_SUMMARY.md)). The check works, but it did not improve the result yet |
 | 3. Hindi and Telugu for the client | IMPLEMENTED BUT NOT FULLY VERIFIED | A native reader has to check the wording |
 
@@ -22,7 +22,7 @@ Last change: 25 December 2026.
 | # | Part | State |
 |---|---|---|
 | 1, 2 | Starting point and check of what was already there | COMPLETED AND VERIFIED |
-| 3 | Storage that survives a restart (PostgreSQL), backup and restore | REQUIRES EXTERNAL CONFIGURATION. Works on a local PostgreSQL. The live site needs a database account |
+| 3 | Storage that survives a restart (PostgreSQL), backup and restore | COMPLETED AND VERIFIED. Works on a local PostgreSQL, and connected on the live site. Backup and restore were tried on the local one only |
 | 4 | Full agreement, old approvals never change | COMPLETED AND VERIFIED |
 | 5 | Client's budget kept apart from your price | COMPLETED AND VERIFIED |
 | 6 | Payments and parts | COMPLETED AND VERIFIED |
