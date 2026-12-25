@@ -19,6 +19,8 @@ const saysPages = (r: Requirement) => {
   return pageNames(q).length > 1 || [...q.matchAll(/(\w+)[- ](?:\w+[- ])?pages?\b/gi)].some(m => n(m[1]) || m[0].split(/[- ]/).some(n)) || (q.trim().split(/\s+/).length <= 3 && q.split(/\W+/).some(n));
 };
 
+const BOTH = (s: string) => /\blogo\b/i.test(s) && /\bweb ?site\b/i.test(s);
+
 /** What a quote has to mention before it can settle a decision. "Make online payments" does not say which payment method. */
 const NUMBER = /\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|ek|teen|chaar|paanch|lakhs?|thousand|hazaar)\b/i;
 const SETTLES: Record<string, RegExp> = {
@@ -37,7 +39,9 @@ const canSettle = (r: Requirement) => /[\u0900-\u0c7f]/.test(r.evidence ?? "") |
  * downgrade or drop a key decision that the rules confirmed with an exact quote.
  */
 export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<string>): Requirement[] {
-  const kept = rules.filter(r => held(r) || CLASH.test(r.text) || r.text === UNSEEN || (/^Delivery time: /.test(r.text) && !ai.some(a => a.evidence && r.evidence && a.text.includes(r.evidence))) || (r.weightKey && (r.status === "Confirmed" || isConflict(r))));
+  // "A logo and a website" are two things. An AI point that names only one of them may not replace both.
+  const both = rules.find(r => r.category === "objective" && r.status === "Confirmed" && BOTH(r.evidence ?? "") && !ai.some(a => a.status === "Confirmed" && overlaps(a, r) && BOTH(a.text)));
+  const kept = rules.filter(r => r === both || held(r) || CLASH.test(r.text) || r.text === UNSEEN || (/^Delivery time: /.test(r.text) && !ai.some(a => a.evidence && r.evidence && a.text.includes(r.evidence))) || (r.weightKey && (r.status === "Confirmed" || isConflict(r))));
   const keptKeys = new Set(kept.map(r => r.weightKey));
   const used = new Set(kept.map(r => r.id));
   const goal = rules.find(r => r.category === "objective" && r.status === "Confirmed");
@@ -53,6 +57,10 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
     const v = a.status === "Confirmed" && vague.find(r => r.weightKey === a.weightKey && overlaps(r, a));
     return v ? { ...a, status: "Unclear" as const, why: v.why } : a;
   }).map(wish).filter(a => {
+    if (both && overlaps(a, both) && !a.weightKey && /\blogo\b|\bweb ?site\b/i.test(a.text)) return false;
+    // The day of the event is not the day the work is due, and it is listed once.
+    if (a.status !== "Missing" && kept.some(k => k.weightKey === "event" && overlaps(a, k) && (a.weightKey === "deadline" || a.text.includes(k.evidence ?? "\0")))) return false;
+    if (!a.weightKey && /\brounds?\b|\brevisions?\b/i.test(a.text) && kept.some(k => /^Revisions: /.test(k.text) && overlaps(a, k))) return false;
     // The same point in other words ("Enable online payments" for "Online payments").
     if (a.status === "Confirmed" && kept.some(k => k.category === a.category && overlaps(a, k) && covers(a.text, k.text))) return false;
     if (kept.some(k => held(k) && overlaps(a, k) && (/^Short/.test(k.text) || covers(k.text.replace(NOT_NOW, ""), a.text) || covers(a.text, k.text.replace(NOT_NOW, "")) || (a.evidence ?? "").length >= (k.evidence ?? "").length))) return false;

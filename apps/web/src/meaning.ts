@@ -10,8 +10,10 @@ export function toCheck(reqs: Requirement[], text: string, done: { has: (k: stri
   return reqs.filter(r => r.status === "Confirmed" && r.manual === undefined && r.category !== "objective" && !!r.evidence && r.start !== undefined && text.slice(r.start, r.end) === r.evidence
     && !blocks.some(b => r.start! >= b.start && r.start! < b.end) && !done.has(claimKey(r))).slice(0, 60);
 }
+/** "Before 1 April" is a last day. That it is not exactly 1 April is no reason to ask again. */
+const lastDay = (r: Requirement, v: Verdict) => v.says === "partly" && r.weightKey === "deadline" && /^Delivery date: /.test(r.text) && /^\s*(?:by|before|until|till)\b/i.test(r.evidence ?? "");
 /** Moves points that failed the check from clear to "ask the client". It never makes anything clear. */
 export const afterCheck = (reqs: Requirement[], seen: { get: (k: string) => Verdict | undefined }): Requirement[] => reqs.map(r => {
   const v = r.status === "Confirmed" && r.manual === undefined ? seen.get(claimKey(r)) : undefined;
-  return v && v.says !== "yes" ? { ...r, status: "Unclear" as const, doubt: true, why: v.reason || "The quote may not mean this. Ask the client." } : r;
+  return v && v.says !== "yes" && !lastDay(r, v) ? { ...r, status: "Unclear" as const, doubt: true, why: v.reason || "The quote may not mean this. Ask the client." } : r;
 });
