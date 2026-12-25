@@ -56,9 +56,14 @@ const SPOKEN = new RegExp(`(?<![\\p{L}\\p{M}\\d])(${Object.keys(SAID).join("|")}
 const NEAR = /(?:\b(?:around|about|approx(?:imately)?\.?|roughly|nearly|almost|lagbhag|kareeb|takriban|sumaru|daadapu)|~|करीब|लगभग|సుమారు|దాదాపు)\s*(?:a\s+|of\s+)?$/i;
 const YEAR_AFTER = new RegExp(`^[\\s-]+(?:and\\s+)?(?:${Object.keys(SAID).join("|")})(?![\\p{L}\\p{M}])`, "iu");
 const MONTH_BEFORE = /\b(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|year)\b[^.?!\n]{0,25}$/i;
+/** "dedh lakh", "dhai hazaar", "sadhe teen lakh", "okatinnara lakh": one and a half, two and a half, and so on. */
+const HALVES: Record<string, number> = { dedh: 1.5, derh: 1.5, dhai: 2.5, dhaai: 2.5, sava: 1.25, डेढ़: 1.5, डेढ: 1.5, ढाई: 2.5, सवा: 1.25, okatinnara: 1.5, okatinara: 1.5, rendunnara: 2.5, రెండున్నర: 2.5, ఒకటిన్నర: 1.5 };
+const HALF_SAID = new RegExp(`(?<![\\p{L}\\p{M}\\d])(?:(${Object.keys(HALVES).join("|")})|(?:saa?dhe|साढ़े|साढे)\\s+(${Object.keys(SAID).join("|")}|\\d+))\\s+(${SCALE})(?![\\p{L}\\p{M}])`, "giu");
+const halves = (raw: string): Said[] => [...raw.matchAll(HALF_SAID)].filter(m => !COUNTED.test(raw.slice(m.index! + m[0].length))).map(m => ({ index: m.index!, len: m[0].length, quote: m[0], minor: (m[1] ? HALVES[m[1].toLowerCase()] ?? 0 : (SAID[m[2].toLowerCase()] ?? Number(m[2])) + 0.5) * scaleOf(m[3]) * 100, cur: "", approx: false, cap: false, every: undefined, unit: undefined, count: undefined }));
 /** "twenty five thousand", as people say it in voice notes. The words stay the quote. */
 function spoken(raw: string): Said[] {
-  return [...raw.matchAll(SPOKEN)].filter(m => {
+  const half = halves(raw);
+  return [...half, ...[...raw.matchAll(SPOKEN)].filter(m => !half.some(h => m.index! < h.index + h.len && h.index < m.index! + m[0].length)).filter(m => {
     const after = raw.slice(m.index! + m[0].trimEnd().length), before = raw.slice(0, m.index);
     if (m[4]) return true;
     // "february two thousand twenty seven" is a year, "two thousand followers" is a count.
@@ -67,7 +72,7 @@ function spoken(raw: string): Said[] {
   }).map((m): Said => {
     const a = SAID[m[1].toLowerCase()], b = m[2] ? SAID[m[2].toLowerCase()] : 0, n = a >= 20 && b < 10 ? a + b : b || a, scale = /^hundred$/i.test(m[3]) ? 100 : scaleOf(m[3]), len = m[0].trimEnd().length;
     return { index: m.index!, len, quote: m[0].trimEnd(), minor: n * scale * 100, cur: curOf(m[4] ?? ""), approx: NEAR.test(raw.slice(0, m.index)), cap: /^\s*(?:max(?:imum)?\b|tak\b|तक|లోపు|వరకు|lopu\b|varaku\b)/i.test(raw.slice(m.index! + len)), every: undefined, unit: undefined, count: undefined };
-  });
+  })];
 }
 
 /** Every amount of money in a text, with its place, so the client's own words stay attached to it. */

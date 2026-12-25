@@ -2,6 +2,8 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-26
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **Hindi and Telugu, also typed in English letters:** more everyday wishes, "not needed", price limits, rounds of changes, "dedh lakh", languages of the site, and who has the domain. "WhatsApp" is no longer read as "app".
+- The home page and the sign-in page have a button for judges that opens the complete app without an account.
 - **Finances page:** the money of all clients together: received, still to come, late, the share of each client, the months, and paid, waiting and free extra work. Currencies are never added together, and only an approved price counts as agreed.
 - **Demo workspace:** eight made-up clients to look around in without an account. It stays in the browser, apart from real projects, and can be started again.
 - **Account:** change the password while signed in, and delete the account with everything in it.

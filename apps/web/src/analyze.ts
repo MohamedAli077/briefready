@@ -11,6 +11,7 @@ import { askFor } from "./questions";
 import { western } from "./lang";
 import { isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
+import { romanFinds } from "./roman";
 import { conditional, kept, NOT_NOW, stances, wantsPay } from "./stance";
 import { clockIn, relative } from "./when";
 import { watchoutsIn } from "./watchouts";
@@ -134,7 +135,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const first1 = (re: RegExp) => { const m = kinds.match(re); return m ? { index: m.index!, len: m[0].length } : null; };
   const obj = first1(/\blogo\s*(?:and|&|,|\+)\s*(?:an?\s+)?website\b|\bwebsite\s*(?:and|&|,|\+)\s*(?:an?\s+)?logo\b/i) ?? (() => {
     // "I will send the logo": something the client brings along, not what they want built.
-    const all = [...kinds.matchAll(/(?:e-?commerce |online )?(?:websit\w?|web app|app|application|logo|site|platform)\b|\bonline (?:store|shop)\b/gi)], m = all.find(x => !/\b(?:send|share|provide|give|have|upload)\s+(?:you\s+)?(?:(?:the|my|our|a|you)\s+)*$/i.test(kinds.slice(0, x.index!))) ?? all[0];
+    const all = [...kinds.matchAll(/\b(?:e-?commerce |online )?(?:websit\w?|web ?app|app|application|logo|site|platform)\b|\bonline (?:store|shop)\b/gi)], m = all.find(x => !/\b(?:send|share|provide|give|have|upload)\s+(?:you\s+)?(?:(?:the|my|our|a|you)\s+)*$/i.test(kinds.slice(0, x.index!))) ?? all[0];
     return m ? { index: m.index!, len: m[0].length } : null;
   })();
   if (obj) add("objective", "Project objective: " + text.slice(obj.index, obj.index + obj.len), "Confirmed", obj, "The client states what they want built.");
@@ -469,7 +470,10 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
 
   // the same decisions written in Hindi or Telugu script
-  for (const f of nativeFinds(text)) {
+  for (const f of [...nativeFinds(text), ...romanFinds(text)]) {
+    if (f.key === "deadline" && reqs.some(r => r.weightKey === "deadline" && r.status === "Confirmed")) continue;
+    if (f.key === "deadline") for (const r of reqs.filter(r => r.weightKey === "deadline" && (r.start ?? 0) >= f.index && r.end! <= f.index + f.len)) reqs.splice(reqs.indexOf(r), 1);
+    if (/^(?:Languages|Cash on delivery)/.test(f.text) && reqs.some(r => /^(?:Languages:|Cash on delivery|Excluded: online payments)/.test(r.text) && r.text.slice(0, 4) === f.text.slice(0, 4))) continue;
     if (notNow(f.text) || ((f.key === "pay" || f.key === "gateway") && notNow("Online payments")) || (f.key === "accounts" && notNow("User accounts"))) continue;
     if (f.status === "Confirmed" && (f.category === "feature" || f.key === "pay" || f.key === "bookreq") && !NOT_NOW.test(f.text) && conditional(text, f.index, f.len)) {
       if (!notNow(f.text)) add("decision", "Only if: " + f.text, "Unclear", { index: f.index, len: f.len }, "The client ties this to a condition. Ask before you include it."); continue;

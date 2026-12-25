@@ -42,6 +42,11 @@ const FEATURES: [string, string, string, string?][] = [
   [any("एडमिन पैनल|एडमिन डैशबोर्ड|एडमिन", "అడ్మిన్ ప్యానెల్|అడ్మిన్ డాష్బోర్డ్|అడ్మిన్"), "Admin dashboard", "admin panel"],
   [any("ब्लॉग", "బ్లాగ్"), "Blog", "blog"],
   [any("गैलरी|गैलेरी", "గ్యాలరీ|గాలరీ"), "Gallery", "gallery"],
+  [any("व्हाट्सएप बटन|व्हाट्सऐप बटन|वॉट्सऐप बटन|वाट्सएप बटन|व्हाट्सप्प बटन", "వాట్సాప్ బటన్|వాట్సప్ బటన్|వాట్సాప్ బట్టన్"), "WhatsApp button", "WhatsApp button"],
+  [any("नोटिफिकेशन", "నోటిఫికేషన్"), "Notifications", "notifications"],
+  [any("कैश ऑन डिलीवरी", "క్యాష్ ఆన్ డెలివరీ"), "Cash on delivery", "cash on delivery"],
+  [any("इन्क्वायरी फॉर्म|इंक्वायरी फॉर्म|पूछताछ फॉर्म", "ఎంక్వైరీ ఫారం|ఎంక్వైరీ ఫామ్"), "Enquiry form", "enquiry form"],
+  [any("रिव्यू", "రివ్యూ"), "Reviews", "reviews"],
 ];
 
 const TYPE_WORDS: [string, string][] = [
@@ -69,8 +74,8 @@ export function nativeFinds(t: string): NativeFind[] {
   const SIDE_MONEY = words("विज्ञापन", "होस्टिंग", "डोमेन", "एडवांस", "मेंटेनेंस", "रखरखाव", "हर महीने", "पुराना", "ప్రకటన", "హోస్టింగ్", "డొమైన్", "అడ్వాన్స్", "మెయింటెనెన్స్", "ప్రతి నెల", "పాత");
   const THEIR_DAY = words("भेज", "दे दूं", "दे दूँ", "दूंगा", "दूंगी", "दूँगा", "दूँगी", "देंगे", "ड्राफ्ट", "मीटिंग", "పంపి", "పంపు", "ఇస్తాను", "ఇస్తాం", "డ్రాఫ్ట్", "మీటింగ్");
 
-  const goal = all(any("वेबसाइट|वेब साइट|वैबसाइट|ऐप|एप|लोगो", "వెబ్సైట్|వెబ్ సైట్|యాప్|లోగో"))[0];
-  if (goal) add("objective", "Project objective: " + (new RegExp(TYPE_WORDS[2][0]).test(goal[0]) ? "logo" : new RegExp(TYPE_WORDS[1][0]).test(goal[0]) ? "app" : "website"), "Confirmed", at(goal), "The client states what they want built.");
+  const goal = all(any("ऑनलाइन स्टोर|ऑनलाइन दुकान|वेबसाइट|वेब साइट|वैबसाइट|ऐप|एप|लोगो", "ఆన్లైన్ స్టోర్|ఆన్లైన్ షాప్|వెబ్సైట్|వెబ్ సైట్|యాప్|లోగో"))[0];
+  if (goal) add("objective", "Project objective: " + (new RegExp(TYPE_WORDS[2][0]).test(goal[0]) ? "logo" : new RegExp(TYPE_WORDS[1][0]).test(goal[0]) ? "app" : new RegExp(TYPE_WORDS[0][0]).test(goal[0]) ? "website" : "online store"), "Confirmed", at(goal), "The client states what they want built.");
 
   const about = any("लगभग|करीब|तकरीबन|आसपास", "సుమారు|దాదాపు|ఇంచుమించు");
   const pages = last(`(?:${about}${REST}\\s*)?${NUM}\\s*(?:-\\s*${NUM}\\s*)?${any("पेज|पन्ने|पृष्ठ", "పేజీ|పేజ్")}${REST}`);

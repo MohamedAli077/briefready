@@ -1,3 +1,4 @@
+import { ROMAN_THINGS } from "./roman";
 import { analyze } from "./analyze";
 import { dateKey, pageNames, toNumber } from "./details";
 import { tiedIn } from "./stance";
@@ -48,20 +49,20 @@ const says = (label: string, phrase: string) => { const has = new Set(core(label
 
 const PAIRS = /\b(add|terms|search|drag|before|privacy|pick|black|shipping|sign in|log ?in) (and|&) (remove|edit|delete|update|conditions|filters?|drop|after|cookies?|white|returns|sign ?up|register)\b/gi;
 /** Only the verb of a request ("add kar dena"): the thing itself was already found. */
-const ONLY_VERB = /^(?:but\s+)?(?:no|without)\s+(?:any\s+)?(?:extra|more|additional)\b|^(?:bhi\s+|kuda\s+)?(?:add\s+)?(?:kar\s*(?:do|dena|dijiye|de|na)|(?:jod|daal|laga)\s+(?:do|dena|dijiye|de)(?:\s+na)?|kalap\w+|जोड़\S*|लगा (?:दो|दीजिए|देना)|పెట్టండి|జోడించండి|కలపండి|chey(?:y?andi|yi|i)|pett?andi|karo|karna|karen|karwa do|please|it|them|na)$/i;
+const ONLY_VERB = /^(?:but\s+)?(?:no|without)\s+(?:any\s+)?(?:extra|more|additional)\b|^(?:bhi\s+|kuda\s+)?(?:add\s+)?(?:kar\s*(?:do|dena|dijiye|de|na)|(?:jod|daal|laga)\s+(?:do|dena|dijiye|de)(?:\s+na)?|kalap\w+|badha\s?(?:do|dena|dijiye|o)|(?:ऐड|एड) कर\S*(?:\s+(?:दो|दीजिए|देना|दें))?|యాడ్ చే\S*|जोड़\S*(?:\s+(?:दो|दीजिए|देना|दें))?|लगा (?:दो|दीजिए|देना)|పెట్టండి|జోడించండి|కలపండి|chey(?:y?andi|yi|i)|pett?andi|karo|karna|karen|karwa do|please|it|them|na)$/i;
 const NOT_WORK = /^(?:i|we|it|you|my|the budget|budget|please)?\s*(?:keep (?:the |it )?(?:at |in |within )?(?:the )?(?:same|price|budget|cost|date)|need|want|deliver|finish|complete|confirm|check|let me|tell|call|send me|know|think|wonder|budget|is\b|are\b|by\b|before\b|if\b|thanks?)/i;
 /** Splits "a blog section, a wishlist and gift cards" into one entry per request, keeping each position. */
 function requests(whole: string): { text: string; start: number; end: number }[] {
   // What it depends on is kept apart from what is asked. Blanks keep every place the same.
   const msg = whole.replace(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g, s => blank(s));
   const spans: { start: number; end: number }[] = [];
-  const LEAD = /\b(?:also|add(?:ing)?|include|including|plus|one more|another|in addition|on top of that|can (?:we|you|i) (?:have|get|make|build)|jod (?:do|dena|dijiye|de)|daal (?:do|dena|dijiye|de)|laga (?:do|dena|dijiye|de)|pett?andi|kalap\w+)\b|जोड़\S*|लगा (?:दो|दीजिए|देना)|పెట్టండి|జోడించండి|కలపండి/i;
+  const LEAD = /\b(?:also|add(?:ing)?|include|including|plus|one more|another|in addition|on top of that|can (?:we|you|i) (?:have|get|make|build)|jod (?:do|dena|dijiye|de)|daal (?:do|dena|dijiye|de)|laga (?:do|dena|dijiye|de)|pett?andi|kalap\w+)\b|(?<=\bpages?\s)badha\s?(?:do|dena|dijiye|o)\b|(?:ऐड|एड) कर\S*|యాడ్ చే\S*|जोड़\S*|लगा (?:दो|दीजिए|देना)|పెట్టండి|జోడించండి|కలపండి/i;
   for (const s of msg.matchAll(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]+)*/g)) {
     const m = s[0].match(LEAD);
     if (!m || /\b(?:don'?t|do not|no need to|not)\s+$/i.test(s[0].slice(0, m.index))) continue;
     // "Coupon code ka option bhi add karo": in Hindi and Telugu the thing comes before the verb.
     if (ONLY_VERB.test(s[0].slice(m.index).trim())) {
-      const head = s[0].slice(0, m.index).replace(/\s+(?:(?:ka|ki|ke|wala) (?:option|feature|page)|bhi|kuda|ko|ek|aur)(?=\s|$)/gi, x => " ".repeat(x.length)).trimEnd(), lead = head.match(/^(?:\s|\b(?:bhai|bhaiya|bro|sir|please|aur|bas|ek|chhota|chota|sa|inka|okati)\b)*/i)![0].length;
+      const head = s[0].slice(0, m.index).replace(/\s+(?:(?:ka|ki|ke|wala) (?:option|feature|page)|bhi|kuda|ko|ek|aur)(?=\s|$)/gi, x => " ".repeat(x.length)).trimEnd(), lead = head.match(/^(?:\s|\b(?:bhai|bhaiya|bro|sir|please|aur|bas|ek|chhota|chota|sa|inka|okati|uski jagah|iski jagah|uske badle|daani badulu|dani badulu)\b|.*\b(?:mat (?:hatana|hatao|nikalna|nikalo)|teeseyakandi|tiyakandi)\b[\s,]*(?:aur|mariyu|and|kani|lekin)?)*/i)![0].length;
       if (head.length - lead > 2) spans.push({ start: s.index! + lead, end: s.index! + head.length });
       continue;
     }
@@ -140,7 +141,8 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
     // The AI words items its own way ("Add a blog section" for "Blog"), so compare the meaning, not the exact text.
     const same = ok.find(s => s.text === r.text) ?? ok.find(s => s.category !== "objective" && !s.text.startsWith("Excluded") && covers(s.text, r.text));
     if (same) out.push({ kind: "within", label: r.text, ...q, signed: same.text, why: "Already in the confirmed scope." });
-    else out.push({ kind: "new", label: r.text, ...q, why: "Not in the confirmed scope. This is extra work." });
+    // "Wishlist add karo": named the way the client wrote it, like every other request.
+    else { const own = ROMAN_THINGS.has(r.text) && asks.find(p => p.text.toLowerCase() === r.text.toLowerCase() && overlap(p, q)); out.push({ kind: "new", label: own ? "Extra request: " + own.text : r.text, ...q, why: "Not in the confirmed scope. This is extra work." }); }
   }
 
   // Every separate request in the message, including things the feature list does not know ("a wishlist").

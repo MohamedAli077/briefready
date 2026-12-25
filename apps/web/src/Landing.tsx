@@ -50,7 +50,7 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, dem
           <div className="hcta">
             <button className="btn primary big" onClick={() => go("try")}>Review a request</button>
             <button className="tourbtn" onClick={tour}><span className="disc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg></span><span>Take the tour<small>60 seconds, with a demo project</small></span></button>
-            <button className="dlink" onClick={demoSpace}>Open the demo workspace</button>
+            <button className="dcard" onClick={demoSpace}><b>Judges: see the complete app</b><span>Demo with 8 made-up clients, no account</span></button>
           </div>
           <Reader />
         </div>
