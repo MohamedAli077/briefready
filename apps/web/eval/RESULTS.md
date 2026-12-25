@@ -9,8 +9,8 @@ Cases: 43. Passed completely: 43. Failed: 0 (0 are documented known limitations)
 | Missing decisions found | 100.0% (54/54) |
 | Settled decisions not wrongly asked again | 100.0% (53/53) |
 | Invented items kept out of Confirmed | 100.0% (11/11) |
-| Quotes that exist at their recorded position | 183/183 |
-| Evidence check failures (of 183 cited items) | 0 failed, 1 warned |
+| Quotes that exist at their recorded position | 182/182 |
+| Evidence check failures (of 182 cited items) | 0 failed, 1 warned |
 | Prompt-injection cases flagged | 1/1 |
 
 | Change-request cases passed | 6/6 |

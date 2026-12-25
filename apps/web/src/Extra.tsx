@@ -1,54 +1,120 @@
-import { useEffect, useMemo, useState } from "react";
+import { fit } from "./details";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTyping } from "./route";
 import type { Requirement } from "./types";
-import { checkChange, changeReply, name, type Change } from "./change";
 import { fullText } from "./details";
+import { askKey, namedMoney, PRICED, sortRequest, WORK, workReply, type Finding, type WorkKind } from "./deal/work";
+import { creep, dayOf, missing, newDateOf, type Draft } from "./deal/orders";
+import { active, longDate, totalOf, uid, iso, type Book, type Method, type Order, type OrderState } from "./deal/book";
+import { show } from "./deal/money";
+import { Amount } from "./deal/TermsEdit";
+import { HOW } from "./deal/After";
+import { LinkBox } from "./approval/LinkPanel";
+import Compare, { Grown } from "./deal/Compare";
 
-const KIND: Record<string, [string, string]> = { new: ["New work", "c-m"], changed: ["Changed", "c-v"], removed: ["Removed", "c-v"], within: ["Same", "c-c"], settled: ["Now answered", "c-c"] };
 const split = (s?: string) => { const m = s?.match(/^([^:]{2,40}):\s*(.+)$/); return m ? { k: m[1].trim(), v: m[2].trim() } : { k: "", v: s?.trim() ?? "" }; };
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const STATE: Record<OrderState, [string, string]> = { draft: ["Not sent", ""], sent: ["Waiting for an answer", "am"], approved: ["Agreed", "add"], declined: ["Kept as it was", ""], asked: ["Wants something different", "am"], withdrawn: ["Cancelled by you", ""], old: ["Agreement changed since", "op"] };
+const NONE: Draft = { free: false, working: false };
 
-/** Step 4: compare a new client message with the approved scope, reply, and update the scope if the client agrees. */
-export default function Extra({ id, reqs, type, who, signedAt, sample, share, onAccept, onAsked }: {
-  onAsked: (cs: Change[]) => void;
-  id: string;
-  reqs: Requirement[]; type: string; who: string; signedAt?: string; sample: string;
-  share: (text: string) => JSX.Element; onAccept: (msg: string, extra: { text: string; quote: string }[], dropped: string[]) => void;
+/** Step 4: sort a new client message, reply, and offer a price and a date for what is extra. Nothing changes until the client agrees. */
+export default function Extra({ id, reqs, type, who, signedAt, sample, share, onDraft, onAsked, book, setBook, date, offer, sendOrder, answerOrder, cancelOrder, linkText }: {
+  onAsked: (cs: Finding[]) => void; id: string; reqs: Requirement[]; type: string; who: string; signedAt?: string; sample: string;
+  share: (text: string) => JSX.Element;
+  /** Nothing is approved yet: the request only becomes part of the draft. */
+  onDraft: (msg: string, fs: Finding[]) => void;
+  book: Book; setBook: (f: (b: Book) => Book) => void; date: string;
+  offer: (fs: Finding[], msg: string, d: Draft) => Order;
+  sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => void; cancelOrder: (o: Order) => void; linkText: (o: Order) => string;
 }) {
   const [msg, setMsg] = useTyping("extra." + id);
-  const [edit, setEdit] = useState<string | null>(null);
-  const cs = useMemo(() => checkChange(reqs, msg, type), [reqs, msg, type]);
-  useEffect(() => { onAsked(cs); }, [cs, onAsked]);
-  const n = (k: string) => cs.filter(c => c.kind === k).length;
-  const real = cs.some(c => c.kind !== "within");
+  const [edit, setEdit] = useState<string | null>(null), [d, setD] = useState<Draft>(NONE), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [how, setHow] = useState<Method>("message");
+  const rounds = book.deal.rounds, used = book.rounds.length;
+  const fs = useMemo(() => sortRequest(reqs, msg, type, { n: rounds?.n, used }, book.sorted), [reqs, msg, type, rounds?.n, used, book.sorted]);
+  useEffect(() => { onAsked(fs); }, [fs, onAsked]);
+  const priced = fs.filter(f => PRICED.includes(f.kind)), real = priced.some(f => f.kind !== "settled"), locked = !!signedAt, cur = book.deal.price?.cur ?? "INR";
   const signedText = (t?: string) => { const r = reqs.find(x => x.text === t); return r ? fullText(r) : t; };
-  const reply = edit ?? (cs.length ? changeReply(cs) : "");
-  const agreed = signedAt ? signedAt.split(",")[0] : "now";
-  const Who = who.charAt(0).toUpperCase() + who.slice(1);
-  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const need = missing(d, date), next = newDateOf(d, date), total = totalOf(book.deal).minor;
+  const known = !need ? { cost: d.free || !d.cost ? "none" : d.cost < 0 ? show(-d.cost, cur) + " less" : show(d.cost, cur), days: d.days ? `${d.days} ${d.working ? "working " : ""}day${d.days === 1 ? "" : "s"}${next ? `, new date ${longDate(next)}` : ""}` : next && longDate(next) !== date ? `new date ${longDate(next)}` : "none" } : undefined;
+  const reply = edit ?? (fs.length ? workReply(fs, known) : "");
+  // The same offer the client would get, so this table and their page can never differ.
+  const plan = locked && real ? offer(priced, msg, need ? NONE : d).next?.agreement : undefined;
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => fit(box.current), [reply]); // the reply grows when a price is added
+  const Who = cap(who), clear = () => { setMsg(""); setEdit(null); setD(NONE); setErr(""); };
+  const count = (k: WorkKind) => fs.filter(f => f.kind === k).length, named = namedMoney(msg);
+  const make = async (f: (o: Order) => Promise<string> | string) => { setBusy(true); const e = await f(offer(priced, msg, d)); setBusy(false); setErr(e); if (!e) clear(); };
+  const save = (o: Order) => { setBook(b => ({ ...b, orders: [...b.orders, o] })); return ""; };
   return (<div className="xtra">
     <section className="xpaste">
-      <div className="rth"><b>New message from {who}</b>{signedAt ? <span>Scope approved {signedAt}</span> : <span className="warn">Scope not locked yet: comparing with the current brief</span>}</div>
+      <div className="rth"><b>New message from {who}</b>{signedAt ? <span>Compared with version {active(book)?.n ?? 1}, approved {signedAt}</span> : <span className="warn">{book.versions.length ? "You are editing the agreement: comparing with your draft" : "Nothing is approved yet: comparing with the current brief"}</span>}</div>
       <textarea value={msg} onChange={e => { setMsg(e.target.value); setEdit(null); }} placeholder={`Paste what ${who} sent after the scope was agreed…`} aria-label="New client message" rows={3} />
-      <div className="xpa"><button className="rbtn" onClick={() => { setMsg(sample); setEdit(null); }}>Try a sample</button>{msg && <button className="rbtn" onClick={() => { setMsg(""); setEdit(null); }}>Clear</button>}</div>
+      <div className="xpa"><button className="rbtn" onClick={() => { setMsg(sample); setEdit(null); }}>Try a sample</button>{msg && <button className="rbtn" onClick={clear}>Clear</button>}</div>
     </section>
-    {msg.trim() && cs.length === 0 && <p className="xnone">No change found against the agreed scope. Read the message yourself too: this only knows the items BriefReady can extract.</p>}
-    {cs.length > 0 && <div className="xgrid">
+    {msg.trim() && fs.length === 0 && <p className="xnone">No change found against the agreed scope. Read the message yourself too: this only knows the items BriefReady can extract.</p>}
+    {fs.length > 0 && <div className="xgrid">
       <section className="xtable" aria-label="Changes">
-        <p className="xsum">{([["new", "new"], ["changed", "changed"], ["removed", "removed"], ["settled", "now answered"], ["within", "already agreed"]] as const).filter(([k]) => n(k)).map(([k, l]) => `${n(k)} ${l}`).join(" · ")}</p>
-        <div className="xr xh"><span>Change</span><span>Agreed {signedAt ? "on " + agreed : ""}</span><span>Now asked</span></div>
-        {cs.map(c => { const now = split(c.label.replace(/^Extra request:\s*/i, "")); const old = split(signedText(c.signed)); const [l, cls] = KIND[c.kind] ?? ["Change", "c-v"]; return (
-          <div key={c.id} className="xr" title={`${who} wrote “${c.quote.trim()}”. ${c.why}`}>
-            <span><em className={"chip " + cls}>{l}</em>{(now.k || old.k) && <small>{now.k || old.k}</small>}</span>
-            <span className="xo">{c.kind === "new" || c.kind === "settled" ? <><span aria-hidden="true">—</span><span className="vh">not agreed before</span></> : c.kind === "changed" ? <s>{old.v}</s> : old.v || now.v}</span>
-            <span className="xn">{c.kind === "removed" ? <s>{now.v}</s> : <b>{cap(now.v)}</b>}</span>
-          </div>); })}
+        <p className="xsum">{(Object.keys(WORK) as WorkKind[]).filter(count).map(k => `${count(k)} ${WORK[k].label.toLowerCase()}`).join(", ")}</p>
+        <div className="xr xh"><span>Change</span><span>Agreed {signedAt ? "on " + signedAt.split(",")[0] : ""}</span><span>Now asked</span></div>
+        {fs.map(f => { const now = split(f.label.replace(/^Extra request:\s*/i, "")), old = split(signedText(f.signed)), w = WORK[f.kind], fresh = !f.signed; return (
+          <details key={f.id + f.quote} className="xd"><summary className="xr">
+            <span><em className={"chip " + w.tone}>{w.label}</em>{(now.k || old.k) && <small>{now.k || old.k}</small>}</span>
+            <span className="xo">{fresh ? <small>Not in the agreement</small> : f.kind === "changed" && now.v !== old.v && !now.v.startsWith("Redo") ? <s>{old.v}</s> : old.v || now.v}</span>
+            <span className="xn">{f.kind === "removed" ? <s>{now.v}</s> : <b>{cap(now.v)}</b>}</span></summary>
+            <div className="xwhy"><p>{f.why}</p><p className="hint">{who} wrote “{f.quote.trim()}”.{f.review ? " Decide about the price or the date before you say yes." : ""}</p>
+              <label>Not right? This is <select value={f.kind} onChange={e => { const k = e.target.value; setBook(b => ({ ...b, sorted: { ...b.sorted, [askKey(f.quote)]: k } })); setEdit(null); }}>{(Object.keys(WORK) as WorkKind[]).map(k => <option key={k} value={k}>{WORK[k].label}</option>)}</select></label></div>
+          </details>); })}
+        {(count("revision") > 0 || count("over") > 0) && <div className="xrounds"><span>{rounds ? `${used} of ${rounds.n} rounds of changes used` : "No number of rounds is agreed"}</span><button className="rbtn" onClick={() => { setBook(b => ({ ...b, rounds: [...b.rounds, { id: uid(), at: iso(new Date()), what: msg.trim().slice(0, 200) }] })); }}>Count this message as one round</button></div>}
       </section>
+      {real && (locked ? <section className="xoffer" aria-label="Price of this change">
+        <h2 className="rph">What does it cost?</h2>
+        {named.length > 0 && <p className="hint">{Who} mentioned {named.join(" and ")}. You decide the price.</p>}
+        <div className="xof">
+          <div><label>Extra cost<Amount key={"c" + msg.length} label="Extra cost" cur={cur} minus value={d.cost} set={v => setD({ ...d, cost: v, free: v === undefined ? d.free : false })} placeholder={d.free ? "none" : "8000"} /></label>
+          <label className="tchk"><input type="checkbox" checked={d.free} onChange={e => setD({ ...d, free: e.target.checked, cost: undefined })} />No extra charge</label></div>
+          <div><label>Extra days<input type="number" min={0} max={999} value={d.days ?? ""} placeholder="5" onChange={e => setD({ ...d, days: e.target.value === "" ? undefined : Math.max(0, Math.floor(+e.target.value)) })} /></label>
+          <label className="tchk"><input type="checkbox" checked={d.working} onChange={e => setD({ ...d, working: e.target.checked })} />Monday to Friday only</label></div>
+          <div><label>Or a new date<input type="date" value={d.date ?? ""} min={dayOf(date)} onChange={e => setD({ ...d, date: e.target.value || undefined })} /></label></div>
+          <div><label>Your hours<input type="number" min={0} step={0.5} value={d.hours ?? ""} placeholder="optional" onChange={e => setD({ ...d, hours: e.target.value === "" ? undefined : Math.max(0, +e.target.value) })} /></label><small>Only you see this</small></div>
+        </div>
+        {plan && <Compare was={active(book)?.agreement} next={plan} need={need} />}
+        {!need && <p className={active(book)?.agreement ? "vh" : "xnew"} role="status">{total !== undefined && `New total ${show(total + (d.free ? 0 : d.cost ?? 0), cur)}. `}Delivery {next ? longDate(next) : date || "still open"}.</p>}
+        <div className="apb"><button className="btn primary" disabled={!!need || busy} onClick={() => void make(async o => sendOrder(o))}>{busy ? "Making the link…" : `Make a link for ${who}`}</button><button className="rbtn" disabled={!!need} onClick={() => void make(save)}>Save for later</button></div>
+        <p className="hint">{need || `${Who} sees the price and the date, and can say yes, ask for something else, or keep the original plan.`}</p>
+        {!need && <div className="xsaid"><span>{Who} already agreed</span><select value={how} aria-label="How they agreed" onChange={e => setHow(e.target.value as Method)}>{HOW.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><button className="rbtn" onClick={() => void make(o => { answerOrder(o, how); return ""; })}>Record the yes</button></div>}
+        {err && <p className="ferr" role="alert">{err}</p>}
+      </section> : <section className="xoffer"><button className="ayes wide" onClick={() => { onDraft(msg, priced); clear(); }}>Add this to the draft agreement</button><p className="hint">Nothing is approved yet, so this only updates your draft. {Who} approves everything together in step 3.</p></section>)}
       <section className="apreview">
         <div className="rth"><b>Your reply</b>{edit !== null ? <button className="link" onClick={() => setEdit(null)}>Reset</button> : <span>click to edit</span>}</div>
-        <textarea className="abub" value={reply} onChange={e => setEdit(e.target.value)} aria-label="Reply to the client" />
+        <textarea className="abub" ref={box} value={reply} onChange={e => setEdit(e.target.value)} aria-label="Reply to the client" />
         {share(reply)}
-        <button className="ayes wide" disabled={!real} title={real ? undefined : "Nothing new to add: all of this is already agreed"} onClick={() => { onAccept(msg, cs.filter(c => c.kind === "new").map(c => ({ text: name(c), quote: c.quote.trim() })), cs.filter(c => c.kind === "removed").map(c => c.signed ?? "")); setMsg(""); setEdit(null); }}>{real ? `${Who} agreed · update the scope` : "Nothing to update"}</button>
       </section>
     </div>}
+    <Orders book={book} setBook={setBook} who={who} locked={locked} sendOrder={sendOrder} answerOrder={answerOrder} cancelOrder={cancelOrder} linkText={linkText} />
   </div>);
+}
+
+/** Every change offered so far, and what the small ones add up to. */
+function Orders({ book, setBook, who, locked, sendOrder, answerOrder, cancelOrder, linkText }: { book: Book; setBook: (f: (b: Book) => Book) => void; who: string; locked: boolean; sendOrder: (o: Order) => Promise<string>; answerOrder: (o: Order, how: Method) => void; cancelOrder: (o: Order) => void; linkText: (o: Order) => string }) {
+  const [err, setErr] = useState(""), [how, setHow] = useState<Method>("message"), cur = book.deal.price?.cur ?? "INR", c = creep(book), now = active(book)?.id;
+  if (!book.orders.length) return null;
+  const h = (n: number) => `${n} hour${n === 1 ? "" : "s"}`;
+  return (<section className="xorders" aria-label="Changes so far"><h2 className="rph">Changes so far</h2>
+    <ul>{[...book.orders].reverse().map(o => { const stale = ["draft", "sent", "asked"].includes(o.state) && o.base !== now, [l, tone] = STATE[stale ? "old" : o.state], ch = o.next?.agreement.change; return (<li key={o.id}>
+      <div className="xoh"><b>{o.title}</b><em className={"tag " + tone}>{l}</em></div>
+      <p>{o.cost === undefined ? "Price open" : o.cost === 0 ? "No extra charge" : o.cost < 0 ? show(-o.cost, cur) + " less" : show(o.cost, cur)}{ch && ch.oldDate !== ch.newDate ? `, delivery ${ch.newDate}` : ""}{o.hours ? `, ${h(o.hours)}` : ""}{o.at ? `. ${o.by ?? cap(who)}, ${o.at}` : ""}</p>
+      {o.note && <p><q>{o.note}</q></p>}
+      {ch && o.base === now && <details className="xcmp"><summary>Compare with the agreement</summary><Compare was={active(book)?.agreement} next={o.next!.agreement} /></details>}
+      {o.state === "sent" && !stale && <LinkBox token={o.token!} text={linkText(o)} cancel={() => cancelOrder(o)} />}
+      {stale && <p className="hint">The agreement changed after this was made, so a yes to it would not count. Check the request again and make a new offer.</p>}
+      {(o.state === "draft" || o.state === "sent" || o.state === "asked") && !stale && locked && <div className="apb">{o.state !== "sent" && <button className="rbtn p" onClick={async () => setErr(await sendOrder(o))}>Make a link</button>}
+        <span className="xsaid"><select value={how} aria-label="How they agreed" onChange={e => setHow(e.target.value as Method)}>{HOW.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select><button className="rbtn" onClick={() => answerOrder(o, how)}>{cap(who)} said yes</button></span></div>}
+      {o.state === "approved" && !!o.cost && <label className="tchk"><input type="checkbox" checked={!!o.billed} onChange={e => setBook(b => ({ ...b, orders: b.orders.map(x => (x.id === o.id ? { ...x, billed: e.target.checked } : x)) }))} />Billed</label>}
+    </li>); })}</ul>
+    {err && <p className="ferr" role="alert">{err}</p>}
+    <Grown book={book} />
+    <div className="creep"><p><b>Added up:</b> {c.approved.length} agreed{c.billed ? ` for ${show(c.billed, cur)}` : ""}, {c.free.length} of them without charge, {c.declined.length} not wanted, {c.offered.length} still open.{c.hours ? ` Extra effort: ${h(c.hours)}${c.hoursFree ? `, ${h(c.hoursFree)} of it unpaid` : ""}.` : ""}{c.worth ? ` At your rate that is about ${show(c.worth, cur)}. This is an estimate, not money owed.` : ""}</p>
+      {c.hours > 0 && <label>Your hourly rate, for this estimate only <Amount label="Your hourly rate" cur={cur} placeholder="800" value={book.rate} set={v => setBook(b => ({ ...b, rate: v }))} /></label>}</div>
+    {book.orders.some(o => o.state === "approved" && o.next) && <p className="hint">Each agreed change made a new version. See them under “What changed”.</p>}
+  </section>);
 }

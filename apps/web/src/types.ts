@@ -18,6 +18,8 @@ export interface Requirement {
   manual?: string;
   /** Found by the AI, not by the built-in rules. */
   ai?: boolean;
+  /** Set by the meaning check: the quote is real, but it may not say what this point claims. */
+  doubt?: boolean;
 }
 
 export interface Question { id: string; text: string; priority: 1 | 2 | 3; reqId: string; impact?: "High" | "Medium" | "Low" }

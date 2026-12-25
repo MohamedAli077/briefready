@@ -15,6 +15,18 @@ def test_redacts_names_addresses_pin_gstin():
     assert "₹30,000" in out and n >= 5
 
 
+def test_secrets_never_reach_the_ai():
+    out, n = redact("Password: Shop@123, OTP is 482913, card 4111 1111 1111 1111 cvv 123, a/c no 123456789012, key rzp_test_abcdefgh1234. Budget ₹30,000.")
+    for leak in ["Shop@123", "482913", "4111", "123456789012", "rzp_test"]:
+        assert leak not in out, leak
+    assert "₹30,000" in out and n >= 5
+
+
+def test_ordinary_talk_about_logins_stays():
+    t = "Users can reset their password by email. Add OTP login. Budget is ₹1,50,000 by 25/01/2027."
+    assert redact(t)[0] == t
+
+
 def test_keeps_ordinary_words():
     out, _ = redact("I am looking for a website. I am ready to pay online. Budget 25k hai.")
     assert out.startswith("I am looking") and "Budget 25k" in out

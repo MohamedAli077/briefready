@@ -1,10 +1,10 @@
-import { Component, type ReactNode } from "react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
 import { warmUp } from "./api";
-import ClientPage from "./approval/ClientPage";
 import { clientToken } from "./approval/links";
+import { askToken } from "./asks/links";
 import "@fontsource-variable/hanken-grotesk";
+import "./tokens.css";
 import "./styles.css";
 import "./read-ask.css";
 import "./approve-extra.css";
@@ -15,6 +15,8 @@ import "./vivid.css";
 import "./refine.css";
 import "./chat.css";
 import "./simple.css";
+import "./client.css";
+import "./deal/deal.css";
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
@@ -25,8 +27,10 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 warmUp();
-// A client opening an approval link gets only the agreement page, never the app.
-const token = clientToken(location.hash);
-if (token) document.documentElement.dataset.theme = "light";
-window.addEventListener("hashchange", () => { if (clientToken(location.hash) !== token) location.reload(); });
-createRoot(document.getElementById("root")!).render(<Boundary>{token ? <ClientPage token={token} /> : <App />}</Boundary>);
+// A client opening a link gets only the page made for them, never the app.
+const token = clientToken(location.hash), questions = askToken(location.hash);
+// Only the page that is needed is downloaded, so a link opens faster on a phone.
+const Page = questions ? lazy(() => import("./asks/AskPage")) : token ? lazy(() => import("./approval/ClientPage")) : lazy(() => import("./App"));
+if (token || questions) document.documentElement.dataset.theme = "light";
+window.addEventListener("hashchange", () => { if (clientToken(location.hash) !== token || askToken(location.hash) !== questions) location.reload(); });
+createRoot(document.getElementById("root")!).render(<Boundary><Suspense fallback={null}><Page token={questions ?? token ?? ""} /></Suspense></Boundary>);

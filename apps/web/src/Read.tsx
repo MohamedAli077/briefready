@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Question, Requirement, Status } from "./types";
 import type { checkEvidence } from "./evidence";
 import { segments } from "./questions";
 import { fullText, isConflict, STATUS_WORD } from "./details";
 import { signature, type Correction } from "./merge";
 import { Dots } from "./icons";
-import { phraseColors } from "./colors";
+import { phraseColors, tight } from "./colors";
 import { agreementOf } from "./approval/agreement";
 
 type Check = ReturnType<typeof checkEvidence>;
@@ -23,7 +23,7 @@ function Bubble({ text, base, reqs, active, onPick }: { text: string; base: numb
   const marks = reqs.filter(r => r.start !== undefined && r.end !== undefined && r.start >= base && r.end <= end).sort((a, b) => a.start! - b.start!);
   const parts: JSX.Element[] = [], hue = phraseColors(reqs); let pos = 0;
   for (const m of marks) {
-    const s = m.start! - base, e = m.end! - base;
+    const [s, e] = tight(text, m.start! - base, m.end! - base);
     if (s < pos) continue;
     if (s > pos) parts.push(<span key={"t" + pos}>{text.slice(pos, s)}</span>);
     parts.push(<mark key={m.id} className={`hl ${m.status.toLowerCase()}${active === m.id ? " on" : ""}`} style={{ ["--h" as string]: hue.get(m.id) }} tabIndex={0} title={`${CHIP[m.status][0]}: ${m.text}`} onClick={() => onPick(m.id)} onKeyDown={ev => ev.key === "Enter" && onPick(m.id)}>{text.slice(s, e)}</mark>);
@@ -40,6 +40,9 @@ export default function ReadView({ full, originalLength, sep, chatSpans, who, re
   checks: Record<string, Check>; allQs: Question[]; qGone: Set<string>; inQuestions: (r: Requirement) => boolean; toggleQ: (r: Requirement) => void; skipQ: (r: Requirement) => void; questions: number; onAsk: () => void; onAgreement: () => void;
 }) {
   const [edit, setEdit] = useState<string | null>(null);
+  // Points that arrive or change while the list is open are lit up for a moment, so the eye finds them.
+  const keyOf = (r: Requirement) => r.status + "|" + r.text, known = useRef(new Set(reqs.map(keyOf))), [, again] = useState(0);
+  useEffect(() => { if (reqs.every(r => known.current.has(keyOf(r)))) return; const t = setTimeout(() => { known.current = new Set(reqs.map(keyOf)); again(n => n + 1); }, 1600); return () => clearTimeout(t); }, [reqs]);
   const [answer, setAnswer] = useState<string | null>(null);
   const segs = segments(full, originalLength, sep, chatSpans);
   const open = reqs.filter(r => r.status !== "Confirmed"), clear = reqs.filter(r => r.status === "Confirmed");
@@ -61,9 +64,9 @@ export default function ReadView({ full, originalLength, sep, chatSpans, who, re
   };
   const skipped = (r: Requirement) => !inQuestions(r) && allQs.some(q => q.reqId === r.id || q.id === "Q-" + r.weightKey) && [...qGone].some(g => g === "Q-" + r.weightKey || g === "X-" + r.id);
   const row = (r: Requirement) => { const c = checks[r.id], asked = inQuestions(r), on = active === r.id || answer === r.id || edit === r.id;
-    const word = isConflict(r) ? "Two answers" : r.status === "Confirmed" ? "" : r.status === "Missing" && asked ? "Ask" : CHIP[r.status][0];
+    const word = isConflict(r) ? "Two answers" : r.doubt && r.status === "Unclear" ? "Check this" : r.status === "Confirmed" ? "" : r.status === "Missing" && asked ? "Ask" : CHIP[r.status][0];
     return (
-          <div key={r.id} id={"f-" + r.id} className={"rf" + (on ? " on" : "")}>
+          <div key={r.id} id={"f-" + r.id} className={"rf" + (on ? " on" : "") + (known.current.has(keyOf(r)) ? "" : " isnew")}>
             <div className="rfh">
               {edit === r.id ? <input autoFocus className="edit" aria-label="Name of this point" defaultValue={r.text} onClick={e => e.stopPropagation()} onBlur={e => { const v = e.target.value.trim(); if (v && v !== r.text) upd(r.id, { text: v }, "Renamed"); setEdit(null); }} onKeyDown={e => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") { e.currentTarget.value = r.text; setEdit(null); } }} />
                 : <button className="rfn" aria-expanded={on} onClick={() => setActive(on ? null : r.id)}><b>{name(r)}</b>{word && <span className={word === "Ask" ? "toask" : word === "Missing" || word === "Agreed" ? "" : "am"}>{word}</span>}</button>}

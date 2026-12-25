@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Composer from "./Composer";
 import Tangle from "./landing/Tangle";
 import Fan from "./landing/Fan";
@@ -22,35 +22,14 @@ const STEPS = [
 const VAGUE = ["modern", "ASAP", "affordable", "jaldi chahiye", "simple", "premium", "user-friendly", "badhiya", "secure", "quickly", "like Amazon", "budget thoda kam"];
 const NUMS: [number, string, string][] = [[43, "", "test requests, all passing"], [0, "", "invented facts in our tests: every point is quoted"], [3, "", "languages: English, Hindi, Telugu voice"], [9, "", "project types with their own checklist"]];
 
-/** Counts up to a number when it scrolls into view. */
-function CountUp({ to }: { to: number }) {
-  const [v, setV] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return; io.disconnect();
-      const t0 = performance.now(), d = 1100;
-      const tick = (t: number) => { const k = Math.min(1, (t - t0) / d); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(tick); };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.6 });
-    io.observe(el); return () => io.disconnect();
-  }, [to]);
-  return <span ref={ref}>{v}</span>;
-}
-
-interface Props { tour: () => void; resume?: React.ReactNode; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; clients: number; onClients: () => void; theme: "light" | "dark"; toggleTheme: () => void }
-export default function Landing({ tour, resume, draft, setDraft, start, demo, me, setMe, exclude, setExclude, from, setFrom, note, account, onSignIn, clients, onClients, theme, toggleTheme }: Props) {
+interface Props { tour: () => void; resume?: React.ReactNode; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; whole: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; clients: number; onClients: () => void; theme: "light" | "dark"; toggleTheme: () => void }
+export default function Landing({ tour, resume, draft, setDraft, start, demo, whole, me, setMe, exclude, setExclude, from, setFrom, note, account, onSignIn, clients, onClients, theme, toggleTheme }: Props) {
   const [word, setWord] = useState("modern");
   useEffect(() => {
-    const els = [...document.querySelectorAll<HTMLElement>(".land section > *")];
-    els.forEach((el, i) => { el.classList.add("rv"); el.style.setProperty("--d", (i % 4) * 90 + "ms"); });
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
-    els.forEach(el => io.observe(el));
     const nav = document.querySelector(".lnav");
     const onScroll = () => nav?.classList.toggle("stuck", window.scrollY > 12);
     onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   return (
@@ -81,7 +60,7 @@ export default function Landing({ tour, resume, draft, setDraft, start, demo, me
         <div className="wrap">
           <h2>Try it with a real message</h2>
           <p className="lede2">Paste a WhatsApp message or email, import a whole chat, or just speak it.</p>
-          <Composer demo={demo} draft={draft} setDraft={setDraft} start={start} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} />
+          <Composer demo={demo} whole={whole} draft={draft} setDraft={setDraft} start={start} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} />
         </div>
       </section>
 
@@ -115,7 +94,7 @@ export default function Landing({ tour, resume, draft, setDraft, start, demo, me
           <article><h3>ContextIQ</h3><p>A shop, a logo and an app need different decisions. Questions change with the kind of project.</p></article>
           <article><h3>ReadyLoop</h3><p>Paste the client’s reply and watch decisions settle, with the earlier evidence kept and a readiness score that shows what still blocks a quote.</p></article>
         </div>
-        <div className="nums">{NUMS.map(([n, suf, l]) => <div key={l} className="num"><b><CountUp to={n} />{suf}</b><span>{l}</span></div>)}</div>
+        <div className="nums">{NUMS.map(([n, suf, l]) => <div key={l} className="num"><b>{n}{suf}</b><span>{l}</span></div>)}</div>
         <p className="fine">Built-in rules work even without the AI service, and every AI result is checked against the client’s own words.</p>
       </section>
 

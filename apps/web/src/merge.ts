@@ -1,6 +1,11 @@
+import { CLASH } from "./people";
 import { covers } from "./change";
 import { fullText, isConflict, pageNames, sameValue, toNumber } from "./details";
+import { NOT_NOW } from "./stance";
 import type { Requirement, Status } from "./types";
+
+/** Wishes for later, exclusions and unclear short answers: the AI may not turn these into agreed work. */
+const held = (r: Requirement) => NOT_NOW.test(r.text) || /^Short answer:/.test(r.text);
 
 /** Identifies an item across re-runs of the analysis, where ids are not stable. */
 export const signature = (r: Requirement) => (r.weightKey ?? "") + "|" + (r.evidence ?? r.text).trim().toLowerCase();
@@ -12,19 +17,45 @@ const saysPages = (r: Requirement) => {
   return pageNames(q).length > 1 || [...q.matchAll(/(\w+)[- ](?:\w+[- ])?pages?\b/gi)].some(m => n(m[1]) || m[0].split(/[- ]/).some(n)) || (q.trim().split(/\s+/).length <= 3 && q.split(/\W+/).some(n));
 };
 
+/** What a quote has to mention before it can settle a decision. "Make online payments" does not say which payment method. */
+const NUMBER = /\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|ek|teen|chaar|paanch|lakhs?|thousand|hazaar)\b/i;
+const SETTLES: Record<string, RegExp> = {
+  gateway: /razor|upi|phone ?pe|paytm|stripe|paypal|g(?:oogle )?pay|\bcod\b|cash|cards?\b|net ?banking|cashfree|instamojo|bank/i,
+  content: /photo|image|pic|text|content|logo|menu|video|cop(?:y|ies)|material|write|writing|details|description|catalog/i,
+  budget: NUMBER, deadline: new RegExp(NUMBER.source + "|\\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|week|month|day|diwali|today|tomorrow|kal)", "i"),
+  hosting: /host|domain|server|maint|deploy|manage/i, acceptance: /accept|approv|done|finish|complete|test|sign|final/i,
+  fulfilment: /deliver|pick|collect|ship|courier|store|shop/i, platform: /android|ios|iphone|both|flutter|react|web/i,
+  concepts: /concept|option|version|revision|draft|round/i, formats: /svg|png|pdf|jpe?g|eps|\bai\b|psd|format|file/i,
+};
+/** Client words in Hindi or Telugu script are left to the AI and the meaning check. */
+const canSettle = (r: Requirement) => /[\u0900-\u0c7f]/.test(r.evidence ?? "") || !SETTLES[r.weightKey!] || SETTLES[r.weightKey!].test(r.evidence ?? "");
+
 /**
  * Combines the built-in rules with a (later) AI result. The AI adds findings, but it can never
  * downgrade or drop a key decision that the rules confirmed with an exact quote.
  */
 export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<string>): Requirement[] {
-  const kept = rules.filter(r => r.weightKey && (r.status === "Confirmed" || isConflict(r)));
+  const kept = rules.filter(r => held(r) || CLASH.test(r.text) || (r.weightKey && (r.status === "Confirmed" || isConflict(r))));
   const keptKeys = new Set(kept.map(r => r.weightKey));
   const used = new Set(kept.map(r => r.id));
   const goal = rules.find(r => r.category === "objective" && r.status === "Confirmed");
   let n = 0;
-  const fromAi = ai.map(a => (a.weightKey === "pages" && a.status === "Confirmed" && !saysPages(a) ? { ...a, weightKey: undefined } : a)).filter(a => {
+  const vague = rules.filter(r => r.weightKey && r.weightKey !== "design" && r.status === "Unclear");
+  // A wish the AI finds unclear ("a blog, but I am not sure") is a yes or no question for the client.
+  const wish = (a: Requirement) => (a.status === "Unclear" && a.category === "feature" && !a.weightKey && a.evidence && !/^Vague wording|^Excluded/.test(a.text) ? { ...a, text: a.text.charAt(0).toUpperCase() + a.text.slice(1), doubt: true } : a);
+  const fromAi = ai.map(a => {
+    if (!a.weightKey || a.status === "Missing") return a;
+    // A decision of another kind of project, or a quote that cannot settle this one: still a point, but not that decision.
+    if (a.category === "objective" || !keys.has(a.weightKey) || !canSettle(a) && (a.status === "Confirmed" || a.weightKey === "content" || a.weightKey === "gateway") || (a.weightKey === "pages" && a.status === "Confirmed" && !saysPages(a))) return { ...a, weightKey: undefined };
+    // "Around five pages" is not settled by reading the same words again.
+    const v = a.status === "Confirmed" && vague.find(r => r.weightKey === a.weightKey && overlaps(r, a));
+    return v ? { ...a, status: "Unclear" as const, why: v.why } : a;
+  }).map(wish).filter(a => {
     // The same point in other words ("Enable online payments" for "Online payments").
     if (a.status === "Confirmed" && kept.some(k => k.category === a.category && overlaps(a, k) && covers(a.text, k.text))) return false;
+    if (kept.some(k => held(k) && overlaps(a, k) && (/^Short/.test(k.text) || covers(k.text.replace(NOT_NOW, ""), a.text) || covers(a.text, k.text.replace(NOT_NOW, "")) || (a.evidence ?? "").length >= (k.evidence ?? "").length))) return false;
+    if (kept.some(k => CLASH.test(k.text) && !isConflict(a) && (covers(k.text.replace(CLASH, ""), a.text) || covers(a.text, k.text.replace(CLASH, "")) || (/payments/.test(k.text) && (a.weightKey === "gateway" || /\bpay/i.test(a.text)))))) return false;
+    if (a.weightKey === "gateway" && kept.some(k => NOT_NOW.test(k.text) && /pay/i.test(k.text))) return false;
     if (a.weightKey && keptKeys.has(a.weightKey)) return false;
     if (a.status === "Missing" && a.weightKey && !keys.has(a.weightKey)) return false;
     return !(a.status !== "Confirmed" && kept.some(k => overlaps(a, k)));
@@ -74,6 +105,31 @@ export function carryOver(prev: Requirement[], next: Requirement[], removed: str
 /** Extra work accepted before 0.7 was saved without the "decided by the user" mark. Its id still shows it. */
 const accepted = (r: Requirement): Requirement => (r.manual === undefined && (/^[XU]/.test(r.id) || r.source === "user_added") ? { ...r, manual: signature(r) } : r);
 
+const contentWords = (s: string) => new Set(s.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu) ?? []);
+/**
+ * A reply only adds text, so a new reading must not quietly change what the old text already settled. Points that
+ * were clear keep their wording and stay clear, unless the reply itself is about them.
+ */
+export function steady(before: Requirement[], next: Requirement[], oldLength: number, text: string): Requirement[] {
+  const old = before.filter(p => p.status === "Confirmed" && p.manual === undefined && p.start !== undefined && p.end! <= oldLength && text.slice(p.start, p.end) === p.evidence);
+  if (oldLength >= text.length || !old.length) return next;
+  const isNew = (r: Requirement) => r.start !== undefined && r.start >= oldLength, said = contentWords(text.slice(oldLength));
+  const settledAgain = (p: Requirement) => !!p.weightKey && next.some(r => r.weightKey === p.weightKey && (isNew(r) || isConflict(r)));
+  const mentioned = (p: Requirement) => [...contentWords(p.text.replace(/^[^:]{3,40}:/, ""))].some(w => said.has(w));
+  const used = new Set<Requirement>();
+  const out = next.flatMap(r => {
+    if (r.start === undefined || isNew(r) || isConflict(r) || r.manual !== undefined) return [r];
+    const p = old.find(x => (r.weightKey ? x.weightKey === r.weightKey : !x.weightKey && x.category === r.category) && overlaps(x, r));
+    if (!p || settledAgain(p) || (r.status !== "Confirmed" && mentioned(p))) return [r];
+    if (used.has(p)) return [];
+    used.add(p); return [{ ...p, id: r.id }];
+  });
+  // The AI sometimes leaves out a point it found the first time.
+  const lost = old.filter(p => p.ai && !used.has(p) && !settledAgain(p) && !mentioned(p) && !out.some(r => overlaps(r, p) || (!!p.weightKey && r.weightKey === p.weightKey && r.status === "Confirmed")));
+  const back = new Set(lost.map(p => p.weightKey).filter(Boolean));
+  return [...out.filter(r => !(r.status === "Missing" && r.weightKey && back.has(r.weightKey))), ...lost].sort((a, b) => (a.start ?? 1e9) - (b.start ?? 1e9));
+}
+
 export interface Correction { kind: "clear" | "resolved" | "add"; before?: Requirement; after?: Requirement }
 /**
  * What an older saved analysis gets wrong or leaves out, compared with today's rules. It only suggests:
@@ -122,6 +178,8 @@ export function diffReqs(before: Requirement[], after: Requirement[]): StatusCha
   const a = byDecision(before), out: StatusChange[] = [];
   for (const [k, r] of byDecision(after)) {
     const p = a.get(k), from: Status = p?.status ?? "Missing";
+    // An old point that was only put into other words is not something the reply changed.
+    if (!p && k.startsWith("t:") && r.source === "original_request" && r.manual === undefined) continue;
     if (from !== r.status) out.push({ label: fullText(r), from, to: r.status });
     else if (p && r.status === "Confirmed" && !sameValue(p, r) && k.startsWith("k:")) out.push({ label: fullText(r), from, to: r.status, before: fullText(p) });
   }

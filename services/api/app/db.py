@@ -1,51 +1,20 @@
-"""BriefReady's own database: one SQLite file, no outside service.
+"""BriefReady's own database. storage.py decides where it lives: a file, or PostgreSQL.
 
-Holds accounts, each account's projects, and client approval links. Passwords are stored as salted
-scrypt hashes, and session tokens and link keys as SHA-256 hashes, so the file never holds a usable secret.
+Holds accounts, each account's projects, and the links clients open to answer or approve. Passwords are stored as salted
+scrypt hashes, and session tokens and link keys as SHA-256 hashes, so the database never holds a usable secret.
 """
 import hashlib
 import hmac
-import os
+import json
 import re
 import secrets
-import sqlite3
 import time
-from contextlib import contextmanager
-from pathlib import Path
 
-DEFAULT = Path(__file__).resolve().parent.parent / "data" / "briefready.db"
+from .storage import connect
+
 SESSION_DAYS = 30
 LINK_DAYS = 60
 EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
-
-SCHEMA = """
-create table if not exists users (id text primary key, email text not null unique, pw text not null, created real not null);
-create table if not exists sessions (token_hash text primary key, user_id text not null references users(id) on delete cascade, expires real not null);
-create table if not exists projects (
-  user_id text not null references users(id) on delete cascade, id text not null, data text not null, updated real not null,
-  primary key (user_id, id));
-create table if not exists approvals (
-  token text primary key, key_hash text not null, payload text not null,
-  status text not null default 'pending' check (status in ('pending', 'yes', 'change', 'withdrawn')),
-  name text, note text, created real not null, answered real);
-create index if not exists approvals_created on approvals (created);
-"""
-
-
-@contextmanager
-def connect():
-    """One short transaction. Rolls back when anything inside fails."""
-    path = Path(os.environ.get("DATABASE_PATH") or DEFAULT)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(path, timeout=10)
-    con.row_factory = sqlite3.Row
-    try:
-        con.execute("pragma foreign_keys = on")
-        con.executescript(SCHEMA)
-        with con:
-            yield con
-    finally:
-        con.close()
 
 
 def _sha(s: str) -> str:
@@ -69,7 +38,7 @@ def check_password(password: str, stored: str) -> bool:
 _NOBODY = hash_password(secrets.token_hex(8))  # checked when the email is unknown, so both cases take as long
 
 
-def _open_session(con: sqlite3.Connection, user_id: str) -> str:
+def _open_session(con, user_id: str) -> str:
     token = secrets.token_urlsafe(32)
     con.execute("delete from sessions where expires < ?", (time.time(),))
     con.execute("insert into sessions values (?, ?, ?)", (_sha(token), user_id, time.time() + SESSION_DAYS * 86400))
@@ -81,7 +50,7 @@ def sign_up(email: str, password: str) -> dict | None:
     uid, email = secrets.token_hex(16), email.strip().lower()
     hashed = hash_password(password)
     with connect() as con:
-        if con.execute("insert or ignore into users values (?, ?, ?, ?)", (uid, email, hashed, time.time())).rowcount == 0:
+        if con.execute("insert into users values (?, ?, ?, ?) on conflict do nothing", (uid, email, hashed, time.time())).rowcount == 0:
             return None
         return {"token": _open_session(con, uid), "user": {"id": uid, "email": email}}
 
@@ -110,9 +79,19 @@ def list_projects(uid: str) -> list[str]:
         return [r["data"] for r in con.execute("select data from projects where user_id = ? order by updated desc limit 200", (uid,))]
 
 
-def save_project(uid: str, pid: str, data: str, updated: float) -> None:
+def save_project(uid: str, pid: str, data: str, updated: float, base: float | None = None) -> str | None:
+    """Saves a project. "base" is the version this edit started from. When the stored one is a different version,
+    nothing is written and the stored copy is returned, so two devices cannot overwrite each other unseen."""
     with connect() as con:
-        con.execute("insert into projects values (?, ?, ?, ?) on conflict (user_id, id) do update set data = excluded.data, updated = excluded.updated", (uid, pid, data, updated))
+        if base is None:
+            con.execute("insert into projects values (?, ?, ?, ?) on conflict (user_id, id) do update set data = excluded.data, updated = excluded.updated", (uid, pid, data, updated))
+            return None
+        if con.execute("update projects set data = ?, updated = ? where user_id = ? and id = ? and updated = ?", (data, updated, uid, pid, base)).rowcount:
+            return None
+        if con.execute("insert into projects values (?, ?, ?, ?) on conflict do nothing", (uid, pid, data, updated)).rowcount:
+            return None
+        now = con.execute("select data from projects where user_id = ? and id = ?", (uid, pid)).fetchone()["data"]
+        return None if now == data else now
 
 
 def delete_project(uid: str, pid: str) -> None:
@@ -120,11 +99,22 @@ def delete_project(uid: str, pid: str) -> None:
         con.execute("delete from projects where user_id = ? and id = ?", (uid, pid))
 
 
-def create_link(payload: str) -> dict:
-    """Returns the token for the client and a separate key that only the sender keeps."""
+class AlreadyAnswered(Exception):
+    """The client answered the link that was about to be replaced."""
+
+
+def create_link(payload: str, replaces: tuple[str, str] | None = None) -> dict:
+    """Returns the token for the client and a separate key that only the sender keeps. The link it replaces stops working
+    in the same step. If the client answered that one a moment ago, no new link is made."""
     token, key = secrets.token_hex(16), secrets.token_hex(16)
     with connect() as con:
-        con.execute("delete from approvals where created < ?", (time.time() - LINK_DAYS * 86400,))
+        old = time.time() - LINK_DAYS * 86400
+        con.execute("delete from approvals where created < ?", (old,))
+        con.execute("delete from translations where created < ?", (old,))
+        if replaces and not con.execute("update approvals set status = 'withdrawn' where token = ? and key_hash = ? and status = 'pending'", (replaces[0], _sha(replaces[1]))).rowcount:
+            r = con.execute("select status from approvals where token = ? and key_hash = ?", (replaces[0], _sha(replaces[1]))).fetchone()
+            if r and r["status"] != "withdrawn":
+                raise AlreadyAnswered
         con.execute("insert into approvals (token, key_hash, payload, created) values (?, ?, ?, ?)", (token, _sha(key), payload, time.time()))
     return {"token": token, "key": key}
 
@@ -135,12 +125,56 @@ def read_link(token: str) -> dict | None:
         return dict(r) if r else None
 
 
-def answer_link(token: str, status: str, name: str, note: str) -> None:
+def answer_link(token: str, status: str, name: str, note: str, parts: list[str] | None = None) -> None:
     """The client answers once. A second answer, or an answer to a withdrawn link, changes nothing."""
     with connect() as con:
-        con.execute("update approvals set status = ?, name = ?, note = ?, answered = ? where token = ? and status = 'pending'", (status, name, note or None, time.time(), token))
+        con.execute("update approvals set status = ?, name = ?, note = ?, answered = ?, parts = ? where token = ? and status = 'pending'",
+                    (status, name, note or None, time.time(), json.dumps(parts, ensure_ascii=False) if parts else None, token))
 
 
 def withdraw_link(token: str, key: str) -> bool:
     with connect() as con:
         return con.execute("update approvals set status = 'withdrawn' where token = ? and key_hash = ? and status = 'pending'", (token, _sha(key))).rowcount > 0
+
+
+def owns(key_hash: str, key: str) -> bool:
+    return hmac.compare_digest(key_hash, _sha(key))
+
+
+def create_ask(payload: str) -> dict:
+    """A link with questions. Same idea as an approval link: a token for the client, a key for the sender."""
+    token, key = secrets.token_hex(16), secrets.token_hex(16)
+    with connect() as con:
+        old = time.time() - LINK_DAYS * 86400
+        con.execute("delete from asks where created < ?", (old,))
+        con.execute("delete from translations where created < ?", (old,))
+        con.execute("insert into asks (token, key_hash, payload, created) values (?, ?, ?, ?)", (token, _sha(key), payload, time.time()))
+    return {"token": token, "key": key}
+
+
+def read_ask(token: str) -> dict | None:
+    with connect() as con:
+        r = con.execute("select * from asks where token = ?", (token,)).fetchone()
+        return dict(r) if r else None
+
+
+def answer_ask(token: str, answers: str) -> bool:
+    """The client answers once. False when it was already answered or withdrawn."""
+    with connect() as con:
+        return con.execute("update asks set status = 'done', answers = ?, answered = ? where token = ? and status = 'pending'", (answers, time.time(), token)).rowcount > 0
+
+
+def withdraw_ask(token: str, key: str) -> bool:
+    with connect() as con:
+        return con.execute("update asks set status = 'withdrawn' where token = ? and key_hash = ? and status = 'pending'", (token, _sha(key))).rowcount > 0
+
+
+def read_translation(link: str, lang: str) -> str | None:
+    with connect() as con:
+        r = con.execute("select data from translations where link = ? and lang = ?", (link, lang)).fetchone()
+        return r["data"] if r else None
+
+
+def save_translation(link: str, lang: str, data: str) -> None:
+    with connect() as con:
+        con.execute("insert into translations values (?, ?, ?, ?) on conflict (link, lang) do update set data = excluded.data", (link, lang, data, time.time()))

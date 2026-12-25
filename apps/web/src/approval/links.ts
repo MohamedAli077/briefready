@@ -1,30 +1,38 @@
 import { API_URL } from "../api";
 import { call } from "../cloud";
+import type { Lang } from "../lang";
 import type { Requirement } from "../types";
 import type { Agreement } from "./agreement";
 
-export type AnswerStatus = "pending" | "yes" | "change" | "withdrawn";
+import type { Deal } from "../deal/book";
+
+export type AnswerStatus = "pending" | "yes" | "change" | "no" | "partial" | "withdrawn";
+/** The parts a client can agree to one by one. */
+export type Part = "scope" | "price" | "date";
 /** Kept with the project. "reqs" is what the client was shown, so that is what gets approved. */
-export interface ApprovalLink { token: string; key: string; at: number; reqs: Requirement[]; status: AnswerStatus; name?: string; note?: string }
-export interface Answer { payload: Agreement | null; status: AnswerStatus; name: string | null; note: string | null; answered_at: string | null }
+export interface ApprovalLink { token: string; key: string; at: number; reqs: Requirement[]; lang?: Lang; status: AnswerStatus; name?: string; note?: string; parts?: Part[];
+  /** Exactly what the client's page showed, the terms behind it, and the version that was in force when it was made. */
+  shown?: Agreement; deal?: Deal; base?: string | null }
+export interface Answer { payload: Agreement | null; status: AnswerStatus; name: string | null; note: string | null; answered_at: string | null; parts?: Part[] | null }
 
 export const OFF = "off";
 type Fail = { error: string };
 /** The server's answer, or what went wrong in words. */
-const ask = async <T,>(method: string, path: string, body?: unknown): Promise<T | Fail> => {
+const ask = async <T,>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<T | Fail> => {
   if (!API_URL) return { error: OFF };
-  const r = await call<T>(method, "/approvals" + path, body);
+  const r = await call<T>(method, "/approvals" + path, body, extra);
   return r.ok ? r.data : { error: r.error };
 };
 export const failed = (x: unknown): x is Fail => !!x && typeof (x as Fail).error === "string";
-export const createLink = (payload: Agreement) => ask<{ token: string; key: string }>("POST", "", payload);
+/** The old link stops working in the same moment. When the client has just answered it, no new link is made. */
+export const createLink = (payload: Agreement, old?: { token: string; key: string }) => ask<{ token: string; key: string }>("POST", "", payload, old ? { "X-Replaces": old.token, "X-Link-Key": old.key } : {});
 /** Null when the link does not exist. */
 export async function readLink(token: string): Promise<Answer | null | Fail> {
   if (!API_URL) return { error: OFF };
   const r = await call<Answer>("GET", "/approvals/" + token);
   return r.ok ? r.data : r.status === 404 ? null : { error: r.error };
 }
-export const answerLink = (token: string, status: "yes" | "change", name: string, note = "") => ask<Answer>("POST", `/${token}/answer`, { status, name, note });
+export const answerLink = (token: string, status: "yes" | "change" | "no" | "partial", name: string, note = "", parts: Part[] = []) => ask<Answer>("POST", `/${token}/answer`, { status, name, note, parts });
 export const withdrawLink = (token: string, key: string) => ask<{ ok: boolean }>("POST", `/${token}/withdraw`, { key });
 
 /** Set VITE_PUBLIC_URL when the app is opened from another address than the one clients should use. */

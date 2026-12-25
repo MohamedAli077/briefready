@@ -1,19 +1,35 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { analyze, questionsFor, readiness, TYPES, weightItems, type Score } from "./analyze";
-import { API_URL, analyzeRemote } from "./api";
+import { analyze, pointQuestions, questionsFor, readiness, TYPES, weightItems, type Context, type Score } from "./analyze";
+import { API_URL, analyzeRemote, checkMeaning, type Verdict } from "./api";
+import { afterCheck, claimKey, toCheck } from "./meaning";
+import AskPanel, { LinkAnswers } from "./asks/AskPanel";
+import { createAsk, EXTRA, readAsk, withdrawAsk, type AskLink, type AskState } from "./asks/links";
+import { aiBeside, askedFrom, ownLines, replyFrom } from "./asks/reply";
+import { guessLang, known, say, type Lang } from "./lang";
 import { checkEvidence } from "./evidence";
-import { covers, type Change } from "./change";
+import { covers } from "./change";
 import { isConflict, SEP, STATUS_WORD } from "./details";
-import { applyCorrections, carryOver, corrections, diffReqs, mergeAi, type StatusChange } from "./merge";
+import { applyCorrections, carryOver, corrections, diffReqs, mergeAi, steady, type StatusChange } from "./merge";
 import { parseChat, isChat, clientText, guessMe, type ChatMsg, type Span } from "./chat";
-import { DEVICE, DRAFTS, saveDraft, touched, contentOf, listProjects, saveProject, replaceProjects, deleteProject, newId, getSettings, setSettings, exportProjects, importProjects, setScope, pendingIds, reconcile, type Project, type Signed } from "./store";
-import { dropSave, flushSaves, onSync, queueSave, retrySaves, type SyncState } from "./sync";
-import { cloudList, cloudSave, cloudDelete, onSession, signedIn, signOut, type Session } from "./cloud";
+import { DEVICE, DRAFTS, saveDraft, touched, contentOf, listProjects, saveProject, replaceProjects, deleteProject, newId, getSettings, setSettings, exportProjects, importProjects, setScope, pendingIds, reconcile, rememberPerson, rescue, type Project, type Signed } from "./store";
+import { named, secrets, veil } from "./privacy";
+import Paper from "./approval/Paper";
+import { contextOf } from "./when";
+import Checks from "./Checks";
+import { EXAMPLE_EXTRA, exampleProject, isExample } from "./demo";
+import { bossOf, FINAL } from "./people";
+import { risksOf, standing } from "./risk";
+import { readMoney } from "./deal/talk";
+import { dropSave, flushSaves, onConflict, onSync, queueSave, retrySaves, type SyncState } from "./sync";
+import { cloudList, cloudSave, cloudDelete, keepsData, seen as sawList, onSession, signedIn, signOut, type Session } from "./cloud";
 import Tabs from "./Tabs";
 import Auth from "./Auth";
 import Projects from "./Projects";
 import Account from "./Account";
 import Rail from "./Rail";
+import { Reading, Ready, StepBar } from "./Steps";
+import { copyText, useCopied } from "./copy";
+import { savedTheme, useTheme } from "./theme";
 import Resume from "./Resume";
 import Stairs from "./visuals/Stairs";
 import Life from "./visuals/Life";
@@ -21,18 +37,25 @@ import Threads from "./visuals/Threads";
 import Tour from "./tour/Tour";
 import { STOPS } from "./tour/stops";
 import LinkPanel from "./approval/LinkPanel";
-import { agreementOf } from "./approval/agreement";
-import { createLink, failed, readLink, when, withdrawLink, type ApprovalLink } from "./approval/links";
+import { agreementOf, withLang, type Agreement } from "./approval/agreement";
+import { createLink, failed, linkUrl, readLink, when, withdrawLink, type Answer, type ApprovalLink } from "./approval/links";
 import { appHash, parseRoute, projectHash, useTyping, type Route } from "./route";
 import ReadView from "./Read";
 import AskView from "./Ask";
 import Approve from "./Approve";
 import Extra from "./Extra";
+import { active as inForce, addVersion, bookOf, longDate, newBook, say2, scopeOf, termsOf, withOldApproval, type Book, type Deal, type Method, type Order } from "./deal/book";
+import { afterChange, placed, propose, settle, type Draft } from "./deal/orders";
+import type { Finding } from "./deal/work";
+import { linesOf as chatLines } from "./deal/talk";
+import TermsEdit from "./deal/TermsEdit";
+import { Deliver, Finish, lifeOf, LogList, Payments, Versions, Waits } from "./deal/After";
+import { useAnswers } from "./approval/watch";
 import { askFor } from "./questions";
 import VoiceTools from "./VoiceTools";
 import { projectName, looksLikeSentence } from "./names";
 import { scopeHistory, type Step } from "./history";
-import { assumptionsFrom, signoffText, buildBrief, checklistFrom, questionsText } from "./brief";
+import { signoffText, buildBrief, checklistFrom, questionsText, reminders } from "./brief";
 import { REPLIES, SAMPLES } from "./data";
 import Landing from "./Landing";
 import type { Question, Requirement, Status } from "./types";
@@ -47,7 +70,7 @@ const STEPS: StepDef[] = [
   { label: "Get approval", short: "Approve", desc: "Final brief and the client’s yes", tabs: [["brief", ""], ["checklist", ""], ["signoff", ""]] },
   { label: "Catch extra work", short: "Extra work", desc: "Check new requests", tabs: [["scope", ""], ["history", ""]] },
 ];
-interface Snapshot { label: string; reqs: Requirement[]; replies: string[]; removed: string[]; signed?: Signed; baseline: Requirement[] | null; scoreFrom: number | null }
+interface Snapshot { label: string; reqs: Requirement[]; replies: string[]; removed: string[]; signed?: Signed; baseline: Requirement[] | null; scoreFrom: number | null; book: Book }
 const stamp = () => new Date().toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 /** The findings as the user last saw them. Older projects only stored them once approved. */
 export const savedReqs = (p: Project) => p.reqs ?? (p.signed?.reqs?.length ? p.signed.reqs : undefined);
@@ -59,7 +82,7 @@ function download(name: string, body: string, mime: string) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: mime })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
 function copy(t: string, note: (s: string) => void) {
-  navigator.clipboard?.writeText(t).then(() => note("Copied"), () => note("Copy failed. Select the text and copy it manually."));
+  void copyText(t).then(ok => note(ok ? "Copied" : "Copy failed. Select the text and copy it manually."));
 }
 
 /** Home is the start page, or the client list when signed in. "clients" is that list for someone without an account. */
@@ -86,19 +109,29 @@ export default function App() {
   /** The small tab open inside each step. */
   const [parts, setParts] = useState(PARTS);
   const setPart = (p: Partial<typeof PARTS>) => setParts(x => ({ ...x, ...p }));
-  const [asked, setAsked] = useState<Change[]>([]); // what the message in step 4 asks for
+  const [asked, setAsked] = useState<Finding[]>([]); // what the message in step 4 asks for
   const [approval, setApproval] = useState<ApprovalLink | undefined>();
+  /** Price, payments, versions and changes of the open project. */
+  const [book, setBook] = useState<Book>(newBook);
+  /** The latest link with questions, and the language the client reads. */
+  const [ask, setAsk] = useState<AskLink | undefined>();
+  const [langPick, setLangPick] = useState<Lang | undefined>();
+  /** Projects in the list whose client has answered since they were last open. */
+  const [answered, setAnswered] = useState<Set<string>>(new Set());
   const [tour, setTour] = useState<number | null>(null);
   const [hideResume, setHideResume] = useState(false);
   const [load, setLoad] = useState<"loading" | "ready" | "error">("loading");
   /** Projects made on this device while signed out. They are added to an account only when the user asks. */
   const [device, setDevice] = useState<Project[]>(() => listProjects(DEVICE));
   const [sync, setSync] = useState<SyncState>("saved");
+  /** The server loses its data when it restarts, so people are told to keep a backup. */
+  const [temporary, setTemporary] = useState(false);
   const [original, setOriginal] = useState("");
   const [replies, setReplies] = useState<string[]>([]);
   const [reqs, setReqs] = useState<Requirement[]>([]);
   const [type, setType] = useState("website");
   const [tab, setTab] = useState<Tab>("review");
+  const [paper, setPaper] = useState<"card" | "brief">("card");
   const [active, setActive] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: boolean } | null>(null);
   /** The findings before the last reply. "What changed" is worked out from this and the current findings. */
@@ -110,37 +143,47 @@ export default function App() {
   const [qGone, setQGone] = useState<Set<string>>(new Set());
   const [extraQs, setExtraQs] = useState<Question[]>([]);
   const [signEdit, setSignEdit] = useState<string | null>(null);
-  const [theme, setTheme] = useState<"light" | "dark">(() => (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  const [theme, setTheme] = useState<"light" | "dark">(savedTheme);
   const [typeOv, setTypeOv] = useState<string | undefined>();
   const [msgEdit, setMsgEdit] = useState<string | null>(null);
   const [injection, setInjection] = useState(false);
   const [weights, setWeights] = useState<Record<string, number>>({});
   const [aiNote, setAiNote] = useState("");
   const [busy, setBusy] = useState(false);
+  /** How many points the meaning check moved to "ask the client". Null until it has run. */
+  const [checked, setChecked] = useState<number | null>(null);
   const [scoreFrom, setScoreFrom] = useState<number | null>(null);
   /** Where the open project is kept. Demos and projects started while signed out never enter an account silently. */
   const [home, setHome] = useState<"account" | "device" | "none">("device");
   const pidRef = useRef("");
+  /** What the open chat export knows besides its words: when each message was sent, and unclear short answers. */
+  const ctxRef = useRef<Context>({});
   const tourPid = useRef(""); // the tour's project, thrown away on leaving it
+  const seen = useRef(new Map<string, Verdict>()); // meaning checks already made for this project
+  const checking = useRef<"" | "busy" | "done" | "failed">("");
+  const [checkingNow, setCheckingNow] = useState(false);
   const goneRef = useRef<string[]>([]); // current "removed" list, for answers that arrive later
   const undoRef = useRef<() => void>(() => undefined);
   const uid = useRef("");            // account whose projects are loaded
   const saveOnSignIn = useRef(false); // the user signed in to keep the open project
   const runId = useRef(0);           // only the newest AI request may change the findings
   const savedAs = useRef<string | null>(null); // content already stored; null right after opening
-  document.documentElement.dataset.theme = theme;
+  useTheme(theme);
 
   const full = original + replies.map(r => SEP + r).join("");
   const started = original !== "";
+  const clientWho = chat?.msgs.find(m => m.sender !== chat.me)?.sender?.replace(/\s+(client|customer)$/i, "") ?? "the client";
+  /** The language to talk to the client in: what the user chose, else the script the client writes in. */
+  const lang: Lang = langPick ?? guessLang(full);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
   const note = (text: string, undo = false) => { clearTimeout(toastTimer.current); setToast({ text, undo }); toastTimer.current = setTimeout(() => setToast(null), undo ? 7000 : 3500); };
 
   /** Remembers the state before an action so it can be undone. */
-  const remember = (label: string) => setUndos(u => [...u, { label, reqs, replies, removed, signed, baseline, scoreFrom }].slice(-30));
+  const remember = (label: string) => setUndos(u => [...u, { label, reqs, replies, removed, signed, baseline, scoreFrom, book }].slice(-30));
   function undo() {
     const last = undos[undos.length - 1]; if (!last) return;
     stopAi();
-    setReqs(last.reqs); setReplies(last.replies); setRemoved(last.removed); setSigned(last.signed); setBaseline(last.baseline); setScoreFrom(last.scoreFrom);
+    setReqs(last.reqs); setReplies(last.replies); setRemoved(last.removed); setSigned(last.signed); setBaseline(last.baseline); setScoreFrom(last.scoreFrom); setBook(last.book);
     setUndos(u => u.slice(0, -1)); note("Undone: " + last.label.toLowerCase());
   }
   /** Ignores an AI answer that is still on its way, so it cannot overwrite something newer. */
@@ -153,6 +196,10 @@ export default function App() {
     setLoad("loading"); setProjects([]);
     const list = await cloudList();
     if (uid.current !== id) return;
+    // After the free server was cleared, the same person gets a new account. Their projects are still in this browser.
+    const before = session ? rememberPerson(session.user.email, id) : signedIn() ? rememberPerson(signedIn()!.user.email, id) : [];
+    if (list?.length === 0 && before.length) { const back = rescue(id, before); if (back.length) note(`${back.length} project${back.length === 1 ? "" : "s"} brought back from this browser`); }
+    if (list) sawList(list, pendingIds(id));
     const local = listProjects(id);
     if (list === null) { setProjects(local); setLoad("error"); return; }
     const m = reconcile(list, local, pendingIds(id));
@@ -161,6 +208,8 @@ export default function App() {
   }
   useEffect(() => {
     onSync(setSync);
+    onConflict(c => { setProjects(ps => [c, ...ps]); note("This project was also changed on another device. That version is kept as a copy in your client list."); });
+    void keepsData().then(k => setTemporary(k === false));
     const enter = (s: Session) => {
       setSession(s);
       if (uid.current === s.user.id) return;
@@ -194,27 +243,29 @@ export default function App() {
    * The AI answer is dropped if anything newer happened, and it is merged under the user's own decisions.
    */
   function run(text: string, rs: string[], ty: string | undefined, prev: Requirement[] = [], gone: string[] = [], ai = true) {
-    const a = analyze(combine(text, rs), offsetOf(text, rs), ty);
-    const next = carryOver(prev, a.reqs, gone);
+    const a = analyze(combine(text, rs), offsetOf(text, rs), ty, ctxRef.current);
+    for (const r of prev) if (r.doubt && r.status === "Unclear" && r.manual === undefined) seen.current.set(claimKey(r), { id: r.id, says: "partly", reason: r.why });
+    const next = afterCheck(carryOver(prev, a.reqs, gone), seen.current);
     setInjection(a.injection); setOriginal(text); setReplies(rs); setReqs(next); setType(a.projectType);
-    if (ai) askAi(text, rs, ty, a.reqs, a.projectType, a.injection); else { stopAi(); setAiNote(""); }
+    if (ai) askAi(text, rs, ty, a.reqs, a.projectType, a.injection, text === original && rs.length > replies.length && replies.every((r, i) => r === rs[i]) ? { reqs: prev, length: combine(text, replies).length } : undefined); else { stopAi(); setAiNote(""); }
     return { reqs: next, projectType: a.projectType };
   }
-  function askAi(text: string, rs: string[], ty: string | undefined, rules: Requirement[], projectType: string, injected: boolean) {
+  function askAi(text: string, rs: string[], ty: string | undefined, rules: Requirement[], projectType: string, injected: boolean, before?: { reqs: Requirement[]; length: number }) {
     if (!API_URL) return;
-    const id = ++runId.current; setBusy(true);
+    const id = ++runId.current; setBusy(true); setChecked(null);
     analyzeRemote(combine(text, rs), offsetOf(text, rs), ty).then(res => {
       if (id !== runId.current) return;
       setBusy(false);
       if (res && "reqs" in res) {
         const keys = new Set(weightItems(projectType).map(d => d.key));
-        setReqs(cur => carryOver(cur, mergeAi(rules, res.reqs, keys), goneRef.current, false));
+        const t = combine(text, rs), merged = mergeAi(rules, aiBeside(res.reqs, t), keys), next = before ? steady(before.reqs, merged, before.length, t) : merged;
+        setReqs(cur => afterCheck(carryOver(cur, next, goneRef.current, false), seen.current));
         setInjection(res.injection || injected); setAiNote("ok:" + res.provider);
       } else { setAiNote("off:" + (res?.error ?? "")); console.warn("[BriefReady] AI unavailable:", res?.error); }
     });
   }
   function recheck() {
-    const a = analyze(full, offsetOf(original, replies), typeOv);
+    const a = analyze(full, offsetOf(original, replies), typeOv, ctxRef.current);
     remember("Checked again with AI"); askAi(original, replies, typeOv, a.reqs, a.projectType, a.injection);
   }
   /** Turns the pasted text or chat export into the client text. Returns null (with a message) if unusable. */
@@ -225,14 +276,14 @@ export default function App() {
       const msgs = parseChat(t); const who = who0 && msgs.some(m => m.sender === who0) ? who0 : guessMe(msgs);
       const ct = clientText(msgs, { me: who, exclude: ex, from: fr, max: MAX });
       if (!ct.count) { note("No client messages found. Check which name is you."); return null; }
-      setChat({ msgs, spans: ct.spans, me: who });
+      setChat({ msgs, spans: ct.spans, me: who }); ctxRef.current = contextOf(msgs, ct.spans, ct.doubts);
       if (ct.dropped) note(`Chat is long: using the latest ${ct.count} client messages. Pick a start date to choose others.`);
       t = ct.text;
-    } else setChat(null);
+    } else { setChat(null); ctxRef.current = {}; }
     return t;
   }
   /** Clears everything that belongs to the project on screen. */
-  function clearWork() { stopAi(); setDone(new Set()); setQEdits({}); setQGone(new Set()); setExtraQs([]); setBaseline(null); setRemoved([]); setUndos([]); setScoreFrom(null); setMsgEdit(null); setSignEdit(null); setApproval(undefined); setAsked([]); setAiNote(""); setTab("review"); setParts(PARTS); setActive(null); }
+  function clearWork() { stopAi(); setDone(new Set()); setQEdits({}); setQGone(new Set()); setExtraQs([]); setBaseline(null); setRemoved([]); setUndos([]); setScoreFrom(null); setMsgEdit(null); setSignEdit(null); setApproval(undefined); setBook(newBook()); setAsk(undefined); setLangPick(undefined); seen.current.clear(); checking.current = ""; setCheckingNow(false); setAsked([]); setAiNote(""); setTab("review"); setParts(PARTS); setActive(null); }
   function openProject(id: string, step: string = "1"): boolean {
     // This device's copy is always the newest one, because every edit is written here first.
     const mine = session ? listProjects().find(x => x.id === id) ?? projects.find(x => x.id === id) : undefined;
@@ -243,7 +294,7 @@ export default function App() {
     clearWork(); setTab(tabOf(step));
     setDraft(p.raw); setRaw(p.raw); setMe(p.me); setExclude(p.exclude); setFrom(p.from); setWeights(p.weights); setSigned(p.signed);
     setPid(p.id); setPname(p.name); setTypeOv(p.typeOv); setRemoved(p.removed ?? []); setDone(new Set(p.done ?? []));
-    setApproval(p.approval);
+    setApproval(p.approval); setBook(withOldApproval(bookOf(p.book), p.signed)); setAsk(p.ask); setLangPick(p.lang);
     if (p.asks) { setExtraQs(p.asks.extra); setQGone(new Set(p.asks.gone)); setQEdits(p.asks.edits); setMsgEdit(p.asks.msg); }
     // Opening only shows what was saved. Nothing is re-read or written until the user changes something.
     savedAs.current = null; setHome(mine ? "account" : here ? "device" : "none");
@@ -275,7 +326,7 @@ export default function App() {
   }
   function reset() { clearWork(); setChat(null); setMe(""); setExclude([]); setFrom(""); setPid(""); setSigned(undefined); setOriginal(""); setReplies([]); setReqs([]); setDraft(""); }
   /** Back to the project list. Saves that are still waiting carry on in the background. */
-  function goHome(to: "home" | "about" | "clients" = "home", keepMessage = false) { if (tourPid.current) { deleteProject(tourPid.current, DRAFTS); tourPid.current = ""; } reset(); if (!keepMessage) setToast(null); if (session) setProjects(listProjects()); setDevice(listProjects(DEVICE)); setHideResume(false); setView(to); window.scrollTo(0, 0); }
+  function goHome(to: "home" | "about" | "clients" = "home", keepMessage = false) { if (tourPid.current) { deleteProject(tourPid.current, DRAFTS); tourPid.current = ""; } if (isExample(pid)) deleteProject(pid, DRAFTS); reset(); if (!keepMessage) setToast(null); if (session) setProjects(listProjects()); setDevice(listProjects(DEVICE)); setHideResume(false); setView(to); window.scrollTo(0, 0); }
   function myProjects() { if (session) goHome(); else askSignIn("Sign in to see your projects."); }
 
   // The address follows the screen, and the screen follows the address when the user goes Back or Forward.
@@ -287,34 +338,153 @@ export default function App() {
     else if (started && r.id === pid) setTab(tabOf(r.step));
     else if (!openProject(r.id, r.step)) { history.replaceState(null, "", location.pathname + location.search); goHome("home", true); }
   };
+  /** One yes, however it reached us: a new version, and the project shows exactly what was agreed. */
+  function approve(id: string, v: { at: string; how: Method; by?: string; note?: string; reqs: Requirement[]; deal: Deal; agreement: Agreement }) {
+    const n = (inForce(book)?.n ?? 0) + 1;
+    stopAi();
+    setBook(b => say2(addVersion(b, { id, at: v.at, ts: Date.now(), by: v.by, method: v.how, note: v.note, reqs: v.reqs, deal: v.deal, agreement: { ...v.agreement, n }, what: n === 1 ? "First approved scope" : "New agreement approved" }), `Version ${n} approved.`, "client", v.how));
+    setSigned({ at: v.at, reqs: v.reqs, by: v.by, how: v.how, deal: v.deal, agreement: { ...v.agreement, n }, n });
+  }
   // Watches for the client's answer while the project is open. What gets approved is what the client was shown.
+  const sent = book.orders.filter(o => o.state === "sent" && o.token);
+  const waitingFor = started ? [...(approval?.status === "pending" && !signed ? [approval.token] : []), ...(signed ? sent.map(o => o.token!) : [])] : [];
+  useAnswers(waitingFor, (token, r) => {
+    const at = when(r.answered_at), by = r.name ?? undefined, note1 = r.note || undefined;
+    if (approval?.token === token) {
+      setApproval({ ...approval, status: r.status, name: by, note: note1, parts: r.parts ?? undefined });
+      if (r.status === "yes") {
+        if (approval.base !== undefined && approval.base !== (inForce(book)?.id ?? null)) { setBook(b => say2(b, `${by} said yes to an older agreement. Nothing was changed.`, "client", "link")); return note(`${by} said yes to an older version. Send the latest one.`); }
+        setUndos([]); // a client's answer cannot be undone
+        approve("a-" + token, { at, by, how: "link", reqs: approval.reqs, deal: approval.deal ?? book.deal, agreement: approval.shown ?? agreementOf(approval.reqs, yourName, clientWho, pname) });
+        note(`${by} said yes. The scope is locked.`);
+      } else if (r.status === "change" || r.status === "partial") { setBook(b => say2(b, r.status === "change" ? `${by} asked for a change: ${note1}` : `${by} agreed to a part of the agreement.`, "client", "link")); note(r.status === "change" ? `${by} asked for a change. See step 3, Approve.` : `${by} agreed to a part of it. See step 3, Approve.`); }
+      return;
+    }
+    const o = sent.find(x => x.token === token);
+    if (o && (r.status === "yes" || r.status === "no" || r.status === "change" || r.status === "partial")) { setUndos([]); answered1(o, { status: r.status, by, note: note1, at, how: "link" }); }
+  });
+  /** The client's answer to a priced change. */
+  function answered1(o: Order, a: { status: "yes" | "no" | "change" | "partial"; by?: string; note?: string; at: string; how: Method }, from: Book = book) {
+    const s = settle(from, o.id, a), who = a.by ?? clientWho;
+    if (s.result === "same") return;
+    if (s.now) {
+      const { reqs: next, deal, agreement } = s.now, own = placed(full, next, o), n = inForce(s.book)!.n;
+      // Other offers were made for the version before this one, so their links stop here.
+      const rest = s.book.orders.filter(x => x.id !== o.id && x.state === "sent" && x.token); rest.forEach(x => void withdrawLink(x.token!, x.key!));
+      stopAi(); setBaseline(reqs); if (o.msg.trim()) setReplies([...replies, o.msg.trim()]); setReqs(own);
+      setBook({ ...s.book, orders: s.book.orders.map(x => (rest.includes(x) ? { ...x, state: "old" } : x)) });
+      setSigned({ at: a.at, reqs: own.map(x => ({ ...x })), by: a.by, how: a.how, deal, agreement: { ...agreement, n }, n });
+    } else setBook(s.book);
+    note({ active: `${who} agreed. The agreement is updated.`, declined: `${who} kept the original plan.`, asked: `${who} wants something different. See step 4.`, old: `${who} said yes to an older offer. Nothing was changed.`, same: "" }[s.result]);
+  }
+  /** Passwords, card and account numbers in the client's words. */
+  const found = useMemo(() => secrets(full).filter(s => s.hard), [full]);
+  /** Dots of the same length take their place, in everything this project keeps. Undo would bring them back, so its list is cleared. */
+  function hidePrivate() {
+    stopAi(); const tidy = (rs: Requirement[]) => rs.map(r => ({ ...r, text: veil(r.text), evidence: r.evidence && full.slice(r.start, r.end) === r.evidence ? veil(full).slice(r.start, r.end) : r.evidence && veil(r.evidence) }));
+    setRaw(veil(raw)); setOriginal(veil(full).slice(0, original.length)); setReplies(replies.map(veil)); setReqs(tidy); setUndos([]); setBaseline(null);
+    setChat(c => c && { ...c, msgs: c.msgs.map(m => ({ ...m, text: veil(m.text) })), spans: c.spans.map(s => ({ ...s, msg: { ...s.msg, text: veil(s.msg.text) } })) });
+    if (signed) setSigned({ ...signed, reqs: tidy(signed.reqs) });
+    setBook(b => ({ ...b, versions: b.versions.map(v => ({ ...v, reqs: tidy(v.reqs) })), orders: b.orders.map(o => ({ ...o, msg: veil(o.msg) })) }));
+    note("Hidden in this project. Delete it from your chat app too.");
+  }
+  const names = () => ({ from: yourName, who: clientWho, project: pname });
+  const putOrder = (o: Order) => setBook(b => ({ ...b, orders: b.orders.some(x => x.id === o.id) ? b.orders.map(x => (x.id === o.id ? o : x)) : [...b.orders, o] }));
+  async function sendOrder(o: Order): Promise<string> {
+    const id = pid, a = o.next!.agreement, r = await createLink(withLang({ ...a, budget: "", from: yourName.trim() }, lang), o.token && o.state === "sent" ? { token: o.token, key: o.key! } : undefined);
+    if (failed(r)) return r.error === "off" ? "Approval links are not switched on for this copy of BriefReady. Save the change and record the answer yourself." : r.error;
+    if (pidRef.current !== id) { void withdrawLink(r.token, r.key); return ""; }
+    putOrder({ ...o, token: r.token, key: r.key, state: "sent", sentAt: Date.now() }); note("The link is ready to send");
+    return "";
+  }
+  const cancelOrder = (o: Order) => { if (o.token) void withdrawLink(o.token, o.key!); putOrder({ ...o, state: "withdrawn" }); note("Link cancelled"); };
+  const linkText = (o: Order) => say(lang, "Hi{0}, here is the change we talked about for {1}, with the cost and the date. Please check it: {2}", clientWho === "the client" ? "" : " " + clientWho, pname, linkUrl(o.token!));
+  /** The client agreed in a chat or on a call. Recorded as the freelancer's own note. */
+  function recordOrder(o: Order, how: Method) {
+    remember("Recorded the client’s yes"); if (o.token && o.state === "sent") void withdrawLink(o.token, o.key!);
+    answered1(o, { status: "yes", at: stamp(), how }, book.orders.some(x => x.id === o.id) ? book : { ...book, orders: [...book.orders, o] });
+  }
+  /** A later delivery date goes to the client like any other change. */
+  async function proposeDate(date: string, why: string) {
+    const o = { ...propose(book, [], "", { free: true, working: false, date }, names(), book.assume), title: "New delivery date " + longDate(date), note: why };
+    const err = await sendOrder(o); if (err) { putOrder(o); note(err); }
+    setPart({ extra: "new" }); setTab("scope");
+  }
+  // Watches for the client's answers to the questions. They go into the project as soon as they arrive.
   useEffect(() => {
-    if (!started || !approval || approval.status !== "pending" || signed) return;
+    if (!started || ask?.status !== "pending") return;
     let gone = false;
     const look = async () => {
       if (document.hidden) return;
-      const r = await readLink(approval.token);
-      if (gone || !r || failed(r) || r.status === "pending") return;
-      setApproval({ ...approval, status: r.status, name: r.name ?? undefined, note: r.note ?? undefined });
-      if (r.status === "yes") { remember("Approved the scope"); stopAi(); setSigned({ at: when(r.answered_at), reqs: approval.reqs, by: r.name ?? undefined }); note(`${r.name} said yes. The scope is locked.`); }
-      if (r.status === "change") note(`${r.name} asked for a change. See step 3, Approve.`);
+      const r = await readAsk(ask.token, ask.key);
+      if (gone || !r.ok || r.data.status !== "done" || !r.data.answers) return;
+      gone = true; takeAnswers.current(r.data);
     };
     void look(); const t = setInterval(look, 4000);
     return () => { gone = true; clearInterval(t); };
-  }, [started, approval, signed]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [started, ask?.token, ask?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const takeAnswers = useRef<(s: AskState) => void>(() => undefined);
+  /** Adds the answers as a client reply. The brief, the score and the agreement are all worked out from that text. */
+  function addAnswers(link: AskLink, texts: string[], from: string): void {
+    remember("Added the client’s answers"); setScoreFrom(score.value); setBaseline(reqs);
+    run(original, [...replies, ...texts], typeOv, reqs, removed);
+    setAsk(link); setPart({ ask: "reply" });
+    note(`${from} answered your questions`, true);
+  }
+  takeAnswers.current = s => {
+    if (!ask || !s.answers) return;
+    const from = s.name ?? "The client", extra = s.answers.find(g => g.id === EXTRA)?.text.replace(/— Client reply —/g, " ").replace(/^Answers through the link from /, "").trim();
+    const reply = replyFrom(from, ask.asked, s.answers), done: AskLink = { ...ask, status: "done", name: from, given: s.answers, reply };
+    const texts = [reply, ...(extra ? [extra] : [])].filter(Boolean);
+    if (texts.length) addAnswers(done, texts, from); else setAsk(done);
+  };
+  const askGone = ask?.status === "done" && !!ask.reply && !replies.includes(ask.reply);
+  const dropAsk = () => { if (ask?.status === "pending") { void withdrawAsk(ask.token, ask.key); setAsk({ ...ask, status: "withdrawn" }); } };
+  const textOf = (q: Question) => (qEdits[q.id] ?? q.text).trim() || q.text;
+  async function makeAsk(): Promise<string> {
+    const id = pid, old = ask, asked = askedFrom(qs, textOf, reqs).slice(0, 40);
+    if (!asked.length) return "Tick at least one question first.";
+    const r = await createAsk({ sender: yourName.trim().slice(0, 80), project: pname.trim().slice(0, 120), lang, questions: asked, own: ownLines(asked) });
+    if (!r.ok) return r.error;
+    if (pidRef.current !== id) { void withdrawAsk(r.data.token, r.data.key); return ""; }
+    if (old?.status === "pending") void withdrawAsk(old.token, old.key);
+    setAsk({ ...r.data, at: Date.now(), lang, asked, status: "pending" });
+    return "";
+  }
+  // On the list of clients: which of them have answered while their project was closed.
+  useEffect(() => {
+    if (started) return;
+    const waiting = [...(session ? projects : device)].filter(p => p.ask?.status === "pending" || (p.approval?.status === "pending" && !p.signed) || p.book?.orders?.some(o => o.state === "sent")).slice(0, 12);
+    if (!waiting.length) return;
+    let gone = false;
+    const look = () => { if (!document.hidden) for (const p of waiting) {
+      const hit = () => { if (!gone) setAnswered(s => (s.has(p.id) ? s : new Set(s).add(p.id))); };
+      if (p.ask?.status === "pending") void readAsk(p.ask.token).then(r => { if (r.ok && r.data.status === "done") hit(); });
+      for (const t of [...(p.approval?.status === "pending" && !p.signed ? [p.approval.token] : []), ...(p.book?.orders ?? []).filter(o => o.state === "sent" && o.token).map(o => o.token!)]) void readLink(t).then(r => { if (r && !failed(r) && r.status !== "pending" && r.status !== "withdrawn") hit(); });
+    } };
+    look(); const t = setInterval(look, 30000);
+    return () => { gone = true; clearInterval(t); };
+  }, [started, session, projects, device]);
   const dropLink = () => { if (approval?.status === "pending") { void withdrawLink(approval.token, approval.key); setApproval({ ...approval, status: "withdrawn" }); } };
   async function makeLink(): Promise<string> {
     if (reqs.some(isConflict) && !confirm("The client gave conflicting answers that are still open. They will see this in the agreement. Make the link anyway?")) return "";
-    const id = pid, old = approval, shown = reqs.map(r => ({ ...r }));
-    const r = await createLink(agreementOf(shown, yourName, clientWho, pname));
+    const id = pid, old = approval, rs = reqs.map(r => ({ ...r })), shown = agreementOf(rs, yourName, clientWho, pname, book.deal, book.assume), deal = book.deal, base = inForce(book)?.id ?? null;
+    // The old link is replaced in one step, so the client can never say yes to both.
+    const r = await createLink(withLang({ ...shown, budget: "" }, lang), old?.status === "pending" ? old : undefined);
     if (failed(r)) return r.error;
     if (pidRef.current !== id) { void withdrawLink(r.token, r.key); return ""; }
-    if (old?.status === "pending") void withdrawLink(old.token, old.key);
-    setApproval({ token: r.token, key: r.key, at: Date.now(), reqs: shown, status: "pending" });
+    setApproval({ token: r.token, key: r.key, at: Date.now(), reqs: rs, shown, deal, base, lang, status: "pending" });
     return "";
   }
-  const linkStale = !!approval && JSON.stringify(approval.reqs.map(r => [r.text, r.status])) !== JSON.stringify(reqs.map(r => [r.text, r.status]));
+  const linkStale = !!approval && (approval.status === "pending" && !!approval.lang && approval.lang !== lang) || !!approval && (scopeOf(approval.reqs) !== scopeOf(reqs) || (!!approval.deal && termsOf(approval.deal) !== termsOf(book.deal)) || (!!approval.shown && JSON.stringify(approval.shown.assumed) !== JSON.stringify(agreementOf(reqs, "", "", "", book.deal, book.assume).assumed)));
 
+  /** Opens a fresh copy of the made-up project. An older copy is thrown away, so it always starts the same. */
+  function openExample() {
+    for (const p of listProjects(DRAFTS)) if (isExample(p.id)) deleteProject(p.id, DRAFTS);
+    const p = exampleProject(); saveDraft(p);
+    try { sessionStorage.setItem("briefready.typing.extra." + p.id, EXAMPLE_EXTRA); } catch { /* the box stays empty */ }
+    openProject(p.id, "3");
+  }
   // The tour runs on the demo with the built-in rules only, so it is the same every time and needs no server.
   function startTour() { setExclude([]); setFrom(""); setMe(""); start(SAMPLES.find(x => x.label === "WhatsApp chat")!.text, false, false); setParts({ ...PARTS, read: "message" }); setTour(0); }
   function moveTour(to: number) {
@@ -322,7 +492,10 @@ export default function App() {
     const s = STOPS[to];
     if (to < tour) { if (STOPS[tour].act === "reply" || STOPS[tour].act === "approve") undo(); }
     else if (s.act === "reply") applyReply(REPLIES.ecommerce, "Applied the reply", false);
-    else if (s.act === "approve") { remember("Approved the scope"); setSigned({ at: stamp(), reqs: reqs.map(r => ({ ...r })) }); }
+    else if (s.act === "approve") {
+      remember("Approved the scope"); const rs = reqs.map(r => ({ ...r })), deal: Deal = book.deal.price ? book.deal : { ...book.deal, price: { kind: "fixed", minor: 4000000, cur: "INR" } };
+      setBook(b => ({ ...b, deal })); approve("tour", { at: stamp(), how: "told", reqs: rs, deal, agreement: agreementOf(rs, yourName, clientWho, pname, deal, book.assume) });
+    }
     else if (s.act === "extra") { try { sessionStorage.setItem("briefready.typing.extra." + pid, CHANGE_SAMPLES.ecommerce); } catch { /* the box stays empty */ } }
     setToast(null); setPart(s.part ?? {}); setTab(tabOf(String(s.step))); setTour(to);
   }
@@ -337,7 +510,7 @@ export default function App() {
     setWanted(null); goToRef.current(projectHash(wanted.id, wanted.step));
   }, [wanted, session, load]);
   useEffect(() => { setTyped(started ? "" : draft); }, [started, draft]); // eslint-disable-line react-hooks/exhaustive-deps
-  const unfinished = useMemo(() => (started ? [] : [...listProjects(DRAFTS).filter(touched), ...(session || view === "clients" ? [] : listProjects(DEVICE))].sort((a, b) => b.updated - a.updated)), [started, session, device, view]);
+  const unfinished = useMemo(() => (started ? [] : [...listProjects(DRAFTS).filter(p => touched(p) && !isExample(p.id)), ...(session || view === "clients" ? [] : listProjects(DEVICE))].sort((a, b) => b.updated - a.updated)), [started, session, device, view]);
   const resume = !hideResume && <Resume items={unfinished} open={id => openProject(id)} hide={() => setHideResume(true)} />;
 
   const score = useMemo(() => readiness(reqs, type, weights), [reqs, type, weights]);
@@ -345,12 +518,13 @@ export default function App() {
   useEffect(() => { if (started) window.scrollTo({ top: 0, behavior: "smooth" }); }, [stepNow, tab === "limits"]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!started || !pid) return;
-    const p: Project = { id: pid, name: pname.trim() || "Untitled project", updated: Date.now(), score: score.value, raw, me: chat?.me ?? me, exclude, from, replies, typeOv, weights, signed, reqs, removed, done: [...done], asks: { extra: extraQs, gone: [...qGone], edits: qEdits, msg: msgEdit }, approval };
+    const p: Project = { id: pid, name: pname.trim() || "Untitled project", updated: Date.now(), score: score.value, raw, me: chat?.me ?? me, exclude, from, replies, typeOv, weights, signed, reqs, removed, done: [...done], asks: { extra: extraQs, gone: [...qGone], edits: qEdits, msg: msgEdit }, approval, ask, lang: langPick, book };
     const now = contentOf(p);
     if (savedAs.current === null) { savedAs.current = now; return; } // just opened: remember, do not write
     if (now === savedAs.current) return;
     savedAs.current = now;
     // A finished tour moves to the client list at the first change. Signed in, so does a project from this device. The tour's own steps do not count.
+    if (isExample(pid)) { saveDraft(p); return; } // the made-up project never joins the real ones
     if (session && home !== "account" && tour === null) { deleteProject(pid, home === "device" ? DEVICE : DRAFTS); setHome("account"); saveProject(p); queueSave(p); return; }
     if (home === "none") {
       if (tour !== null) { tourPid.current = pid; saveDraft(p); return; }
@@ -358,25 +532,47 @@ export default function App() {
     }
     if (!saveProject(p, home === "device" ? DEVICE : undefined)) note("Could not save: browser storage is full or blocked.");
     if (home === "account" && session) queueSave(p);
-  }, [started, pid, pname, raw, replies, typeOv, weights, signed, reqs, removed, done, extraQs, qGone, qEdits, msgEdit, approval, home, session]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [started, pid, pname, raw, replies, typeOv, weights, signed, reqs, removed, done, extraQs, qGone, qEdits, msgEdit, approval, ask, langPick, book, home, session]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The meaning check: once the AI has read the message, every clear point is looked at a second time.
+  useEffect(() => {
+    if (!API_URL || !started || busy || tour !== null || !aiNote.startsWith("ok")) return;
+    const text = full, points = toCheck(reqs, text, seen.current);
+    if (!points.length) { if (checking.current === "done") setChecked(n => n ?? 0); return; } // every point was already checked
+    const id = runId.current;
+    for (const r of points) seen.current.set(claimKey(r), { id: r.id, says: "yes", reason: "" }); // asked once, also when it fails
+    checking.current = "busy"; setCheckingNow(true);
+    void checkMeaning(text, points.map(r => ({ id: r.id, text: r.text, quote: r.evidence!, start: r.start! }))).then(vs => {
+      checking.current = vs ? "done" : "failed"; setCheckingNow(false);
+      if (!vs || id !== runId.current) return;
+      const byId = new Map(points.map(r => [r.id, r]));
+      for (const v of vs) { const r = byId.get(v.id); if (r) seen.current.set(claimKey(r), v); }
+      const n = vs.filter(v => v.says !== "yes").length;
+      setChecked(n); if (n) setReqs(cur => afterCheck(cur, seen.current));
+    });
+  }, [started, busy, aiNote, reqs, tour]); // eslint-disable-line react-hooks/exhaustive-deps
   /** After approval the agreement shows exactly what the client approved, even if the findings are edited later. */
   const agreed = signed?.reqs ?? reqs;
-  const drifted = !!signed && JSON.stringify(signed.reqs.map(r => [r.text, r.status])) !== JSON.stringify(reqs.map(r => [r.text, r.status]));
-  const brief = buildBrief(agreed, TYPES.find(t => t[0] === type)?.[1] ?? type, signed?.at);
+  const drifted = !!signed && (scopeOf(signed.reqs) !== scopeOf(reqs) || (!!signed.deal && termsOf(signed.deal) !== termsOf(book.deal)));
+  /** Older approvals did not keep the client's page, so it is worked out from their scope, with the budget named as a budget. */
+  const card = useMemo(() => signed?.agreement ?? agreementOf(agreed, yourName, clientWho, pname, signed ? signed.deal : book.deal, signed ? {} : book.assume), [signed, agreed, yourName, clientWho, pname, book.deal, book.assume]);
+  const talk = useMemo(() => chatLines(chat ? { msgs: chat.msgs, me: chat.me, exclude } : null, chat ? replies : [original, ...replies]), [chat, exclude, original, replies]);
+  const brief = buildBrief(agreed, TYPES.find(t => t[0] === type)?.[1] ?? type, signed?.at, { agreement: card, n: signed?.n, by: signed?.by, method: signed?.how });
+  const risks = useMemo(() => risksOf({ reqs, type, deal: book.deal, card, said: readMoney(talk), waits: book.waits, boss: bossOf(book.people), na: book.na }), [reqs, type, book, card, talk]);
+  const state = standing({ signed: !!signed, drifted, waiting: approval?.status === "pending" && !linkStale, changing: sent.length > 0, risks, card, empty: !reqs.some(r => r.status === "Confirmed" && r.category !== "objective") });
   const historySteps = useMemo((): Step[] => (chat ? chat.spans.map((sp): Step => ({ label: `${sp.msg.date}, ${sp.msg.time}  ${sp.msg.sender}`, text: sp.msg.text })).concat(replies.map((r, i) => ({ label: "Reply " + (i + 1), text: r, reply: true }))) : [{ label: "Original request", text: original }, ...replies.map((r, i) => ({ label: "Reply " + (i + 1), text: r, reply: true }))]), [chat, replies, original]);
   const changes = useMemo(() => (baseline ? diffReqs(baseline, reqs) : []), [baseline, reqs]);
   const checks = useMemo(() => Object.fromEntries(reqs.map(r => [r.id, checkEvidence(r, full)])), [reqs, full]);
   const checklist = useMemo(() => checklistFrom(agreed), [agreed]);
   /** Every candidate question: the standard ones for open decisions, plus ones added from Read or written by the user. */
   // Two different amounts from the client must always be settled, so that question is selected by default.
-  const conflictQs: Question[] = useMemo(() => reqs.filter(isConflict).map(r => ({ id: "X-" + r.id, text: askFor(r), priority: 1, reqId: r.id, impact: "High" })), [reqs]);
+  const conflictQs: Question[] = useMemo(() => pointQuestions(reqs, type), [reqs, type]);
   const allQs: Question[] = useMemo(() => [...[...questionsFor(reqs, type).filter(q => !reqs.some(r => isConflict(r) && r.weightKey && "Q-" + r.weightKey === q.id)), ...conflictQs, ...extraQs.filter(x => !conflictQs.some(c => c.id === x.id)).filter(x => !x.id.startsWith("O-") && reqs.some(r => r.id === x.reqId && r.status !== "Confirmed"))].sort((a, b) => a.priority - b.priority || (a.impact === "High" ? -1 : 0) - (b.impact === "High" ? -1 : 0)), ...extraQs.filter(x => x.id.startsWith("O-"))], [reqs, type, extraQs, conflictQs]);
   const qs: Question[] = useMemo(() => allQs.filter(q => !qGone.has(q.id)), [allQs, qGone]);
   /** A question belongs to an open point, or it is a standard one for this project type that has no finding yet. */
   const isStandard = (q: Question) => !q.id.startsWith("O-") && !reqs.some(r => r.status !== "Confirmed" && (r.id === q.reqId || "Q-" + r.weightKey === q.id));
   const unasked = reqs.filter(r => r.status !== "Confirmed" && !allQs.some(q => q.id === "Q-" + r.weightKey || q.id === "X-" + r.id || q.reqId === r.id));
   /** Ways today's rules would correct a project saved by an older version. Only applied when the user says so. */
-  const fixes = useMemo(() => (busy || !original ? [] : corrections(reqs, analyze(full, offsetOf(original, replies), type).reqs, removed)), [busy, reqs, full, type, removed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fixes = useMemo(() => (busy || !original ? [] : corrections(reqs, analyze(full, offsetOf(original, replies), type, ctxRef.current).reqs, removed)), [busy, reqs, full, type, removed]); // eslint-disable-line react-hooks/exhaustive-deps
   const qidFor = (r: Requirement) => (r.weightKey && allQs.some(q => q.id === "Q-" + r.weightKey) ? "Q-" + r.weightKey : "X-" + r.id);
   const inQuestions = (r: Requirement) => { const id = qidFor(r); return allQs.some(q => q.id === id) && !qGone.has(id); };
   const toggleQ = (r: Requirement) => {
@@ -385,7 +581,6 @@ export default function App() {
     setQGone(g => { const n = new Set(g); n.has(id) ? n.delete(id) : n.add(id); return n; });
   };
   const skipQ = (r: Requirement) => { const id = qidFor(r); setQGone(g => new Set(g).add(id)); };
-  const clientWho = chat?.msgs.find(m => m.sender !== chat.me)?.sender?.replace(/\s+(client|customer)$/i, "") ?? "the client";
 
   useEffect(() => {
     if (!started) return;
@@ -404,23 +599,26 @@ export default function App() {
     window.addEventListener("keydown", h); window.addEventListener("click", closeMenus);
     return () => { window.removeEventListener("keydown", h); window.removeEventListener("click", closeMenus); };
   }, [started]);
+  /** Which way the user is going through the steps, so the next one comes in from that side. */
+  const stepWay = useRef({ at: 0, dir: 0 }), nowAt = tab === "limits" ? -1 : stepOf(tab);
+  if (stepWay.current.at !== nowAt) stepWay.current = { at: nowAt, dir: Math.sign(nowAt - stepWay.current.at) };
   undoRef.current = undo; goneRef.current = removed; pidRef.current = pid;
   const closeAuth = useCallback(() => { saveOnSignIn.current = false; setAuthFor(null); }, []);
   const authDlg = authFor !== null && <Auth reason={authFor || undefined} onClose={closeAuth} />;
   const acct = session && <Account email={session.user.email ?? ""} onProjects={myProjects} onSignOut={leaveAccount} />;
   const toastEl = <div className="toastbox" role="status">{toast && <div className="toast">{toast.text}{toast.undo && undos.length > 0 && <button onClick={undo}>Undo</button>}</div>}</div>;
   const demo = () => { setMe(""); const t = SAMPLES.find(x => x.label === "WhatsApp chat")!.text; setDraft(t); setMe(""); setExclude([]); setFrom(""); start(t); };
-  const composer = { draft, setDraft, start: () => start(), me, setMe, exclude, setExclude, from, setFrom, note, demo };
+  const composer = { draft, setDraft, start: () => start(), me, setMe, exclude, setExclude, from, setFrom, note, demo, whole: openExample };
   const toggleTheme = () => setTheme(t => (t === "dark" ? "light" : "dark"));
   if (wanted && !started) return <div className="boot" role="status"><span className="mark">B</span>Opening your project…</div>;
-  if (!started && (session ? view !== "about" : view === "clients") && !authDlg) return (<><Projects guest={!session} onHome={() => (session ? undefined : goHome())} onSignIn={() => askSignIn()} email={session?.user.email ?? ""} projects={session ? projects : device} load={session ? load : "ready"} retry={() => void loadCloud(uid.current)} onTour={startTour} resume={resume} open={id => void openProject(id)} composer={composer} theme={theme} toggleTheme={toggleTheme}
+  if (!started && (session ? view !== "about" : view === "clients") && !authDlg) return (<><Projects guest={!session} onHome={() => (session ? undefined : goHome())} onSignIn={() => askSignIn()} email={session?.user.email ?? ""} answered={answered} projects={session ? projects : device} temporary={temporary} load={session ? load : "ready"} retry={() => void loadCloud(uid.current)} onTour={startTour} resume={resume} open={id => void openProject(id)} composer={composer} theme={theme} toggleTheme={toggleTheme}
     device={session ? device : []} addDevice={addDevice}
     remove={async p => { if (!confirm(`Delete “${p.name}”? This cannot be undone.`)) return; if (!session) { deleteProject(p.id, DEVICE); setDevice(listProjects(DEVICE)); return note("Project deleted"); } if (!(await cloudDelete(p.id))) return note("Could not delete it. Check your connection and try again."); dropSave(p.id); deleteProject(p.id); setProjects(ps => ps.filter(x => x.id !== p.id)); note("Project deleted"); }}
     signOut={leaveAccount}
     exportAll={() => download("briefready-projects.json", exportProjects(), "application/json")}
     importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); if (session) { r.restored.forEach(queueSave); setProjects(listProjects()); } else setDevice(listProjects(DEVICE)); note(r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
   if (!started && authDlg) return <>{authDlg}{toastEl}</>; // nothing behind the sign-in page can take focus
-  if (!started) return (<><Landing tour={startTour} resume={resume} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} clients={session ? projects.length : device.length} onClients={() => goHome(session ? "home" : "clients")} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}</>);
+  if (!started) return (<><Landing tour={startTour} resume={resume} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} whole={openExample} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} clients={session ? projects.length : device.length} onClients={() => goHome(session ? "home" : "clients")} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}</>);
 
   return (
     <div className="app enter">
@@ -434,11 +632,11 @@ export default function App() {
           <div className="chtop">
             <span className="iav" aria-hidden="true">{(pname || "P")[0].toUpperCase()}</span>
             <div className="phn"><label className="vh" htmlFor="pname">Project name</label><input id="pname" value={pname} onChange={e => setPname(e.target.value)} title="Click to rename" />
-              <small aria-live="polite">{home === "none" ? "Tour, not saved" : home === "device" ? <span className="savd">Saved on this device</span> : sync === "saving" ? "Saving…" : sync === "failed" ? "Not saved to your account yet" : <span className="savd">Saved</span>}
-                {signed ? <>. Approved {signed.at}</> : null}{busy ? ". Reading with AI…" : aiNote.startsWith("off") ? ". AI is offline" : aiNote.startsWith("ok") ? ". Read by AI" : ""}</small></div>
-            <button className="chscore" onClick={() => setTab("limits")} title="How the score works"><b>{score.value}%</b> ready</button>
+              <small aria-live="polite">{isExample(pid) ? "Example, not saved with your projects" : home === "none" ? "Tour, not saved" : home === "device" ? <span className="savd">Saved on this device</span> : sync === "saving" ? "Saving…" : sync === "failed" ? "Not saved to your account yet" : <span className="savd">Saved</span>}
+                {lifeOf(book) ? <>. {lifeOf(book)!.label}</> : null}{signed ? <>. Approved {signed.at.replace(/,.*$/, "")}</> : null}{!lifeOf(book) && original ? <>. {state}</> : null}<span className="aist">{busy ? ". Reading with AI…" : aiNote.startsWith("off") ? ". AI is offline" : aiNote.startsWith("ok") ? (checked === null ? ". Read by AI" : checked ? `. Double check: ${checked} to ask` : ". Double-checked by AI") : ""}</span></small></div>
+            <Ready value={score.value} reqs={reqs} pid={pid} open={() => setTab("limits")} />
             {home === "device" && !session ? <button className="rbtn" onClick={() => askSignIn("Sign in and this project is added to your account.", true)}>Sign in to back up</button>
-              : home !== "account" ? <button className="rbtn" onClick={keepOpenProject}>{session ? "Save to my account" : "Save a copy"}</button>
+              : home !== "account" && !isExample(pid) ? <button className="rbtn" onClick={keepOpenProject}>{session ? "Save to my account" : "Save a copy"}</button>
               : sync === "failed" ? <button className="rbtn" onClick={() => void retrySaves(pendingIds())}>Try syncing again</button> : null}
             <details className="exp opts"><summary>Options</summary><div className="menu" onClick={e => { if ((e.target as HTMLElement).closest("button")) e.currentTarget.parentElement?.removeAttribute("open"); }}>
               <label className="optt" htmlFor="pt">Project type</label><select id="pt" value={type} onChange={e => changeType(e.target.value)}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
@@ -450,21 +648,26 @@ export default function App() {
               <button onClick={() => copy(questionsText(qs.map(q => ({ ...q, text: qEdits[q.id] ?? q.text }))), note)}>Copy questions</button>
               <button onClick={() => download("brief.md", brief, "text/markdown")}>Download brief</button>
               <button onClick={() => download("analysis.json", JSON.stringify({ projectType: type, readiness: score.value, requirements: reqs, questions: qs }, null, 2), "application/json")}>Download data</button>
-              <button onClick={() => { setTab("brief"); setTimeout(() => window.print(), 150); }}>Print or save as PDF</button></div></details>
+              <button onClick={() => { setPaper("brief"); setTab("brief"); setTimeout(() => window.print(), 150); }}>Print the full brief or save it as PDF</button></div></details>
           </div>
-          <nav className="csteps" aria-label="Workflow steps">{STEPS.map((st, i) => { const cur = stepOf(tab) === i; return (
-            <button key={st.label} className={"cstep" + (cur ? " on" : "")} aria-current={cur ? "step" : undefined} title={st.desc} onClick={() => setTab(st.tabs[0][0])}><em>{i + 1}</em>{st.short}{i === 1 && qs.length > 0 && <span>{qs.length}</span>}</button>); })}</nav>
+          <StepBar steps={STEPS} at={stepOf(tab)} go={i => setTab(STEPS[i].tabs[0][0])} asks={qs.length} />
         </header>
         <section className="main" aria-label="Analysis">
+          {isExample(pid) && tab !== "limits" && <aside className="example" aria-label="Made-up example"><p><b>A made-up project.</b> Nobody here is real, and nothing is sent to anyone.</p>
+            <div>{([["The agreement", () => { setPart({ approve: "card" }); setTab("brief"); }], ["The photos came late", () => { setPart({ approve: "list" }); setTab("brief"); }], ["She asks for more", () => { setPart({ extra: "new" }); setTab("scope"); }], ["Start again", openExample]] as [string, () => void][]).map(([t, f]) => <button key={t} className="link" onClick={f}>{t}</button>)}</div></aside>}
           <h1 className={tab === "limits" ? "lh" : "vh"}>{tab === "limits" ? "How the score works" : STEPS[stepOf(tab)]?.label}</h1>
+          {!busy && reqs.length > 0 && reqs.every(r => !r.evidence && r.manual === undefined) && <p className="snote warn" role="status">Nothing about a project was found in this message. Check that you pasted the right text, or ask the questions below.</p>}
           {injection && <p className="snote warn" role="alert">The message tried to give the tool instructions. They were ignored.</p>}
+          {found.length > 0 && <p className="snote warn" role="status">This message has {named(found)} in it. It stays out of the AI, the links and the agreement. <button className="link" onClick={hidePrivate}>Hide it here too</button></p>}
           {tab !== "limits" && tab !== "review" && stepOf(tab) !== 1 && <NextStep reqs={reqs} qs={qs.length} replies={replies.length} signed={!!signed} tab={tab} go={setTab} />}
-          <div className="stepin" key={tab === "limits" ? "limits" : stepOf(tab)}>
+          {tab === "review" && <Reading busy={busy} checking={checkingNow} points={reqs.filter(r => r.status !== "Missing").length} />}
+          {tab === "review" && aiNote.startsWith("off") && !busy && tour === null && replies.length === 0 && <p className="airest">The AI could not be reached, so the built-in rules read this message. <button className="link" onClick={recheck}>Try the AI again</button></p>}
+          <div className="stepin" key={tab === "limits" ? "limits" : stepOf(tab)} data-dir={stepWay.current.dir}>
           {tab === "review" && <Tabs label="Read" on={parts.read} pick={read => { setActive(null); setPart({ read }); }} items={[["open", "To ask", reqs.filter(r => r.status !== "Confirmed").length], ["agreed", "Agreed", reqs.filter(r => r.status === "Confirmed").length], ["message", "Message"], ["map", "Word map"]]} />}
           {tab === "review" && parts.read === "map" && <Threads full={full} originalLength={original.length} sep={SEP} spans={chat?.spans} who={clientWho} reqs={reqs} active={active} setActive={setActive} asked={inQuestions} ask={toggleQ} />}
           {tab === "review" && parts.read !== "map" && <ReadView view={parts.read} full={full} originalLength={original.length} sep={SEP} chatSpans={chat?.spans} who={clientWho} reqs={reqs} edit={editReqs} fixes={fixes} applyFixes={() => { stopAi(); editReqs("Corrected the saved findings", rs => applyCorrections(rs, fixes)); }} locked={!!signed} active={active} setActive={setActive} checks={checks} allQs={allQs} qGone={qGone} inQuestions={inQuestions} toggleQ={toggleQ} skipQ={skipQ} questions={qs.length} onAsk={() => { setPart({ ask: "pick" }); setTab("questions"); }} onAgreement={() => { setPart({ approve: "card" }); setTab("brief"); }} />}
           {stepOf(tab) === 1 && (<div className="pane flow">
-            {(() => { const msg = msgEdit ?? `Hi${clientWho && clientWho !== "the client" ? " " + clientWho : ""}, thanks for your message! Before I send the quote, could you confirm a few things?\n\n${qs.map((q, i) => `${i + 1}. ${qEdits[q.id] ?? q.text}`).join("\n")}\n\nThanks!`; return (
+            {(() => { const msg = msgEdit ?? `${say(lang, "Hi{0}, thanks for your message! Before I send the quote, could you confirm a few things?", clientWho && clientWho !== "the client" ? " " + clientWho : "")}\n\n${qs.map((q, i) => `${i + 1}. ${known(textOf(q), lang) ?? textOf(q)}`).join("\n")}\n\n${say(lang, "Thanks!")}`; return (
               <AskView part={parts.ask} setPart={ask => setPart({ ask })} top={<Stairs open={tour !== null} reqs={reqs} type={type} weights={weights} questions={allQs} picked={id => !qGone.has(id)}
                 pickOnly={ids => { setQGone(new Set(allQs.filter(q => !q.id.startsWith("O-") && !ids.includes(q.id)).map(q => q.id))); note("Only the two most useful questions are ticked" + (allQs.some(q => q.id.startsWith("O-")) ? ", plus your own" : "")); }}
                 pickAll={() => { setQGone(new Set()); note("All questions are ticked"); }}
@@ -472,47 +675,58 @@ export default function App() {
                 addOwn={t => setExtraQs(x => [...x, { id: "O-" + Date.now().toString(36), text: t, priority: 2, reqId: "", impact: undefined }])}
                 removeOwn={id => setExtraQs(x => x.filter(q => q.id !== id))}
                 msg={msg} setMsg={setMsgEdit} resetMsg={() => setMsgEdit(null)} edited={msgEdit !== null}
-                share={<Share text={msg} subject="A few questions about your project" note={note} />} />); })()}
-            {parts.ask === "reply" && <section className="fs" id="reply"><h2>Paste the client’s reply</h2>
+                share={<Share text={msg} subject="A few questions about your project" note={note} />}
+                link={<AskPanel key={ask?.token ?? "none"} link={ask} count={qs.length} who={clientWho} note={note} lang={lang} setLang={setLangPick}
+                  yourName={yourName} setYourName={n => { setYourName(n); setSettings({ yourName: n }); }}
+                  stale={ask?.status === "pending" && (ask.lang !== lang || JSON.stringify(ask.asked.map(q => q.text)) !== JSON.stringify(askedFrom(qs, textOf, reqs).slice(0, 40).map(q => q.text)))}
+                  create={makeAsk} withdraw={() => { dropAsk(); note("Link cancelled"); }} onSeeAnswers={() => setPart({ ask: "reply" })}
+                  again={askGone ? () => addAnswers(ask!, [ask!.reply!], ask!.name ?? "The client") : undefined} />} />); })()}
+            {parts.ask === "reply" && <section className="fs" id="reply">{ask?.status === "done" && ask.reply && !askGone && <LinkAnswers link={ask} />}<h2>{ask?.status === "done" && !askGone ? "Did they write something else too?" : "Paste the client’s reply"}</h2>
               <Loop key={pid} id={pid} type={type} note={note} replies={replies} changes={changes} onApply={applyReply} onReset={() => { remember("Removed all replies"); run(original, [], typeOv, reqs.filter(r => r.manual !== undefined && r.source !== "client_clarification"), removed); setBaseline(null); setScoreFrom(null); note("Removed all replies", true); }} score={score} from={scoreFrom} />
             </section>}
           </div>)}
-          {stepOf(tab) === 2 && (() => { const smsg = signEdit ?? signoffText(agreed, assumptionsFrom(agreed)).replace(/^Hi!/, clientWho === "the client" ? "Hi!" : `Hi ${clientWho}!`); return (
+          {stepOf(tab) === 2 && (() => { const smsg = signEdit ?? signoffText(card); return (
             <Approve part={parts.approve} setPart={approve => setPart({ approve })} reqs={agreed} drifted={drifted} onAsk={() => setTab("questions")} onProof={() => { setPart({ read: "map" }); setTab("review"); }} who={clientWho} project={pname} kind={TYPES.find(t => t[0] === type)?.[1] ?? type} yourName={yourName} setYourName={n => { setYourName(n); setSettings({ yourName: n }); }}
-              signedAt={signed?.at} signedBy={signed?.by}
-              link={<LinkPanel key={approval?.token ?? "none"} link={approval} stale={linkStale} who={clientWho} project={pname} yourName={yourName} create={makeLink} withdraw={() => { dropLink(); note("Link cancelled"); }} note={note}
+              signedAt={signed?.at} signedBy={signed?.by} shown={signed?.agreement} deal={signed ? signed.deal ?? bookOf(undefined).deal : book.deal} edits={signed ? {} : book.assume} how={signed?.how} version={signed ? signed.n : (inForce(book)?.n ?? 0) + 1}
+              terms={<TermsEdit key={pid} deal={book.deal} set={deal => setBook(b => ({ ...b, deal }))} lines={talk} reqs={reqs} edits={book.assume} setEdits={assume => setBook(b => ({ ...b, assume }))} who={clientWho === "the client" ? "The client" : clientWho} />}
+              link={<LinkPanel key={approval?.token ?? "none"} lang={lang} setLang={setLangPick} link={approval} stale={linkStale} who={clientWho} project={pname} yourName={yourName} create={makeLink} withdraw={() => { dropLink(); note("Link cancelled"); }} note={note}
                 useNote={t => { if (applyReply(t, "Applied the change request")) setTab("questions"); }} />}
               msg={smsg} setMsg={setSignEdit} resetMsg={() => setSignEdit(null)} edited={signEdit !== null}
               share={<Share text={smsg} subject="Please confirm the project scope" note={note} primary="Copy" />}
-              onPrint={() => { setTimeout(() => window.print(), 100); }}
-              onLock={() => { if (reqs.some(isConflict) && !confirm("The client gave conflicting answers that are still open. Lock the scope anyway?")) return; remember("Approved the scope"); stopAi(); dropLink(); setSigned({ at: stamp(), reqs: reqs.map(r => ({ ...r })) }); note("Scope approved and locked", true); }}
-              onUnlock={() => { remember("Unlocked the scope"); setSigned(undefined); note("Unlocked. Get the client’s yes again when it is ready.", true); }}
+              onPrint={() => { setPaper("card"); setTimeout(() => window.print(), 150); }}
+              onLock={how => { if (reqs.some(isConflict) && !confirm("The client gave conflicting answers that are still open. Lock the scope anyway?")) return; remember("Approved the scope"); dropLink(); const rs = reqs.map(r => ({ ...r })); approve("m-" + Date.now().toString(36), { at: stamp(), how, reqs: rs, deal: book.deal, agreement: card }); note("Scope approved and locked", true); }}
+              onUnlock={() => { if (sent.length && !confirm("You have sent the client a change that is still open. Unlocking cancels that link. Unlock anyway?")) return; remember("Unlocked the scope"); sent.forEach(cancelOrder); setSigned(undefined); note("Unlocked. The approved version stays in force until the client says yes again.", true); }}
+              onBack={!signed && inForce(book) ? () => { const v = inForce(book)!; remember("Went back to the approved version"); dropLink(); stopAi(); setReqs(v.reqs.map(r => ({ ...r }))); if (v.deal) setBook(b => ({ ...b, deal: { ...v.deal!, pays: v.deal!.pays.map(p => b.deal.pays.find(x => x.id === p.id) ?? p) } })); setSigned({ at: v.at, reqs: v.reqs, by: v.by, how: v.method, deal: v.deal, agreement: v.agreement, n: v.n }); note("Back to the approved version", true); } : undefined}
+              checks={signed ? undefined : <Checks risks={risks} people={chat ? [...new Set(chat.spans.map(s => s.msg.sender))] : []} boss={bossOf(book.people)} setBoss={n => setBook(b => ({ ...b, people: [...b.people.filter(p => p.role !== FINAL), ...(n ? [{ name: n, role: FINAL, about: [] }] : [])] }))}
+                skipped={Object.keys(book.na).length} onUnskip={() => setBook(b => ({ ...b, na: {} }))} onSkip={r => setBook(b => ({ ...b, na: { ...b.na, [r.id]: r.text } }))}
+                onAct={r => { if (r.act === "price") { document.querySelector(".terms")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; } if (r.ask && !extraQs.some(q => q.id === "O-" + r.id)) { setExtraQs(x => [...x, { id: "O-" + r.id, text: r.ask!, priority: 2, reqId: "", impact: undefined }]); note("Added to your questions"); } setPart({ ask: "pick" }); setTab("questions"); }} />}
               briefView={<BriefView text={brief} signedAt={signed?.at} />}
-              checklist={signed ? <section className="fs"><h2>Deliverables checklist</h2><p className="hint">Tick each item as you deliver it.</p>
-                {checklist.length === 0 ? <p className="empty">Nothing is confirmed yet.</p> :
-                <ul className="check">{checklist.map(c => <li key={c.id}><label><input type="checkbox" checked={done.has(c.id)} onChange={() => setDone(s => { const n = new Set(s); n.has(c.id) ? n.delete(c.id) : n.add(c.id); return n; })} /><span>{c.text}</span></label></li>)}</ul>}
-            </section> : null} />); })()}
+              checklist={signed ? <>
+                <Deliver items={checklist} book={book} set={setBook} done={done} setDone={(id, on) => setDone(s => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; })} who={clientWho} copy={t => copy(t, note)} />
+                {reminders(card).length > 0 && <section className="fs"><h2>Keep in mind</h2><ul className="minds">{reminders(card).map(x => <li key={x}>{x}</li>)}</ul></section>}
+                <Payments book={book} set={setBook} who={clientWho} copy={t => copy(t, note)} />
+                <Waits book={book} set={setBook} who={clientWho} date={card.date} provides={card.provides} copy={t => copy(t, note)} propose={(d, why) => void proposeDate(d, why)} locked={!drifted} />
+                <Finish type={type} book={book} set={setBook} who={clientWho} waiting={checklist.some(c => book.marks[c.id]?.state !== "accepted") ? "Some parts are not accepted by the client yet." : ""} />
+              </> : null} />); })()}
           {stepOf(tab) === 3 && (<div className="pane flow wide">
             <Tabs label="Extra work" on={parts.extra} pick={extra => setPart({ extra })} items={[["new", "New request"], ["story", "Project story"], ["history", "What changed"]]} />
             {parts.extra === "new" && <Extra key={pid} id={pid} onAsked={setAsked} reqs={signed?.reqs ?? reqs} type={type} who={clientWho} signedAt={signed?.at} sample={CHANGE_SAMPLES[type] ?? CHANGE_SAMPLE}
               share={t => <Share text={t} subject="About the changes to your project" note={note} primary="Copy" />}
-              onAccept={(m, extra, dropped) => {
-              const base = applyReply(m, "Updated the approved scope", false); if (!base) return;
-              const kept = base.filter(r => !dropped.some(d => r.status === "Confirmed" && r.text === d));
-              const rs = [...kept, ...extra.filter(x => !kept.some(r => r.status === "Confirmed" && covers(r.text, x.text))).map((x, i) => ({ id: "X" + Date.now().toString(36) + i, category: "feature" as const, text: x.text, status: "Confirmed" as Status, why: "Added after the client agreed to the change.", source: "user_added" as const, manual: "|" + x.text.toLowerCase() }))];
-              setReqs(rs);
-              setSigned({ at: stamp(), reqs: rs.map(r => ({ ...r })) });
-            }} />}
-            {parts.extra === "story" && <Life steps={historySteps} type={type} weights={weights} score={signed ? readiness(signed.reqs, type, weights).value : score.value} signedAt={signed?.at} who={clientWho} asked={asked} />}
+              book={book} setBook={setBook} date={card.date} offer={(fs, m, d: Draft) => propose(book, fs, m, d, names(), {})} sendOrder={sendOrder} answerOrder={recordOrder} cancelOrder={cancelOrder} linkText={linkText}
+              onDraft={(m, fs) => { const base = applyReply(m, "Added to the draft", false); if (base) setReqs(cur => afterChange(cur.length ? cur : base, fs.filter(f => f.kind !== "changed" && f.kind !== "settled"), "d" + Date.now().toString(36))); }} />}
+            {parts.extra === "story" && <Life steps={historySteps} type={type} weights={weights} score={signed ? readiness(signed.reqs, type, weights).value : score.value} signedAt={signed?.at} who={clientWho} asked={asked} offers={book.orders.filter(o => o.state !== "withdrawn").map(o => ({ id: o.id, title: o.title, tone: o.state === "approved" ? "ok" as const : "mid" as const, sub: o.state === "approved" ? `Agreed${o.next?.agreement.change?.cost ? ", " + o.next.agreement.change.cost : ""}` : o.state === "declined" ? "Kept as it was" : "Still open" }))} />}
+            {parts.extra === "history" && <Versions book={book} />}
             {parts.extra === "history" && <History steps={historySteps} reqs={reqs} type={type} weights={weights} />}
+            {parts.extra === "history" && <LogList book={book} raw={raw} name={pname} who={clientWho} save={t => download("project-record.txt", t, "text/plain")} />}
           </div>)}
           {tab === "limits" && <Limits type={type} weights={weights} setWeights={setWeights} reqs={reqs} />}
           </div>
         </section>
       </main>
       <div className="printdoc" aria-hidden="true">
-        <header><b>{pname || "Project brief"}</b><span>{yourName ? "Prepared by " + yourName + ". " : ""}{new Date().toLocaleDateString()}</span><span>{signed ? "Scope confirmed by the client on " + signed.at + "." : "Draft. Not yet confirmed by the client."}</span></header>
-        <pre>{brief}</pre>
+        {paper === "card" ? <Paper a={signed?.agreement ?? card} me={yourName} who={clientWho} project={pname} kind={TYPES.find(t => t[0] === type)?.[1] ?? type} at={signed?.at} by={signed?.by} how={signed?.how} n={signed?.n ?? (inForce(book)?.n ?? 0) + 1} /> : <>
+        <header><b>{pname || "Project brief"}</b><span>{yourName ? "Prepared by " + yourName + ". " : ""}{new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</span><span>{signed ? "Scope confirmed by the client on " + signed.at + "." : "Draft. Not yet confirmed by the client."}</span></header>
+        <pre>{brief}</pre></>}
       </div>
       {authDlg}{toastEl}
       {tour !== null && <Tour at={tour} next={() => moveTour(tour + 1)} back={() => moveTour(tour - 1)} close={() => setTour(null)} tryOwn={() => { setTour(null); goHome(); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }} />}
@@ -524,8 +738,9 @@ export default function App() {
 /** One row of ways to send a message: WhatsApp, Gmail, the default mail app, or copy. All open in a new tab. */
 function Share({ text, subject, note, primary = "Copy message" }: { text: string; subject: string; note: (s: string) => void; primary?: string }) {
   const gmail = "https://mail.google.com/mail/?view=cm&fs=1&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
+  const [done, put] = useCopied();
   return (<div className="share">
-    <button className="btn primary" onClick={() => copy(text, note)}>{primary}</button>
+    <button className={"btn primary cpy" + (done ? " done" : "")} onClick={() => void put(text).then(ok => note(ok ? "Copied" : "Copy failed. Select the text and copy it manually."))}><span>{primary}</span>{done && <span className="cpok"><i className="tk" aria-hidden="true" />Copied</span>}</button>
     <a className="btn ghost" target="_blank" rel="noreferrer" href={"https://wa.me/?text=" + encodeURIComponent(text)}>WhatsApp</a>
     <a className="btn ghost" target="_blank" rel="noreferrer" href={gmail}>Gmail</a>
     <a className="btn ghost" href={"mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text)} onClick={() => setTimeout(() => note("If nothing opened, your computer has no mail app set up. Use Gmail or Copy."), 900)}>Email app</a>
@@ -581,6 +796,7 @@ function Limits({ type, weights, setWeights, reqs }: { type: string; weights: Re
   const pct = tot ? Math.round((got / tot) * 100) : 0;
   const L: [string, string][] = [
     ["It checks words, not intent", "Every quote is confirmed to be in the message, but a real quote can still be misread. Skim the Review step."],
+    ["Recordings cannot be cleaned first", "Phone numbers and emails are hidden in typed text before the AI sees it. In a voice recording that is not possible, so the app asks before it sends the first one."],
     ["Voice notes can mishear", "Names and numbers in transcripts can be wrong. Check them before you quote."],
     ["A high score is not a contract", "It means the key decisions are answered, not that the price is right."],
   ];
@@ -620,11 +836,11 @@ function History({ steps, reqs, type, weights }: { steps: Step[]; reqs: Requirem
       <p className="hmsg serif">{v.step.text.length > 220 ? v.step.text.slice(0, 220) + "…" : v.step.text}</p>
       {v.events.length ? <ul>{v.events.map((e, j) => <li key={j}><span className={"pill " + EV[e.kind][1]}>{EV[e.kind][0]}</span> {e.label}{e.before ? <em> (was: {e.before})</em> : null}</li>)}</ul> : <p className="hint">No change to the scope.</p>}
     </li>)}</ol>
-    <h2 className="sec">How the score is worked out</h2>
+    <details className="tfold"><summary><b>How the score is worked out</b><span>{tot ? Math.round((got / tot) * 100) : 0}%</span></summary><div>
     <p className="hint">Rules, not AI: the same messages always give the same score. Each decision this project type needs has a weight. Confirmed counts in full, Unclear counts half, Missing counts zero. You can change the weights on the Score page.</p>
     <table className="formula"><thead><tr><th>Decision</th><th>Status</th><th>Weight</th><th>Points</th></tr></thead><tbody>
       {rows.map(r => <tr key={r.label}><td>{r.label}</td><td><span className={"pill " + (r.st === "Confirmed" ? "teal" : r.st === "Unclear" ? "amber" : "rose")}>{r.st}</span></td><td>{r.w}</td><td>{r.pts}</td></tr>)}
       <tr className="tot"><td colSpan={2}>Score = {got} ÷ {tot}</td><td colSpan={2}>{tot ? Math.round((got / tot) * 100) : 0}%</td></tr>
-    </tbody></table>
+    </tbody></table></div></details>
   </div>);
 }

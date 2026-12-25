@@ -317,9 +317,10 @@ describe("drawings", () => {
 describe("approval link and tour", () => {
   const { text } = clientText(parseChat(SAMPLES.find(x => x.label === "WhatsApp chat")!.text), { me: "Ali" });
   const reqs = analyze(text + SEP + REPLY, text.length + 1, "ecommerce").reqs;
+  // Until Round 3 the client's budget was shown as the price. A budget is not a price, so the two are separate now.
   it("shows the client the agreement and nothing private", () => {
     const a = agreementOf(reqs, " Ali ", "Ramesh", "Ramesh · clothing store");
-    expect(a).toMatchObject({ from: "Ali", price: "₹40,000", provides: ["product images"] });
+    expect(a).toMatchObject({ from: "Ali", price: "", budget: "₹40,000", provides: ["product images"] });
     expect(a.confirmed).toContain("5 named pages: Home, Products, About, Contact, Cart");
     expect(a.assumed.length + a.open.length).toBe(5);
     expect(JSON.stringify(a)).not.toContain("Sorry, budget"); expect(JSON.stringify(a)).not.toMatch(/evidence|weightKey/);

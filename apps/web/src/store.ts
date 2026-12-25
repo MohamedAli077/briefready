@@ -1,10 +1,16 @@
 import { SAMPLES, SAMPLE } from "./data";
 import type { ApprovalLink } from "./approval/links";
+import type { AskLink } from "./asks/links";
+import type { Agreement } from "./approval/agreement";
+import { isEmptyBook, type Book, type Deal, type Method } from "./deal/book";
+import type { Lang } from "./lang";
 import type { Question, Requirement } from "./types";
 
 /** Local cache of projects, one list per account ("" = this device, signed out). The account copy lives on the server (see cloud.ts, sync.ts). */
 /** "by" is set when the client approved through a link and typed a name. */
-export interface Signed { at: string; reqs: Requirement[]; by?: string }
+export interface Signed { at: string; reqs: Requirement[]; by?: string;
+  /** Exactly what the client agreed to, how, and which version it is. Absent in approvals from before Round 3. */
+  agreement?: Agreement; deal?: Deal; how?: Method; n?: number }
 export interface Project {
   id: string; name: string; updated: number; score: number;
   raw: string; me: string; exclude: string[]; from: string;
@@ -19,6 +25,12 @@ export interface Project {
   asks?: Asks;
   /** The latest approval link sent to the client. */
   approval?: ApprovalLink;
+  /** The latest link with questions. */
+  ask?: AskLink;
+  /** The language the client reads, once the user has chosen it. */
+  lang?: Lang;
+  /** Price, payments, versions, changes and everything after the yes. Absent in older projects. */
+  book?: Book;
 }
 export interface Asks { extra: Question[]; gone: string[]; edits: Record<string, string>; msg: string | null }
 const BASE = "briefready.projects.v1";
@@ -27,7 +39,7 @@ export const DEVICE = "";
 export const DRAFTS = "drafts";
 export const saveDraft = (p: Project) => replaceProjects([p, ...listProjects(DRAFTS).filter(x => x.id !== p.id)].slice(0, 5), DRAFTS);
 /** True once the user has done something beyond opening the message. */
-export const touched = (p: Project) => p.replies.length > 0 || !!p.signed || !!p.removed?.length || !!p.done?.length || !!p.reqs?.some(r => r.manual !== undefined)
+export const touched = (p: Project) => p.replies.length > 0 || !!p.signed || (!!p.book && !isEmptyBook(p.book)) || !!p.removed?.length || !!p.done?.length || !!p.reqs?.some(r => r.manual !== undefined)
   || (!!p.asks && (p.asks.extra.length > 0 || p.asks.gone.length > 0 || Object.keys(p.asks.edits).length > 0 || p.asks.msg !== null));
 let scope = DEVICE;
 /** Switches the local cache to a user (or back to the device list). */
@@ -55,6 +67,20 @@ export const markPending = (id: string, on: boolean, uid = scope) => write(pendK
 
 /** Everything that counts as a change to a project. The time and the derived score do not. */
 export const contentOf = (p: Project) => JSON.stringify({ ...p, updated: 0, score: 0 });
+
+/** Projects of an account that no longer exists on the server, for example after free hosting cleared it. Same browser, same email. */
+const PEOPLE = "briefready.people.v1";
+export function rememberPerson(email: string, uid: string): string[] {
+  const all = read<Record<string, string[]>>(PEOPLE, {}), k = email.toLowerCase(), before = (all[k] ?? []).filter(x => x !== uid);
+  write(PEOPLE, { ...all, [k]: [uid, ...before].slice(0, 5) });
+  return before;
+}
+/** Copies projects from those earlier accounts that this one does not have yet. */
+export function rescue(uid: string, before: string[]): Project[] {
+  const have = new Set(listProjects(uid).map(p => p.id)), found = before.flatMap(b => listProjects(b)).filter(p => !have.has(p.id) && (have.add(p.id), true));
+  if (found.length) replaceProjects([...listProjects(uid), ...found], uid);
+  return found;
+}
 
 /** Combines the account's list with this device's copy: the newer version of each project wins. */
 export function reconcile(cloud: Project[], local: Project[], pending: string[]): { list: Project[]; push: Project[] } {

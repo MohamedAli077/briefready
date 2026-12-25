@@ -1,0 +1,112 @@
+import type { ChatMsg } from "../chat";
+import { last } from "../details";
+import { amounts, type Said } from "./money";
+
+/** One line of a conversation. "client" also covers a plain pasted message, which always comes from the client. */
+export interface Line { who: "client" | "me"; text: string; at?: string; from?: string }
+export type Role = "budget" | "quote" | "counter" | "old" | "paid" | "advance" | "total" | "expense" | "adspend" | "other";
+export interface Money extends Said { role: Role; line: number; who: Line["who"]; what?: string; included?: string[] }
+export interface Offer { money: Money; by: Line["who"]; line: number }
+export interface Commercial {
+  all: Money[];
+  budget?: { min?: number; max: number; cur: string; cap: boolean; approx: boolean; every?: Said["every"]; quote: string; line: number };
+  /** The freelancer's latest price, from their own message or as the client repeats it. */
+  quote?: Money;
+  counter?: Money;
+  old: Money[]; paid: Money[]; advance?: Money; expenses: Money[]; adspend?: Money;
+  /** Set only when one offer was open and the other side clearly said to go ahead. */
+  agreed?: { money: Money; offer: string; yes: string };
+  /** Somebody only said "ok" or sent a thumbs up after a price. Ask before treating it as agreed. */
+  maybe?: { money: Money; offer: string; yes: string };
+}
+
+export const EXPENSES: [RegExp, string][] = [[/\bdomain\b|डोमेन|డొమైన్/i, "Domain name"], [/\bhosting\b|\bserver\b|\bcloud\b|होस्टिंग|హోస్టింగ్/i, "Hosting"], [/\bssl\b/i, "SSL certificate"], [/\bplugins?\b/i, "Plugins"], [/\bapi\b/i, "API usage"], [/\bsms\b|\botp charges\b/i, "SMS charges"],
+  [/whatsapp (?:business |api |message |charges)/i, "WhatsApp messages"], [/stock (?:images?|photos?|videos?)/i, "Stock images"], [/\bfonts?\b/i, "Fonts"], [/\bsubscriptions?\b|\blicen[cs]es?\b/i, "Software subscription"], [/\bmaintenance\b|\bamc\b|\bsupport\b/i, "Maintenance"]];
+const ADS = /\b(?:ad|ads|advert\w*|google ads|meta ads|facebook ads|boost\w*)\s*(?:spend\w*|budget|money|kharcha|cost)?\b/i;
+const BUDGET = /\b(?:budget|afford|spend|stretch|kharcha|kharch|maximum|max)\b|बजट|బడ్జెట్/i;
+const PAID = /\b(?:already|have|i'?ve|we'?ve)\s+(?:already\s+)?(?:paid|sent|transferred|given)\b|\b(?:paid|sent|transferred|received|gave|bhej diya|bhej diye|de diya|de diye|kar diya|pampinchanu|ichanu|pay chesanu)\b|भेज दिया|दे दिया|పంపించాను|ఇచ్చాను/i;
+const FUTURE = /\b(?:will|'ll|going to|shall|kal|tomorrow|dunga|dungi|denge|bhejunga|isthanu|istanu|pampistha\w*|after|once|before)\b|दूंगा|दूँगा|భేజ|ఇస్తాను|పంపిస్తాను/i;
+const ADVANCE = /\b(?:advance|upfront|up front|token|deposit|booking amount)\b|एडवांस|అడ్వాన్స్/i;
+const OLD = /\b(?:old|earlier|previous|last|original|initial|first|pehle (?:ka|ki|wala)|purana)\s+(?:\w+\s+)?(?:estimate|quote|quotation|price|rate|offer)\b/i;
+const FEE = /\b(?:quote[ds]?|quotation|estimate[ds]?|(?:management |design |development |professional |service |my |your )fees?|charge[ds]?|(?:my|your|our|aapka|aapki|tumhara|final|total)\s+(?:\w+\s+)?(?:price|rate|cost|quote|quotation|amount|charges?)|will cost|it costs|can (?:do|complete|build|make|finish|deliver) (?:it|this|that|the \w+)?|development)\b/i;
+const YOURS = /\b(?:your|aapka|aapki|aapke|tumhara|mee|nee)\s+(?:\S+\s+){0,2}?(?:quote|quotation|price|rate|fees?|estimate|charges?|cost)\b|\byou (?:quoted|said|charge)\b/i;
+const ASKS = /\b(?:can you do|could you do|do it (?:for|in|at)|will you do|how about|what about|make it|kar do(?:ge|gi)?|kar denge|karoge|mein ho jay?ega|me ho jay?ega|mein karo|lo avutunda|ki chestara|ki chesthara|final kar\w*|reduce|negotia\w*|discount|settle)\b|में हो जाएगा|कर दोगे|లో అవుతుందా|కి చేస్తారా/i;
+const TOTAL = /\b(?:entire|whole|full|complete|total|poora|pura)\b/i;
+
+/** Splits a message where the subject changes, so "budget is 50k, but your quote is 35k" gives two different facts. */
+function pieces(text: string): { at: number; t: string }[] {
+  const out: { at: number; t: string }[] = []; let from = 0;
+  for (const m of text.matchAll(/[.!?](?=\s|$)|[\n;।]|,?\s+(?:but|lekin|par|however|whereas|while|and|aur|और|लेकिन|కానీ|మరియు)\s+|,(?!\d)/gi)) { out.push({ at: from, t: text.slice(from, m.index! + (/^[?]/.test(m[0]) ? 1 : 0)) }); from = m.index! + m[0].length; }
+  out.push({ at: from, t: text.slice(from) });
+  return out;
+}
+
+function roles(line: Line, n: number): Money[] {
+  const found = amounts(line.text), parts = pieces(line.text), out: Money[] = [];
+  found.forEach((s, i) => {
+    const k = parts.findIndex((p, j) => s.index >= p.at && s.index < (parts[j + 1]?.at ?? Infinity)), p = parts[Math.max(0, k)], t = p.t;
+    const before = t.slice(0, s.index - p.at), after = t.slice(s.index - p.at + s.len), prev = found[i - 1];
+    const included = /\b(?:including|includes?|included|inclusive|with|ke saath|milake)\b/i.test(after) ? EXPENSES.filter(([re]) => re.test(after)).map(x => x[1]) : [];
+    let role: Role, what: string | undefined;
+    const outOf = prev && /\bout of\b|\bof the\b|\bmein se\b|\bme se\b|में से/i.test(line.text.slice(prev.index + prev.len, s.index));
+    const cost = included.length ? undefined : EXPENSES.find(([re]) => re.test(before)) ?? EXPENSES.find(([re]) => re.test(after));
+    if (outOf) role = "total";
+    else if (OLD.test(t)) role = "old";
+    else if (ADS.test(t) && !FEE.test(before)) role = "adspend";
+    else if (cost && !BUDGET.test(before)) { role = "expense"; what = cost[1]; }
+    else if (PAID.test(t) && !FUTURE.test(t)) role = "paid";
+    else if (ADVANCE.test(t)) role = "advance";
+    else if (line.who === "client" && YOURS.test(t)) role = "quote";
+    else if (line.who === "client" && (ASKS.test(t) || (/\?\s*$/.test(t) && !BUDGET.test(before)))) role = "counter";
+    else if (BUDGET.test(t) && line.who === "client") role = "budget";
+    else if (FEE.test(t)) role = "quote";
+    else if (TOTAL.test(t)) role = "total";
+    else if (line.who === "me") role = BUDGET.test(t) ? "budget" : "quote";
+    // "20k but I can stretch to 25k": the second amount belongs to the same subject as the first.
+    else role = prev && out[i - 1]?.role === "budget" ? "budget" : s.every || s.unit ? "quote" : "budget";
+    out.push({ ...s, role, line: n, who: line.who, what, included: included.length ? included : undefined });
+  });
+  return out;
+}
+
+const GO = /\b(?:let'?s (?:proceed|start|begin|go|do it)|go ahead|(?:please |you can )?(?:proceed|start (?:the )?work|start kar\w*|shuru kar\w*)|deal(?: done)?|(?:it'?s|that'?s) (?:final|fine|okay|ok) (?:for|with) (?:me|us)|i (?:accept|agree)|agreed|accepted|kaam shuru|start cheyyandi|cheyyandi|chesey?andi|pakka)\b|शुरू कर|काम शुरू|మొదలుపెట్టండి|ప్రారంభించండి/i;
+const OKAY = /^\W*(?:ok(?:ay|ie)?|yes|yeah|yep|sure|done|fine|great|haa?n?(?: ji)?|theek(?: hai)?|thik(?: hai)?|sahi hai|chalega|avunu|sare|sarey|alright|perfect|cool|हाँ|हां|ठीक है|అవును|సరే)?\W*$/iu;
+/** "Great, confirmed at ₹21,000": a yes that repeats the amount. */
+const YES_TO = /\b(?:ok(?:ay)?|yes|yeah|sure|done|fine|great|perfect|confirm(?:ed)?|agreed?|accept(?:ed)?|deal|theek|thik|chalega|sare|sarey|pakka)\b|ठीक|పర్వాలేదు|సరే/i;
+const BUTS = /\?|\b(?:but|if|only if|lekin|par|agar|unless|first|pehle|kaani|less|reduce|expensive|costly|too much|zyada|mehnga|not|no|nahi|don'?t)\b|लेकिन|अगर|पहले|नहीं|కానీ|ముందు|వద్దు/i;
+
+/** Reads who said which amount. A budget never becomes a price here: only a clear yes to one open offer does. */
+export function readMoney(lines: Line[]): Commercial {
+  const all = lines.flatMap(roles);
+  // An amount that only repeats the other side's open price, together with a yes, is that price and not a budget.
+  for (const m of all) { const t = lines[m.line].text, was = last(all.filter(x => x.line < m.line && (x.role === "quote" || x.role === "counter"))); if (was && was.who !== m.who && was.minor === m.minor && !BUDGET.test(t) && !BUTS.test(t) && YES_TO.test(t) && !m.every && !m.unit) m.role = "quote"; }
+  const of = (r: Role) => all.filter(m => m.role === r), late = (r: Role) => last(of(r));
+  const c: Commercial = { all, quote: late("quote"), counter: late("counter"), old: of("old"), paid: of("paid"), advance: late("advance"), expenses: of("expense"), adspend: late("adspend") };
+  const bs = of("budget");
+  if (bs.length) {
+    const at = last(bs)!.line, now = bs.filter(b => b.line === at), top = now.reduce((a, b) => (b.minor > a.minor ? b : a)), low = Math.min(...now.map(b => b.min ?? b.minor));
+    c.budget = { min: low < top.minor ? low : undefined, max: top.minor, cur: now.find(b => b.cur)?.cur ?? "", cap: top.cap, approx: now.some(b => b.approx), every: top.every, quote: lines[at].text.slice(now[0].index, last(now)!.index + last(now)!.len), line: at };
+  }
+  let open: Offer | undefined;
+  lines.forEach((l, n) => {
+    const here = all.filter(m => m.line === n && (m.role === "quote" || m.role === "counter" || (m.role === "total" && l.who === "me")));
+    if (here.length && here.every(m => m.minor === (c.agreed?.money ?? open?.money)?.minor) && !BUTS.test(l.text) && (c.agreed || (l.who !== open!.by && YES_TO.test(l.text)))) {
+      c.agreed ??= { money: open!.money, offer: lines[open!.line].text, yes: l.text }; c.maybe = undefined; return;
+    }
+    if (here.length) {
+      // Two prices in one message ("18k basic, 25k with app") leave nothing that a plain yes could mean.
+      open = new Set(here.map(m => m.minor)).size === 1 ? { money: here[0], by: l.who, line: n } : undefined;
+      c.agreed = c.maybe = undefined;
+      return;
+    }
+    if (!open || l.who === open.by || c.agreed) return;
+    const t = l.text, offer = lines[open.line].text;
+    if (GO.test(t) && !BUTS.test(t)) { c.agreed = { money: open.money, offer, yes: t }; c.maybe = undefined; }
+    else if (OKAY.test(t) && t.trim()) c.maybe = { money: open.money, offer, yes: t };
+  });
+  return c;
+}
+
+/** A WhatsApp chat, or a pasted message with its replies, as lines. Voice notes that were not transcribed say nothing. */
+export const linesOf = (chat: { msgs: ChatMsg[]; me: string; exclude?: string[] } | null, texts: string[]): Line[] =>
+  [...(chat ? chat.msgs.filter(m => !m.media).map((m): Line => ({ who: m.sender === chat.me ? "me" : "client", text: m.text, at: `${m.date}, ${m.time}`, from: m.sender })) : []), ...texts.map((text): Line => ({ who: "client", text }))];

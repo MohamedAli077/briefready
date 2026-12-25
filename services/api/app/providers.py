@@ -153,6 +153,14 @@ class GeminiProvider:
         }, self.wait)
         return _parse(_text(d))
 
+    def ask_json(self, system: str, user: str, second: bool = False) -> str:
+        """One question with a JSON answer, for translation and the meaning check."""
+        return _text(self._generate({
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
+        }, min(self.wait, 45)))
+
     def transcribe(self, data: bytes, mime: str) -> str:
         d = self._generate({
             "contents": [{"role": "user", "parts": [
@@ -167,6 +175,13 @@ class GeminiProvider:
         """Makes one tiny call; returns the model in use. Raises with Google's reason if the key or models fail."""
         self._generate({"contents": [{"role": "user", "parts": [{"text": "Reply with OK."}]}]}, self.wait)
         return self.model
+
+
+def _seconds(s: str | None) -> float:
+    try:
+        return max(0.5, float(s or 2))
+    except ValueError:
+        return 2.0
 
 
 def _model_problem(r: httpx.Response) -> bool:
@@ -193,26 +208,51 @@ class GroqProvider:
         self.model = os.environ.get("GROQ_MODEL", "").strip() or GroqProvider._picked or ""
 
     _picked: str | None = None
+    _active: list[str] = []
+
+    def _models(self) -> list[str]:
+        """The model to use, then the others this key may use. Free limits are counted per model."""
+        if not GroqProvider._active:
+            r = self.client.get(f"{self.BASE}/models", headers={"Authorization": f"Bearer {self.key}"})
+            r.raise_for_status()
+            GroqProvider._active = sorted(m["id"] for m in r.json().get("data", []) if m.get("id"))
+        good = [m for m in self.PREFER if m in GroqProvider._active] or GroqProvider._active[:1]
+        return list(dict.fromkeys(([self.model] if self.model else []) + good))
 
     def _pick(self) -> str:
-        if self.model:
-            return self.model
-        r = self.client.get(f"{self.BASE}/models", headers={"Authorization": f"Bearer {self.key}"})
-        r.raise_for_status()
-        ids = {m.get("id") for m in r.json().get("data", [])}
-        self.model = GroqProvider._picked = next((m for m in self.PREFER if m in ids), None) or sorted(i for i in ids if i)[0]
+        if not self.model:
+            self.model = GroqProvider._picked = self._models()[0]
         return self.model
 
+    def _ask(self, system: str, user: str, wait: float) -> str:
+        """Asks the usual model. When it is at its limit or down, the next one answers; if all are, waits once."""
+        first, last = self._pick(), None
+        for turn in range(2):
+            pause = 0.0
+            for m in ([first] if turn else self._models()[:3]):
+                r = self.client.post(f"{self.BASE}/chat/completions", headers={"Authorization": f"Bearer {self.key}"}, timeout=httpx.Timeout(wait, connect=10), json={
+                    "model": m, "temperature": 0, "response_format": {"type": "json_object"},
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                })
+                if r.status_code == 429 or r.status_code >= 500:
+                    last = r
+                    if m == first:
+                        pause = _seconds(r.headers.get("retry-after"))
+                    print(f"[groq] {m} is busy ({r.status_code})", flush=True)
+                    continue
+                r.raise_for_status()
+                return r.json()["choices"][0]["message"]["content"]
+            if turn or pause > 12:
+                break
+            time.sleep(pause)
+        last.raise_for_status()
+        raise RuntimeError("Groq did not answer")
+
     def extract(self, text: str, project_type: str | None) -> list[Item]:
-        r = self.client.post(f"{self.BASE}/chat/completions", headers={"Authorization": f"Bearer {self.key}"}, json={
-            "model": self._pick(), "temperature": 0, "response_format": {"type": "json_object"},
-            "messages": [
-                {"role": "system", "content": SYSTEM + '\nWrap the array in an object: {"items": [...]}.'},
-                {"role": "user", "content": f"Project type hint: {project_type or 'unknown'}\n<client>\n{text}\n</client>"},
-            ],
-        })
-        r.raise_for_status()
-        return _parse(r.json()["choices"][0]["message"]["content"])
+        return _parse(self._ask(SYSTEM + '\nWrap the array in an object: {"items": [...]}.', f"Project type hint: {project_type or 'unknown'}\n<client>\n{text}\n</client>", 60))
+
+    def ask_json(self, system: str, user: str, second: bool = False) -> str:
+        return self._ask(system, user, 30)
 
     def check(self) -> str:
         self._pick()
@@ -232,16 +272,29 @@ class ChainProvider:
         if hasattr(primary, "transcribe"):
             self.transcribe = primary.transcribe
 
-    def extract(self, text: str, project_type: str | None) -> list[Item]:
+    def _either(self, job):
         try:
             if time.monotonic() < ChainProvider._rest_until:
                 raise RuntimeError("resting after a failure")
-            out = self.primary.extract(text, project_type); self.name = self.primary.name; return out
+            out = job(self.primary); self.name = self.primary.name; return out
         except Exception as e:
             if time.monotonic() >= ChainProvider._rest_until:
                 ChainProvider._rest_until = time.monotonic() + self.REST
             print(f"[ai] {self.primary.name} failed ({type(e).__name__}); using {self.backup.name}", flush=True)
-            out = self.backup.extract(text, project_type); self.name = self.backup.name; return out
+            out = job(self.backup); self.name = self.backup.name; return out
+
+    def extract(self, text: str, project_type: str | None) -> list[Item]:
+        return self._either(lambda p: p.extract(text, project_type))
+
+    def ask_json(self, system: str, user: str, second: bool = False) -> str:
+        """second=True asks the other model first, so an answer is not checked by the model that wrote it."""
+        if second:
+            try:
+                out = self.backup.ask_json(system, user); self.name = self.backup.name; return out
+            except Exception as e:
+                print(f"[ai] {self.backup.name} failed ({type(e).__name__}); using {self.primary.name}", flush=True)
+                out = self.primary.ask_json(system, user); self.name = self.primary.name; return out
+        return self._either(lambda p: p.ask_json(system, user))
 
     def check(self) -> str:
         parts = []

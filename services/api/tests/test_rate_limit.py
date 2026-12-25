@@ -6,7 +6,7 @@ from app.schemas import AnalyzeRequest
 
 
 def test_rate_limit_blocks_after_quota(monkeypatch):
-    monkeypatch.setattr(main, "RATE", 2)
+    monkeypatch.setattr(guard, "RATE", 2)
     c = TestClient(main.app)
     body = {"text": "I need a website for my shop.", "original_length": 29}
     codes = [c.post("/analyze", json=body).status_code for _ in range(3)]
@@ -17,15 +17,15 @@ BODY = {"text": "I need a website for my shop.", "original_length": 29}
 
 
 def test_a_made_up_address_does_not_reset_the_limit(monkeypatch):
-    monkeypatch.setattr(main, "RATE", 2)
+    monkeypatch.setattr(guard, "RATE", 2)
     c = TestClient(main.app)
     assert [c.post("/analyze", json=BODY, headers={"x-forwarded-for": f"1.1.1.{i}", "cf-connecting-ip": f"2.2.2.{i}"}).status_code for i in range(3)] == [200, 200, 429]
 
 
 def test_online_visitors_are_told_apart_but_share_a_total(monkeypatch):
     monkeypatch.setenv("RENDER", "true")
-    monkeypatch.setattr(main, "RATE", 1)
-    monkeypatch.setattr(main, "AI_TOTAL", 2)
+    monkeypatch.setattr(guard, "RATE", 1)
+    monkeypatch.setattr(guard, "AI_TOTAL", 2)
     c = TestClient(main.app)
     ask = lambda ip: c.post("/analyze", json=BODY, headers={"cf-connecting-ip": ip}).status_code
     assert [ask("1.1.1.1"), ask("1.1.1.1"), ask("2.2.2.2"), ask("3.3.3.3")] == [200, 429, 200, 429]

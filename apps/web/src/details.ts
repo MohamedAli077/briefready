@@ -31,4 +31,10 @@ export function dateKey(s: string): string | undefined {
 export const sameValue = (a: Requirement, b: Requirement) => fullText(a) === fullText(b) || (a.weightKey === "deadline" && !!dateKey(a.text) && dateKey(a.text) === dateKey(b.text));
 
 export const isConflict = (r: Requirement) => r.status === "Unclear" && /^(?:Conflicting|Possible conflict|Two different|Page count does not match)/i.test(r.text);
+/** The last item. Array.at is missing on some older phones. */
+export const last = <T,>(xs: T[]): T | undefined => xs[xs.length - 1];
 export const STATUS_WORD = { Confirmed: "Clear", Unclear: "Vague", Missing: "Missing" } as const;
+/** Makes a text box as tall as its text. */
+export const fit = (el: HTMLTextAreaElement | null) => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } };
+/** "send the logo and photos" as the thing itself: "the logo and photos". Only for showing: what is stored and approved keeps the client's words. */
+export const thing = (s: string) => s.replace(/^(?:will\s+)?(?:send|share|give|provide|upload|bring|email|whatsapp)s?\s+(?:you\s+)?/i, "").replace(/\s+(?:(?:main|mai|mein|hum|nenu|memu)\s+)?(?:bhej|de|pampi\w*|ist\w*)\s*(?:dunga|dungi|denge|du|doonga)?[.\s]*$/i, "").trim() || s;

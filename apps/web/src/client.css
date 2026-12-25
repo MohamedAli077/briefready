@@ -1,0 +1,56 @@
+/* ══ The pages a client opens on a phone, and the language buttons ══ */
+.lpick{display:inline-flex;gap:4px;padding:4px;border-radius:var(--r3);background:var(--wall)}
+.lpick button{border:0;background:none;color:var(--ink2);font:600 var(--t4)/1.3 var(--sans);padding:8px 14px;border-radius:var(--r2);cursor:pointer;min-height:40px}
+.lpick button[aria-pressed=true]{background:var(--white);color:var(--ink);box-shadow:var(--sh1)}
+[data-theme=dark] .askl .lpick button[aria-pressed=true],[data-theme=dark] .apl .lpick button[aria-pressed=true]{background:var(--pick);color:var(--pickink)}
+.cl .alines+.qhint{margin-top:16px}
+.cl>.lpick{display:flex;width:fit-content;margin:0 auto 18px}
+.cl:lang(hi),.cl:lang(te){line-height:1.6}.cl:lang(hi) h1,.cl:lang(te) h1{line-height:1.35;letter-spacing:0}
+.aid{color:var(--accent);font-style:normal;margin-left:4px}.alines li span .aid{color:var(--accent)}
+.qhint{margin:0 0 10px;color:var(--ink2);font-size:var(--t4)}
+.qp .clc{max-width:560px}.qp h1:focus{outline:none}
+.qstart{padding-top:44px;padding-bottom:36px}.qstart h1{font-size:clamp(28px,7vw,36px)}.qstart>p:not(.clf){font-size:var(--t6);color:var(--ink2);margin:0 0 26px}.qstart small{display:block;margin-top:14px;color:var(--ink2);font-size:var(--t3);text-align:center}
+.qbig{width:100%;min-height:56px;font-size:var(--t6);border-radius:var(--r3);justify-content:center}
+.qbar{display:flex;gap:5px;margin-bottom:18px}.qbar i{flex:1;height:6px;border-radius:var(--r1);background:var(--line);transition:background var(--m3)}.qbar .ok{background:color-mix(in srgb,var(--accent) 45%,var(--line))}.qbar .on{background:var(--accent)}
+.qone h1{font-size:var(--t8);line-height:1.28;margin-bottom:20px}
+.qorig{margin:-12px 0 18px;color:var(--ink2);font-size:var(--t5)}
+.qopts{display:grid;gap:10px;margin:0 0 14px}.qopts.many{grid-template-columns:1fr 1fr}
+.qp button,.lpick button{-webkit-tap-highlight-color:transparent}
+.qopts button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--white);color:var(--ink);border-radius:var(--r2);padding:14px 16px;min-height:56px;font:600 var(--t6)/1.35 var(--sans);cursor:pointer;overflow-wrap:anywhere;transition:background var(--m2),border-color var(--m2)}
+.qopts button:hover{border-color:var(--accent)}.qopts button[aria-pressed=true]{background:var(--pick);border-color:var(--accent);color:var(--pickink)}
+.qopts button[aria-pressed=true]::after{animation:tickin var(--m3) var(--e-in) both;content:"";flex:none;width:16px;height:9px;border-left:3px solid;border-bottom:3px solid;transform:translateY(-2px) rotate(-45deg)}
+@keyframes tickin{from{opacity:0;transform:translateY(-2px) rotate(-45deg) scale(.6)}}
+.qopts small{font-size:var(--t3);font-weight:500;color:var(--ink2);margin-left:auto}.qopts button[aria-pressed=true] small{color:inherit}
+.qmoney{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:var(--r3);padding:6px 18px;margin-bottom:14px;font-size:var(--t9);font-weight:700}.qmoney:focus-within,.qtext:focus,.qdate input:focus{border-color:var(--accent);outline:none}
+.qmoney input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;padding:8px 0}.qmoney input::placeholder{color:color-mix(in srgb,var(--ink2) 45%,transparent)}
+.qdate{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;font-weight:600;font-size:var(--t5)}.qdate input{border:1.5px solid var(--line);border-radius:var(--r2);padding:12px;background:var(--white);color:var(--ink);font:inherit;font-size:var(--t5);min-height:50px}
+.qtext{display:block;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:var(--r3);padding:14px 16px;background:var(--white);color:var(--ink);font:inherit;font-size:var(--t6);line-height:1.45;resize:vertical;min-height:54px;margin:0}
+.qun{display:block;border:0;background:none;color:var(--ink2);font:600 var(--t5) var(--sans);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);padding:14px 2px;min-height:48px;cursor:pointer}.qun:hover,.qun[aria-pressed=true]{color:var(--accent);text-decoration-color:currentColor}
+.qnav{display:flex;gap:10px;margin-top:14px}.qnav .btn{min-height:54px;font-size:var(--t6);border-radius:var(--r2);justify-content:center}.qnav .qgo{flex:1;transition:background-color var(--m2),color var(--m2)}.qnav .qgo:not(.primary){background:var(--wall);color:var(--ink)}
+.qone{animation:stepin var(--m4) var(--e-in) both}.qone[data-dir="1"]{--from:translateX(12px)}.qone[data-dir="-1"]{--from:translateX(-12px)}
+.qsum{list-style:none;margin:14px 0 0;padding:0}.qsum button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:13px 0;cursor:pointer}.qsum button:hover b{color:var(--accent)}
+.qsum span{display:block;color:var(--ink2);font-size:var(--t4);line-height:1.4}.qsum b{display:block;font-size:var(--t6);margin-top:3px;overflow-wrap:anywhere}.qsum b.no{color:var(--ink2);font-weight:500}
+.qok{width:76px;height:76px;margin:0 auto 14px;display:block;fill:none;stroke:var(--ok);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;animation:qdraw var(--m7) .15s var(--e-std) backwards}@keyframes qdraw{from{stroke-dashoffset:80}}.qok.sm{width:40px;height:40px;margin:0 0 6px -6px;stroke-width:7}
+.cl .ferr{color:var(--mid);font-weight:600;margin:0 0 12px}
+@media (max-width:540px){.cl>.lpick{margin:0;width:auto;justify-content:center;border-radius:0;background:var(--white);border-bottom:1px solid var(--line);padding:8px}.cl>.lpick button[aria-pressed=true]{background:var(--pick);color:var(--pickink);box-shadow:none}
+  .cl .clc{min-height:calc(100dvh - 130px);padding:24px 20px 20px}.clp{margin-top:0;padding-top:16vh!important}.qone{display:flex;flex-direction:column}.qone .qnav{position:sticky;bottom:0;margin:auto -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--white);border-top:1px solid var(--line)}}
+/* The sender's side */
+.askl{max-width:680px;padding:22px;margin:0 0 10px}.askl .apt b{font-size:var(--t6)}.askl .apt p{font-size:var(--t5);margin-bottom:16px}
+.askm{display:grid;gap:12px;justify-items:start}.askl .apb+.askm{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.askf{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:600;font-size:var(--t4);margin-bottom:0}.apl>.askf{margin-bottom:12px}.askf>span{min-width:92px}
+.askf input{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;background:var(--white);color:var(--ink);font:inherit;font-size:var(--t4);min-width:220px}
+.orm{margin:34px 0 12px}
+.crs.new{background:var(--pick);color:var(--pickink)}
+.lans{margin:0 0 30px}.lans dl{margin:12px 0 0;border-top:1px solid var(--line)}.lans dl div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px 28px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lans dt{color:var(--ink2);font-size:var(--t5)}.lans dd{margin:0;font-weight:600;font-size:var(--t5);overflow-wrap:anywhere}.lans dd small{display:block;font-weight:500;font-size:var(--t3);color:var(--ink2)}.lans dd.no{font-weight:500;color:var(--ink2)}
+@media (max-width:640px){.lans dl div{grid-template-columns:1fr}}
+/* On paper: always dark text on white, whatever theme is on. */
+@page{margin:15mm}
+@media print{
+  html,body,#root,.app{background:#fff!important;color:#000!important;color-scheme:light;min-height:0!important}
+  .printdoc{font:10.5pt/1.5 var(--sans),"Nirmala UI","Noto Sans Devanagari","Noto Sans Telugu",Arial,sans-serif!important}
+  .agpdf h1{font-size:20pt;line-height:1.2;margin:0 0 4pt}.agpdf>p{margin:0 0 12pt;color:#444}
+  .agpdf dl{display:flex;gap:36pt;margin:0 0 12pt;padding:9pt 0;border:solid #bbb;border-width:1px 0}.agpdf dt{font-size:9pt;color:#444}.agpdf dd{margin:0;font-size:15pt;font-weight:700}
+  .agpdf h2{font-size:11.5pt;margin:12pt 0 3pt}.agpdf section{break-inside:avoid}.agpdf ul{list-style:none;margin:0;padding:0}.agpdf li{display:flex;justify-content:space-between;gap:18pt;padding:4pt 0;border-bottom:1px solid #ddd}.agpdf li small{display:block;color:#444;font-size:9pt}.agpdf li b{white-space:nowrap}
+  .agpdf footer{display:flex;gap:24pt;margin-top:26pt;break-inside:avoid}.agpdf footer div{flex:1;border-top:1px solid #000;padding-top:4pt}.agpdf footer b,.agpdf footer span{display:block}.agpdf footer span{font-size:9pt;color:#444}.agpdf .papernote{margin:14pt 0 0;font-size:8.5pt}
+}

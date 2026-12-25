@@ -1,79 +1,59 @@
-import { fullText } from "./details";
+import { agreementOf, costText, isExcluded, isLater, payText, type Agreement } from "./approval/agreement";
+import { assumptionsFrom, type Assumption, type Edits } from "./assume";
+import { METHOD, type Deal, type Method } from "./deal/book";
+import { fullText, thing } from "./details";
 import type { Question, Requirement } from "./types";
+export { assumptionsFrom, type Assumption };
 const TBC = "To be confirmed";
 const val = (reqs: Requirement[], key: string, strip: RegExp) => {
   const r = reqs.find(x => x.weightKey === key && x.status === "Confirmed");
   return r ? fullText(r).replace(strip, "").trim() : TBC;
 };
-export function buildBrief(reqs: Requirement[], type: string, approvedAt?: string): string {
-  const ok = reqs.filter(r => r.status === "Confirmed");
+export interface BriefMore { deal?: Deal; edits?: Edits; /** What the client approved. When it is there, it decides what the brief says. */ agreement?: Agreement; n?: number; by?: string; method?: Method }
+/** The full brief: also the PDF and the download. It is made from the same agreement the client reads. */
+export function buildBrief(reqs: Requirement[], type: string, approvedAt?: string, more: BriefMore = {}): string {
+  const ok = reqs.filter(r => r.status === "Confirmed"), a = more.agreement ?? agreementOf(reqs, "", "", "", more.deal, more.edits);
   const obj = ok.find(r => r.category === "objective")?.text.replace(/^Project objective:\s*/i, "") ?? TBC;
-  const feats = ok.filter(r => r.category === "feature" || r.category === "deliverable");
-  const open = reqs.filter(r => r.status !== "Confirmed");
+  const feats = ok.filter(r => (r.category === "feature" || r.category === "deliverable") && !isExcluded(r) && !isLater(r));
+  // What is already listed as an assumption is not listed again as open.
+  const guessed = new Set(a.assumed.map(x => x.label.toLowerCase()));
+  const open = reqs.filter(r => r.status !== "Confirmed" && !isLater(r) && !(r.status === "Missing" && guessed.has(r.text.toLowerCase()))), list = (xs: string[]) => xs.map(x => "- " + x);
+  const extra = (title: string, xs: string[]) => (xs.length ? [title, ...list(xs), ``] : []);
+  const said = new Set([...feats.map(f => fullText(f)), ...["pages", "design", "hosting", "content", "acceptance"].map(k => ok.find(r => r.weightKey === k)).filter(Boolean).map(r => fullText(r!))]);
+  // Anything the agreement confirms that has no place of its own above. Nothing agreed may be missing here.
+  const others = ok.filter(r => r.category !== "objective" && !["budget", "deadline"].includes(r.weightKey ?? "") && !isExcluded(r) && !isLater(r) && r.category !== "constraint" && !said.has(fullText(r)));
   const L = [
-    approvedAt ? `STATUS: APPROVED by the client on ${approvedAt}.` : `STATUS: DRAFT. Not approved by the client. Send for sign-off before work starts.`,
+    approvedAt ? `STATUS: APPROVED by the client on ${approvedAt}.${more.n ? ` Version ${more.n}.` : ""}${more.method ? ` ${METHOD[more.method]}${more.by ? ", name given: " + more.by : ""}.` : ""}` : `STATUS: DRAFT. Not approved by the client. Send for sign-off before work starts.`,
     approvedAt ? `PROJECT BRIEF` : `PROJECT BRIEF (draft, pending client clarification)`, `Project type: ${type}`, ``,
     `1. Objective`, obj, ``,
-    `2. Confirmed requirements`, ...(feats.length ? feats.map(f => `- ${fullText(f)}`) : ["- " + TBC]), ``,
-    `3. Constraints`, `Budget: ${val(reqs, "budget", /^Budget:\s*/i)}`, `Delivery date: ${val(reqs, "deadline", /^Delivery date:\s*/i)}`,
-    `Page structure: ${val(reqs, "pages", /^/)}`, `Design direction: ${val(reqs, "design", /^Design(?: direction)?:\s*/i)}`, `Hosting and domain: ${val(reqs, "hosting", /^(?:Hosting and domain|Client responsibility):\s*/i)}`, ``,
-    `4. Responsibilities`, `Content and images: ${val(reqs, "content", /^Client responsibility:\s*/i)}`, ``,
+    `2. Confirmed requirements`, ...(feats.length ? feats.map(f => `- ${fullText(f)}`) : ["- " + TBC]), ...others.filter(r => r.category === "decision" || r.category === "design" || r.category === "date").map(r => `- ${fullText(r)}`), ``,
+    ...extra(`Not included`, a.excluded ?? []), ...extra(`Later, not in this price`, a.later ?? []),
+    `3. Price and limits`, `Price: ${a.price || TBC}`, ...(a.added ?? []).map(x => `- Approved change: ${x.title}, ${x.amount}`), ...(a.total ? [`Total: ${a.total}`] : []), `Client’s budget: ${a.budget || "Not stated"}`, `Delivery date: ${a.date || TBC}`,
+    ...(a.limits ?? []), `Page structure: ${val(reqs, "pages", /^/)}`, `Design direction: ${val(reqs, "design", /^Design(?: direction)?:\s*/i)}`, `Hosting and domain: ${val(reqs, "hosting", /^(?:Hosting and domain|Client responsibility):\s*/i)}`, ``,
+    ...extra(`Payments`, (a.pays ?? []).map(payText)), ...extra(`Other costs, separate from the price unless it says included`, (a.costs ?? []).map(costText)), ...extra(`Terms`, a.terms ?? []),
+    `4. Responsibilities`, `Content and images: ${val(reqs, "content", /^(?:Client responsibility|Content):\s*/i)}`, ...others.filter(r => r.category === "responsibility").map(r => `- ${fullText(r)}`), ``,
     `5. Acceptance criteria`, val(reqs, "acceptance", /^Definition of done:\s*/i), ``,
-    `6. Assumptions to state in the quote`, ...(assumptionsFrom(reqs).map(a => `- ${a.label}: ${a.text}`) || []), ``,
+    `6. Assumptions, not said by the client`, ...a.assumed.map(x => `- ${x.label}: ${x.text}`), ``,
     `7. Open items (${open.length})`, ...open.map(r => `- ${r.text} [${r.status}]${r.evidence ? ` – client wrote “${r.evidence}”` : ""}`),
   ];
   return L.join("\n");
 }
 export const checklistFrom = (reqs: Requirement[]) =>
-  reqs.filter(r => r.status === "Confirmed" && ["deliverable", "feature", "objective", "decision"].includes(r.category)).map(r => ({ id: r.id, text: fullText(r).replace(/^Project objective:\s*/i, "Deliver: ") }));
+  reqs.filter(r => r.status === "Confirmed" && ["deliverable", "feature", "objective", "decision"].includes(r.category) && !isExcluded(r) && !isLater(r)).map(r => ({ id: r.id, text: fullText(r).replace(/^Project objective:\s*/i, "Deliver: ") }));
 export const questionsText = (qs: Question[]) => qs.map(q => `P${q.priority}. ${q.text}`).join("\n");
 
-const ASSUME: Record<string, string> = {
-  budget: "The quote is based on the agreed budget. Any increase needs your approval.",
-  deadline: "The delivery date will be agreed after you confirm this scope.",
-  pages: "The site has up to 5 pages.",
-  content: "You provide all text, logos and images.",
-  hosting: "You provide hosting and the domain name.",
-  acceptance: "The work is accepted when every confirmed item works as described.",
-  gateway: "You choose and own the payment gateway account.",
-  fulfilment: "You handle order fulfilment and delivery.",
-  accounts: "Customers can check out as guests, with no accounts.",
-  platform: "The app is built for Android first.",
-  screens: "Only the features listed as confirmed are included.",
-  data: "You provide the data and confirm you may use it.",
-  metric: "Success is agreed in writing before model training starts.",
-  deploy: "The model is delivered as a simple API.",
-  concepts: "The price includes 2 concepts and 2 revisions.",
-  formats: "Final files are delivered as PNG and SVG.",
-  count: "The price covers the number of videos listed as confirmed.",
-  length: "Each video is up to 60 seconds.",
-  format: "Videos are delivered vertical (9:16) for Reels and Shorts.",
-  revisions: "The price includes 2 rounds of changes.",
-  music: "Only royalty-free music is used.",
-  platforms: "The work covers Instagram only.",
-  output: "The price covers 12 posts per month.",
-  goal: "No specific number of followers, leads or sales is promised.",
-  duration: "The contract runs month to month.",
-  adbudget: "Ad spend is paid by you directly to the platform, separate from the fee.",
-  approval: "You approve posts within 2 working days, or they go live as scheduled.",
-  pieces: "The price covers the number of pieces listed as confirmed.",
-  words: "Each piece is up to 1,000 words.",
-  topics: "You approve the topic list before writing starts.",
-  tone: "The tone is friendly and professional.",
-  publishing: "You publish the content yourself.",
-  auth: "Users sign in with phone OTP.",
-  notifications: "No push notifications are included.",
-};
-export interface Assumption { id: string; label: string; text: string }
-export const assumptionsFrom = (reqs: Requirement[]): Assumption[] =>
-  reqs.filter(r => r.status === "Missing" && r.weightKey && ASSUME[r.weightKey]).map(r => ({ id: r.id, label: r.text, text: ASSUME[r.weightKey!] }));
+/** What is easy to forget while working through the list: limits, things left out, and things for later. */
+export const reminders = (a: Agreement): string[] => [...(a.limits ?? []), ...(a.excluded ?? []).map(x => `Not included: ${x}`), ...(a.later ?? []).map(x => `Later, not now: ${x}`), ...(a.terms ?? [])];
 
-export function signoffText(reqs: Requirement[], assumptions: Assumption[]): string {
-  const ok = reqs.filter(r => r.status === "Confirmed");
-  const unclear = reqs.filter(r => r.status === "Unclear");
-  const L = ["Hi! Here is the scope I understood from your message:", ...ok.map(r => `✓ ${fullText(r)}`), ""];
-  if (assumptions.length) L.push("Unless you tell me otherwise, I will assume:", ...assumptions.map(a => `• ${a.text}`), "");
-  if (unclear.length) L.push("Still to confirm with you:", ...unclear.map(r => `? ${r.text}`), "");
-  L.push("Reply YES to confirm this scope, or send corrections. I will start work after your YES.");
+/** The same agreement as a message, for clients who would rather answer in the chat. */
+export function signoffText(a: Agreement): string {
+  const part = (title: string, xs: string[], sign: string) => (xs.length ? [title, ...xs.map(x => `${sign} ${x}`), ""] : []);
+  const L = [a.who && a.who !== "the client" ? `Hi ${a.who}! Here is what we agreed for ${a.project || "the project"}:` : `Hi! Here is what we agreed for ${a.project || "the project"}:`,
+    ...a.confirmed.map(x => `✓ ${x}`), ...(a.limits ?? []).map(x => `✓ ${x}`), ...a.provides.map(x => `✓ You provide: ${thing(x)}`), "",
+    ...(a.price ? [`Price: ${a.price}${a.total ? `, ${a.total} in total` : ""}`] : ["Price: to be agreed"]), ...(a.date ? [`Ready by: ${a.date}`] : ["Delivery date: to be agreed"]), "",
+    ...part("Payments:", (a.pays ?? []).map(payText), "•"), ...part("Other costs:", (a.costs ?? []).map(costText), "•"), ...part("Also:", a.terms ?? [], "•"),
+    ...part("Not included:", a.excluded ?? [], "✗"), ...part("For later, not in this price:", a.later ?? [], "•"),
+    ...part("Unless you tell me otherwise, I will assume:", a.assumed.map(x => x.text), "•"), ...part("Still to confirm with you:", a.open.map(x => x.text + (/^Suggestion/.test(x.note) ? ` (${x.note.replace(/^Suggestion, please confirm: /, "my suggestion: ")})` : "")), "?")];
+  L.push("Reply YES to confirm, or send corrections. I will start work after your YES.");
   return L.join("\n");
 }

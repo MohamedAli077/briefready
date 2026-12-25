@@ -1,67 +1,99 @@
+import { thing } from "../details";
 import { useEffect, useRef, useState } from "react";
-import type { Agreement } from "./agreement";
-import { answerLink, failed, readLink, when, type Answer } from "./links";
+import { LANGS, say, type Lang } from "../lang";
+import LangPick, { useLines } from "../lang/LangPick";
+import { linesOf, type Agreement } from "./agreement";
+import { answerLink, failed, readLink, when, type Answer, type Part } from "./links";
+import { Added, Agreed, ChangeBox, Terms } from "./Sections";
 
 /** Drag to the end to agree. Enter or Space does the same, for people who cannot drag. */
-function SlideYes({ onYes, busy }: { onYes: () => boolean; busy: boolean }) {
+function SlideYes({ onYes, busy, lang }: { onYes: () => boolean; busy: boolean; lang: Lang }) {
   const track = useRef<HTMLDivElement>(null), from = useRef<number | null>(null);
   const [x, setX] = useState(0);
   const span = () => (track.current?.clientWidth ?? 300) - 64;
   const end = () => { if (from.current === null) return; from.current = null; setX(x > span() * 0.85 && onYes() ? span() : 0); }; // back to the start unless the answer is really being sent
   useEffect(() => { if (!busy) setX(0); }, [busy]);
-  return (<div className={"slide" + (busy ? " busy" : "")} ref={track}>
-    <span aria-hidden="true">{busy ? "Saving your answer…" : "Slide to say yes"}</span>
-    <button aria-label="Say yes to this agreement" disabled={busy} style={{ transform: `translateX(${x}px)`, transition: from.current === null ? "transform .25s" : "none" }}
-      onPointerDown={e => { from.current = e.clientX - x; e.currentTarget.setPointerCapture(e.pointerId); }}
+  return (<div className={"slide" + (busy ? " busy" : from.current !== null ? " drag" : "")} ref={track} style={{ ["--p" as string]: Math.min(1, x / span()) }}>
+    <i className="slf" aria-hidden="true" style={{ transform: `translateX(${x + 59}px)` }} />
+    <span aria-hidden="true">{say(lang, busy ? "Saving your answer…" : "Slide to say yes")}</span>
+    <button aria-label={say(lang, "Say yes to this agreement")} disabled={busy} style={{ transform: `translateX(${x}px)`, transition: from.current === null ? undefined : "none" }}
+      onPointerDown={e => { if (busy) return; from.current = e.clientX - x; e.currentTarget.setPointerCapture(e.pointerId); }}
       onPointerMove={e => { if (from.current !== null) setX(Math.max(0, Math.min(span(), e.clientX - from.current))); }}
       onPointerUp={end} onPointerCancel={() => { from.current = null; setX(0); }}
-      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onYes(); } }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!busy && !e.repeat) onYes(); } }}>{busy ? <i className="spin" aria-hidden="true" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>}</button>
   </div>);
 }
 
 /** What the client sees. It needs no account and shows only the agreement. */
 export default function ClientPage({ token }: { token: string }) {
   const [a, setA] = useState<Answer | null | "loading" | { error: string }>("loading");
-  const [name, setName] = useState(""), [note, setNote] = useState(""), [ask, setAsk] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  const [name, setName] = useState(""), [note, setNote] = useState(""), [ask, setAsk] = useState<false | "change" | "partial">(false), [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const nameBox = useRef<HTMLInputElement>(null);
+  const [picked, setPicked] = useState<Lang | null>(null);
   const loadIt = () => { setA("loading"); void readLink(token).then(setA); };
-  useEffect(() => { loadIt(); document.title = "Approve the agreement"; }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
+  const got = a && typeof a === "object" && "payload" in a ? a.payload : null;
+  const lang: Lang = picked ?? LANGS.find(l => l.id === got?.lang)?.id ?? "en";
+  const t = (en: string, ...x: (string | number)[]) => say(lang, en, ...x);
+  const { line, byAi, loading, left, some } = useLines("approvals", token, lang, got ? linesOf(got) : []);
+  /** A line of the agreement. A dot marks the ones the AI translated. */
+  const L = (x: string) => <>{line(x)}{byAi(x) && <i className="aid" title={x}>•</i>}</>;
+  useEffect(() => { document.documentElement.lang = lang; document.title = say(lang, "Approve the agreement"); }, [lang]);
+  useEffect(() => { loadIt(); }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [parts, setParts] = useState<Part[]>([]), [sure, setSure] = useState(false);
   /** Returns false when something is still missing and nothing was sent. */
-  const send = (status: "yes" | "change"): boolean => {
+  const send = (status: "yes" | "change" | "no" | "partial"): boolean => {
     setErr("");
     if (name.trim().length < 2) { setErr("Type your name first."); nameBox.current?.focus(); return false; }
     if (status === "change" && note.trim().length < 3) { setErr("Write what you would like to change."); return false; }
+    if (status === "partial" && !parts.length) { setErr("Tick what you agree with."); return false; }
     void post(status); return true;
   };
-  const post = async (status: "yes" | "change") => {
-    setBusy(true); const r = await answerLink(token, status, name, note); setBusy(false);
+  const sending = useRef(false);
+  const post = async (status: "yes" | "change" | "no" | "partial") => {
+    // One answer at a time: a second tap while the first is being saved must not send it again.
+    if (sending.current) return; sending.current = true;
+    setBusy(true); const r = await answerLink(token, status, name, status === "yes" || status === "no" ? "" : note, status === "partial" ? parts : []); setBusy(false); sending.current = false;
     if (failed(r)) return setErr(r.error);
     setA(r);
   };
-  const plain = (title: string, text: string, retry = false) => <main className="cl"><div className="clc clp"><h1>{title}</h1><p>{text}</p>{retry && <button className="btn primary" onClick={loadIt}>Try again</button>}</div></main>;
-  if (a === "loading") return <main className="cl"><div className="clc clp" role="status"><p>Opening the agreement…</p></div></main>;
+  const plain = (title: string, text: string, retry = false) => <main className="cl" lang={lang}><LangPick lang={lang} pick={setPicked} /><div className="clc clp"><h1>{t(title)}</h1><p>{t(text)}</p>{retry && <button className="btn primary" onClick={loadIt}>{t("Try again")}</button>}</div></main>;
+  if (a === "loading") return <main className="cl"><div className="clc clp" role="status"><p>{t("Opening…")}</p></div></main>;
   if (a === null) return plain("This link does not work", "It may be mistyped or too old. Ask the person who sent it for a new one.");
-  if (failed(a)) return plain("Could not open the agreement", a.error === "off" ? "Approval links are not switched on yet." : a.error, true);
+  if (failed(a)) return plain("Could not open the page", a.error === "off" ? "Approval links are not switched on yet." : "Check your internet and try again.", true);
   if (a.status === "withdrawn" || !a.payload) return plain("This link was replaced", "The person who sent it has cancelled it or made a newer one. Ask them for the latest link.");
-  const p: Agreement = a.payload, yes = a.status === "yes", who = p.from || "The sender";
-  const n = p.confirmed.length + p.provides.length;
-  return (<main className="cl"><article className={"clc" + (yes ? " ok" : "")}>
-    {yes && <span className="stamp" aria-hidden="true">Approved</span>}
-    <p className="clf">{who} sent you this to approve</p>
+  const p: Agreement = a.payload, yes = a.status === "yes", who = p.from || t("Someone you work with");
+  const n = p.confirmed.length + p.provides.length + (p.limits?.length ?? 0), c = p.change, sayIt = { t, L };
+  const back = <button className="btn ghost" disabled={busy} onClick={() => { setAsk(false); setErr(""); }}>{t("Back")}</button>;
+  const PARTS: [Part, string, string][] = [["scope", "The work", ""], ["price", "The price", p.total || p.price], ["date", "The date", p.date ? line(p.date) : ""]];
+  /** The whole agreement. For a change it is one tap away, because the change is what the client decides on. */
+  const all = <>
+    {(p.price || p.date) && <div className="clm">{p.price && <div><small>{t("Price")}</small><b>{line(p.price)}</b></div>}{p.date && <div><small>{t("Ready by")}</small><b>{line(p.date)}</b></div>}</div>}
+    <Added a={p} say={sayIt} />
+    <h2 className="asec ok">{t("What you will get")} <b>{n}</b></h2>
+    <ul className="alines"><Agreed a={p} say={sayIt} provides={x => (lang === "en" ? <>You provide: {L(thing(x))}</> : <>{t("You provide: {0}", "")}{L(x)}</>)} /></ul>
+    <Terms a={p} say={sayIt} />
+    {p.assumed.length > 0 && <><h2 className="asec am">{t("Assumed, unless you say otherwise")} <b>{p.assumed.length}</b></h2><ul className="alines">{p.assumed.map((x, i) => <li key={i} className="as"><span>{L(x.label)}<small>{L(x.text)}</small></span></li>)}</ul></>}
+    {p.open.length > 0 && <><h2 className="asec op">{t("Still open")} <b>{p.open.length}</b></h2><ul className="alines">{p.open.map((x, i) => <li key={i} className="as"><span>{L(x.text)}<small>{L(x.note)}</small></span></li>)}</ul></>}
+  </>;
+  return (<main className="cl" lang={lang}><LangPick lang={lang} pick={setPicked} /><article className={"clc" + (yes ? " ok" : "")}>
+    {yes && <span className="stamp" aria-hidden="true">{t("Approved")}</span>}
+    <p className="clf">{t(c ? "{0} sent you a change to approve" : "{0} sent you this to approve", who)}{loading ? ". " + t("Translating…") : ""}</p>
     <h1>{p.project}</h1>
-    {(p.price || p.date) && <div className="clm">{p.price && <div><small>Price</small><b>{p.price}</b></div>}{p.date && <div><small>Ready by</small><b>{p.date}</b></div>}</div>}
-    <h2 className="asec ok">What you will get <b>{n}</b></h2>
-    <ul className="alines">{p.confirmed.map((t, i) => <li key={i}><span>{t}</span><i aria-hidden="true">✓</i></li>)}{p.provides.map((t, i) => <li key={"p" + i}><span>You provide: {t}</span><i aria-hidden="true">✓</i></li>)}</ul>
-    {p.assumed.length > 0 && <><h2 className="asec am">Assumed, unless you say otherwise <b>{p.assumed.length}</b></h2><ul className="alines">{p.assumed.map((x, i) => <li key={i} className="as"><span>{x.label}<small>{x.text}</small></span></li>)}</ul></>}
-    {p.open.length > 0 && <><h2 className="asec op">Still open <b>{p.open.length}</b></h2><ul className="alines">{p.open.map((x, i) => <li key={i} className="as"><span>{x.text}<small>{x.note}</small></span></li>)}</ul></>}
-    {a.status !== "pending" ? <div className={"cld " + a.status} role="status">{yes ? <><span className="sign">{a.name}</span><b>You said yes on {when(a.answered_at)}</b><p>{who} can see your answer. You can close this page.</p></>
-      : <><b>Your change request was sent</b><q>{a.note}</q><p>{who} will update the agreement and send you a new link.</p></>}</div>
+    {c ? <><ChangeBox c={c} say={sayIt} /><details className="clall"><summary>{t("See the full agreement with this change")}</summary>{all}</details></> : all}
+    {some && <p className="qhint">{t("Lines marked with a dot were translated by AI. The English wording counts.")}</p>}{left && <p className="qhint">{t("Some lines could not be translated, so they are shown as written.")}</p>}
+    {a.status !== "pending" ? <div className={"cld " + a.status} role="status">{(yes || a.status === "partial") && <svg className="qok sm" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 34l12 12 24-28" /></svg>}{yes ? <><span className="sign">{a.name}</span><b>{t("You said yes on {0}", when(a.answered_at))}</b><p>{t("{0} can see your answer. You can close this page.", who)}</p></>
+      : a.status === "no" ? <><span className="sign">{a.name}</span><b>{t("You kept the original plan")}</b><p>{t("Nothing changes. {0} can see your answer.", who)}</p></>
+      : a.status === "partial" ? <><span className="sign">{a.name}</span><b>{t("You agreed to a part of it")}</b><p>{PARTS.filter(([k]) => a.parts?.includes(k)).map(([, l]) => t(l)).join(", ")}</p>{a.note && <q>{a.note}</q>}<p>{t("{0} will update the agreement and send you a new link.", who)}</p></>
+      : <><b>{t("Your change request was sent")}</b><q>{a.note}</q><p>{t("{0} will update the agreement and send you a new link.", who)}</p></>}</div>
     : <div className="cla">
-      <label htmlFor="cn">Your name</label><input id="cn" ref={nameBox} value={name} maxLength={80} autoComplete="name" onChange={e => setName(e.target.value)} placeholder="Type your full name" />
-      {ask ? <><label htmlFor="cx">What should change?</label><textarea id="cx" rows={4} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} autoFocus placeholder="For example: I also need a gallery page" /></> : null}
-      {err && <p className="ferr" role="alert">{err}</p>}
-      {ask ? <div className="clb"><button className="btn primary" disabled={busy} onClick={() => send("change")}>{busy ? "Sending…" : "Send my change"}</button><button className="btn ghost" disabled={busy} onClick={() => { setAsk(false); setErr(""); }}>Back</button></div>
-        : <><SlideYes busy={busy} onYes={() => send("yes")} /><button className="link" onClick={() => { setAsk(true); setErr(""); }}>Ask for a change</button></>}
+      <label htmlFor="cn">{t("Your name")}</label><input id="cn" ref={nameBox} aria-invalid={err === "Type your name first." || undefined} aria-describedby={err ? "cerr" : undefined} value={name} maxLength={80} autoComplete="name" onChange={e => setName(e.target.value)} placeholder={t("Type your full name")} />
+      {ask === "partial" && <fieldset className="clparts"><legend>{t("What do you agree with?")}</legend>{PARTS.map(([k, l, v]) => <label key={k}><input type="checkbox" checked={parts.includes(k)} onChange={e => setParts(ps => (e.target.checked ? [...ps, k] : ps.filter(x => x !== k)))} /><span>{t(l)}{v && <small>{line(v)}</small>}</span></label>)}</fieldset>}
+      {ask && <><label htmlFor="cx">{t("What should change?")}</label><textarea id="cx" rows={ask === "partial" ? 2 : 4} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} autoFocus={ask === "change"} placeholder={t("For example: I also need a gallery page")} /></>}
+      {err && <p className="ferr" id="cerr" role="alert">{t(err)}</p>}
+      {ask ? <div className="clb"><button className="btn primary" disabled={busy} onClick={() => send(ask)}>{t(busy ? "Sending…" : ask === "partial" ? "Send my answer" : "Send my change")}</button>{back}</div>
+        : sure ? <div className="clb"><button className="btn primary" disabled={busy} onClick={() => send("no")}>{t(busy ? "Sending…" : "Yes, keep the original plan")}</button><button className="btn ghost" onClick={() => setSure(false)}>{t("Back")}</button></div>
+        : <><SlideYes lang={lang} busy={busy} onYes={() => send("yes")} /><div className="clmore"><button className="link" onClick={() => { setAsk("change"); setErr(""); }}>{t("Ask for a change")}</button>
+          {c ? <button className="link" onClick={() => { setSure(true); setErr(""); }}>{t("Keep the original plan")}</button> : (p.price || p.date) && <button className="link" onClick={() => { setAsk("partial"); setErr(""); }}>{t("Agree to a part of it")}</button>}</div></>}
     </div>}
-  </article><p className="clfoot">Made with BriefReady</p></main>);
+  </article><p className="clfoot">{t("Made with BriefReady")}</p></main>);
 }

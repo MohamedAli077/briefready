@@ -5,11 +5,13 @@
  * Confirmed item does not rest on vague wording. A semantic LLM check is a later layer.
  */
 import { pageNames, toNumber } from "./details";
+import { western } from "./lang";
+import { nativeNumbers } from "./native";
 import type { Requirement } from "./types";
 
 export interface Check { quote: boolean; support: "ok" | "warn" | "fail" | "n/a"; notes: string[] }
 
-const nums = (s: string) => (s.match(/\d[\d,]*(?:\.\d+)?k?/gi) ?? []).map(x => x.replace(/,/g, "").toLowerCase());
+const nums = (s: string) => (western(s).match(/\d[\d,]*(?:\.\d+)?k?/gi) ?? []).map(x => x.replace(/,/g, "").toLowerCase());
 
 export function checkEvidence(r: Requirement, text: string): Check {
   if (r.source === "user_added") return { quote: false, support: "n/a", notes: ["Added by you, so there is no client quote to check."] };
@@ -22,9 +24,9 @@ export function checkEvidence(r: Requirement, text: string): Check {
   if (!ev) return { quote: false, support: "fail", notes: ["No supporting quote."] };
   if (!quote) return { quote: false, support: "fail", notes: ["The quote does not appear in the client’s message at the recorded position."] };
   let level: Check["support"] = "ok";
-  const have = new Set([...nums(ev), ...(ev.match(/[a-z]+/gi) ?? []).map(toNumber).filter(n => n !== undefined).map(String), ...(r.weightKey === "pages" ? [String(pageNames(ev).length)] : [])]);
+  const have = new Set([...nums(ev), ...nativeNumbers(ev), ...(ev.match(/[a-z]+/gi) ?? []).map(toNumber).filter(n => n !== undefined).map(String), ...(r.weightKey === "pages" ? [String(pageNames(ev).length)] : [])]);
   for (const n of nums(r.text.replace(/^R\d+/, ""))) if (!have.has(n)) { notes.push(`“${n}” is not in the quote.`); level = "fail"; }
-  if (/\b(?:don'?t|do not|no need|without|not|no)\b/i.test(ev) && !/exclud|\bno\b|\bnot\b|without/i.test(r.text)) { notes.push("The quote is negated, but the item reads as a requirement."); level = "fail"; }
+  if (!r.text.includes(ev) && /\b(?:don'?t|do not|no need|without|not|no)\b/i.test(ev) && !/exclud|\bno\b|\bnot\b|without/i.test(r.text)) { notes.push("The quote is negated, but the item reads as a requirement."); level = "fail"; }
   const vague = ev.match(/\b(asap|around|approximately|modern|affordable|quickly)\b/i);
   if (r.status === "Confirmed" && r.category !== "objective" && vague && level !== "fail") { notes.push(`The quote contains vague wording (“${vague[1]}”). Consider marking it Unclear.`); level = "warn"; }
   return { quote, support: level, notes };

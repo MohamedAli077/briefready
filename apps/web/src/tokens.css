@@ -1,0 +1,45 @@
+/* ══ Every colour, size and timing of the app. Loaded first. Change it here, not in the other files. ══ */
+/* The browser draws its own parts (date pickers, lists, scroll bars) in the same theme. */
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{
+  /* Ink for what you press, blue for what is selected. */
+  --main:#0F172A;--mainhi:#1E293B;--btn:var(--main);--btnhi:var(--mainhi);--btntext:#fff;
+  --pick:#E3ECFE;--pickink:#1D4ED8;--accent:var(--h0);--blue:var(--h0);
+  /* Text and surfaces */
+  --ink:#0F172A;--ink2:#4B5563;--line:#E4E7ED;--paper:#F9FAFB;--white:#fff;--card:#fff;--wall:#F3F5F9;--soft:#F3F5FA;--tint:#EFF4FF;
+  /* Meaning: agreed, needs an answer, something is wrong */
+  --ok:#047857;--okbg:#E7F6F0;--mid:#B4480A;--midbg:#FDF0E8;--bad:#B42318;--badbg:#F3F4F6;
+  /* One colour for each phrase of the client. Only used to link words to a line, never for a status. */
+  --h0:#2563EB;--h1:#CC4A08;--h2:#7C3AED;--h3:#047857;--h4:#DB2777;--h5:#0E7490;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -12px rgba(15,23,42,.18);--shadow-h:0 2px 4px rgba(15,23,42,.06),0 18px 40px -18px rgba(15,23,42,.35);--glow:rgba(15,23,42,.14);--glow2:rgba(14,124,102,.13);
+  --grad:linear-gradient(135deg,#0F172A,#6A4BD6);
+  --sh1:0 1px 2px rgba(15,23,42,.08);
+  /* Text: 12, 13, 14, 15, 16, 18, 20, 24, 28. Bigger headings set their own size. */
+  --sans:"Hanken Grotesk Variable","Nirmala UI","Noto Sans Devanagari","Noto Sans Telugu",system-ui,sans-serif;
+  --t1:12px;--t2:13px;--t3:14px;--t4:15px;--t5:16px;--t6:18px;--t7:20px;--t8:24px;--t9:28px;
+  /* Space between things */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;--s8:40px;--s9:48px;--s10:64px;
+  /* Corners: small marks, buttons and fields, cards, panels, dialogs, pills */
+  --r1:6px;--r2:8px;--r3:12px;--r4:16px;--r5:20px;--r-full:99px;
+  /* Time: instant, hover, standard, panel, page, drawing, finished */
+  --m1:100ms;--m2:140ms;--m3:200ms;--m4:240ms;--m5:280ms;--m6:500ms;--m7:600ms;
+  /* Moving on screen, coming in, going out */
+  --e-std:cubic-bezier(.2,0,0,1);--e-in:cubic-bezier(.16,1,.3,1);--e-out:cubic-bezier(.4,0,1,1);
+  /* Older names, still used in places */
+  --wash:var(--tint);--sun:var(--pick);--navy:var(--main);--navy2:#1E293B;--teal:var(--accent);--amber:var(--mid);--violet:var(--accent);--disp:var(--sans);--serif:var(--sans);
+  --c-read:var(--main);--c-ask:var(--main);--c-yes:var(--main);--c-extra:var(--main);
+}
+:root[data-theme=dark]{
+  --main:#ECEEF1;--mainhi:#fff;--btntext:#0B0D10;
+  --pick:#17264B;--pickink:#A9C5FF;--accent:#6E9BFF;
+  /* Four steps from back to front: page, card, raised, line. Each one is lighter than the one behind it. */
+  --ink:#ECEEF1;--ink2:#A6ADB8;--line:#2F3642;--paper:#0A0C10;--white:#12151B;--card:#12151B;--wall:#1B2029;--soft:#1B2029;--tint:#16203A;
+  --ok:#3DDC97;--okbg:#0D2019;--mid:#FF9A7F;--midbg:#26150F;--bad:#F27A9E;--badbg:#232935;
+  --h0:#4A80FF;--h1:#FF7A59;--h2:#A78BFA;--h3:#3DDC97;--h4:#F472B6;--h5:#38BDF8;
+  --sh1:0 1px 2px rgba(0,0,0,.4);--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6);--shadow-h:0 2px 4px rgba(0,0,0,.3),0 20px 44px -18px rgba(74,128,255,.35);
+  --grad:linear-gradient(135deg,#DCE7FE,#B39BFF);
+}
+/* While the theme is being switched, every colour fades over together. */
+.theming,.theming *,.theming *::before,.theming *::after{transition:background-color 180ms linear,color 180ms linear,border-color 180ms linear,fill 180ms linear,stroke 180ms linear!important}
+/* Hindi and Telugu letters are taller, so their lines need more room. */
+:lang(hi),:lang(te){line-height:1.6}

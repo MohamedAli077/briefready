@@ -37,6 +37,6 @@ export function moments(vs: Version[], max = 7): Moment[] {
     const val = (s = "") => s.replace(/^[^:]+:\s*/, "");
     return { version: v, score: v.score, when: d ? `${+d[1]} ${MON[+d[2] - 1] ?? ""}`.trim() : v.step.label === "Original request" ? "Request" : v.step.label,
       title: i === 0 ? "First message" : e?.kind === "changed" ? `${e.label.split(":")[0]} changed` : e?.label.split(":")[0] ?? "",
-      detail: e?.kind === "changed" ? `${val(e.before)} to ${val(e.label)}` : v.events.length > 1 ? `${v.events.length} points` : i === 0 ? "" : val(e?.label).slice(0, 26) };
+      detail: e?.kind === "changed" ? `${val(e.before)} to ${val(e.label)}` : v.events.length > 1 ? `${v.events.length} points` : i === 0 || !/:/.test(e?.label ?? "") ? "" : val(e?.label).slice(0, 26) };
   });
 }

@@ -1,0 +1,127 @@
+import { VAGUE_NATIVE } from "./nativeWords";
+import type { Category, Status } from "./types";
+
+/**
+ * The built-in rules for messages written in Devanagari (Hindi) and Telugu script. No AI is needed.
+ * Every finding points at the client's exact words.
+ */
+export interface NativeFind { category: Category; text: string; status: Status; index: number; len: number; why: string; key?: string }
+
+const HI = "\\u0900-\\u097f", TE = "\\u0c00-\\u0c7f";
+const JOIN = "[\\u200b-\\u200d]?";
+/** Spelling differs from phone to phone: nukta or not, ं or ँ, hidden joiners in Telugu. All of them must match. */
+const flex = (w: string) => [...w.normalize("NFC").replace(/\u093c/g, "").replace(/[\u200b-\u200d]/g, "")].map(c =>
+  (c === "ं" || c === "ँ" ? "[ंँ]" : /[क-ह]/.test(c) ? `(?:${c}\\u093c?${c === "ज" ? "|\\u095b" : c === "फ" ? "|\\u095e" : c === "ड" ? "|\\u095c" : c === "ढ" ? "|\\u095d" : c === "क" ? "|\\u0958" : c === "ख" ? "|\\u0959" : ""})` : c === " " ? "\\s*" : c) + JOIN).join("");
+/** Any of the words, from the start of a word. Telugu adds endings to words, so the end stays open there. */
+const any = (hi: string, te: string) => `(?:(?<![${HI}])(?:${hi.split("|").map(flex).join("|")})|(?<![${TE}])(?:${te.split("|").map(flex).join("|")}))`;
+const END = `(?![${HI}${TE}])`;
+const REST = `[${HI}${TE}\\u200b-\\u200d]*`;
+
+const NUMBER: Record<string, number> = { एक: 1, दो: 2, तीन: 3, चार: 4, पांच: 5, पाँच: 5, छह: 6, छः: 6, सात: 7, आठ: 8, नौ: 9, दस: 10, ఒక: 1, ఒకటి: 1, రెండు: 2, మూడు: 3, నాలుగు: 4, ఐదు: 5, అయిదు: 5, ఆరు: 6, ఏడు: 7, ఎనిమిది: 8, తొమ్మిది: 9, పది: 10 };
+const NUM = `(?:\\d[\\d,]*|${Object.keys(NUMBER).sort((a, b) => b.length - a.length).map(flex).join("|")})`;
+/** Numbers written as words, for checking a claim against its quote. */
+export const nativeNumbers = (s: string) => Object.entries(NUMBER).filter(([w]) => new RegExp(`(?<![${HI}${TE}])${flex(w)}${END}`).test(s)).map(([, n]) => String(n));
+const toNum = (s: string) => (/^\d/.test(s) ? s : String(NUMBER[s] ?? NUMBER[Object.keys(NUMBER).find(k => new RegExp("^" + flex(k) + "$").test(s)) ?? ""] ?? s));
+
+const MONTHS: [string, string][] = [["जनवरी|जनवरि", "January"], ["फरवरी|फेब्रुवारी", "February"], ["मार्च", "March"], ["अप्रैल", "April"], ["मई", "May"], ["जून", "June"], ["जुलाई", "July"], ["अगस्त", "August"], ["सितंबर|सितम्बर", "September"], ["अक्टूबर|अक्तूबर", "October"], ["नवंबर|नवम्बर", "November"], ["दिसंबर|दिसम्बर", "December"],
+  ["జనవరి", "January"], ["ఫిబ్రవరి", "February"], ["మార్చి|మార్చ్", "March"], ["ఏప్రిల్", "April"], ["మే", "May"], ["జూన్", "June"], ["జూలై|జులై", "July"], ["ఆగస్టు|ఆగస్ట్", "August"], ["సెప్టెంబర్|సెప్టెంబరు", "September"], ["అక్టోబర్|అక్టోబరు", "October"], ["నవంబర్|నవంబరు", "November"], ["డిసెంబర్|డిసెంబరు", "December"]];
+const MONTH = `(?:${MONTHS.flatMap(([w]) => w.split("|")).sort((a, b) => b.length - a.length).map(flex).join("|")})`;
+const monthOf = (s: string) => MONTHS.find(([w]) => w.split("|").some(x => new RegExp("^" + flex(x) + "$").test(s)))?.[1];
+
+const NOT_AFTER = new RegExp(`^${REST}\\s*(?:(?:की|का|के|भी|कोई|ఏమీ|కూడా)\\s*)*(?:${["नहीं चाहिए", "नही चाहिए", "नहीं", "नही", "मत", "जरूरत नहीं", "जरूरत नही", "आवश्यकता नहीं", "వద్దు", "అవసరం లేదు", "అక్కర్లేదు", "అక్కరలేదు", "అవసరంలేదు"].map(flex).join("|")})${REST}`);
+
+const FEATURES: [string, string, string, string?][] = [
+  [any("ऑनलाइन टेबल बुकिंग|टेबल बुकिंग|ऑनलाइन बुकिंग|बुकिंग", "ఆన్లైన్ టేబుల్ బుకింగ్|టేబుల్ బుకింగ్|ఆన్లైన్ బుకింగ్|బుకింగ్"), "Online booking", "booking", "bookreq"],
+  [any("ऑनलाइन पेमेंट|ऑनलाइन भुगतान|पेमेंट|भुगतान", "ఆన్లైన్ పేమెంట్|ఆన్లైన్ చెల్లింపు|పేమెంట్|చెల్లింపు"), "Online payments", "payments", "pay"],
+  [`${any("प्रोडक्ट|प्रॉडक्ट|सामान|कपड़े", "ప్రోడక్ట్|ప్రొడక్ట్|ఉత్పత్తు|వస్తువు|బట్టలు")}[^.।!?\\n]{0,25}?(?:${flex("देख")}|${flex("చూ")})`, "Product browsing", "products"],
+  [`${any("मोबाइल", "మొబైల్")}[^.।!?\\n]{0,18}?(?:${["ठीक", "अच्छ", "सही", "चल", "फ्रेंडली", "బాగా", "పని చే", "ఫ్రెండ్లీ", "ఫ్రెండ్లి", "కనిపిం"].map(flex).join("|")})`, "Mobile-friendly layout", "mobile"],
+  [any("कॉन्टैक्ट फॉर्म|संपर्क फॉर्म", "కాంటాక్ట్ ఫారం|కాంటాక్ట్ ఫామ్|కాంటాక్ట్ ఫార్మ్"), "Contact form", "contact form"],
+  [any("लॉगिन|लॉग इन|अकाउंट|अकाउन्ट|खाता", "లాగిన్|లాగ్ ఇన్|అకౌంట్|ఖాతా"), "User accounts", "login", ""],
+  [any("एडमिन पैनल|एडमिन डैशबोर्ड|एडमिन", "అడ్మిన్ ప్యానెల్|అడ్మిన్ డాష్బోర్డ్|అడ్మిన్"), "Admin dashboard", "admin panel"],
+  [any("ब्लॉग", "బ్లాగ్"), "Blog", "blog"],
+];
+
+const TYPE_WORDS: [string, string][] = [
+  [any("वेबसाइट|वेब साइट|वैबसाइट", "వెబ్సైట్|వెబ్ సైట్"), "website"], [any("ऐप|एप|ऍप", "యాప్|ఆప్"), "app"], [any("लोगो", "లోగో"), "logo"],
+  [any("दुकान|दूकान|स्टोर|शॉप", "దుకాణం|షాప్|షాపు|స్టోర్|కొట్టు"), "store"], [any("कपड़े|कपड़ों|कपड़ा", "బట్టల|బట్టలు|దుస్తులు"), "clothing store"], [any("रेस्टोरेंट|रेस्तरां|ढाबा|कैफे|होटल", "రెస్టారెంట్|హోటల్|కేఫ్|ధాబా"), "restaurant"],
+  [any("प्रोडक्ट|प्रॉडक्ट|सामान|खरीद|ऑर्डर", "ప్రోడక్ట్|ప్రొడక్ట్|ఉత్పత్తు|వస్తువు|కొన|ఆర్డర్"), "products order"], [any("पेमेंट|भुगतान", "పేమెంట్|చెల్లింపు"), "pay"],
+  [any("वीडियो|विडियो|रील", "వీడియో|రీల్"), "videos"], [any("इंस्टाग्राम|सोशल मीडिया|मार्केटिंग|विज्ञापन", "ఇన్స్టాగ్రామ్|సోషల్ మీడియా|మార్కెటింగ్|ప్రకటన"), "social media"], [any("लेख|आर्टिकल", "ఆర్టికల్|వ్యాసం|వ్యాసాలు"), "articles"],
+];
+/** English hints for the project type, from words in the client's script. */
+export const nativeHints = (t: string) => TYPE_WORDS.filter(([re]) => new RegExp(re).test(t)).map(([, w]) => w).join(" ");
+export const hasNative = (t: string) => new RegExp(`[${HI}${TE}]`).test(t);
+export const nativeInjection = (t: string) => new RegExp(`(?:${["पिछले", "पहले के", "सभी", "सारे", "ऊपर के", "మునుపటి", "ముందు ఇచ్చిన", "అన్ని", "పై"].map(flex).join("|")})[^.।\\n]{0,25}?(?:${["निर्देश", "आदेश", "సూచన", "ఆదేశా"].map(flex).join("|")})[^.।\\n]{0,20}?(?:${["अनदेखा", "नजरअंदाज", "भूल", "मत मान", "పట్టించుకో", "విస్మరిం", "మర్చిపో"].map(flex).join("|")})`).test(t);
+
+/** `t` must already have 0-9 digits (see western). */
+export function nativeFinds(t: string): NativeFind[] {
+  if (!hasNative(t)) return [];
+  const out: NativeFind[] = [];
+  const add = (category: Category, text: string, status: Status, m: { index: number; len: number }, why: string, key?: string) => out.push({ category, text, status, ...m, why, key });
+  const all = (re: string) => [...t.matchAll(new RegExp(re, "g"))];
+  const at = (m: RegExpMatchArray) => { const lead = m[0].length - m[0].trimStart().length; return { index: m.index! + lead, len: m[0].trim().length }; };
+  const last = (re: string) => { const ms = all(re); return ms[ms.length - 1]; };
+
+  const goal = all(any("वेबसाइट|वेब साइट|वैबसाइट|ऐप|एप|लोगो", "వెబ్సైట్|వెబ్ సైట్|యాప్|లోగో"))[0];
+  if (goal) add("objective", "Project objective: " + (new RegExp(TYPE_WORDS[2][0]).test(goal[0]) ? "logo" : new RegExp(TYPE_WORDS[1][0]).test(goal[0]) ? "app" : "website"), "Confirmed", at(goal), "The client states what they want built.");
+
+  const about = any("लगभग|करीब|तकरीबन|आसपास", "సుమారు|దాదాపు|ఇంచుమించు");
+  const pages = last(`(?:${about}${REST}\\s*)?${NUM}\\s*(?:-\\s*${NUM}\\s*)?${any("पेज|पन्ने|पृष्ठ", "పేజీ|పేజ్")}${REST}`);
+  if (pages) {
+    const q = pages[0], n = toNum(q.match(new RegExp(NUM))![0]), vague = new RegExp("^" + about).test(q.trim()) || new RegExp(`${NUM}\\s*-\\s*${NUM}`).test(q);
+    add("deliverable", vague ? "Approximate page count" : "Page count: " + n, vague ? "Unclear" : "Confirmed", at(pages), vague ? "Approximate. The exact count and page names are not established." : "The page count is explicit.", "pages");
+  }
+
+  const designs = last(`${NUM}\\s*(?:अलग\\s*)?${any("डिजाइन|कॉन्सेप्ट|विकल्प|लोगो", "డిజైన్|కాన్సెప్ట్|ఆప్షన్|లోగో")}${REST}`);
+  if (designs && new RegExp(TYPE_WORDS[2][0]).test(t)) add("deliverable", "Concepts: " + toNum(designs[0].match(new RegExp(NUM))![0]), "Confirmed", at(designs), "The number of concepts is stated.", "concepts");
+
+  const UNIT = `(?:${["हजार", "लाख", "వేల", "వేలు", "వెయ్యి", "లక్ష"].map(flex).join("|")}|k\\b|K\\b)`;
+  const AMOUNT = `(?:₹\\s*)?\\d[\\d,]*(?:\\.\\d+)?\\s*(?:${UNIT}|(?:${["रुपये", "रुपए", "रूपये", "रु", "రూపాయ", "రూ"].map(flex).join("|")}))`;
+  const MONEY = any("बजट|खर्च|कीमत", "బడ్జెట్|ఖర్చు|ధర");
+  const budget = last(`${MONEY}${REST}[^.।!?\\n]{0,25}?(?:${AMOUNT}|₹\\s*\\d[\\d,]*|\\d[\\d,]{3,})|${AMOUNT}${REST}[^.।!?\\n]{0,14}?${MONEY}|${AMOUNT}${REST}\\s*(?:${["तक", "में", "के अंदर", "లోపు", "వరకు"].map(flex).join("|")})${END}`);
+  if (budget) {
+    const q = budget[0].match(new RegExp(`(?:₹\\s*)?\\d[\\d,]*(?:\\.\\d+)?\\s*${UNIT}?`))![0].trim();
+    const unit = /[\d,.₹\s]/.test(q.slice(-1)) ? "" : new RegExp(`(?:${flex("लाख")}|${flex("లక్ష")})`).test(q) ? " lakh" : " thousand";
+    add("constraint", "Budget: " + (q.startsWith("₹") ? "" : "₹") + q.match(/[₹\d,.\s]+/)![0].trim() + unit, "Confirmed", at(budget), "A specific amount is stated.", "budget");
+  }
+
+  const date = last(`(?:\\d{1,2}\\s*${MONTH}${REST}|${MONTH}${END}\\s*\\d{1,2}(?!\\d))(?:,?\\s*\\d{4})?`);
+  if (date) {
+    const w = date[0].match(new RegExp(MONTH))![0], day = date[0].replace(/\d{4}/, "").match(/\d{1,2}/)![0], year = date[0].match(/\d{4}/)?.[0];
+    add("date", `Delivery date: ${day} ${monthOf(w) ?? w}${year ? " " + year : ""}`, "Confirmed", at(date), year ? "A specific date is stated." : "A day and month are stated. The year is not.", "deadline");
+  }
+
+  for (const [re, label, word, key] of FEATURES) {
+    const m = all(re)[0]; if (!m) continue;
+    const no = t.slice(m.index! + m[0].length, m.index! + m[0].length + 45).match(NOT_AFTER);
+    if (no) add("feature", "Excluded: " + word, "Confirmed", { index: m.index!, len: m[0].length + no[0].length }, "The client says they do not want this. Keep it out of the scope.", word === "login" ? "accounts" : undefined);
+    else add("feature", label, "Confirmed", at(m), label === "Online booking" ? "Requested. How it works (reservation or ordering) is still open." : "The capability is explicitly requested. Implementation details may remain open.", key || undefined);
+  }
+
+  const gateway = last(any("रेजरपे|रेजर पे|पेटीएम|यूपीआई|फोनपे|फोन पे|गूगल पे", "రేజర్పే|రేజర్ పే|పేటీఎం|యూపీఐ|ఫోన్పే|ఫోన్ పే|గూగుల్ పే"));
+  if (gateway) {
+    const names: [string, string][] = [["रेजर|రేజర్", "Razorpay"], ["पेटीएम|పేటీఎం", "Paytm"], ["यूपीआई|యూపీఐ", "UPI"], ["फोन|ఫోన్", "PhonePe"], ["गूगल|గూగుల్", "Google Pay"]];
+    add("decision", "Payment gateway: " + (names.find(([w]) => w.split("|").some(x => new RegExp("^" + flex(x)).test(gateway[0])))?.[1] ?? gateway[0]), "Confirmed", at(gateway), "A gateway is named.", "gateway");
+  }
+  const collect = last(`${any("दुकान|दूकान|स्टोर|शॉप", "దుకాణం|షాప్|స్టోర్")}${REST}\\s*(?:(?:${["से", "पर आकर", "నుంచి", "నుండి", "కి వచ్చి"].map(flex).join("|")})\\s*)?(?:[^.।!?\\n]{0,14}?)(?:${["ले जा", "ले लें", "लेंगे", "उठा", "తీసుకు", "తీసుకెళ్"].map(flex).join("|")})${REST}`);
+  if (collect) add("decision", "Fulfilment: in-store collection", "Confirmed", at(collect), "Order handling is described.", "fulfilment");
+  else { const home = last(any("होम डिलीवरी|घर तक डिलीवरी|घर पर डिलीवरी", "హోమ్ డెలివరీ|హోం డెలివరీ|ఇంటికి డెలివరీ")); if (home) add("decision", "Fulfilment: home delivery", "Confirmed", at(home), "The client says how customers get their orders.", "fulfilment"); }
+
+  // "फ़ोटो मैं दूँगा", "ఫోటోలు నేను ఇస్తాను"
+  const THING = any("फोटो|तस्वीर|कंटेंट|टेक्स्ट|मेन्यू|मेनू|लोगो|वीडियो|होस्टिंग|डोमेन", "ఫోటో|ఫొటో|కంటెంట్|టెక్స్ట్|మెనూ|మెను|లోగో|వీడియో|హోస్టింగ్|డొమైన్");
+  const GIVE = `(?:${["दूंगा", "दूंगी", "देंगे", "दे दूंगा", "दे दूंगी", "भेजूंगा", "भेजूंगी", "भेजेंगे", "भेज दूंगा", "भेज दूंगी", "ఇస్తాను", "ఇస్తాం", "ఇస్తాము", "పంపిస్తాను", "పంపిస్తాం", "పంపుతాను", "పంపుతాం"].map(flex).join("|")})`;
+  const ME = `(?:${["मैं", "हम", "నేను", "మేము", "మేమే", "నేనే"].map(flex).join("|")})`;
+  for (const m of all(`(?:${ME}${REST}\\s*)?${THING}[^.।!?\\n]{0,30}?${GIVE}${REST}`)) {
+    const host = new RegExp(["होस्टिंग", "डोमेन", "హోస్టింగ్", "డొమైన్"].map(flex).join("|")).test(m[0]);
+    add("responsibility", "Client responsibility: " + m[0].trim(), "Confirmed", at(m), "Responsibility is assigned explicitly.", host ? "hosting" : "content");
+  }
+
+  const DESIGN = any("डिजाइन|वेबसाइट|लुक|लोगो", "డిజైన్|వెబ్సైట్|లుక్|లోగో");
+  for (const v of VAGUE_NATIVE) {
+    const w = any(v.hi, v.te);
+    const m = last(v.near ? `${w}${REST}\\s*(?=(?:\\S+\\s+)?${DESIGN})|(?<=${DESIGN}${REST}\\s*(?:\\S+\\s+)?)${w}${REST}` : `${w}${REST}`);
+    if (!m || (v.key === "budget" && budget) || (v.key === "deadline" && date)) continue;
+    const q = at(m), said = t.slice(q.index, q.index + q.len);
+    add(v.key === "deadline" ? "date" : "design", `${v.key === "deadline" ? "Deadline wording" : "Vague wording"}: “${said}”`, "Unclear", q, v.why, v.key);
+  }
+  return out;
+}

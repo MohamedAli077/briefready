@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "eval": "node scripts/eval.mjs",
+    "eval:chats": "node scripts/chats.mjs",
     "test": "vitest run"
   },
   "dependencies": {

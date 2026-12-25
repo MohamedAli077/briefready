@@ -32,6 +32,16 @@ def limit(key: str, most: int) -> None:
     q.append(now)
 
 
+RATE = int(os.environ.get("RATE_LIMIT_PER_MIN", "20"))
+AI_TOTAL = int(os.environ.get("AI_TOTAL_PER_MIN", "60"))
+
+
+def ai_limit(request: Request) -> None:
+    """A limit per visitor, and one for everybody together, so a public demo cannot drain the model quota."""
+    limit("ai:" + client_ip(request), RATE)
+    limit("ai:everyone", AI_TOTAL)
+
+
 class BodyLimit:
     """Stops a request that is too large while it arrives, before it is stored or read."""
 

@@ -1,53 +1,57 @@
 /* ══ Step 3 · Agreement card ══════════════════════════════ */
 .appr{max-width:760px;margin:0 auto}
-.agr{position:relative;background:var(--white);border:1px solid var(--line);border-radius:20px;padding:30px 34px 26px;box-shadow:0 24px 50px -36px rgba(15,23,42,.45);animation:rise .45s var(--ease) both}
-.agr h2{margin:0;font-size:22px;letter-spacing:-.01em}
-.ameta{color:var(--ink2);font-size:13px;margin:4px 0 18px}
+.agr{position:relative;background:var(--white);border:1px solid var(--line);border-radius:var(--r4);padding:32px 36px 28px}
+.agr h2{margin:0;font-size:var(--t8);letter-spacing:-.01em}
+.ameta{color:var(--ink2);font-size:var(--t2);margin:4px 0 18px}
 .alines{list-style:none;margin:0;padding:0}
-.alines li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.alines li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:var(--t4)}
+/* A dashed line means the same everywhere: not settled between the two of you. */
+.alines li.as{border-bottom-style:dashed}.sums li.as{border-bottom-style:solid}
 .alines li i{font-style:normal;font-weight:700;color:var(--ok)}
-.alines li small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+.alines li small{display:block;font-size:var(--t2);color:var(--ink2);margin-top:1px}
 .alines li.as span{color:var(--ink2)}
-.tag{font-style:normal;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.tag{font-style:normal;font-size:var(--t1);font-weight:600;padding:2px 9px;border-radius:var(--r-full);white-space:nowrap}
 .tag.am{background:var(--midbg);color:var(--mid)}
 .tag.op{background:var(--badbg);color:var(--bad)}
-.atot{display:flex;justify-content:space-between;align-items:center;padding:18px 0 4px;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.atot{display:flex;flex-wrap:wrap;gap:12px 56px;margin:0;padding:16px 0;border:solid var(--line);border-width:1px 0}.atot dt{font-size:var(--t2);color:var(--ink2)}.atot dd{margin:2px 0 0;font-size:var(--t8);line-height:1.25;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.atot .tag{font-size:var(--t3);letter-spacing:0}
 .asign{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
-.sig{display:flex;flex-direction:column;border-top:1.5px solid var(--ink);padding-top:8px;font-size:12.5px;color:var(--ink2)}
-.sig b{font-size:14.5px;color:var(--ink)}
+.sig{display:flex;flex-direction:column;border-top:1.5px solid var(--ink);padding-top:8px;font-size:var(--t2);color:var(--ink2)}
+.sig b{font-size:var(--t4);color:var(--ink)}
 .sig b.w{color:var(--mid)}.sig b.g{color:var(--ok)}
-.sig input{border:0;background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);padding:0;margin:0 0 1px}
-.sig input:focus{outline:none;box-shadow:0 2px 0 var(--btn)}
+.sig input{border:0;border-radius:var(--r1);background:none;font:inherit;font-size:var(--t4);line-height:1.5;font-weight:700;color:var(--ink);padding:0;margin:0 0 2px}.sig input:not([read-only]):hover{background:var(--wall)}
+.sig input:focus{outline:2px solid var(--accent);outline-offset:3px}
 .sig input::placeholder{color:var(--ink2);font-weight:600}
 .agr.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
-.stamp{position:absolute;top:22px;right:26px;transform:rotate(-8deg);border:2.5px solid var(--ok);color:var(--ok);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:8px;opacity:.9;animation:stamp .45s var(--ease) both}
-@keyframes stamp{from{transform:rotate(-8deg) scale(1.6);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:.9}}
-.awarn{text-align:center;font-size:13px;color:var(--mid);margin:12px 0 0}
+.stamp{position:absolute;top:22px;right:26px;transform:rotate(-8deg);border:2.5px solid var(--ok);color:var(--ok);background:var(--white);font-weight:800;font-size:var(--t4);letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:var(--r2);opacity:.9;animation:stamp var(--m6) var(--e-in) both}
+@keyframes stamp{from{transform:rotate(-8deg) scale(1.25);opacity:0}}
+.wordslink{text-align:left}
+.awarn{text-align:center;font-size:var(--t2);color:var(--mid);margin:12px 0 0}
 .aacts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
 .aacts .share{display:contents}
-.ayes{border:0;background:var(--ok);color:#fff;border-radius:10px;padding:10px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}
-.ayes:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.ayes{border:0;background:var(--ok);color:#fff;border-radius:var(--r3);padding:10px 18px;font:inherit;font-size:var(--t3);font-weight:700;cursor:pointer;transition:transform var(--m2),filter var(--m2)}
+.ayes:hover{filter:brightness(1.05)}
 .ayes.wide{width:100%;margin-top:12px;padding:13px;background:var(--btn);color:var(--btntext)}
 .amore{text-align:center;margin-top:14px}
-.amore .link{font-size:13px;color:var(--btn)}
+.amore .link{font-size:var(--t2);color:var(--btn)}
 .amsg{margin-top:10px;text-align:left}
 .appr .fold{margin-top:18px}
 .appr .fs{margin-top:18px}
 /* ══ Step 4 · Compare side by side ════════════════════════ */
 .flow.wide{max-width:none}
-.xpaste{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:18px}
+.xpaste{background:var(--white);border:1px solid var(--line);border-radius:var(--r4);padding:14px 16px;margin-bottom:18px}
 .xpaste .warn{color:var(--mid)}
-.xpaste textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 14px;font:inherit;font-size:15px;line-height:1.6;color:var(--ink);resize:vertical}
+.xpaste textarea{width:100%;border:1px solid var(--line);border-radius:var(--r2);background:var(--paper);padding:12px 14px;font:inherit;font-size:var(--t4);line-height:1.6;color:var(--ink);resize:vertical}
 .xpaste textarea:focus{outline:none;border-color:var(--btn);background:var(--white)}
 .xpa{display:flex;gap:8px;margin-top:10px}
-.xnone{color:var(--ink2);font-size:14px}
-.xgrid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start;margin-bottom:18px}
-.xtable{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.xr{display:grid;grid-template-columns:170px 1fr 1fr;gap:14px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);font-size:14.5px;animation:rise .4s var(--ease) both}
+.xnone{color:var(--ink2);font-size:var(--t3)}
+/* The table and the price on the left, the reply they produce on the right */
+.xgrid{display:grid;grid-template-columns:minmax(0,1fr) 336px;grid-template-rows:auto 1fr;gap:24px;align-items:start;margin-bottom:18px}
+.xtable{background:var(--white);border:1px solid var(--line);border-radius:var(--r4);overflow:hidden}
+.xr{display:grid;grid-template-columns:128px 1fr 1fr;gap:16px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);font-size:var(--t4);animation:rise var(--m5) var(--e-in) both}
 .xr:last-child{border-bottom:0}
-.xr.xh{font-size:12px;font-weight:600;color:var(--ink2);padding:10px 18px;animation:none;background:var(--paper)}
+.xr.xh{font-size:var(--t1);font-weight:600;color:var(--ink2);padding:10px 18px;animation:none;background:var(--wall)}
 .xr span:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.xr small{font-size:12px;color:var(--ink2)}
+.xr small{font-size:var(--t1);color:var(--ink2)}
 .xo{color:var(--ink2)}.xo s{color:var(--bad)}
 .xn b{color:var(--ink)}.xn s{color:var(--bad)}
 @media (max-width:1250px){.xgrid{grid-template-columns:1fr}}

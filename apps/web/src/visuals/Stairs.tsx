@@ -30,7 +30,8 @@ export default function Stairs({ reqs, type, weights, questions, picked, pickOnl
   return (<section className="stairs" aria-label="What each answer is worth">
     <header><div><h2>{WORDS[top.length]} you from {now} to {top[top.length - 1].score}</h2><p>The rest can wait. <button className="link" aria-expanded={show || open} onClick={() => setShow(v => !v)}>{show || open ? "Hide the chart" : "See what each answer adds"}</button></p></div>
       {steps.length > 2 && (only ? <button className="rbtn" onClick={pickAll}>Ask all questions</button> : <button className="rbtn p" onClick={() => pickOnly(top.map(s => s.id))}>Ask only these two</button>)}</header>
-    {(show || open) && <><div className="vscroll"><svg key={now + "-" + steps.length} viewBox={`0 0 1000 ${H}`} role="group" aria-label={`Score now ${now} out of 100`}>
+    {(show || open) && <><ol className="stairl"><li><span>You are here</span><em>{now}</em><i style={{ ["--p" as string]: now / 100 }} /></li>{shown.map((s, i) => <li key={s.id} className={i < top.length ? "hot" : ""}><button onClick={() => focus(s.id)}><span>{s.question.replace(/\?.*$/, "?")}</span><em>{s.score}</em><i style={{ ["--p" as string]: s.score / 100 }} /></button></li>)}</ol>
+    <div className="vscroll"><svg key={now + "-" + steps.length} viewBox={`0 0 1000 ${H}`} role="group" aria-label={`Score now ${now} out of 100`}>
       {/* drawn from the back so each stair overlaps the next */}
       {shown.map((s, i) => block(i + 1, s.score, (i < top.length ? "hot" : "") + (picked(s.id) ? "" : " off"), wrap(s.question.replace(/\?.*$/, "?"), Math.floor((w - 28) / 7.2)), s.id, s.question)).reverse()}
       {block(0, now, "now", ["You are here"])}

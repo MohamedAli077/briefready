@@ -1,15 +1,18 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { still } from "./motion";
 import { SAMPLES } from "./data";
 import { isChat, parseChat, senders, guessMe, dates, NOT_TRANSCRIBED } from "./chat";
 import { readChatFile } from "./voice";
 import VoiceTools from "./VoiceTools";
 import { Chat, Spark } from "./icons";
 
-export interface ComposerProps { draft: string; setDraft: (s: string) => void; start: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; samples?: boolean; autoFocus?: boolean; demo?: () => void }
+export interface ComposerProps { draft: string; setDraft: (s: string) => void; start: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; samples?: boolean; autoFocus?: boolean; demo?: () => void; /** Opens the made-up project that is already under way. */ whole?: () => void }
 
 /** The message box: paste, import a WhatsApp chat, dictate or add a voice note, then review. */
-export default function Composer({ draft, setDraft, start, me, setMe, exclude, setExclude, from, setFrom, note, samples = true, autoFocus, demo }: ComposerProps) {
-  const [loading, setLoading] = useState("");
+export default function Composer({ draft, setDraft, start, me, setMe, exclude, setExclude, from, setFrom, note, samples = true, autoFocus, demo, whole }: ComposerProps) {
+  const [loading, setLoading] = useState(""), box = useRef<HTMLDivElement>(null);
+  /** The box lights up once when something is pasted, so it is clear that the text arrived. */
+  const landed = () => { if (!still()) box.current?.animate?.([{ boxShadow: "0 0 0 4px var(--pick)" }, { boxShadow: "0 0 0 4px transparent" }], { duration: 600, easing: "cubic-bezier(.2,0,0,1)" }); };
   const chatMsgs = isChat(draft) ? parseChat(draft) : null;
   const people = chatMsgs ? senders(chatMsgs) : [];
   const who = chatMsgs && people.includes(me) ? me : chatMsgs ? guessMe(chatMsgs) : "";
@@ -23,12 +26,12 @@ export default function Composer({ draft, setDraft, start, me, setMe, exclude, s
     const r = await readChatFile(f, setLoading);
     setLoading("");
     if (r.error && !r.raw) return note(r.error);
-    setDraft(r.raw); setMe(""); setExclude([]); setFrom("");
+    setDraft(r.raw); landed(); setMe(""); setExclude([]); setFrom("");
     if (r.notes) note(r.done === r.notes ? `Chat loaded. ${r.done} voice note(s) transcribed. Check them before you rely on them.` : `Chat loaded. ${r.done} of ${r.notes} voice notes transcribed.${r.error ? " " + r.error : ""}`);
   };
   const submitKey = (e: React.KeyboardEvent) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); start(); } };
   return (<>
-          <div className="composer">
+          <div className="composer" ref={box}>
             {chatMsgs && <div className="chatbar" role="status">
               <b>WhatsApp chat: {chatMsgs.length} messages from {people.length} people</b>
               <div className="chatopts">
@@ -39,7 +42,7 @@ export default function Composer({ draft, setDraft, start, me, setMe, exclude, s
               {silent > 0 && <span className="muted">{silent} voice note(s) have no text. Import the chat as a .zip with media to transcribe them.</span>}
             </div>}
             <label htmlFor="req" className="vh">Client message</label>
-            <textarea id="req" onKeyDown={submitKey} className="paste serif" rows={6} autoFocus={autoFocus} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Paste the client’s message here…" />
+            <textarea id="req" onPaste={landed} onKeyDown={submitKey} className="paste serif" rows={6} autoFocus={autoFocus} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Paste the client’s message here…" />
             <div className="cbar">
               <label className={"tbtn file" + (loading ? " busy" : "")} title="Import a WhatsApp chat export (.txt or .zip)"><Chat /><span>{loading || "Import chat"}</span><input type="file" accept=".txt,.zip,text/plain,application/zip" aria-label="Import a WhatsApp chat export" disabled={!!loading} onChange={e => { loadFile(e.target.files?.[0]); e.target.value = ""; }} /></label>
               <VoiceTools compact id="lv0" note={note} onText={t => setDraft((draft ? draft + "\n" : "") + t)} />
@@ -49,6 +52,6 @@ export default function Composer({ draft, setDraft, start, me, setMe, exclude, s
               <button className="btn primary" onClick={start} disabled={draft.trim().length < 8}>Review request</button>
             </div>
           </div>
-          {samples && <div className="samples"><span>No message handy? Try one:</span>{SAMPLES.filter(s => s.label !== "Injection test").map(s => <button key={s.label} className="chip" onClick={() => setDraft(s.text)}>{s.label}</button>)}</div>}
+          {samples && <div className="samples"><span>No message handy? Try one:</span>{SAMPLES.filter(s => s.label !== "Injection test").map(s => <button key={s.label} className="chip" onClick={() => setDraft(s.text)}>{s.label}</button>)}{whole && <button className="chip" onClick={whole}>A project already under way</button>}</div>}
   </>);
 }

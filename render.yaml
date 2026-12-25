@@ -14,5 +14,7 @@ services:
         value: gemini-flash-latest
       - key: RATE_LIMIT_PER_MIN
         value: "20"
-      # Accounts, saved projects and approval links are one file. The free plan has no permanent disk, so they are
-      # cleared when the service restarts. On a paid plan, add a disk and point DATABASE_PATH at it.
+      # Accounts, projects and client links are lost at every restart unless this points to a PostgreSQL database.
+      # Paste the address in Render, never here. After that, REQUIRE_PERSISTENT=1 makes sure it stays that way.
+      - key: DATABASE_URL
+        sync: false

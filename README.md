@@ -7,9 +7,11 @@ Live app: <https://briefready-yzpl.onrender.com> (free hosting, so the first vis
 Freelancers paste a client's message or WhatsApp chat. BriefReady:
 
 1. **Reads the request** – marks every point as clear, vague or missing, quoting the client's own words.
-2. **Asks the client** – ready-to-send questions, ranked by how much they affect price and time.
-3. **Gets approval** – one agreement card the client says yes to (by approval link, WhatsApp, Gmail or PDF).
-4. **Catches extra work** – compares any new request with the approved scope and drafts the reply.
+2. **Asks the client** – questions ranked by how much they affect price and time, sent as a link the client answers by tapping, in English, Hindi or Telugu.
+3. **Gets approval** – one agreement with your price, payments and date. The client says yes by link, WhatsApp, Gmail or PDF.
+4. **Catches extra work** – tells a bug, a small change and new work apart, and turns new work into a priced change the client can approve.
+
+The version online is still the Round 2 one. What is new, and what is not finished, is in [docs/round3](docs/round3/IMPLEMENTATION_STATUS.md).
 
 ## Run it on Windows (one click)
 
@@ -38,8 +40,9 @@ echo "VITE_API_URL=http://localhost:8787" > .env && npm run dev
 
 ```
 apps/web/          React + TypeScript (Vite) app – rules engine, UI, tests, eval set
-services/api/      FastAPI service – AI (Gemini, Groq backup), accounts, projects and approval links in one SQLite file, tests
-docs/              Research notes
+services/api/      FastAPI service – AI (Gemini, Groq backup), accounts, projects and links in SQLite or PostgreSQL, tests
+docs/round3/       What is done, tests, limits, going live, demo script
+docs/research/     Research plan and empty forms
 start.bat          One-click launcher for Windows
 Dockerfile         Website and API as one service on one address
 render.yaml        Hosting settings for Render, uses the Dockerfile
@@ -55,14 +58,15 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 
 | Where | Command | Result |
 |---|---|---|
-| `apps/web` | `npm test` | 41 tests pass |
+| `apps/web` | `npm test` | 274 tests pass |
 | `apps/web` | `npm run eval` | 43/43 cases, 6/6 change cases, 11/11 WhatsApp cases |
-| `services/api` | `.venv\Scripts\python -m pytest` | 42 tests pass |
+| `apps/web` | `npm run eval:chats` | Made-up chats, rules only. On 20 unseen chats: 90% of clear points right, 78% found. [Details](docs/round3/TESTING_REPORT.md) |
+| `services/api` | `.venv\Scripts\python -m pytest` | 66 tests pass |
 
 ## Notes
 
-- Sign-in is optional. Accounts, projects and approval links live in `services/api/data/briefready.db`; guests keep projects in the browser. To back up, copy that file.
-- Render's free plan sleeps when idle and has no permanent disk. The first visit is slow, and accounts, projects saved to them and approval links are cleared when the service restarts. To keep them, add a disk and set `DATABASE_PATH` to a file on it. Guest projects stay in the visitor's own browser.
+- Sign-in is optional. Accounts, projects and approval links live in `services/api/data/briefready.db`; guests keep projects in the browser. To back up, run `python backup.py save my-backup.json` in `services/api`.
+- Render's free plan sleeps when idle and has no permanent disk. The first visit is slow, and accounts, projects saved to them and approval links are cleared when the service restarts. To keep them, set `DATABASE_URL` to a PostgreSQL database ([how](docs/round3/DEPLOYMENT_CHECKLIST.md)), or add a disk and set `DATABASE_PATH` to a file on it. Guest projects stay in the visitor's own browser.
 - API keys live only in `services/api/.env`, which is never committed. Never share yours.
 
 Built by team FusionFive, with Claude Code as an AI coding assistant.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { canDictate, dictate, transcribe } from "./voice";
 import { Mic, Wave } from "./icons";
+import { voiceOk } from "./voiceOk";
 
 const LANGS: [string, string][] = [["en-IN", "English (India)"], ["hi-IN", "Hindi"], ["te-IN", "Telugu"]];
 
@@ -19,6 +20,7 @@ export default function VoiceTools({ onText, note, id, compact }: { onText: (t: 
   const file = async (f?: File) => {
     if (!f) return;
     if (f.size > 15_000_000) return note("Voice note is over 15 MB.");
+    if (!(await voiceOk())) return note("The recording was not sent.");
     setBusy(true); note("Transcribing voice note…");
     const r = await transcribe(f, f.name);
     setBusy(false);
@@ -29,7 +31,7 @@ export default function VoiceTools({ onText, note, id, compact }: { onText: (t: 
   const langSel = <><label className="vh" htmlFor={id + "-lang"}>Spoken language</label>
     <select id={id + "-lang"} className={compact ? "tsel" : undefined} value={lang} onChange={e => setLang(e.target.value)} disabled={on} title="Language you will speak">{LANGS.map(([k, l]) => <option key={k} value={k}>{compact ? l.replace(" (India)", "") : l}</option>)}</select></>;
   if (compact) return (<div className="voice compact" role="group" aria-label="Voice input">
-    {canDictate() && <button type="button" className={"tbtn" + (on ? " rec" : "")} aria-pressed={on} onClick={toggle} title="Speak the message"><Mic /><span>{on ? "Stop" : "Dictate"}</span></button>}
+    {canDictate() && <button type="button" className={"tbtn" + (on ? " rec" : "")} aria-pressed={on} onClick={toggle} title="Speak the message. Your browser turns it into text, and may send the sound to its maker to do that."><Mic /><span>{on ? "Stop" : "Dictate"}</span></button>}
     <label className={"tbtn file" + (busy ? " busy" : "")} title="Import a voice note to transcribe"><Wave /><span>{busy ? "Transcribing…" : "Voice note"}</span><input type="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.aac,.wav" aria-label="Import a voice note" disabled={busy} onChange={e => { file(e.target.files?.[0]); e.target.value = ""; }} /></label>
     {langSel}
   </div>);

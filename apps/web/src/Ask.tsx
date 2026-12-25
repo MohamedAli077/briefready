@@ -1,18 +1,18 @@
+import { fit } from "./details";
 import { useState } from "react";
 import Tabs from "./Tabs";
 import type { Question, Requirement } from "./types";
 
 /** Grows a question box to fit its text so long questions are never cut off. */
-const fit = (el: HTMLTextAreaElement | null) => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } };
 
 /** Step 2: pick and edit the questions, add your own, and send a ready-made message. */
-export default function AskView({ allQs, qGone, setQGone, qEdits, setQEdits, addOwn, removeOwn, msg, setMsg, resetMsg, edited, who, share, part, setPart, isStandard, kind, unasked, askAll, top }: {
+export default function AskView({ allQs, qGone, setQGone, qEdits, setQEdits, addOwn, removeOwn, msg, setMsg, resetMsg, edited, who, share, link, part, setPart, isStandard, kind, unasked, askAll, top }: {
   top: React.ReactNode;
   isStandard: (q: Question) => boolean; kind: string; unasked: Requirement[]; askAll: () => void;
   allQs: Question[]; qGone: Set<string>; setQGone: (f: (s: Set<string>) => Set<string>) => void;
   qEdits: Record<string, string>; setQEdits: (f: (s: Record<string, string>) => Record<string, string>) => void;
   addOwn: (text: string) => void; removeOwn: (id: string) => void;
-  msg: string; setMsg: (s: string) => void; resetMsg: () => void; edited: boolean; who: string; share: JSX.Element;
+  msg: string; setMsg: (s: string) => void; resetMsg: () => void; edited: boolean; who: string; share: JSX.Element; link: JSX.Element;
   part: "pick" | "own" | "send" | "reply"; setPart: (p: "pick" | "own" | "send" | "reply") => void;
 }) {
   const [own, setOwn] = useState("");
@@ -52,11 +52,11 @@ export default function AskView({ allQs, qGone, setQGone, qEdits, setQEdits, add
       </div>}
       <div className="rbar"><button className="btn primary" disabled={!sel} onClick={() => setPart("send")}>Next: send {sel} question{sel === 1 ? "" : "s"}</button></div>
     </section>}
-    {part === "send" && <section className="apreview">
+    {part === "send" && <>{link}<h2 className="rph orm">Or send the questions as a message</h2><section className="apreview">
       <div className="rth"><b>Message to {who}</b>{edited ? <button className="link" onClick={resetMsg}>Reset</button> : <span>You can edit it</span>}</div>
       <textarea className="abub" value={msg} onChange={e => setMsg(e.target.value)} aria-label="Message to send" />
       {share}
       <button className="areply" onClick={() => setPart("reply")}><b>Got {who}’s answer?</b><span>Paste it here next.</span></button>
-    </section>}
+    </section></>}
   </>);
 }

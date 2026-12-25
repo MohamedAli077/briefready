@@ -1,0 +1,62 @@
+# Round 3: what is done and what is not
+
+Last change: 25 December 2026. Nothing here is saved in git or live yet. The live site runs the Round 2 version.
+
+"Verified" means automatic tests pass, or it was tried in a real browser on this computer with **made-up** data. Nobody outside the team has used it yet. The numbers are in [TESTING_REPORT.md](TESTING_REPORT.md).
+
+## The three promises from Round 2
+
+| Promise | State | What is left |
+|---|---|---|
+| 1. The client answers by link | COMPLETED AND VERIFIED | Permanent database on the live site |
+| 2. Meaning check, and a test on 80 chats | PARTIALLY IMPLEMENTED | The check is built. The test is published for rules only. The comparison with the real AI is ready but **not run** |
+| 3. Hindi and Telugu for the client | IMPLEMENTED BUT NOT FULLY VERIFIED | A native reader has to check the wording |
+
+## First priority (P0)
+
+| # | Part | State |
+|---|---|---|
+| 1, 2 | Starting point and check of what was already there | COMPLETED AND VERIFIED |
+| 3 | Storage that survives a restart (PostgreSQL), backup and restore | REQUIRES EXTERNAL CONFIGURATION. Works on a local PostgreSQL. The live site needs a database account |
+| 4 | Full agreement, old approvals never change | COMPLETED AND VERIFIED |
+| 5 | Client's budget kept apart from your price | COMPLETED AND VERIFIED |
+| 6 | Payments and parts | COMPLETED AND VERIFIED |
+| 7 | Extra cost and new date need a yes | COMPLETED AND VERIFIED |
+| 8 | Numbered versions | COMPLETED AND VERIFIED |
+| 9 | Bug, change or extra work | COMPLETED AND VERIFIED |
+| 10 | Private data hidden, voice asks first, links can be cancelled | COMPLETED AND VERIFIED |
+| 11 | Test on many chats | PARTIALLY IMPLEMENTED. Rules only, made-up chats. Real chats: REQUIRES REAL USER DATA |
+
+## Second priority (P1)
+
+| # | Part | State |
+|---|---|---|
+| 12 | Late photos and logins move the date, with a yes | COMPLETED AND VERIFIED |
+| 13 | "Ok" and "haan" are not a yes to everything | COMPLETED AND VERIFIED |
+| 14 | Several people on the client's side | PARTIALLY IMPLEMENTED. One person has the final word. Separate rights for price, design and so on: DEFERRED, it would make a small tool heavy |
+| 15 | Later, only if, not | COMPLETED AND VERIFIED |
+| 16, 17, 18 | Warnings before sending, ready or not, risky guesses | COMPLETED AND VERIFIED |
+| 19 | Rounds of changes counted | COMPLETED AND VERIFIED |
+| 20 | A yes to only a part | COMPLETED AND VERIFIED |
+| 21 | Delivered, changes asked, accepted | PARTIALLY IMPLEMENTED. The freelancer marks it. The client accepting by link: DEFERRED, it needs a new kind of link and more testing than there was time for |
+| 22 | Mixed languages | IMPLEMENTED BUT NOT FULLY VERIFIED. Needs native readers |
+| 23 | Demo project and script | COMPLETED AND VERIFIED |
+
+## Third priority (P2)
+
+| # | Part | State |
+|---|---|---|
+| 24 | All extra work added up | COMPLETED AND VERIFIED |
+| 25 | Hosting, domain, ad money | COMPLETED AND VERIFIED |
+| 26 | Upkeep and handover list for each kind of work | COMPLETED AND VERIFIED |
+| 27 | Pause, cancel, finish, start again | COMPLETED AND VERIFIED |
+| 28 | Project record with dates, and download | COMPLETED AND VERIFIED |
+| 29 | Reading pictures and screenshots | DEFERRED. It needs more AI calls and was marked optional |
+| 30 | 30 real-life cases | COMPLETED AND VERIFIED, except case 1, which is checked by hand only. See [REAL_WORLD_SCENARIOS.md](REAL_WORLD_SCENARIOS.md) |
+
+## Research and evidence
+
+| Part | State |
+|---|---|
+| Forms for interviews, tests with clients, consent | REQUIRES REAL USER DATA. The forms are ready and **empty** |
+| Labels of the 100 test chats checked by people | REQUIRES REAL USER DATA |

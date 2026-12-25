@@ -1,8 +1,7 @@
-import sqlite3
-
+from conftest import PG
 from fastapi.testclient import TestClient
 
-from app import db
+from app import db, storage
 from app.main import app
 
 c = TestClient(app)
@@ -40,17 +39,19 @@ def test_password_guessing_is_slowed():
 def test_secrets_are_not_stored(tmp_path):
     h = join()
     link = c.post("/approvals", json={"project": "Shop"}).json()
-    raw = (tmp_path / "test.db").read_bytes()
+    if PG:
+        with storage.connect() as con:
+            raw = repr([dict(r) for t in ("users", "sessions", "approvals") for r in con.execute(f"select * from {t}").fetchall()]).encode()
+    else:
+        raw = (tmp_path / "test.db").read_bytes()
     for secret in (PW, h["Authorization"].split()[1], link["key"]):
         assert secret.encode() not in raw
 
 
-def test_expired_session_is_refused(tmp_path):
+def test_expired_session_is_refused():
     h = join()
-    con = sqlite3.connect(tmp_path / "test.db")
-    con.execute("update sessions set expires = 1")
-    con.commit()
-    con.close()
+    with storage.connect() as con:
+        con.execute("update sessions set expires = 1")
     assert c.get("/projects", headers=h).status_code == 401
 
 

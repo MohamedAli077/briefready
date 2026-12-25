@@ -2,16 +2,17 @@
 import json
 import time
 from datetime import datetime, timezone
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import db
 from .guard import client_ip as _ip, limit as _limit
 
 router = APIRouter()
-MAX_PROJECT, MAX_AGREEMENT = 1_000_000, 20_000
+MAX_PROJECT, MAX_AGREEMENT = 1_000_000, 60_000
 
 
 class Login(BaseModel):
@@ -20,9 +21,10 @@ class Login(BaseModel):
 
 
 class Answer(BaseModel):
-    status: Literal["yes", "change"]
+    status: Literal["yes", "change", "no", "partial"]
     name: str = Field(max_length=200)
     note: str = Field(default="", max_length=5000)
+    parts: list[Annotated[str, Field(max_length=40)]] = Field(default=[], max_length=12)  # what the client approves, for "partial"
 
 
 class Key(BaseModel):
@@ -80,12 +82,18 @@ def projects(u: dict = Depends(_user)):
 
 
 @router.put("/projects/{pid}")
-def put_project(pid: str, body: dict[str, Any], u: dict = Depends(_user)):
+def put_project(pid: str, body: dict[str, Any], u: dict = Depends(_user), x_base: str = Header(default="", max_length=30)):
     data = json.dumps(body, ensure_ascii=False)
     if len(data) > MAX_PROJECT or len(pid) > 60:
         raise HTTPException(413, "This project is too large to save.")
     at = body.get("updated")
-    db.save_project(u["id"], pid, data, at if isinstance(at, (int, float)) else time.time() * 1000)
+    try:
+        base = float(x_base) if x_base else None
+    except ValueError:
+        base = None
+    other = db.save_project(u["id"], pid, data, at if isinstance(at, (int, float)) else time.time() * 1000, base)
+    if other is not None:
+        return JSONResponse({"detail": "This project was changed on another device.", "current": json.loads(other)}, 409)
     return {"ok": True}
 
 
@@ -101,18 +109,21 @@ def _shown(token: str) -> dict:
         raise HTTPException(404, "This link does not exist or has expired.")
     return {
         "payload": None if a["status"] == "withdrawn" else json.loads(a["payload"]),
-        "status": a["status"], "name": a["name"], "note": a["note"],
+        "status": a["status"], "name": a["name"], "note": a["note"], "parts": json.loads(a["parts"]) if a["parts"] else None,
         "answered_at": datetime.fromtimestamp(a["answered"], timezone.utc).isoformat() if a["answered"] else None,
     }
 
 
 @router.post("/approvals")
-def new_link(body: dict[str, Any], r: Request):
+def new_link(body: dict[str, Any], r: Request, x_replaces: str = Header(default="", max_length=40), x_link_key: str = Header(default="", max_length=40)):
     _limit("link:" + _ip(r), 30)
     payload = json.dumps(body, ensure_ascii=False)
     if len(payload.encode()) > MAX_AGREEMENT:
         raise HTTPException(413, "This agreement is too long for a link.")
-    return db.create_link(payload)
+    try:
+        return db.create_link(payload, (x_replaces, x_link_key) if x_replaces and x_link_key else None)
+    except db.AlreadyAnswered:
+        raise HTTPException(409, "The client has just answered the last link. Look at the answer first.") from None
 
 
 @router.get("/approvals/{token}")
@@ -129,7 +140,15 @@ def answer(token: str, b: Answer, r: Request):
         raise HTTPException(400, "Type your name first.")
     if b.status == "change" and len(note) < 3:
         raise HTTPException(400, "Say what should change.")
-    db.answer_link(token, b.status, name, note)
+    a = db.read_link(token)
+    if a and b.status in ("no", "partial"):
+        shown = json.loads(a["payload"])
+        # "Keep it as agreed" only makes sense for a change, and only listed parts can be approved.
+        if b.status == "no" and not shown.get("change"):
+            raise HTTPException(400, "Only a change can be declined. Say what should change instead.")
+        if b.status == "partial" and (not b.parts or not set(b.parts) <= {"scope", "price", "date"} or shown.get("change")):
+            raise HTTPException(400, "Choose the parts you agree with.")
+    db.answer_link(token, b.status, name, note, sorted(set(b.parts)) if b.status == "partial" else None)
     return _shown(token)
 
 

@@ -1,10 +1,12 @@
 import { unzipSync, strFromU8 } from "fflate";
 import { API_URL } from "./api";
 import { AUDIO_EXT, audioFiles, insertTranscripts } from "./chat";
+import { voiceOk } from "./voiceOk";
 
 /** Sends one audio file to the API for transcription. Returns null when the AI service is not available. */
 export async function transcribe(file: Blob, name: string): Promise<{ text: string } | { error: string }> {
   if (!API_URL) return { error: "Voice notes need the AI service. Start the API with GEMINI_API_KEY, or use Dictate while you play the note." };
+  if (!(await voiceOk())) return { error: "The recording was not sent." };
   try {
     const fd = new FormData(); fd.append("file", file, name);
     const r = await fetch(API_URL + "/transcribe", { method: "POST", body: fd, signal: AbortSignal.timeout(120000) });

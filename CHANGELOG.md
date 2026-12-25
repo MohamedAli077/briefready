@@ -1,5 +1,28 @@
 # Changelog
 
+## [Unreleased] - Round 3, worked on until 2026-12-25
+Not online yet.
+- **Answer link:** the client answers the questions by tapping, on a phone, in English, Hindi or Telugu.
+- **Meaning check:** the AI must show a quote, and the quote must really say what the point says.
+- **Test on 80 made-up chats**, and 20 fresh ones, with every mistake published.
+- The agreement has your price, payments, other costs, rounds of changes, support, things for later and things not included. The client's budget is never used as your price.
+- Extra work becomes a priced change with its own link. Every approved version is kept.
+- Bugs, small changes, extra work, upkeep and outside problems are told apart.
+- Warnings before you send, and a question when people on the client's side disagree.
+- Risky sentences get a question: promised sales, images from Google, unlimited changes, "same as last time", free help for ever.
+- Late photos or logins: counts the days and asks the client to agree to the new date.
+- Passwords and card numbers are hidden. The app asks before it sends a voice recording to the AI.
+- The PDF is now the agreement itself. Before, it could not be read in dark mode.
+- Accounts and links can live in PostgreSQL, with backup and restore.
+- A made-up project that is already under way, to look around in.
+- **Easier to look at:** the agreement starts with the price and the date. Extra work shows original, revised and change side by side. Dark mode has clearer layers.
+- On phones, the project story and the "what each answer adds" chart are lists you can read without scrolling sideways.
+- The steps and tabs slide in the direction you go, the score shows what changed it, and everything stands still for people who switch motion off.
+- All colours, sizes and timings are in one file. The styles are 23% smaller, and a client's link downloads about half of what it did.
+- Fixed: tapping the slider again while the yes was being saved sent it twice and showed an error.
+- Fixed: "Copied" was shown even when the browser refused to copy. The clients page said "No price yet" for a project with a price. The approved stamp made the page too wide on phones.
+- Fixed: a client who repeated the price in their yes ("confirmed for ₹9,000") was not counted as a yes.
+
 ## [0.16.1] - 2026-12-24
 - One service, one address: the API can serve the website too, with a Dockerfile and Render settings.
 - Extra work no longer calls something new when the AI had worded the agreed item differently ("Add a blog section" and "Blog").

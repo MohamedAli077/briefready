@@ -47,7 +47,45 @@ export const dates = (msgs: ChatMsg[]) => [...new Set(msgs.map(m => m.date))];
 /** The person who did not send the first message is usually the freelancer. */
 export const guessMe = (msgs: ChatMsg[]) => senders(msgs)[1] ?? "";
 
-const YES = /^(?:ha+n?|haan+ ?(?:ji|bhai|sir)?|ha ji|ji|ji haan|yes+|yeah|yep|ok+|okay|okk|done|sure|fine|theek hai|thik hai|thik h|sahi hai|chalega|perfect|correct|confirmed?|avunu|sare|👍+)[.! ]*(?:👍|🙏)*$/i;
+const YES = /^(?:ha+n?|haan+ ?(?:ji|bhai|sir)?|ha ji|ji|ji haan|yes+|yeah|yep|yup|ok+|okay|okk|oke|k+|done|sure|fine|theek hai|theek h|thik hai|thik h|acha|accha|sahi hai|chalega|perfect|correct|confirmed?|bilkul|avunu|sare|sari|cool|great|हाँ|हां|हा|जी|जी हाँ|ठीक है|అవును|సరే|(?:👍|👌|✅|☑️?|🙏)[\u{1F3FB}-\u{1F3FF}]?)(?:[ ,]+(?:sir|bhai|bro|ji|madam|boss|anna|haan|yes|ok|okay|please|chahiye|kavali|चाहिए|కావాలి))?[.! ]*(?:👍|👌|✅|🙏|[\u{1F3FB}-\u{1F3FF}]|\ufe0f)*$/iu;
+/** Words that say yes, not only "I have seen it". */
+const FIRM = /^(?:ha+n?\b|ji haan|yes|yeah|yep|yup|correct|confirm|bilkul|avunu|हाँ|हां|जी हाँ|అవును)/iu;
+const CHOICE = /\b(?:or|ya|leda|leka)\b(?!\s+(?:not|no|nahi|nahin)\b)|\bvs\b|या|లేదా/i;
+const OPEN = /\b(?:what|which|when|where|who|why|how(?: many| much)?|kya chahiye|kaun ?s[aie]|kab|kitn[aei]|kaise|kahan|enti|emiti|evaru|eppudu|enni|entha|ela|ekkada)\b|कब|कितन|कौन|कहाँ|कैसे|ఎప్పుడు|ఎంత|ఎన్ని|ఏది|ఎలా/i;
+const MONEY = /₹|\b(?:rs|inr)\.?\s?\d|\$\s?\d|\d\s?(?:k|lakhs?|rupees|rs)\b|\b(?:extra charge|extra cost|advance|quotation|total price)\b/i;
+const TAKEN_BACK = /^(?:no\b|nahi|nahin|wait|actually|sorry|not now|vaddu|kadu|नहीं|వద్దు)/i;
+/** A short answer that could belong to more than one question, or that does not answer the question. */
+export interface Doubt { start: number; end: number; said: string; question: string; why: string; about: string[] }
+const asks = (t: string) => t.split(/(?<=\?)\s*|\n+/).map(x => x.trim()).filter(x => x.includes("?"));
+/** What a question is about, so that a later clear answer closes it. */
+const TOPIC: [RegExp, string][] = [[/razorpay|upi|cash|gateway|stripe|paytm/i, "gateway"], [/login|account/i, "accounts"], [/page/i, "pages"], [/₹|budget|price|cost/i, "budget"], [/when|date|deadline|kab/i, "deadline"], [/logo|photo|image|content/i, "content"], [/host|domain/i, "hosting"], [/deliver|pick ?up/i, "fulfilment"], [/colou?r|design/i, "design"]];
+
+const topics = (t: string) => TOPIC.filter(([re]) => re.test(t)).map(x => x[1]);
+/** "Sorry, budget is 40k" after a yes about Razorpay changes the budget, not the yes. */
+const sameTopic = (q: string, t: string) => { const b = topics(t); return !b.length || topics(q).some(x => b.includes(x)); };
+
+/** Which question a short "yes" answers, or why that is not certain. */
+function pairOf(pool: ChatMsg[], k: number, me: string, isClient: (m: ChatMsg) => boolean): { q?: string; doubt?: string; about?: string } {
+  const said = pool[k].text.trim(), qs: string[] = []; let gap = false, seen = 0;
+  for (let j = k - 1; j >= 0 && seen < 3; j--) {
+    const x = pool[j]; seen++;
+    if (isClient(x)) { if (x.sender === pool[k].sender && (YES.test(x.text.trim()) || x.text.trim().split(/\s+/).length > 3)) break; continue; }
+    if (x.sender !== me) continue;
+    const found = asks(x.text); qs.unshift(...found);
+    if (found.length && dates(pool.slice(j, k + 1)).length > 2) gap = true;
+  }
+  // "The dashboard will cost ₹5,000 extra. Okay?": the question alone says too little.
+  if (!qs.length) return {};
+  const last = pool.slice(Math.max(0, k - 3), k).reverse().find(x => x.sender === me && x.text.includes("?"))!.text.trim();
+  const all = qs.join(" "), next = pool.slice(k + 1, k + 4).find(isClient);
+  if (qs.length > 1) return { doubt: `You asked ${qs.length} questions before this short answer, so it is not certain which one it answers.`, about: all };
+  if (next && next.sender === pool[k].sender && TAKEN_BACK.test(next.text.trim()) && next.text.length < 60 && sameTopic(last, next.text)) return { doubt: "The client said something different right after this.", about: last };
+  if (CHOICE.test(qs[0])) return { doubt: "You offered a choice, and a yes does not say which one.", about: qs[0] };
+  if (OPEN.test(qs[0]) && !/\b(?:okay|ok|fine|right|correct|theek|sahi|chalega)\s*\?/i.test(qs[0])) return { doubt: "This question needs more than a yes.", about: qs[0] };
+  if (MONEY.test(last) && !FIRM.test(said)) return { doubt: "This is about money, and the answer may only mean “I have seen it”. Get a clear yes.", about: last };
+  if (gap) return { doubt: "Days passed between the question and this answer.", about: last };
+  return { q: last };
+}
 export const JOIN = "\n\n";
 
 /**
@@ -62,13 +100,15 @@ export function clientText(msgs: ChatMsg[], opts: ChatOpts | string, maxArg = 20
   const pool = msgs.slice(startIdx);
   const isClient = (m: ChatMsg) => m.sender !== o.me && !(o.exclude ?? []).includes(m.sender);
   const segs: ChatMsg[] = [];
+  const open = new Map<number, { question: string; why: string }>();
   let untranscribed = 0;
   pool.forEach((m, k) => {
     if (!isClient(m)) return;
     if (m.media && m.text === NOT_TRANSCRIBED) { untranscribed++; return; }
     if (YES.test(m.text.trim())) {
-      const q = pool.slice(Math.max(0, k - 3), k).reverse().find(x => x.sender === o.me && /\?/.test(x.text));
-      if (q) { segs.push({ ...m, text: `${q.text.trim()} → ${m.text.trim()}`, confirms: q.text.trim() }); return; }
+      const p = pairOf(pool, k, o.me, isClient);
+      if (p.q) { segs.push({ ...m, text: `${p.q} → ${m.text.trim()}`, confirms: p.q }); return; }
+      if (p.doubt) { open.set(m.i, { question: p.about!.replace(/\s+/g, " ").replace(/[“”]/g, "'").slice(0, 200), why: p.doubt }); segs.push(m); return; }
     }
     segs.push(m);
   });
@@ -77,7 +117,8 @@ export function clientText(msgs: ChatMsg[], opts: ChatOpts | string, maxArg = 20
   const spans: Span[] = [];
   let text = "";
   for (const m of keep) { if (text) text += JOIN; spans.push({ start: text.length, end: text.length + m.text.length, msg: m }); text += m.text; }
-  return { text, spans, dropped, count: keep.length, untranscribed };
+  const doubts: Doubt[] = spans.flatMap(s => { const d = open.get(s.msg.i); return d ? [{ start: s.start, end: s.end, said: s.msg.text.trim(), ...d, about: topics(d.question) }] : []; });
+  return { text, spans, dropped, count: keep.length, untranscribed, doubts };
 }
 
 export const spanAt = (spans: Span[], i?: number) => (i === undefined ? undefined : spans.find(s => i >= s.start && i < s.end));

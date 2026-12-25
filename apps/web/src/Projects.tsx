@@ -4,8 +4,10 @@ import { askFor } from "./questions";
 import { fullText, isConflict, SEP, STATUS_WORD } from "./details";
 import type { Requirement } from "./types";
 import { agreementOf } from "./approval/agreement";
+import { active, bookOf } from "./deal/book";
 import { analyze, questionsFor, TYPES } from "./analyze";
 const TYPE_LABEL: Record<string, string> = Object.fromEntries(TYPES.map(([k, l]) => [k, l]));
+import { contextOf } from "./when";
 import { clientText, guessMe, isChat, parseChat } from "./chat";
 import { Dots, Spark } from "./icons";
 import Account from "./Account";
@@ -24,16 +26,16 @@ interface View { p: Project; title: string; kind: string; who: string; bubbles: 
 /** Re-reads a saved project with the built-in rules, so the dashboard can show its decisions without opening it. */
 function read(p: Project): View {
   let text = p.raw, who = p.name.split(/[,·]/)[0].trim() || "Client";
-  let bubbles: View["bubbles"] = [];
+  let bubbles: View["bubbles"] = [], ctx = {};
   if (isChat(p.raw)) {
     const msgs = parseChat(p.raw); const me = p.me || guessMe(msgs);
     const ct = clientText(msgs, { me, exclude: p.exclude, from: p.from, max: 20000 });
-    text = ct.text; who = ct.spans[0]?.msg.sender ?? who;
+    ctx = contextOf(msgs, ct.spans, ct.doubts); text = ct.text; who = ct.spans[0]?.msg.sender ?? who;
     bubbles = ct.spans.map(s => ({ text: s.msg.text, at: `${s.msg.date === ct.spans[ct.spans.length - 1]?.msg.date ? "" : s.msg.date + " · "}${s.msg.time}` }));
   } else bubbles = p.raw.split(/\n{2,}/).map(t => ({ text: t.trim() })).filter(b => b.text);
   bubbles = bubbles.concat(p.replies.map(r => ({ text: r, reply: true })));
   const combined = text + p.replies.map(r => SEP + r).join("");
-  const a = analyze(combined, text.length + (p.replies.length ? SEP.length - 1 : 0), p.typeOv);
+  const a = analyze(combined, text.length + (p.replies.length ? SEP.length - 1 : 0), p.typeOv, ctx);
   const reqs = p.reqs ?? (p.signed?.reqs?.length ? p.signed.reqs : a.reqs); // the same findings the project page opens with
   const client = isChat(p.raw) ? who.replace(/\s+(client|customer)$/i, "") : undefined;
   const title = looksLikeSentence(p.name) ? projectName(text, a.projectType, client) : p.name;
@@ -76,17 +78,17 @@ function Dialog({ label, onClose, children, side }: { label: string; onClose: ()
 }
 
 /** One client in the list, like a chat: who, their last words, how far the agreement is. */
-function Row({ v, open, peek }: { v: View; open: () => void; peek: () => void }) {
+function Row({ v, open, peek, answered }: { v: View; open: () => void; peek: () => void; answered: boolean }) {
   const st = stageOf(v.p), gaps = v.reqs.filter(r => r.status !== "Confirmed").length, done = v.reqs.length - gaps;
-  const price = agreementOf(v.reqs, "", "", "").price;
-  const tag = st === "approved" ? "Approved" : st === "ready" ? "Ready to approve" : `${gaps} to ask`;
+  const deal = bookOf(v.p.book), a = active(deal)?.agreement ?? agreementOf(v.reqs, "", "", "", deal.deal), price = a.total || a.price;
+  const tag = answered ? "New answers" : st === "approved" ? "Approved" : st === "ready" ? "Ready to approve" : `${gaps} to ask`;
   return (<li className="crow" style={{ ["--h" as string]: clientColor(v.title) }}>
     <button className="crb" onClick={open} aria-label={`Open ${v.title}, ${tag}`}>
       <span className="crav" aria-hidden="true">{v.title[0]?.toUpperCase()}</span>
       <span className="crt"><b>{v.title}{isDemo(v.p.raw) && <em className="tagd">Sample</em>}</b><span><Marked text={v.last} reqs={v.reqs} /></span></span>
       <span className="crp"><i><i style={{ width: `${v.reqs.length ? (done / v.reqs.length) * 100 : 0}%` }} /></i><small>{done} of {v.reqs.length} settled</small></span>
       <strong className={price ? "" : "np"}>{price || "No price yet"}</strong>
-      <span className="cre"><time>{ago(v.p.updated)}</time><span className={"crs " + st}>{tag}</span></span>
+      <span className="cre"><time>{ago(v.p.updated)}</time><span className={"crs " + (answered ? "new" : st)}>{tag}</span></span>
     </button>
     <button className="rbtn" onClick={peek} aria-label={`Quick look at ${v.title}`}>Quick look</button>
   </li>);
@@ -94,8 +96,8 @@ function Row({ v, open, peek }: { v: View; open: () => void; peek: () => void })
 
 const STEPS = ["Read", "Ask", "Approve", "Track"];
 
-export default function Projects({ email, guest, onHome, onSignIn, projects, load, retry, resume, onTour, device, addDevice, open, remove, signOut, exportAll, importFile, composer, theme, toggleTheme }: {
-  email: string; /** Signed out: the list is the one kept in this browser. */ guest: boolean; onHome: () => void; onSignIn: () => void; projects: Project[]; resume: React.ReactNode; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; addDevice: (ids: string[]) => Promise<void>; open: (id: string) => void; remove: (p: Project) => void;
+export default function Projects({ temporary, answered, email, guest, onHome, onSignIn, projects, load, retry, resume, onTour, device, addDevice, open, remove, signOut, exportAll, importFile, composer, theme, toggleTheme }: {
+  /** The server may be cleared at a restart. */ temporary: boolean; answered: Set<string>; email: string; /** Signed out: the list is the one kept in this browser. */ guest: boolean; onHome: () => void; onSignIn: () => void; projects: Project[]; resume: React.ReactNode; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; addDevice: (ids: string[]) => Promise<void>; open: (id: string) => void; remove: (p: Project) => void;
   signOut: () => void; exportAll: () => void; importFile: (f?: File) => void; composer: ComposerProps;
   theme: "light" | "dark"; toggleTheme: () => void; 
 }) {
@@ -159,6 +161,7 @@ export default function Projects({ email, guest, onHome, onSignIn, projects, loa
         <button className="ib dark" onClick={() => setComposing(true)}>+ New review</button></header>
       <div className="dkbar"><div className="itabs" role="tablist">{(["all", "open", "ready", "approved"] as Filter[]).map(k => <button key={k} role="tab" aria-selected={f === k} className={f === k ? "on" : ""} onClick={() => setF(k)}>{TAB[k]} {!loading && <span>{counts[k]}</span>}</button>)}</div><input className="isearch" type="search" placeholder={load === "ready" ? `Search ${projects.length} project${projects.length === 1 ? "" : "s"}` : "Search projects"} disabled={loading} value={q} onChange={e => setQ(e.target.value)} aria-label="Search projects" /></div>
       {guest && projects.length > 0 && <p className="gnote">Saved in this browser. <button className="link" onClick={onSignIn}>Sign in</button> to keep them in your account.</p>}
+      {!guest && temporary && projects.length > 0 && <p className="gnote">This is a trial server, and a restart can clear accounts. Your projects also stay in this browser. <button className="link" onClick={exportAll}>Download a backup</button></p>}
       {load === "error" && <div className="ibar warn" role="alert"><p>Could not reach your account. {projects.length ? "Showing the copies saved on this device." : "Your projects are safe online."}</p><button className="rbtn" onClick={retry}>Try again</button></div>}
       {!loading && device.length > 0 && !later && <div className="ibar"><p><b>{device.length} project{device.length === 1 ? "" : "s"} on this device</b> {device.length === 1 ? "is" : "are"} not in your account.</p><span><button className="rbtn p" onClick={() => setPick(new Set(device.filter(p => !isDemo(p.raw)).map(p => p.id)))}>Choose what to add</button><button className="rbtn" onClick={() => setLater(true)}>Not now</button></span></div>}
       {!loading && resume}
@@ -166,7 +169,7 @@ export default function Projects({ email, guest, onHome, onSignIn, projects, loa
       : <ul className="clist" aria-busy={loading}>
         {loading ? <><li className="vh" role="status">Loading your projects</li>{[0, 1, 2, 3].map(i => <li key={i} className="isk" />)}</>
           : list.length === 0 ? <li className="inone">{projects.length ? <><p>{q.trim() ? `Nothing matches “${q.trim()}”${f === "all" ? "" : ` in ${TAB[f]}`}.` : `No ${TAB[f].toLowerCase()} projects.`}</p><button className="rbtn" onClick={() => { setQ(""); setF("all"); }}>Show all projects</button></> : <p>{load === "error" ? "No copies on this device." : "No projects yet."}</p>}</li>
-          : list.map(v => <Row key={v.p.id} v={v} open={() => open(v.p.id)} peek={() => setSel(v.p.id)} />)}
+          : list.map(v => <Row key={v.p.id} v={v} answered={answered.has(v.p.id)} open={() => open(v.p.id)} peek={() => setSel(v.p.id)} />)}
       </ul>}
       <p className="ifoot"><button className="link" onClick={exportAll}>Backup</button> · <label className="link file">Restore<input type="file" accept=".json,application/json" aria-label="Restore projects from a backup file" onChange={e => { importFile(e.target.files?.[0]); e.target.value = ""; }} /></label></p>
     </main>
