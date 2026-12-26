@@ -7,6 +7,8 @@
 - The step that hides names works by pattern. It can still hide a normal word, or miss a name. The rules read the full text either way.
 - When a client changes the budget, the date or the kind of work, the latest clear message counts. Unusual ways to say it can be missed.
 - Hindi and Telugu work for common phrases. Long sentences and local spellings are weaker. The wording was not checked by a native reader.
+- A refused price or day, and a "no" for several things, are read in common wordings of the three languages. An unusual wording can still be read as a yes.
+- The built-in rules work without the internet. The live AI adds points and checks the meaning, only while its free daily limit lasts. Neither understands everything.
 - Voice notes can be heard wrong, above all names and numbers.
 - **PDF or photo** reads the text in a PDF, a photo or a screenshot. A PDF with real text is read without AI. For a picture or a scan the AI is used, after a question first. Unclear handwriting can be read wrong, so compare the text with the original. It was tried with one made-up chat screenshot, not with real handwriting.
 - A chat screenshot shows no full dates, so none are added. "Tomorrow" in it stays an open question.
@@ -18,6 +20,9 @@
 - An approval link shows that somebody with the link said yes and typed a name. It does not prove who they are. It is a clear record, not a digital signature and not legal advice.
 - "Approved on a call" or "in a message" is written down by the freelancer. BriefReady says so and does not check it.
 - Payments are typed in by hand. BriefReady never sees a bank account.
+- **Finances** adds up what you noted. "Approved extra work" is what the client said yes to, and the received part stands next to it.
+- Money that came in parts before 26 December 2026 was saved with one date, so its month can be wrong. New parts keep their own dates.
+- Two different clients with the same name are shown as one client in Finances. Give them different names.
 - Working days are Monday to Friday. Public holidays are not known. A date that you choose yourself is shown with calendar days.
 - After any new word in a request you are asked to check your price again, also when the new word changes nothing. One click keeps it.
 - One person can be marked as having the final word. There are no separate rights for price, design and so on.
@@ -37,6 +42,9 @@
 - A voice recording cannot be cleaned before the AI hears it. The app asks first.
 - Dictation uses the browser. Chrome sends the sound to Google.
 - The live site runs Round 3 and keeps its data in a PostgreSQL database since 25 December 2026. Older versions of a project are kept by themselves, at most one an hour and the last ten, and a deleted project for 30 days, both under **Backups**. These copies are in the same database, so they do not help when the whole database is lost. For that there is **Download all**, and the database provider's free plan can go back up to 6 hours.
+
+**Demo workspace**
+- It stays in one browser and starts again each day. The AI, links for clients, file reading and voice notes are off in it. Make a project of your own to try those.
 
 **Two devices**
 - When two devices change the same project, both versions are kept, one as a copy. They are not merged.

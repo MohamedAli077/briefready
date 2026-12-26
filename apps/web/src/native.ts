@@ -1,3 +1,4 @@
+import { pastList } from "./stance";
 import { VAGUE_NATIVE } from "./nativeWords";
 import type { Category, Status } from "./types";
 
@@ -46,6 +47,8 @@ const FEATURES: [string, string, string, string?][] = [
   [any("नोटिफिकेशन", "నోటిఫికేషన్"), "Notifications", "notifications"],
   [any("कैश ऑन डिलीवरी", "క్యాష్ ఆన్ డెలివరీ"), "Cash on delivery", "cash on delivery"],
   [any("इन्क्वायरी फॉर्म|इंक्वायरी फॉर्म|पूछताछ फॉर्म", "ఎంక్వైరీ ఫారం|ఎంక్వైరీ ఫామ్"), "Enquiry form", "enquiry form"],
+  [any("चैट", "చాట్"), "Chat", "chat"],
+  [any("कैटलॉग|कैटलॉग", "క్యాటలాగ్|కేటలాగ్"), "Product catalogue", "catalogue"],
   [any("रिव्यू", "రివ్యూ"), "Reviews", "reviews"],
 ];
 
@@ -105,7 +108,7 @@ export function nativeFinds(t: string): NativeFind[] {
 
   for (const [re, label, word, key] of FEATURES) {
     const m = all(re)[0]; if (!m) continue;
-    const next = t.slice(m.index! + m[0].length, m.index! + m[0].length + 45), no = STAYS.test(next) ? null : next.match(NOT_AFTER);
+    const next = t.slice(m.index! + m[0].length, m.index! + m[0].length + 70), no = STAYS.test(next) ? null : next.match(NOT_AFTER) ?? (pastList(next) ? pastList(next).match(NOT_AFTER) : null);
     if (no) add("feature", "Excluded: " + word, "Confirmed", { index: m.index!, len: m[0].length + no[0].length }, "The client says they do not want this. Keep it out of the scope.", word === "login" ? "accounts" : undefined);
     else add("feature", label, "Confirmed", at(m), label === "Online booking" ? "Requested. How it works (reservation or ordering) is still open." : "The capability is explicitly requested. Implementation details may remain open.", key || undefined);
   }

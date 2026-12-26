@@ -38,6 +38,7 @@ function Months({ q, open }: { q: Purse; open: (id: string) => void }) {
       <span className="fcv">{x.minor > 0 && (x === best || pick === x.key || i === ms.length - 1) ? short(x.minor, q.cur) : ""}</span><i style={{ height: top ? `${Math.max(x.minor ? 3 : 0, (x.minor / top) * 100)}%` : 0, ["--i" as string]: i }} /><small>{x.label}</small></button>)}</div>
     {m && <ul className="flist fopen">{m.list.length ? m.list.map((r, i) => <li key={i}><button onClick={() => open(r.id)}><b>{r.client}</b><span>{r.title}, {r.on && longDate(r.on)}</span><strong>{show(r.minor, q.cur)}</strong></button></li>) : <li className="fnone">Nothing came in this month.</li>}</ul>}
     {undated.length > 0 && <p className="fsub">{show(undated.reduce((n, r) => n + r.minor, 0), q.cur)} has no date, so it is not in this chart.</p>}
+    {q.ahead > 0 && <p className="fsub late">{show(q.ahead, q.cur)} is marked as received on a day that has not come yet. Check the date in the project.</p>}
   </section>);
 }
 
@@ -57,8 +58,8 @@ function Who({ q, open }: { q: Purse; open: (id: string) => void }) {
 export default function Finances({ items, open }: { items: Item[]; open: (id: string, step?: string) => void }) {
   const f = useMemo(() => finances(items), [items]), [cur, setCur] = useState(""), q = f.purses.find(p => p.cur === cur) ?? f.purses[0];
   if (!q) return <div className="ifirst fempty"><h2>No money noted yet</h2><p>Open a project, go to Approve, and enter the price and the payments. This page then adds up all your clients by itself.</p></div>;
-  const paid = q.extra.paid.reduce((n, x) => n + x.minor, 0), wait = q.extra.waiting.reduce((n, x) => n + x.minor, 0), worth = f.worth[q.cur] ?? 0, most = Math.max(paid, wait, worth, 1);
-  const bars = [["Paid extra work", paid, "got", many(q.extra.paid.length, "request")], ["Waiting for a yes", wait, "wait", many(q.extra.waiting.length, "offer")], ["Done for free", worth, "late", `${many(f.free.length, "request")}${f.hoursFree ? `, ${many(f.hoursFree, "hour")}` : ""}`]] as const;
+  const sum = (xs: { minor: number }[]) => xs.reduce((n, x) => n + x.minor, 0), extra = sum(q.extra.approved), known = q.extra.approved.every(x => x.got !== undefined), got = q.extra.approved.reduce((n, x) => n + (x.got ?? 0), 0), unsent = sum(q.extra.unsent), wait = q.extra.waiting.reduce((n, x) => n + x.minor, 0), worth = f.worth[q.cur] ?? 0, most = Math.max(extra, wait, unsent, worth, 1);
+  const bars = [["Approved extra work", extra, "got", `${many(q.extra.approved.length, "request")}${extra && known ? (got >= extra ? ", all received" : `, ${show(got, q.cur)} received, ${show(extra - got, q.cur)} to come`) : ""}`], ["Waiting for a yes", wait, "wait", many(q.extra.waiting.length, "offer")], ...(unsent ? [["Offers not sent yet", unsent, "wait", many(q.extra.unsent.length, "offer")] as const] : []), ["Done for free", worth, "late", `${many(q.free.length, "request")}${q.hoursFree ? `, ${many(q.hoursFree, "hour")}` : ""}`]] as const;
   const quotes = q.quotes.reduce((n, x) => n + x.minor, 0);
   return (<div className="fin" key={q.cur}>
     {f.purses.length > 1 && <div className="itabs fcur" role="group" aria-label="Currency">{f.purses.map(p => <button key={p.cur} aria-pressed={p === q} className={p === q ? "on" : ""} onClick={() => setCur(p.cur)}>{p.cur} <span>{p.lines.length}</span></button>)}<small>Currencies are never added together.</small></div>}
@@ -67,9 +68,10 @@ export default function Finances({ items, open }: { items: Item[]; open: (id: st
     <div className="fgrid">
       <section className="fbox"><h2>Payments to collect</h2><p className="fsub">{q.late ? `${show(q.late, q.cur)} is late. Late ones come first.` : q.dues.length ? "Nothing is late." : "Nobody owes you anything."}</p>
         {q.dues.length > 0 && <ul className="flist">{q.dues.slice(0, 6).map((d, i) => <li key={i}><button onClick={() => open(d.id, "3")}><b>{d.client}</b><span>{d.title}{d.due ? `, ${d.late ? "was due" : "due"} ${longDate(d.due)}` : d.when ? `, ${d.when.charAt(0).toLowerCase() + d.when.slice(1)}` : ""}</span><strong>{show(d.minor, q.cur)}{d.late && <em>Late</em>}</strong></button></li>)}</ul>}
-        {q.dues.length > 6 && <p className="fsub">And {q.dues.length - 6} more in the table below.</p>}</section>
+        {q.dues.length > 6 && <p className="fsub">And {q.dues.length - 6} more in the table below.</p>}
+        {q.loose > 0 && <p className="fsub">{show(q.loose, q.cur)} came in without saying which payment it was for. Until you note it on a payment, the late ones are shown as open.</p>}</section>
       <section className="fbox"><h2>Extra work</h2><p className="fsub">{f.asked ? `${many(f.asked, "extra request")} in all your projects${f.declined ? `, ${f.declined} declined` : ""}.` : "No extra requests noted yet."}</p>
-        <ul className="fext">{bars.map(([t, m, c, n], i) => <li key={t}><span><b>{t}</b><small>{n}</small></span><div><i className={c} style={{ width: `${(m / most) * 100}%`, ["--i" as string]: i }} /></div><strong>{c === "late" ? (m ? "about " + show(m, q.cur) : f.hoursFree ? "No hourly rate" : show(0, q.cur)) : show(m, q.cur)}</strong></li>)}</ul>
+        <ul className="fext">{bars.map(([t, m, c, n], i) => <li key={t}><span><b>{t}</b><small>{n}</small></span><div><i className={c} style={{ width: `${(m / most) * 100}%`, ["--i" as string]: i }} /></div><strong>{c === "late" ? (m ? "about " + show(m, q.cur) : q.hoursFree ? "No hourly rate" : show(0, q.cur)) : show(m, q.cur)}</strong></li>)}</ul>
         {worth > 0 && <p className="fsub">Free work is your own hours at your own hourly rate. It is an estimate, not money you lost.</p>}
         {q.extra.credit > 0 && <p className="fsub">{show(q.extra.credit, q.cur)} was taken off for work that was removed.</p>}</section>
     </div>
@@ -82,7 +84,8 @@ export default function Finances({ items, open }: { items: Item[]; open: (id: st
       {q.over > 0 && <p>{show(q.over, q.cur)} came in above an agreed price.</p>}
       {f.open.length > 0 && <p>No total for {f.open.map(o => `${o.client} (${o.why.charAt(0).toLowerCase() + o.why.slice(1)})`).join(", ")}.</p>}
       {f.cancelled > 0 && <p>{many(f.cancelled, "cancelled project")}: only the money that came in is counted.</p>}
-      {f.copies > 0 && <p>{many(f.copies, "copy").replace("copys", "copies")} of the same project {f.copies === 1 ? "is" : "are"} counted once.</p>}
+      {f.copies > 0 && <p>{many(f.copies, "copy").replace("copys", "copies")} of the same project {f.copies === 1 ? "is" : "are"} counted once. The project itself counts, not the older version. Delete the project if the older version should count.</p>}
+      {q.clients.some(c => c.ids.length > 1) && <p>Projects whose client has the same name are added together.</p>}
       <p>These are the payments you noted yourself. BriefReady does not check them with a bank.</p>
     </div>
   </div>);

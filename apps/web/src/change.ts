@@ -141,6 +141,8 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
     // The AI words items its own way ("Add a blog section" for "Blog"), so compare the meaning, not the exact text.
     const same = ok.find(s => s.text === r.text) ?? ok.find(s => s.category !== "objective" && !s.text.startsWith("Excluded") && covers(s.text, r.text));
     if (same) out.push({ kind: "within", label: r.text, ...q, signed: same.text, why: "Already in the confirmed scope." });
+    // "Gallery mat hatana": nothing to add, only something to leave alone.
+    else if (/^The client wants to keep this/.test(r.why)) continue;
     // "Wishlist add karo": named the way the client wrote it, like every other request.
     else { const own = ROMAN_THINGS.has(r.text) && asks.find(p => p.text.toLowerCase() === r.text.toLowerCase() && overlap(p, q)); out.push({ kind: "new", label: own ? "Extra request: " + own.text : r.text, ...q, why: "Not in the confirmed scope. This is extra work." }); }
   }

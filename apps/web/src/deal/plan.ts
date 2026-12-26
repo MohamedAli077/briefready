@@ -7,7 +7,7 @@ export type Spread = "last" | "share";
 /** The agreed terms of each payment, with what has really come in so far. Money that was recorded is never changed by new terms. */
 export function withRecords(terms: Pay[], now: Pay[], amount: (id: string) => number | undefined): Pay[] {
   const by = new Map(now.map(p => [p.id, p]));
-  return terms.map(p => { const x = by.get(p.id); return x ? { ...p, state: x.state, got: x.got ?? (x.state === "paid" ? amount(x.id) : undefined), on: x.on, ref: x.ref, note: x.note } : p; });
+  return terms.map(p => { const x = by.get(p.id); return x ? { ...p, state: x.state, got: x.got ?? (x.state === "paid" ? amount(x.id) : undefined), on: x.on, parts: x.parts, ref: x.ref, note: x.note } : p; });
 }
 /** What each payment comes to, so "paid" keeps meaning the amount that was paid when the terms change later. */
 export const amountsOf = (d: Deal) => { const m = new Map(paySum(d).rows.map(r => [r.pay.id, r.minor])); return (id: string) => m.get(id); };

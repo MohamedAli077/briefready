@@ -15,8 +15,8 @@ const STAYS = /^[^.?!।\n,;]{0,14}?\b(?:mat\s+(?:hata|nikaa?l)\w*|hatana\s+mat|
 const THINGS: [string, string][] = [
   ["(?:photo |image )?galler(?:y|ies)", "Gallery"], ["whats?\\s?app\\s+(?:chat\\s+)?(?:button|link|icon|chat|option)", "WhatsApp button"], ["(?:push\\s+)?notifications?", "Notifications"],
   ["cash on delivery|cod", "Cash on delivery"], ["wish\\s?list", "Wishlist"], ["search\\s+(?:bar|option|box|button)", "Search"], ["(?:google\\s+|location\\s+)maps?", "Map"], ["(?:customer\\s+)?(?:reviews?|testimonials?)(?:\\s+section)?", "Reviews"],
-  ["coupons?(?:\\s+codes?)?", "Coupon codes"], ["(?:enquiry|inquiry)\\s+form", "Enquiry form"], ["feedback\\s+form", "Feedback form"], ["live\\s+chat|chat\\s+(?:option|feature|support)", "Chat"], ["(?:live\\s+|driver\\s+|order\\s+|gps\\s+)?tracking", "Tracking"],
-  ["dark\\s+mode", "Dark mode"], ["newsletter", "Newsletter"], ["social\\s+media\\s+(?:links?|icons?|buttons?)", "Social media links"], ["(?:image\\s+)?slider", "Image slider"], ["menu\\s+page|(?:food\\s+|digital\\s+)menu", "Menu page"], ["faq", "FAQ"],
+  ["coupons?(?:\\s+codes?)?", "Coupon codes"], ["(?:enquiry|inquiry)\\s+form", "Enquiry form"], ["feedback\\s+form", "Feedback form"], ["live\\s+chat|chat\\s+(?:option|feature|support|widget|box)", "Chat"], ["(?:live\\s+|driver\\s+|order\\s+|gps\\s+)?tracking", "Tracking"],
+  ["(?:product\\s+)?catalog(?:ue)?", "Product catalogue"], ["dark\\s+mode", "Dark mode"], ["newsletter", "Newsletter"], ["social\\s+media\\s+(?:links?|icons?|buttons?)", "Social media links"], ["(?:image\\s+)?slider", "Image slider"], ["menu\\s+page|(?:food\\s+|digital\\s+)menu", "Menu page"], ["faq", "FAQ"],
 ];
 export const ROMAN_THINGS = new Set(THINGS.map(x => x[1]));
 const N: Record<string, number> = { ek: 1, do: 2, teen: 3, char: 4, chaar: 4, panch: 5, paanch: 5, oka: 1, okati: 1, rendu: 2, moodu: 3, mudu: 3, naalugu: 4, nalugu: 4, aidu: 5, one: 1, two: 2, three: 3, four: 4, five: 5 };
@@ -31,7 +31,8 @@ export function romanFinds(t: string): NativeFind[] {
   for (const s of t.matchAll(/[^.?!।\n]+(?:\.(?=\d)[^.?!।\n]+)*/g)) {
     const line = s[0], at = s.index!, all = (re: string) => [...line.matchAll(new RegExp(re, "gi"))];
     for (const [re, label] of THINGS) for (const m of all(`\\b(?:${re})`)) {
-      const rest = line.slice(m.index! + m[0].length); if (/^[a-z]{4}/i.test(rest) || STAYS.test(rest)) continue;
+      const rest = line.slice(m.index! + m[0].length); if (/^[a-z]{4}/i.test(rest)) continue;
+      if (STAYS.test(rest)) { add("feature", label, "Confirmed", at + m.index!, m[0].length, "The client wants to keep this."); break; }
       const v = rest.match(VERB); if (!v || v[3]) continue;
       const end = m[0].length + v.index! + v[0].length, near = end <= 60;
       if (v[1]) add("feature", "Excluded: " + label.toLowerCase().replace("whatsapp", "WhatsApp"), "Confirmed", at + m.index!, near ? end : m[0].length, "The client says they do not want this. Keep it out of the scope.");

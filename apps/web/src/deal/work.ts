@@ -1,3 +1,5 @@
+import { analyze } from "../analyze";
+import { isTurned } from "../refused";
 import { checkChange, clauses, covers, name, type Change } from "../change";
 import { amounts, showSaid } from "./money";
 import { western } from "../lang";
@@ -117,6 +119,11 @@ export function sortRequest(signed: Requirement[], msg: string, type: string, ro
     if (SAMEPRICE.test(t)) { const hit = out.filter(inside); if (hit.length) hit.forEach(h => { h.why += " The client expects it inside the same price. That is your decision."; h.review = true; }); else { const all = out.filter(o => o.kind === "new" || o.kind === "changed"); out.push({ kind: "unclear", label: "Asks for the same price", quote, start: s.start, end: s.end, why: all.length ? "The client hopes the request fits the agreed price. Decide, then say it clearly." : "The client asks to keep the price. Ask what the request is before you answer.", review: true }); } }
     if (RUSH.test(t) && !out.some(o => inside(o) && o.kind === "urgent")) out.push({ kind: "urgent", label: "Needed fast: " + short(quote).slice(0, 80), quote, start: s.start, end: s.end, why: "A faster date changes your plan. Agree on a new date, a smaller first part or a rush price before you say yes.", review: true });
     else if (!out.some(inside) && !(TALK.test(t) && !DOES.test(t)) && amounts(t).length === 0 && /\b(?:can|could|please|need|want|change|update|kar do|chahiye|kavali)\b/i.test(t) && t.split(/\s+/).length > 2) out.push({ kind: "unclear", label: short(quote), quote, start: s.start, end: s.end, why: "BriefReady cannot tell what this changes. Read it yourself, or ask the client.", review: false });
+  }
+  // "₹30,000 is too high", "do not launch on 11 May": no change yet, but something the freelancer has to answer.
+  if (/\d/.test(msg)) for (const r of analyze(msg, msg.length, type).reqs) if (isTurned(r) && r.start !== undefined && !out.some(o => o.start < r.end! && r.start! < o.end && o.kind !== "unclear")) {
+    for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === "unclear" && out[i].start < r.end! && r.start! < out[i].end) out.splice(i, 1);
+    out.push({ kind: "unclear", label: r.text, quote: r.evidence!, start: r.start!, end: r.end!, why: r.why, review: false });
   }
   return out.sort((x, y) => x.start - y.start).map((f, i) => {
     const chosen = mine[askKey(f.quote)] as WorkKind | undefined, id = "C" + String(i + 1).padStart(2, "0");

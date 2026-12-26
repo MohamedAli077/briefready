@@ -1,3 +1,4 @@
+import { newBook } from "./deal/book";
 import { cloudDelete, cloudPut, wasMine } from "./cloud";
 import { contentOf, getScope, listProjects, markPending, newId, pendingIds, saveProject, type Project } from "./store";
 
@@ -23,7 +24,7 @@ const tell = () => listener(waiting.size || going.size ? "saving" : pendingIds()
 export function copyOf(other: Project, p: Project, label = "from another device"): Project {
   const mine = new Set([p.approval?.token, p.ask?.token, ...(p.book?.orders ?? []).map(o => o.token), ...(p.book?.handins ?? []).map(h => h.token)].filter(Boolean)), b = other.book;
   return { ...other, id: newId(), name: `${other.name} (${label})`, approval: mine.has(other.approval?.token) ? undefined : other.approval, ask: mine.has(other.ask?.token) ? undefined : other.ask,
-    ...(b ? { book: { ...b, orders: (b.orders ?? []).map(o => (o.state === "sent" && mine.has(o.token) ? { ...o, state: "withdrawn" as const, token: undefined, key: undefined } : o)), handins: (b.handins ?? []).filter(h => h.state !== "sent" || !mine.has(h.token)) } } : {}) };
+    book: { ...(b ?? newBook()), copy: p.id, ...(b ? { orders: (b.orders ?? []).map(o => (o.state === "sent" && mine.has(o.token) ? { ...o, state: "withdrawn" as const, token: undefined, key: undefined } : o)), handins: (b.handins ?? []).filter(h => h.state !== "sent" || !mine.has(h.token)) } : {}) } };
 }
 /** The newest version on this device. Another tab may have written one after this save was planned. */
 const newest = (p: Project, uid: string) => { const q = listProjects(uid).find(x => x.id === p.id); return q && q.updated > p.updated ? q : p; };

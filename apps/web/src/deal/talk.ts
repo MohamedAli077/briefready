@@ -1,5 +1,6 @@
 import type { ChatMsg } from "../chat";
 import { last } from "../details";
+import { moneyRefused } from "../refused";
 import { amounts, type Said } from "./money";
 
 /** One line of a conversation. "client" also covers a plain pasted message, which always comes from the client. */
@@ -76,7 +77,10 @@ function roles(line: Line, n: number): Money[] {
     const upfront = !!adv && !found.some(x => x !== s && x.index >= p.at && x.index < p.at + t.length && near(x) < near(s));
     const outOf = prev && /\bout of\b|\bof the\b|\bmein se\b|\bme se\b|में से/i.test(line.text.slice(prev.index + prev.len, s.index));
     const cost = included.length ? undefined : EXPENSES.find(([re]) => re.test(before)) ?? EXPENSES.find(([re]) => re.test(after));
-    if (outOf) role = "total";
+    const no = line.who === "client" ? moneyRefused(line.text, s.index, s.len) : undefined;
+    // "₹30,000 is too high": your price as they repeat it. An old or open amount is no budget either.
+    if (no) role = no.label === "Price turned down" ? "quote" : "other";
+    else if (outOf) role = "total";
     else if (line.who === "client" && (SAVES.test(before) || OFF.test(after))) role = "other";
     else if (line.who === "client" && BUDGET_TO.test(before) && !/\?/.test(t)) role = "budget";
     else if (!s.every && SETUP.test(line.text.slice(s.index + s.len)) && found.some(x => x.every)) { role = "expense"; what = "One-time setup"; }

@@ -30,7 +30,7 @@ describe("only what was agreed counts as agreed", () => {
   it("a payment noted later counts against the agreed terms", () => { const p = pay(1000000); expect(inr(item("A", deal(40000, [{ ...p, state: "paid" }]), {}, deal(40000, [p])))).toMatchObject({ received: 1000000, left: 3000000 }); });
   it("orders", () => {
     const f = finances([item("A", deal(40000), { rate: 50000, orders: [order({ cost: 300000 }), order({ state: "sent", cost: 200000 }), order({ state: "declined", cost: 900000 }), order({ free: true, hours: 4 }), order({ state: "withdrawn", cost: 100 })] })], TODAY), q = f.purses[0];
-    expect(q.extra.paid.map(x => x.minor)).toEqual([300000]); expect(q.extra.waiting.map(x => x.minor)).toEqual([200000]); expect([f.declined, f.hoursFree, f.worth.INR, f.asked]).toEqual([1, 4, 200000, 4]);
+    expect(q.extra.approved.map(x => x.minor)).toEqual([300000]); expect(q.extra.waiting.map(x => x.minor)).toEqual([200000]); expect([f.declined, f.hoursFree, f.worth.INR, f.asked]).toEqual([1, 4, 200000, 4]);
   });
   it("a cancelled project keeps only the money that came in", () => { const f = finances([item("A", deal(40000, [pay(1000000, { state: "paid" }), pay(3000000, { due: "2026-01-01" })]), { life: [{ id: "l", ts: 1, kind: "cancelled", why: "" }] })], TODAY); expect(f.purses[0]).toMatchObject({ agreed: 0, received: 1000000, left: 0, late: 0 }); expect(f.cancelled).toBe(1); });
 });
@@ -47,3 +47,25 @@ describe("many projects", () => {
 });
 it("months, and money without a date", () => { const m = months([{ id: "1", client: "A", title: "", minor: 100, on: "2026-12-05" }, { id: "1", client: "A", title: "", minor: 50, on: "2026-10-31" }, { id: "1", client: "A", title: "", minor: 999 }], 6, TODAY); expect(m.map(x => x.minor)).toEqual([0, 0, 0, 50, 0, 100]); expect(m[0].label).toBe("Jul"); });
 it("percents make 100", () => { for (const x of [[1, 1, 1], [5, 3, 2, 7, 1, 1, 1], [1, 999]]) expect(percents(x).reduce((a, b) => a + b, 0)).toBe(100); expect(percents([0, 0])).toEqual([0, 0]); });
+
+describe("numbers that used to disagree", () => {
+  const paid = (m: number, more: Partial<Pay> = {}) => pay(m, { state: "paid", on: "2026-12-01", ...more });
+  it("an older version that was brought back never replaces the project itself", () => {
+    const p = pay(800000), now = item("Ramesh", deal(40000, [paid(1500000), { ...p, state: "paid", on: "2026-12-10" }]));
+    const old: Item = { ...now, p: { ...now.p, id: "older", name: "Ramesh (version of 1 Dec)", updated: now.p.updated + 1000, book: { ...now.p.book!, copy: now.p.id, deal: deal(40000, [now.p.book!.deal.pays[0], p]) } } };
+    for (const list of [[now, old], [old, now]]) { expect(inr(...list).received).toBe(2300000); expect(finances(list, TODAY).copies).toBe(1); }
+    expect(inr({ ...old, p: { ...old.p, name: "A new name" } }, now).received).toBe(2300000); expect(inr(old).received).toBe(1500000);
+  });
+  it("the late sum and the list say the same", () => {
+    const q = inr(item("A", deal(40000, [pay(2500000, { due: "2027-02-01" }), pay(1500000, { due: "2026-12-01" }), paid(2500000)])));
+    expect(q).toMatchObject({ received: 2500000, left: 1500000, late: 1500000, loose: 2500000 }); expect(q.dues.map(d => [d.minor, d.late])).toEqual([[1500000, true]]);
+  });
+  it("approved extra work is not the same as paid extra work", () => {
+    const a = order({ cost: 800000 }), b = order({ cost: 1200000 }), q = inr(item("A", deal(60000, [paid(800000, { order: a.id }), pay(1200000, { order: b.id })]), { orders: [a, b] }));
+    expect(q.extra.approved.map(x => [x.minor, x.got])).toEqual([[800000, 800000], [1200000, 0]]);
+  });
+  it("an offer that was not sent waits for nobody", () => { const q = inr(item("A", deal(100), { orders: [order({ state: "draft", cost: 100 }), order({ state: "sent", cost: 200 })] })); expect([q.extra.unsent, q.extra.waiting].map(x => x.map(o => o.minor))).toEqual([[100], [200]]); });
+  it("free work belongs to its own currency", () => { const f = finances([item("A", deal(100), { orders: [order({ free: true, hours: 5 })] }), item("D", { ...deal(0), price: { kind: "fixed", minor: 100, cur: "USD" } })], TODAY); expect(f.purses.map(q => [q.cur, q.hoursFree, q.free.length])).toEqual([["INR", 5, 1], ["USD", 0, 0]]); });
+  it("money that came in two times stays in two months", () => { const q = inr(item("A", deal(25000, [paid(2500000, { got: 2500000, on: "2026-12-20", parts: [{ minor: 500000, on: "2026-11-30" }] })]))), m = months(q.receipts, 6, TODAY); expect(m.slice(-2).map(x => x.minor)).toEqual([500000, 2000000]); expect(q.received).toBe(2500000); });
+  it("a payment on a day that has not come is named", () => expect(inr(item("A", deal(100, [paid(10000, { on: "2027-02-10" })]))).ahead).toBe(10000));
+});

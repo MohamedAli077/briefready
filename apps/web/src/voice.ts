@@ -1,11 +1,13 @@
 import { unzipSync, strFromU8 } from "fflate";
 import { API_URL } from "./api";
+import { apart, APART_FILE } from "./apart";
 import { AUDIO_EXT, audioFiles, insertTranscripts } from "./chat";
 import { untilStopped } from "./files";
 import { voiceOk } from "./voiceOk";
 
 /** Sends one audio file to the API for transcription. Returns null when the AI service is not available. */
 export async function transcribe(file: Blob, name: string, stop?: AbortSignal): Promise<{ text: string } | { error: string }> {
+  if (apart()) return { error: APART_FILE };
   if (!API_URL) return { error: "Voice notes need the AI service. Start the API with GEMINI_API_KEY, or use Dictate while you play the note." };
   if (!(await voiceOk())) return { error: "The recording was not sent." };
   try {

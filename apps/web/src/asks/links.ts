@@ -1,5 +1,6 @@
 import { veilAll } from "../privacy";
 import { API_URL } from "../api";
+import { apart, APART } from "../apart";
 import { call, type Reply } from "../cloud";
 import type { Lang } from "../lang";
 import type { Asked, Given } from "./reply";
@@ -11,7 +12,7 @@ export interface AskState { payload: AskPayload | null; status: "pending" | "don
 /** The last answer, when "anything else" was filled in. It has no question. */
 export const EXTRA = "extra";
 
-export const createAsk = (p: AskPayload) => call<{ token: string; key: string }>("POST", "/asks", { ...p, questions: veilAll(p.questions), own: veilAll(p.own) });
+export const createAsk = async (p: AskPayload): Promise<Reply<{ token: string; key: string }>> => apart() ? { ok: false, status: 0, error: APART } : call<{ token: string; key: string }>("POST", "/asks", { ...p, questions: veilAll(p.questions), own: veilAll(p.own) });
 export const readAsk = (token: string, key?: string) => call<AskState>("GET", "/asks/" + token, undefined, key ? { "X-Link-Key": key } : undefined);
 export const answerAsk = (token: string, body: { name: string; lang: Lang; answers: Given[] }) => call<{ ok: boolean }>("POST", `/asks/${token}/answer`, body);
 /** The sender's own lines in another language, checked by the server. Empty when that did not work. */

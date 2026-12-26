@@ -2,6 +2,10 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-26
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **A no is read as a no:** a price that is too high, an old budget, an amount nobody agreed to, and a day that was turned down or promised by somebody else are questions now, not confirmed points. One "no" for several things counts for all of them. In English, Hindi and Telugu, and also for what the AI finds.
+- A wish with a condition ("only if it costs nothing extra") is shown as a question from the first reading.
+- **Finances:** a restored older version is not counted next to its original, money that came in two times stays in two months, approved extra work shows how much of it is paid, offers that were not sent are named apart, and free work has its own currency.
+- **Demo:** nothing in it reaches the server, and a downloaded demo project cannot join real ones.
 - **Hindi and Telugu, also typed in English letters:** more everyday wishes, "not needed", price limits, rounds of changes, "dedh lakh", languages of the site, and who has the domain. "WhatsApp" is no longer read as "app".
 - The home page and the sign-in page have a button for judges that opens the complete app without an account.
 - **Finances page:** the money of all clients together: received, still to come, late, the share of each client, the months, and paid, waiting and free extra work. Currencies are never added together, and only an approved price counts as agreed.

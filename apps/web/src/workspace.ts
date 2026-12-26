@@ -4,7 +4,7 @@ import { clientText, parseChat } from "./chat";
 import { iso, longDate, newBook, say2, type Book, type Deal, type Pay } from "./deal/book";
 import { placed, propose, settle } from "./deal/orders";
 import { sortRequest } from "./deal/work";
-import { listProjects, replaceProjects, type Project } from "./store";
+import { DEMO_TAG, listProjects, replaceProjects, type Project } from "./store";
 import { contextOf } from "./when";
 
 /**
@@ -12,7 +12,7 @@ import { contextOf } from "./when";
  * so it never touches real projects, and everything in it can be changed and started again. Nobody in it is real.
  */
 export const DEMO = "demo-workspace";
-const TAG = "demows-", ME = "Ali";
+const TAG = DEMO_TAG, ME = "Ali";
 export const isWork = (id: string) => id.startsWith(TAG);
 
 type Say = [day: number, time: string, who: string, text: string];

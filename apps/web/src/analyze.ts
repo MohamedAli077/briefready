@@ -11,8 +11,9 @@ import { askFor } from "./questions";
 import { western } from "./lang";
 import { isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
+import { dayRefused, moneyRefused, turnedDown } from "./refused";
 import { romanFinds } from "./roman";
-import { conditional, kept, NOT_NOW, stances, wantsPay } from "./stance";
+import { conditional, kept, NOT_NOW, stances, tiedIn, wantsPay } from "./stance";
 import { clockIn, relative } from "./when";
 import { watchoutsIn } from "./watchouts";
 import { CLASH, clashes, clashText, clashWhy, labelled } from "./people";
@@ -335,7 +336,12 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (range) add("constraint", "Budget range: " + text.slice(range.at, range.end).trim(), "Unclear", { index: range.at, len: range.end - range.at }, "The client gives a range, not one amount.", "budget");
     else if (!bud && !budHi && said1 && !nativeFinds(text).some(f => f.key === "budget")) add("constraint", "Budget: " + (rupees(text.slice(said1.at, said1.end), text.slice(said1.end)) ?? spokenAmount(text.slice(said1.at, said1.end))), rough1({ index: said1.at, len: said1.end - said1.at }) ? "Unclear" : "Confirmed", { index: said1.at - near, len: said1.end - said1.at + near }, rough1({ index: said1.at, len: said1.end - said1.at }) ? "The amount is not firm yet. Ask for the most they can spend." : near ? "An approximate amount." : "A specific amount is stated.", "budget");
     else if (budHi) { const q = text.slice(budHi.index, budHi.index + budHi.len); add("constraint", "Budget: " + (rupees(q, text.slice(budHi.index + budHi.len)) ?? "stated"), rough1(budHi) ? "Unclear" : "Confirmed", budHi, rough1(budHi) ? "The amount is not firm yet. Ask for the most they can spend." : "A specific amount is stated.", "budget"); }
-    if (bud) add("constraint", "Budget: " + (text.slice(bud.index, bud.index + bud.len).match(new RegExp(CASH, "i"))?.[0].trim() ?? "stated"), rough1(bud) ? "Unclear" : "Confirmed", bud, rough1(bud) ? "The amount is not firm yet. Ask for the most they can spend." : earlier.length ? `The client changed this. Earlier: ${earlier.join(", ")}.` : "A specific amount is stated.", "budget");
+    if (bud) add("constraint", "Budget: " + (mine.slice(bud.index, bud.index + bud.len).match(new RegExp(CASH, "i"))?.[0].trim() ?? "stated"), rough1(bud) ? "Unclear" : "Confirmed", bud, rough1(bud) ? "The amount is not firm yet. Ask for the most they can spend." : earlier.length ? `The client changed this. Earlier: ${earlier.join(", ")}.` : "A specific amount is stated.", "budget");
+  }
+  // Only an amount that was turned down, is old or waits for a yes: it is shown as a question.
+  if (!reqs.some(r => r.weightKey === "budget")) for (const m of [...money].reverse()) {
+    const no = m.role !== "trick" && moneyRefused(text, m.at, m.end - m.at); if (!no) continue;
+    add("constraint", `${no.label}: ${text.slice(m.at, m.end).trim().replace(/[,.\s]+$/, "")}`, "Unclear", { index: m.at, len: m.end - m.at }, no.why, "budget"); break;
   }
   // "$50 per hour" is a rate. Without the "per hour" it would read as the whole price.
   for (const r of reqs) if (r.weightKey === "budget" && /^Budget: /.test(r.text) && r.end !== undefined) {
@@ -373,7 +379,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const dateRe = new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\.?|(?:${MONTHS})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?)\\b`, "gi");
   let off = 0;
   for (const para of text.split("\n\n")) {
-    const ds = [...para.matchAll(dateRe)].filter(d => !otherDay(para, d.index!, d[0].length) && !/\b(?:show|wedding|function|festival|exams?|party|ceremony|birthday|anniversary|inauguration|opening|we open|visit|meeting|trip|inspection|(?<!\b(?:site|store|app|page)\s)opens)\b[^.?!,\n]{0,25}\b(?:is|on|starts?)\s+(?:on\s+)?$/i.test(para.slice(0, d.index)));
+    const ds = [...para.matchAll(dateRe)].filter(d => !otherDay(para, d.index!, d[0].length) && !dayRefused(para, d.index!, d[0].length) && !/\b(?:show|wedding|function|festival|exams?|party|ceremony|birthday|anniversary|inauguration|opening|we open|visit|meeting|trip|inspection|(?<!\b(?:site|store|app|page)\s)opens)\b[^.?!,\n]{0,25}\b(?:is|on|starts?)\s+(?:on\s+)?$/i.test(para.slice(0, d.index)));
     const distinct = new Set(ds.map(d => d[0].toLowerCase().replace(/\W+/g, "")));
     if (distinct.size > 1 && !/instead|\bnow\b|change|actually|sorry|not .{0,20}but|postpone|prepone|launch|event|demo|review/i.test(para))
       add("date", "Two different dates in one message", "Unclear", { index: off + ds[0].index!, len: ds[0][0].length }, "The message gives " + ds.map(d => d[0]).join(" and ") + ". Ask which is the delivery date.");
@@ -382,7 +388,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // Two messages that each give a different last date, with no word that says the plan changed.
   const DUE = /\b(?:deadline|deliver\w*|finish\w*|complete\w*|ready|live|launch(?:ed)?|done|need(?:ed)? (?:it|this))\b[^.?!\n]{0,40}\b(?:by|before|on|is)\b/i, MOVED = /instead|\bnow\b|chang|actually|sorry|not .{0,20}but|postpone|prepone|extend|push(?:ed)?|earlier|new date|more time|\bok(?:ay)?\b|→/i;
   const EVENT = /\b(?:show|event|wedding|function|festival|exams?|party|ceremony|season|birthday|anniversary|inauguration|opening|we open|visit|meeting|trip|inspection|(?<!\b(?:site|store|app|page)\s)opens)\b[^.?!,\n]{0,25}\b(?:is|on|starts?)\s+(?:on\s+)?$/i;
-  const due = paras(text).flatMap(p => { const d = [...p.text.matchAll(dateRe)].find(x => !EVENT.test(p.text.slice(0, x.index)) && !otherDay(p.text, x.index!, x[0].length)); return d && DUE.test(p.text) ? [{ at: p.start + d.index!, said: d[0], moved: MOVED.test(p.text), key: dayMonth(d[0]) }] : []; });
+  const due = paras(text).flatMap(p => { const d = [...p.text.matchAll(dateRe)].find(x => !EVENT.test(p.text.slice(0, x.index)) && !otherDay(p.text, x.index!, x[0].length) && !dayRefused(p.text, x.index!, x[0].length)); return d && DUE.test(p.text) ? [{ at: p.start + d.index!, said: d[0], moved: MOVED.test(p.text), key: dayMonth(d[0]) }] : []; });
   const lastDue = due[due.length - 1], other = due.find(d => d.key !== lastDue?.key);
   const datesClash = !!lastDue && !!other && !lastDue.moved;
   if (datesClash) add("date", "Two different dates", "Unclear", { index: other!.at, len: other!.said.length }, `One message says ${other!.said} and a later one says ${lastDue.said}, without saying that the plan changed. Ask which date is right.`, "deadline");
@@ -390,8 +396,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // dates
   const DATE = new RegExp(`(?:\\b(?:by|before|until|on))?\\s*(?:\\b(?:${MONTHS})\\b\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?![,.]?\\d)(?:,?\\s+\\d{4})?|(?<![\\d,.])\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\b(?!\\s+be\\b)\\.?(?:,?\\s+\\d{4})?)`, "gi");
   // "The wedding is on 5 March" says when it happens, not when the work has to be ready.
-  const days = [...text.matchAll(DATE)].map(m => ({ index: m.index!, len: m[0].length, event: EVENT.test(text.slice(0, m.index! + (m[0].match(/^\s*(?:on\s+)?/i)?.[0].length ?? 0))), other: otherDay(text, m.index!, m[0].length) }));
-  const date = days.filter(d => !d.event && !d.other).pop(), eventDay = days.filter(d => d.event).pop(), step = days.filter(d => !d.event && d.other).pop();
+  const days = [...text.matchAll(DATE)].map(m => ({ index: m.index!, len: m[0].length, event: EVENT.test(text.slice(0, m.index! + (m[0].match(/^\s*(?:on\s+)?/i)?.[0].length ?? 0))), other: otherDay(text, m.index!, m[0].length), no: dayRefused(text, m.index!, m[0].length) }));
+  const date = days.filter(d => !d.event && !d.other && !d.no).pop(), refused = days.filter(d => d.no).pop(), eventDay = days.filter(d => d.event).pop(), step = days.filter(d => !d.event && d.other).pop();
   if (step) {
     const [a, b] = lineAt(text, step.index + step.len - 1), line = text.slice(a, b);
     add("date", "Date along the way: " + line, "Confirmed", { index: a, len: line.length }, "This date is for one step. It does not say when the whole work has to be ready.", "step");
@@ -413,6 +419,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (otherDay(text, soon.index, soon.len) || PAY_YOU.test(around(text, soon.index, soon.len))) add("date", "Date along the way: " + around(text, soon.index, soon.len).replace(/[.?!।\n]$/, ""), "Confirmed", soon, "This date is for one step. It does not say when the whole work has to be ready.", "step");
     else { const maybe = MAYBE_DAY.test(around(text, soon.index, soon.len)); add("date", "Delivery date: " + longDate(soon.iso!), maybe ? "Unclear" : "Confirmed", soon, maybe ? "This day is a question or a guess, not a promise. Ask the client to confirm it." : "A specific date is stated.", "deadline"); }
   } else if (soon && !date) add("date", `Deadline wording: “${full.slice(soon.index, soon.index + soon.len).trim()}”` + (soon.iso ? ` (likely ${longDate(soon.iso)})` : ""), "Unclear", soon, soon.why || "Worked out from the day the message was sent. The client has not said this date.", "deadline");
+
+  if (refused?.no && !reqs.some(r => r.weightKey === "deadline")) { const quote = text.slice(refused.index, refused.index + refused.len).trim().replace(/\.$/, ""); add("date", `${refused.no.label}: ${quote.replace(/^(by|before|until|on)\s+/i, "")}`, "Unclear", { index: text.indexOf(quote, refused.index), len: quote.length }, refused.no.why, "deadline"); }
 
   // "5 PM IST": the hour is its own point, so the day stays a day. Without a named place the zone is asked, not assumed.
   const clock = clockIn(text), para = (i: number) => text.slice(0, i).split("\n\n").length;
@@ -485,6 +493,15 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     add(f.category, f.text, f.status, { index: f.index, len: f.len }, f.why, f.key);
   }
 
+  // "Agar extra paisa nahi lagega toh …": a wish with a condition stays visible, also when the rules do not know the thing.
+  for (const s of text.matchAll(/[^.?!।\n]+/g)) {
+    const c = tiedIn(s[0]); if (!c || reqs.some(r => r.start !== undefined && r.start < s.index! + s[0].length && s.index! < r.end!)) continue;
+    const from1 = c.from < 3 ? c.to : 0, rest = s[0].slice(from1, c.from < 3 ? undefined : c.from), lead = rest.length - rest.trimStart().length, wish = rest.trim();
+    if (wish.split(/\s+/).length > 1) add("decision", "Only if: " + wish, "Unclear", { index: s.index! + from1 + lead, len: wish.length }, "The client ties this to a condition. Ask before you include it.");
+  }
+
+  // Every way of reading a price or a day goes through the same last check.
+  reqs.forEach((r, i) => { reqs[i] = turnedDown(r, text); });
   // answers the client gave through the link
   const unsure = new Set<string>();
   // "Maybe a gallery later" and "my cousin's site has a blog" mention a feature without asking for it.
@@ -523,7 +540,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
 }
 
 /** "30k, but I have to ask my partner": an amount nobody has decided yet. */
-const NOT_FINAL = /^[^.?!\n]*\b(?:(?:have|need) to|must|will|let me|should) (?:first )?(?:ask|check with|confirm with|discuss (?:it |this )?with|talk to)\b|^[^.?!\n]{0,30}\bnot (?:yet )?(?:final|fixed|decided|confirmed|approved|agreed)\b|^[^.?!\n]*\bwill confirm\b|^[^.?!\n]*\b(?:se |ko )?(?:puchna|poochna|puchke|poochke|adagali|adigi)\b/i;
+const NOT_FINAL = /^[^.?!\n]*\b(?:(?:have|need) to|must|will|let me|should) (?:first )?(?:ask|check with|confirm with|discuss (?:it |this )?with|talk to)\b|^(?:(?!\b(?:logo|design|colou?rs?|date|name|text|photos?|pages?)\b)[^.?!\n]){0,30}\bnot (?:yet )?(?:final|fixed|decided|confirmed|approved|agreed)\b|^[^.?!\n]*\bwill confirm\b|^[^.?!\n]*\b(?:se |ko )?(?:puchna|poochna|puchke|poochke|adagali|adigi)\b/i;
 const BUDGET_WORD = /\b(?:budget|total)\b/i;
 const paras = (t: string) => { let at = 0; return t.split("\n\n").map(p => { const start = at; at += p.length + 2; return { text: p, start }; }); };
 /** "10 Feb" and "February 10th" are the same day. */

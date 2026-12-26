@@ -1,4 +1,5 @@
 import { API_URL } from "./api";
+import { apart, APART_FILE } from "./apart";
 import { pictureOk } from "./voiceOk";
 
 export const FILES = "application/pdf,image/png,image/jpeg,image/webp,.pdf,.png,.jpg,.jpeg,.webp";
@@ -26,6 +27,7 @@ async function send(b: Blob, ai: boolean, stop?: AbortSignal): Promise<{ text: s
 
 /** The text in a PDF, a photo or a screenshot. The AI is only used when there is no real text in the file, and only after a yes. */
 export async function readFile(f: File, stop?: AbortSignal): Promise<Read> {
+  if (apart()) return { error: APART_FILE };
   if (!API_URL) return { error: "Reading files needs the BriefReady server. Paste the text instead." };
   if (/\.(?:docx?|xlsx?|pptx?)$/i.test(f.name)) return { error: "Save that file as a PDF first, or paste the text." };
   const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name); let b: Blob = f;

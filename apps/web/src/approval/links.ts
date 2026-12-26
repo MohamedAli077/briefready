@@ -1,4 +1,5 @@
 import { API_URL } from "../api";
+import { apart, APART } from "../apart";
 import { call } from "../cloud";
 import type { Lang } from "../lang";
 import type { Requirement } from "../types";
@@ -29,7 +30,7 @@ const ask = async <T,>(method: string, path: string, body?: unknown, extra: Reco
 export const failed = (x: unknown): x is Fail => !!x && typeof (x as Fail).error === "string";
 /** The old link stops working in the same moment. When the client has just answered it, no new link is made.
     Links with the same group are offers for the same version. The server lets only one of them get a yes. */
-export const createLink = (payload: Agreement | HandPayload, old?: { token: string; key: string }, group = "") => ask<{ token: string; key: string }>("POST", "", payload, { ...(old ? { "X-Replaces": old.token, "X-Link-Key": old.key } : {}), ...(group ? { "X-Group": group } : {}) });
+export const createLink = (payload: Agreement | HandPayload, old?: { token: string; key: string }, group = ""): Promise<{ token: string; key: string } | Fail> => apart() ? Promise.resolve({ error: APART }) : ask<{ token: string; key: string }>("POST", "", payload, { ...(old ? { "X-Replaces": old.token, "X-Link-Key": old.key } : {}), ...(group ? { "X-Group": group } : {}) });
 /** Null when the link does not exist. */
 export async function readLink(token: string): Promise<Answer | null | Fail> {
   if (!API_URL) return { error: OFF };

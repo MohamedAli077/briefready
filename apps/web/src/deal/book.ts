@@ -9,7 +9,7 @@ export type PriceKind = "fixed" | "hour" | "day" | "month" | "unit" | "estimate"
 export interface Price { kind: PriceKind; minor: number; max?: number; cur: string; count?: number; unit?: string; /** The client named an amount without a currency, and the freelancer has not confirmed this one yet. */ guess?: boolean }
 export type PayState = "unpaid" | "partial" | "paid" | "waived" | "refunded";
 /** "got", "on", "ref" and "note" are what the freelancer reports. Nobody has checked them. */
-export interface Pay { id: string; title: string; minor?: number; pct?: number; due?: string; when?: string; state: PayState; got?: number; on?: string; ref?: string; note?: string; order?: string }
+export interface Pay { id: string; title: string; minor?: number; pct?: number; due?: string; when?: string; state: PayState; got?: number; on?: string; /** Money that came earlier for the same payment. It is part of "got". */ parts?: { minor: number; on?: string }[]; ref?: string; note?: string; order?: string }
 export interface Cost { id: string; what: string; minor?: number; cur: string; every: "" | "month" | "year"; by: "client" | "me" | ""; included: boolean; sure: "confirmed" | "estimated" | "unknown"; /** As in Price. */ guess?: boolean }
 /** Included rounds of changes. One round is one collected list of feedback, not one message. */
 export interface Rounds { n: number; means?: string; extra?: number }
@@ -58,6 +58,7 @@ export interface LifeStep { id: string; ts: number; kind: "paused" | "resumed" |
 export interface Log { ts: number; text: string; who: "you" | "client" | "app"; how?: string; v?: number }
 export interface Person { name: string; role: string; about: string[] }
 export interface Book {
+  /** The project this one is an older version or a second copy of. */ copy?: string;
   v: 1; deal: Deal; versions: Version[]; orders: Order[]; waits: Wait[]; rounds: Round[]; marks: Record<string, Mark>; life: LifeStep[]; log: Log[]; people: Person[];
   /** Finished work the client was asked to check through a link. */
   handins: Handin[];

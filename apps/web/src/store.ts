@@ -98,6 +98,8 @@ const DEMOS = new Set([SAMPLE, ...SAMPLES.map(s => s.text)].map(squash));
 /** True for the built-in example messages (any version of their dates). */
 export const isDemo = (raw: string) => DEMOS.has(squash(raw));
 
+/** Every project of the demo workspace has an id that starts like this. */
+export const DEMO_TAG = "demows-";
 function valid(p: unknown): p is Project {
   const x = p as Project;
   return !!x && typeof x.id === "string" && typeof x.raw === "string" && Array.isArray(x.replies) && typeof x.name === "string";
@@ -105,12 +107,12 @@ function valid(p: unknown): p is Project {
 export const exportProjects = (ps = listProjects()) => JSON.stringify({ app: "BriefReady", version: 1, projects: ps }, null, 2);
 /** Restores projects from a backup without replacing newer ones. Null when the file is not a backup.
  * "restored" holds only what is really here afterwards. "lost" counts what did not fit: the browser is full, or the list has its most projects. */
-export function importProjects(json: string): { restored: Project[]; kept: number; lost: number } | null {
+export function importProjects(json: string): { restored: Project[]; kept: number; lost: number; /** Made-up projects of the demo. They never join real ones. */ demo: number } | null {
   let data: unknown;
   try { data = JSON.parse(json); } catch { return null; }
   const list = (data as { projects?: unknown[] })?.projects;
   if (!Array.isArray(list)) return null;
-  const items = list.filter(valid).map(p => ({ ...p, exclude: p.exclude ?? [], from: p.from ?? "", weights: p.weights ?? {}, me: p.me ?? "", score: p.score ?? 0, updated: p.updated ?? 0 }));
+  const good = list.filter(valid), mine = good.filter(p => !p.id.startsWith(DEMO_TAG)), items = mine.map(p => ({ ...p, exclude: p.exclude ?? [], from: p.from ?? "", weights: p.weights ?? {}, me: p.me ?? "", score: p.score ?? 0, updated: p.updated ?? 0 }));
   const now = new Map(listProjects().map(p => [p.id, p]));
   const newer = items.filter(p => !now.has(p.id) || now.get(p.id)!.updated < p.updated);
   // A project that is not here goes in only while there is room. It must never push out another one.
@@ -118,7 +120,7 @@ export function importProjects(json: string): { restored: Project[]; kept: numbe
   for (const p of fits) now.set(p.id, p);
   if (fits.length) replaceProjects([...now.values()]);
   const here = new Map(listProjects().map(p => [p.id, p])), restored = fits.filter(p => here.get(p.id)?.updated === p.updated);
-  return { restored, kept: items.length - newer.length, lost: newer.length - restored.length };
+  return { restored, kept: items.length - newer.length, lost: newer.length - restored.length, demo: good.length - mine.length };
 }
 export interface Settings { yourName: string }
 export const getSettings = (): Settings => read<Settings>(SET, { yourName: "" });

@@ -20,5 +20,5 @@ describe("the demo workspace", () => {
     expect(inr.agreed).toBe(inr.received + inr.left); expect(inr.quotes.map(x => x.minor)).toEqual([2500000]);
     expect(usd).toMatchObject({ cur: "USD", agreed: 60000, received: 30000, left: 30000 });
   });
-  it("shows every kind of extra work", () => { const f = finances(items, TODAY); expect(f.free).toHaveLength(2); expect(f.hoursFree).toBe(8); expect(f.declined).toBe(1); expect(f.purses[0].extra.paid).toHaveLength(2); expect(f.purses[0].extra.waiting).toHaveLength(1); });
+  it("shows every kind of extra work", () => { const f = finances(items, TODAY); expect(f.free).toHaveLength(2); expect(f.hoursFree).toBe(8); expect(f.declined).toBe(1); expect(f.purses[0].extra.approved).toHaveLength(2); expect(f.purses[0].extra.waiting).toHaveLength(0); expect(f.purses[0].extra.unsent).toHaveLength(1); });
 });

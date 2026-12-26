@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { analyze, pointQuestions, questionsFor, readiness, TYPES, weightItems, type Context, type Score } from "./analyze";
+import { turnedDown } from "./refused";
+import { setApart } from "./apart";
 import { API_URL, analyzeRemote, checkMeaning, type Verdict } from "./api";
 import { afterCheck, claimKey, toCheck } from "./meaning";
 import AskPanel, { LinkAnswers } from "./asks/AskPanel";
@@ -310,7 +312,7 @@ export default function App() {
     const now = listProjects().find(p => p.id === r.data.id), p = { ...(now ? copyOf(r.data, now, "version of " + day) : r.data), updated: Date.now() };
     if (!listProjects().some(x => x.id === p.id) && listProjects().length >= LIMIT) { note(`Your list already has ${LIMIT} projects. Delete one first, then restore this.`); return false; }
     if (!saveProject(p)) { note("This browser has no space left, so nothing was restored."); return false; }
-    bringBack(p); setProjects(listProjects()); note(now ? "The older version is now a project of its own" : "Project restored. Send new links if the client still has to answer."); return true;
+    bringBack(p); setProjects(listProjects()); note(now ? "The older version is now a project of its own. Finances keeps counting the current one." : "Project restored. Send new links if the client still has to answer."); return true;
   }
   const askSignIn = (reason = "", keepOpen = false) => { saveOnSignIn.current = keepOpen; setAuthFor(reason); };
   const keepOpenProject = () => { savedAs.current = ""; setHome(session ? "account" : "device"); if (session && home === "device") deleteProject(pid, DEVICE); if (home === "none") deleteProject(pid, DRAFTS); note(session ? "Saved to your account" : "Saved on this device"); };
@@ -330,14 +332,14 @@ export default function App() {
     return { reqs: next, projectType: a.projectType };
   }
   function askAi(text: string, rs: string[], ty: string | undefined, rules: Requirement[], projectType: string, injected: boolean, before?: { reqs: Requirement[]; length: number }) {
-    if (!API_URL) return;
+    if (!API_URL || home === "demo") return; // the demo is read with the built-in rules only
     const id = ++runId.current; setBusy(true); setChecked(null); setUnchecked(0); checkTries.current = 0; checkHold.current = 0;
     analyzeRemote(combine(text, rs), offsetOf(text, rs), ty).then(res => {
       if (id !== runId.current) return;
       setBusy(false);
       if (res && "reqs" in res) {
         const keys = new Set(weightItems(projectType).map(d => d.key));
-        const t = combine(text, rs), merged = mergeAi(rules, aiBeside(res.reqs, t), keys), next = before ? steady(before.reqs, merged, before.length, t) : merged;
+        const t = combine(text, rs), merged = mergeAi(rules, aiBeside(res.reqs, t).map(r => turnedDown(r, t)), keys), next = before ? steady(before.reqs, merged, before.length, t) : merged;
         setReqs(cur => afterCheck(carryOver(cur, next, goneRef.current, false), seen.current));
         setInjection(res.injection || injected); setAiNote("ok:" + res.provider);
       } else { setAiNote("off:" + (res?.error ?? "")); console.warn("[BriefReady] AI unavailable:", res?.error); }
@@ -720,7 +722,7 @@ export default function App() {
   }, [started, pid, pname, raw, replies, typeOv, weights, signed, reqs, removed, done, extraQs, qGone, qEdits, msgEdit, approval, ask, langPick, book, home, session]); // eslint-disable-line react-hooks/exhaustive-deps
   // The meaning check: once the AI has read the message, every clear point is looked at a second time.
   useEffect(() => {
-    if (!API_URL || !started || busy || tour !== null || !aiNote.startsWith("ok") || checking.current === "busy" || Date.now() < checkHold.current) return;
+    if (!API_URL || home === "demo" || !started || busy || tour !== null || !aiNote.startsWith("ok") || checking.current === "busy" || Date.now() < checkHold.current) return;
     const text = full, points = toCheck(reqs, text, seen.current);
     if (!points.length) { if (checking.current === "done") setChecked(n => n ?? 0); return; } // every point was already checked
     const id = runId.current;
@@ -798,6 +800,7 @@ export default function App() {
   if (stepWay.current.at !== nowAt) stepWay.current = { at: nowAt, dir: Math.sign(nowAt - stepWay.current.at) };
   undoRef.current = undo; goneRef.current = removed; pidRef.current = pid;
   const closeAuth = useCallback(() => { saveOnSignIn.current = false; setAuthFor(null); }, []);
+  setApart(started ? home === "demo" : view.startsWith("demo"));
   const authDlg = authFor !== null && <Auth reason={authFor || undefined} onClose={closeAuth} demo={() => { closeAuth(); goHome("demo"); }} />;
   const acct = session && <Account email={session.user.email ?? ""} verified={!!session.user.verified} note={note} onProjects={myProjects} onSignOut={leaveAccount} />;
   const toastEl = <div className="toastbox" role="status">{toast && <div className="toast">{toast.text}{toast.undo && undos.length > 0 && <button onClick={undo}>Undo</button>}</div>}</div>;
@@ -817,7 +820,7 @@ export default function App() {
     signOut={leaveAccount}
     restore={restoreCopy}
     exportAll={() => download("briefready-projects.json", exportProjects(), "application/json")}
-    importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); r.restored.forEach(bringBack); setProjects(listProjects()); note(r.lost ? `${r.restored.length} restored, ${r.lost} not. This browser is full, or the list already has 200 projects. Delete some and try again.` : r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
+    importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); if (r.demo && !r.restored.length) return note("That file holds demo projects. They are made up, so they are not added to your own."); r.restored.forEach(bringBack); setProjects(listProjects()); note(r.lost ? `${r.restored.length} restored, ${r.lost} not. This browser is full, or the list already has 200 projects. Delete some and try again.` : r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
   if (!started && authDlg) return <>{authDlg}{toastEl}</>; // nothing behind the sign-in page can take focus
   if (!started) return (<><Landing tour={startTour} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} whole={openExample} demoSpace={() => goHome("demo")} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} onClients={session ? () => goHome() : undefined} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}{tourEl}</>);
 
@@ -842,7 +845,7 @@ export default function App() {
             <details className="exp opts"><summary>Options</summary><div className="menu" onClick={e => { if ((e.target as HTMLElement).closest("button")) e.currentTarget.parentElement?.removeAttribute("open"); }}>
               <label className="optt" htmlFor="pt">Project type</label><select id="pt" value={type} onChange={e => changeType(e.target.value)}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
               {undos.length > 0 && <button onClick={undo} title="Ctrl + Z">Undo: {undos[undos.length - 1].label.toLowerCase()}</button>}
-              {API_URL && !busy && !aiNote.startsWith("ok") && <button onClick={recheck}>{aiNote ? "Try the AI again" : "Check again with AI"}</button>}
+              {API_URL && home !== "demo" && !busy && !aiNote.startsWith("ok") && <button onClick={recheck}>{aiNote ? "Try the AI again" : "Check again with AI"}</button>}
               {aiNote.startsWith("off") && !busy && <p>AI is offline, so built-in rules were used. {aiNote.slice(4)}</p>}
               <hr />
               <button onClick={() => copy(brief, note)}>Copy brief</button>

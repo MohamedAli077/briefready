@@ -16,6 +16,8 @@ For each point decide whether a careful reader would agree that the client asked
 "partly": the words are about it, but the point adds or changes something important that the client did not say.
 "no": the words do not say it: a question, a maybe, a refusal, someone else's site, an example, or a different subject.
 Check what a date or an amount is FOR. The point "Delivery date" is only about when the whole work must be ready: a date for sending photos, a first draft, a meeting or a payment is "no". "Before 1 April" does support the delivery date 1 April. The point "Budget" is only about the price of this work: an advance, advertising, monthly upkeep or an older quote is "no".
+Check that the client AGREES to it, in every language. A price that is "too high", an amount or a date from last year or from before ("was", "tha", "undedi"), a day on which it should not or cannot be delivered, something another designer promised, or an amount a partner suggested and nobody accepted yet is "no".
+A "no" or "not" can cover a whole list: "do not add a blog or a contact form" and "blog aur login nahi chahiye" refuse both things. "Do not remove the blog" keeps it. In Hindi and Telugu the refusal comes after the thing: "nahi chahiye", "mat", "vaddu", "avasaram ledu", "-akandi", "नहीं", "मत", "వద్దు".
 Check who does it: something the client will do is not something the freelancer does.
 Be fair: do not mark a point down for wording, translation, or missing detail. If unsure between yes and partly, choose yes.
 Return ONLY JSON: {"checks": [{"id": "...", "says": "yes|partly|no", "reason": "one short plain sentence, needed only for partly or no"}]}"""
