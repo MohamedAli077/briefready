@@ -69,7 +69,7 @@ export default function Auth({ onClose, reason, demo }: { onClose: () => void; r
         {err && <p className="err" role="alert">{err}</p>}
         <button className="btn primary wide" disabled={busy}>{busy ? "Please wait…" : mode === "in" ? "Sign in" : mode === "up" ? "Create account" : mode === "forgot" ? "Send me a code" : "Save and sign in"}</button>
         {mode === "code" || mode === "forgot" ? <p className="swap">{mode === "code" && <><button type="button" className="link" onClick={() => turn("forgot")}>Send another code</button> · </>}<button type="button" className="link" onClick={() => turn("in")}>Back to sign in</button></p> : <p className="swap">{mode === "in" ? "New to BriefReady? " : "Already have an account? "}<button type="button" className="link" onClick={swap}>{mode === "in" ? "Create an account" : "Sign in"}</button></p>}
-        {(mode === "in" || mode === "up") && <button type="button" className="dcard" onClick={demo}><b>Judges: see the complete app</b><span>Open the demo with 8 made-up clients. No account needed.</span></button>}
+        {(mode === "in" || mode === "up") && <button type="button" className="dcard" onClick={demo}><b>Judges: see the complete app</b><span>Open the demo with 9 made-up clients. No account needed.</span></button>}
         <p className="fine center">{mode === "up" ? (mails ? "We send you a code to confirm your email. You can start right away." : "Keep your password safe. It cannot be reset yet.") : "No account needed to try the app. Sign in to keep your work in your account."}</p>
       </form>}
     </section>

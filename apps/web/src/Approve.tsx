@@ -33,7 +33,7 @@ export default function Approve({ reqs, who, project, kind, yourName, setYourNam
   // After the yes there is nothing to send, and before it there is nothing to deliver.
   const on: Part = (part === "send" && signedAt) || (part === "list" && !checklist) ? "card" : part;
   return (<div className="appr">
-    <Tabs<Part> label="Approve" on={on} pick={setPart} items={[["card", "Agreement"], signedAt ? ["list", "Checklist"] : ["send", "Send for approval"], ["brief", "Full brief"]]} />
+    <Tabs<Part> label="Approve" on={on} pick={setPart} items={[["card", "Agreement"], signedAt ? ["list", "Checklist and payments"] : ["send", "Send for approval"], ["brief", "Full brief"]]} />
     {on === "card" && <>
     {/* what the client reads */}
     <article className={"agr" + (signedAt ? " ok" : "")}>
@@ -41,7 +41,7 @@ export default function Approve({ reqs, who, project, kind, yourName, setYourNam
       <h2>Scope agreement{version && version > 1 ? `, version ${version}` : ""}</h2>
       <p className="ameta">{project}{project.toLowerCase().includes(kind.toLowerCase()) ? "" : ", " + kind}. {signedAt ? "Approved " + signedAt : "Prepared " + today}</p>
       {/* The two things both sides look for first */}
-      <dl className="atot"><div><dt>Price</dt><dd>{a.total && a.total !== a.price ? a.total : a.price || (signedAt ? <em className="tag am">To be agreed</em> : <button className="setp" onClick={toPrice}>Set your price</button>)}</dd></div><div><dt>Ready by</dt><dd>{a.date || <em className="tag am">To be agreed</em>}</dd></div></dl>
+      <dl className="atot"><div><dt>{a.added?.length && a.total ? "Total price" : "Price"}</dt><dd>{a.total && a.total !== a.price ? a.total : a.price || (signedAt ? <em className="tag am">To be agreed</em> : <button className="setp" onClick={toPrice}>Set your price</button>)}</dd></div><div><dt>Ready by</dt><dd>{a.date || <em className="tag am">To be agreed</em>}</dd></div></dl>
       <Added a={a} say={say} />
       {a.budget && <p className="abudget">{who === "the client" ? "The client" : Who}’s budget: {a.budget}. {signedAt || a.price ? `${Who} does not see this line.` : "A budget is not a price, so your price is asked for below."}</p>}
       <button className="link wordslink" onClick={onProof}>See the client’s words behind each line</button>
@@ -65,8 +65,8 @@ export default function Approve({ reqs, who, project, kind, yourName, setYourNam
     {!signedAt && checks}
     {vague.length > 0 && !signedAt && !checks && <p className="awarn">{vague.length} point{vague.length > 1 ? "s are" : " is"} still vague and will be listed as open. You can still send it.</p>}
     {drifted && <p className="awarn" role="note">The project has changed since this approval. This card shows what {who} approved. Unlock it to send the new version.</p>}
-    <div className="aacts">{signedAt ? <><button className="rbtn" onClick={onPrint}>Download PDF</button><button className="rbtn" onClick={onUnlock}>Unlock to edit</button></>
-      : <><button className="btn primary" onClick={() => setPart("send")}>Next: send to {who}</button><button className="rbtn" onClick={onPrint}>Download PDF</button>{onBack && <button className="rbtn" onClick={onBack}>Go back to the approved version</button>}</>}</div>
+    <div className="aacts">{signedAt ? <><button className="rbtn" onClick={onPrint}>Print or save as PDF</button><button className="rbtn" onClick={onUnlock}>Unlock to edit</button></>
+      : <><button className="btn primary" onClick={() => setPart("send")}>Next: send to {who}</button><button className="rbtn" onClick={onPrint}>Print or save as PDF</button>{onBack && <button className="rbtn" onClick={onBack}>Go back to the approved version</button>}</>}</div>
     </>}
     {on === "send" && <>
       {link}

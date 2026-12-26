@@ -1,8 +1,8 @@
-import { analyze } from "../analyze";
+import { analyze, ownPay } from "../analyze";
 import { isTurned } from "../refused";
 import { checkChange, clauses, covers, name, type Change } from "../change";
 import { amounts, showSaid } from "./money";
-import { western } from "../lang";
+import { spelled, western } from "../lang";
 import type { Requirement } from "../types";
 import { WATCHOUTS, watchoutsIn } from "../watchouts";
 
@@ -27,7 +27,7 @@ export const PRICED: WorkKind[] = ["new", "changed", "removed", "settled", "over
 
 const SERVICE = /\b(?:hosting|domain|ssl|certificate|server|sms (?:pack|balance|credits?)|api (?:key|limit|quota)|(?:razorpay|stripe|paytm|gateway|google|play store|app store|developer|cloud) account|subscription|licen[cs]e|plugin licen[cs]e)\b|होस्टिंग|डोमेन|सर्वर|హోస్టింగ్|డొమైన్|సర్వర్/i;
 const LAPSED = /\b(?:expir\w*|down|suspend\w*|renew\w*|blocked|deactivated|over ?due|ran out|run out|khatam|band ho|not renewed|limit (?:over|reached|exceeded)|aipoyindi|ayipoyindi)\b|खत्म|बंद|అయిపోయింది|ముగిసింది/i;
-const BROKEN = /\b(?:pani ?chey?yatl?a?l?edu|pani ?cheyadam ?ledu|pani ?cheyatledu|panicheyatledu|open avv?atl?edu|raavatl?edu|kaam nahi kar|chal nahi raha|nahi chal rah)\w*|\b(?:not|isn'?t|aren'?t|doesn'?t|don'?t|won'?t|can'?t|cannot|stopped|never)\s+(?:\w+\s+){0,2}?(?:work\w*|open\w*|load\w*|show(?:ing|s)?|appear\w*|respond\w*|go(?:ing)? through|click\w*|submit\w*|send(?:ing)?|receiv\w*|sav(?:e|ing))\b|\b(?:does|do|did|is doing) nothing\b|\bnothing happens\b|\b(?:going|goes?|landing) (?:to|in) spam\b|\b(?:don['’]?t|do not|can['’]?t|cannot|can not) (?:see|find)\b|\bnot visible\b|\bkuch (?:nahi|nahin|nai) (?:hota|ho raha|hua)\b|\bem(?:i|ee)? (?:avv?atl?edu|kaavatl?edu)\b|\b(?:broken|crash\w*|error|bug|glitch\w*|fail(?:s|ed|ing)?|hangs?|hanging|stuck|blank (?:page|screen)|404|white screen)\b|\b(?:kaam|work)\s+(?:\w+\s+)?(?:nahi|nahin|nai)\s+(?:kar|ho)|\b(?:nahi|nahin|nai)\s+(?:chal|khul|dikh|kaam)|\b(?:chal|khul|dikh)\s+(?:nahi|nahin|nai)\b|\b(?:pani ?chey?a\w*|open av\w*|work av\w*|kanipinch\w*)\s*(?:ledu|atledu)?\b(?=.*(?:led|tled))|काम नहीं|नहीं चल|नहीं खुल|खुल नहीं|चल नहीं|పని ?చే(?:య|స్త)\w*\s*(?:లేదు)?|ఓపెన్ (?:అవ్వ|కా)\w*|రావట్లేదు|రావడం లేదు/iu;
+const BROKEN = /\b(?:pani ?chey?yatl?a?l?edu|pani ?cheyadam ?ledu|pani ?cheyatledu|panicheyatledu|open avv?atl?edu|raavatl?edu|kaam na?hi kar|chal na?hi raha|na?hi chal rah)\w*|\b(?:not|isn'?t|aren'?t|doesn'?t|don'?t|won'?t|can'?t|cannot|stopped|never)\s+(?:\w+\s+){0,2}?(?:work\w*|open\w*|load\w*|show(?:ing|s)?|appear\w*|respond\w*|go(?:ing)? through|click\w*|submit\w*|send(?:ing)?|receiv\w*|sav(?:e|ing))\b|\b(?:does|do|did|is doing) nothing\b|\bnothing happens\b|\b(?:going|goes?|landing) (?:to|in) spam\b|\b(?:don['’]?t|do not|can['’]?t|cannot|can not) (?:see|find)\b|\bnot visible\b|\bkuch (?:na?hi+n?|nai) (?:hota|ho raha|hua)\b|\bem(?:i|ee)? (?:avv?atl?edu|kaavatl?edu)\b|\b(?:broken|crash\w*|error|bug|glitch\w*|fail(?:s|ed|ing)?|hangs?|hanging|stuck|blank (?:page|screen)|404|white screen)\b|\b(?:kaam|work)\s+(?:\w+\s+)?(?:na?hi+n?|nai)\s+(?:kar|ho)|\b(?:na?hi+n?|nai)\s+(?:chal|khul|dikh|kaam)|\b(?:chal|khul|dikh)\s+(?:na?hi+n?|nai)\b|\b(?:pani ?chey?a\w*|open av\w*|work av\w*|kanipinch\w*)\s*(?:ledh?u|atledu)?\b(?=.*(?:led|tled))|काम नहीं|नहीं चल|नहीं खुल|खुल नहीं|चल नहीं|పని ?చే(?:య|స్త)\w*\s*(?:లేదు)?|ఓపెన్ (?:అవ్వ|కా)\w*|రావట్లేదు|రావడం లేదు/iu;
 const WRONG = /\b(?:logo|image|photo|picture|text|file|colou?r|price|content|spelling|name|number|address|version|banner|menu|link)s?\b[^.?!\n]{0,60}\b(?:is|are|was|were)?\s*(?:incorrect|wrong|not correct|not right|galat|tappu|stretched|blurr?y|pixelated|cut off|upside down)\b|\b(?:wrong|incorrect|galat|tappu)\s+(?:\w+\s+)?(?:logo|image|photo|picture|text|file|colou?r|price|content|spelling|name|number|address|version|banner|menu|link)\b|\b(?:spelling mistake|typo)\b|गलत (?:लोगो|फोटो|नाम|नंबर)|తప్పు/i;
 const REDO = /\b(?:re-?design\w*|re-?build\w*|re-?do|start over|from scratch|completely (?:change|different|new))\b|\b(?:entire|whole|full|poora|pura)\b[^.?!\n]{0,40}\b(?:change\w*|re-?design\w*|badal\w*|new)\b/i;
 const RUSH = /\b(?:urgent\w*|asap|tonight|overnight|today itself|immediately|right now|by tomorrow|aaj hi|aaj raat|kal tak|jaldi|turant|within (?:\d+|a few) hours?|repatiki|ivvale|ivala|tondaraga)\b|तुरंत|जल्दी|आज ही|कल तक|అర్జెంట్|త్వరగా|రేపటికి|ఈరోజే/i;
@@ -35,17 +35,17 @@ const FUZZY = /\b(?:faster|speed(?: up)?|slow|optimi[sz]e|performance|better|imp
 const LOOK = "colou?rs?|blue|green|red|black|white|yellow|orange|pink|purple|grey|gray|fonts?|sizes?|bigger|smaller|larger|bold|headings?|titles?|text|buttons?|spacing|margin|padding|position|align\\w*|left|right|center|centre|icons?|backgrounds?|banner|header|footer|image|photo|caption|music|thumbnail|rang";
 const TWEAK = new RegExp(`\\b(?:${LOOK})\\b[^.?!\\n]*\\btoo (?:dark|light|bright|dull|big|small|large|thin|thick|bold|close|far|loud|heavy)\\b|\\b(?:${LOOK})\\b[^.?!\\n]*\\b(?:bada|badi|bade|chh?ota|chh?oti|halka|gehra|pedda|chinna)\\s+(?:kar|chey)\\w*|\\bmake (?:it|them|this|that) (?:a (?:bit|little) )?(?:lighter|darker|brighter|bolder|thinner|thicker|bigger|smaller|larger)\\b|\\b(?:change|make|move|increase|decrease|reduce|replace|swap|adjust|align|shift|use|turn|badal\\w*|kar do|marchandi|marchu)\\b[^.?!\\n]*\\b(?:${LOOK})\\b|\\b(?:${LOOK})\\b[^.?!\\n]*\\b(?:change|badal\\w*|bigger|smaller|marchandi|marchu)\\b|(?:रंग|फॉन्ट|साइज)[^.?!\\n]*बदल|(?:రంగు|ఫాంట్|సైజు)[^.?!\\n]*మార్చ`, "iu");
 /** "Pages are fine, but not the date": agrees to a part. */
-const HALF_YES = /\b(?:ok(?:ay)?|fine|good|agreed?|theek|sahi)\b[^.?!\n]{0,20}\b(?:but|except|lekin|par|kaani)\b\s*(?:not\s+)?([^.?!\n]{3,60}?)(?:\s+(?:is|are)\s+(?:not|too)[^.?!\n]*|\s+(?:nahi|theek nahi)[^.?!\n]*)?(?=[.?!\n]|$)/i;
+const HALF_YES = /\b(?:ok(?:ay)?|fine|good|agreed?|theek|sahi)\b[^.?!\n]{0,20}\b(?:but|except|lekin|par|kaani)\b\s*(?:not\s+)?([^.?!\n]{3,60}?)(?:\s+(?:is|are)\s+(?:not|too)[^.?!\n]*|\s+(?:na?hi|theek na?hi)[^.?!\n]*)?(?=[.?!\n]|$)/i;
 const STOP = /\b(?:cancel|stop|end|drop|close|band)\b[^.?!\n]{0,20}\b(?:project|work|deal|order|everything|kaam)\b|\b(?:project|kaam|deal)\s+(?:cancel|band|stop)\b/i;
 const FILES = /\b(?:source files?|editable (?:source )?files?|(?:psd|figma|ai|raw|original|project) files?|figma|psd)\b/i;
-const ADDS = /\b(?:add|include|also need|another|one more|extra|new|plus|integrat\w*|jod\w*|cheyali|kavali|chahiye)\b|जोड़|चाहिए|కావాలి|జోడించ/i;
+const ADDS = /\b(?:add|include|also need|another|one more|extra|new|plus|integrat\w*|jod\w*|cheyali|ka+[vw]a+li+|cha(?:hiye|hie|iye|hye|ie))\b|जोड़|चाहिए|కావాలి|జోడించ/i;
 const UPKEEP = /\b(?:back ?ups?|maintenance|maintain|security updates?|(?:update|upgrade) (?:the )?(?:plugins?|wordpress|theme|software|app version)|monthly (?:updates?|report)|renew|upload (?:\w+\s+){0,3}(?:products?|posts?|photos?|images?)|(?:add|update|change) (?:\w+\s+){0,2}(?:prices?|stock)(?: every| daily| weekly| monthly)?|keep (?:it|the site) (?:updated|running))\b/i;
 const LATER = /\b(?:later|in (?:the )?future|eventually|some ?day|next (?:phase|version|year)|phase (?:2|two)|version (?:2|two)|after (?:the )?(?:launch|first \w+ months?|\w+ months)|baad mein|baad me|tarvata|taruvata|tarwata|only (?:after|once|when))\b|बाद में|తర్వాత|తరువాత/i;
-const SAMEPRICE = /\b(?:same|usi|ade|current|existing) (?:budget|price|rate|amount|cost|paise)\b|\b(?:for free|free (?:mein|me|lo)|no extra (?:charge|cost|money)|without extra|at no (?:extra )?cost|(?:should|must|has to|have to) be (?:free|included)|extra (?:charge|paise|paisa|money) (?:nahi|mat|kyu\w*))\b|(?:इसी|उसी|सेम) (?:बजट|दाम)|అదే (?:బడ్జెట్|ధర)/i;
+const SAMEPRICE = /\b(?:same|usi|ade|current|existing) (?:budget|price|rate|amount|cost|paise)\b|\b(?:for free|free (?:mein|me|lo)|no extra (?:charge|cost|money)|without extra|at no (?:extra )?cost|(?:should|must|has to|have to) be (?:free|included)|extra (?:charge|paise|paisa|money) (?:na?hi|mat|kyu\w*))\b|(?:इसी|उसी|सेम) (?:बजट|दाम)|అదే (?:బడ్జెట్|ధర)/i;
 /** "These are small things", "should be free": talk about a request, not a request. */
 const ASIDE = /^(?:(?:these|those|this|that|it|they|all)\s+(?:is|are|'s)\s+(?:all\s+|just\s+|only\s+|very\s+)*(?:a\s+)?(?:small|simple|easy|minor|little|quick|tiny|basic)\b.*|(?:(?:it|this|that|these|they|all)\s+)?(?:should|must|has to|have to)\s+be\s+(?:free|included)\b.*)$/i;
 const TALK = /^\W*(?:hi|hello|hey|thanks?|thank you|thankyou|good (?:morning|evening|night|work|job)|nice|great|super|perfect|awesome|looks? (?:good|great|nice)|ok(?:ay)?|namaste|waiting|sure|yes|no)\b[^?]{0,40}$/i;
-const DOES = /\b(?:change|add|remove|make|need|want|update|fix|send|give|kar|karo|chahiye|kavali|cheyyandi|more|instead|not|nahi|ledu)\b/i;
+const DOES = /\b(?:change|add|remove|make|need|want|update|fix|send|give|kar|karo|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|cheyyandi|more|instead|not|na?hi|ledh?u)\b/i;
 const MORE = /\b(?:another|second|one more|additional|ek aur|inko|inkoka)\s+(\S.{2,60})/i;
 /** One request, however it was punctuated, so a correction by hand is found again. */
 const moreOf = (quote: string, more: string) => { const m = quote.match(/\badd\s+(.+)$/i)?.[1].replace(/[?!.\s]+$/, ""); return m && m.toLowerCase().includes(more.toLowerCase().trim()) && m.length > more.trim().length ? cap(m) : short(more); };
@@ -79,7 +79,7 @@ const short = (t: string) => { const s = t.replace(/[?!.\s]+$/, "").replace(/^(?
  */
 export function sortRequest(signed: Requirement[], msg: string, type: string, rounds: RoundsNow = { used: 0 }, mine: Record<string, string> = {}): Finding[] {
   if (!msg.trim()) return [];
-  const ok = signed.filter(r => r.status === "Confirmed"), plain = western(clauses(msg));
+  const ok = signed.filter(r => r.status === "Confirmed"), plain = spelled(western(clauses(msg)));
   let out: Omit<Finding, "id">[] = checkChange(signed, msg, type).map(({ id: _, ...c }) => ({ ...c, about: c.signed, review: c.kind !== "within" && c.kind !== "settled" })).filter(c => !(c.kind === "new" && ASIDE.test(c.label.replace(/^Extra request:\s*/i, "").trim())));
   out = out.map(o => { const s = o.kind === "removed" && sentences(plain).find(x => x.start < o.end && o.start < x.end); return s && MAYBE.test(s.text) ? { ...o, kind: "unclear" as const, label: "Not decided: " + o.label, why: "The client is asking or thinking about this. It is not a decision to remove it.", review: false } : o; });
   const left = rounds.n === undefined ? undefined : rounds.n - rounds.used;
@@ -117,13 +117,17 @@ export function sortRequest(signed: Requirement[], msg: string, type: string, ro
       const last = out[out.length - 1]; if (/^Client responsibility/.test(last.signed ?? "")) last.signed = last.about = undefined;
     } else if (UPKEEP.test(t)) instead("maintenance", ok.some(r => /mainten|support/i.test(r.text)) ? "Regular upkeep. Compare it with the support you agreed." : "Regular upkeep after delivery. No support period was agreed, so agree on one before you do it.", true);
     else if (FUZZY.test(t) && !out.some(o => inside(o) && o.kind !== "within" && !(o.kind === "new" && FUZZY.test(o.quote) && !ADDS.test(t)))) instead("unclear", "Too general to price or promise. Ask what exactly should be different and how you will both know it is done.");
+    // "I already sent ₹8,000": nothing about the work, but something to look at and to answer.
+    if (ownPay(t) && !BROKEN.test(t) && !out.some(inside)) { out.push({ kind: "unclear", label: PAY_NOTE + short(quote), quote, start: s.start, end: s.end, why: "The client writes about paying you. Check your account, then note it under Payments. It does not change the work.", review: false }); continue; }
     if (SAMEPRICE.test(t)) { const hit = out.filter(inside); if (hit.length) hit.forEach(h => { h.why += " The client expects it inside the same price. That is your decision."; h.review = true; }); else { const all = out.filter(o => o.kind === "new" || o.kind === "changed"); out.push({ kind: "unclear", label: "Asks for the same price", quote, start: s.start, end: s.end, why: all.length ? "The client hopes the request fits the agreed price. Decide, then say it clearly." : "The client asks to keep the price. Ask what the request is before you answer.", review: true }); } }
     if (RUSH.test(t) && !out.some(o => inside(o) && o.kind === "urgent")) out.push({ kind: "urgent", label: "Needed fast: " + short(quote).slice(0, 80), quote, start: s.start, end: s.end, why: "A faster date changes your plan. Agree on a new date, a smaller first part or a rush price before you say yes.", review: true });
-    else if (!out.some(inside) && !(TALK.test(t) && !DOES.test(t)) && amounts(t).length === 0 && /\b(?:can|could|please|need|want|change|update|kar do|chahiye|kavali)\b/i.test(t) && t.split(/\s+/).length > 2) out.push({ kind: "unclear", label: short(quote), quote, start: s.start, end: s.end, why: "BriefReady cannot tell what this changes. Read it yourself, or ask the client.", review: false });
+    else if (!out.some(inside) && !(TALK.test(t) && !DOES.test(t)) && amounts(t).length === 0 && /\b(?:can|could|please|need|want|change|update|kar do|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+)\b/i.test(t) && t.split(/\s+/).length > 2) out.push({ kind: "unclear", label: short(quote), quote, start: s.start, end: s.end, why: "BriefReady cannot tell what this changes. Read it yourself, or ask the client.", review: false });
   }
   // "₹30,000 is too high", "do not launch on 11 May": no change yet, but something the freelancer has to answer.
   if (/\d/.test(msg)) for (const r of analyze(msg, msg.length, type).reqs) if (isTurned(r) && r.start !== undefined && !out.some(o => o.start < r.end! && r.start! < o.end && !["unclear", "defect"].includes(o.kind))) {
     for (let i = out.length - 1; i >= 0; i--) if (["unclear", "defect"].includes(out[i].kind) && out[i].start < r.end! && r.start! < out[i].end) out.splice(i, 1);
+    // "24 May instead of 10 May, if the photos arrive": one open point, not a change as well.
+    out = out.filter(o => !(/^Change of decision: instead of/i.test(o.label) && o.start >= r.end! && o.start - r.end! < 4));
     out.push({ kind: "unclear", label: r.text, quote: r.evidence!, start: r.start!, end: r.end!, why: r.why, review: false });
   }
   return out.sort((x, y) => x.start - y.start).map((f, i) => {
@@ -132,6 +136,7 @@ export function sortRequest(signed: Requirement[], msg: string, type: string, ro
   });
 }
 
+const PAY_NOTE = "About a payment: ";
 /** The client asks for another delivery date. */
 export const isDay = (f: Pick<Finding, "kind" | "label">) => (f.kind === "changed" || f.kind === "settled") && /^Delivery date:/i.test(f.label);
 /** A reply for every kind. It asks, explains and proposes. It never blames, promises a free fix or names a price nobody set. */
@@ -153,7 +158,8 @@ export function workReply(fs: Finding[], price?: { cost: string; days: string; /
   put("Noted, this answers something that was open:", list(g("settled"), c => c.label));
   put("Noted for later, not part of the current price:", list(g("later"), x => x.label));
   if (g("within").length && real.length) put("Already included, no change:", list(g("within")));
-  const vague = g("unclear"), ask1 = (x: Finding) => /^Not decided: /.test(x.label) ? `${x.label.replace(/^Not decided: /, "")}: should I keep it or remove it?` : WATCHOUTS.find(w => w.label === x.label)?.ask ?? (x.label === "Wants to stop the project" ? "Do you want to stop the project? Let us first look at what is done and what is paid." : /^Does not agree yet: /.test(x.label) ? `You do not agree yet about ${x.label.replace(/^Does not agree yet: /, "")}. What should I change there?` : `${x.label}: what exactly should be different?`);
+  put("About your payment:", g("unclear").some(x => x.label.startsWith(PAY_NOTE)) ? ["• Thank you. I will check my account and confirm it to you."] : []);
+  const vague = g("unclear").filter(x => !x.label.startsWith(PAY_NOTE)), ask1 = (x: Finding) => /^Not decided: /.test(x.label) ? `${x.label.replace(/^Not decided: /, "")}: should I keep it or remove it?` : WATCHOUTS.find(w => w.label === x.label)?.ask ?? (x.label === "Wants to stop the project" ? "Do you want to stop the project? Let us first look at what is done and what is paid." : /^Does not agree yet: /.test(x.label) ? `You do not agree yet about ${x.label.replace(/^Does not agree yet: /, "")}. What should I change there?` : `${x.label}: what exactly should be different?`);
   put("Could you tell me a bit more, so I can answer properly?", vague.filter(x => x.label !== "Asks for the same price").map(x => "• " + ask1(x)));
   if (vague.some(x => x.label === "Asks for the same price")) put("About the price:", ["• You asked if this fits the same price. I will answer that together with the details here."]);
   if (real.length) L.push(price ? `${/ less$/.test(price.cost) ? `The price goes down by ${price.cost.slice(0, -5)}` : `Extra cost: ${price.cost}`}. Extra time: ${price.days}. I will send a link where you can say yes or keep the original plan.` : "These can affect the price and the delivery date. I will send you both before I start. Until you say yes, we keep the original plan.");

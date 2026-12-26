@@ -46,6 +46,14 @@ function matter(t: string, lang: "hi" | "te"): string | undefined {
   return ps.every(Boolean) ? [...new Set(ps.map(p => p[lang === "hi" ? 0 : 1]))].join(", ").replace(/, ([^,]+)$/, lang === "hi" ? " और $1" : ", $1") : undefined;
 }
 
+const HUE: Record<string, [string, string]> = { white: ["सफ़ेद", "తెలుపు"], black: ["काला", "నలుపు"], red: ["लाल", "ఎరుపు"], green: ["हरा", "ఆకుపచ్చ"], blue: ["नीला", "నీలం"], yellow: ["पीला", "పసుపు"], gold: ["सुनहरा", "బంగారు రంగు"], golden: ["सुनहरा", "బంగారు రంగు"], pink: ["गुलाबी", "గులాబీ"], orange: ["नारंगी", "నారింజ"], purple: ["बैंगनी", "ఊదా"], brown: ["भूरा", "గోధుమ రంగు"], grey: ["स्लेटी", "బూడిద రంగు"], gray: ["स्लेटी", "బూడిద రంగు"] };
+const SHADE: Record<string, [string, string]> = { soft: ["हल्का", "లేత"], light: ["हल्का", "లేత"], pastel: ["हल्का", "లేత"], dark: ["गहरा", "ముదురు"], deep: ["गहरा", "ముదురు"] };
+/** "soft green", "white, gold": colours are always the same few words. */
+function hues(t: string, lang: "hi" | "te"): string | undefined {
+  const i = lang === "hi" ? 0 : 1, one = t.trim().split(/\s*,\s*|\s+and\s+/i).map(p => { const m = p.toLowerCase().match(/^(?:([a-z]+)\s+)?([a-z]+)$/); return m && HUE[m[2]] && (!m[1] || SHADE[m[1]]) ? (m[1] ? SHADE[m[1]][i] + " " : "") + HUE[m[2]][i] : undefined; });
+  return one.every(Boolean) ? one.join(", ") : undefined;
+}
+
 /** A line in the client's language when every part of it is known. Undefined means it needs a translation. */
 export function known(line: string, lang: Lang): string | undefined {
   if (lang === "en") return line;
@@ -54,6 +62,7 @@ export function known(line: string, lang: Lang): string | undefined {
   const [, label, rest] = t.match(/^([^:“]{3,40}):\s*([^]+)$/) ?? [];
   if (label && WORDS[label]) { const v = known(rest.replace(/^“([^”]+)”$/, "$1"), lang); if (v !== undefined) return `${say(lang, label)}: ${v}`; }
   if (!t || same(t)) return t;
+  if (label === "Colours") { const c = hues(rest, lang); if (c) return `${say(lang, label)}: ${c}`; }
   if (WORDS[t]) return say(lang, t);
   const cap = t.charAt(0).toUpperCase() + t.slice(1);
   if (WORDS[cap]) return say(lang, cap);
@@ -77,11 +86,18 @@ const BACK = new Map(Object.entries(WORDS).flatMap(([en, [hi, te]]) => [[hi, en]
 /** The English for an answer the client tapped in another language. */
 export const english = (s: string): string | undefined => (WORDS[s] ? s : BACK.get(s) ?? (same(s) && !/[\u0900-\u0c7f]/.test(s) ? s : undefined));
 
-/** The language to offer first: the script the client writes in. */
+const ROMAN_HI = /\b(?:mujhe|humko|hume|humein|hamein|mera|meri|mere|apna|apni|apne|hamara|hamari|chahiye|chahie|chaiye|hai|hain|hoga|hogi|hona|honi|nahi|nahin|aur|lekin|karna|karo|kar|dunga|dungi|denge|bhai|bhaiya|tak|pehle|baad|kitna|kya|accha|thoda|jaldi|banana|banao|banani|liye|wala|wali)\b/g;
+const ROMAN_TE = /\b(?:naaku|naku|maaku|maku|naa|maa|kavali|kaavali|undali|vaddu|voddu|cheyyandi|cheyandi|cheyali|avvali|istanu|isthanu|istha|pampistanu|nenu|memu|kosam|lopu|varaku|andi|anna|ippudu|tarvata|taruvata|enta|entha|oka|velu|sare|ledu|undi|chestara)\b/g;
+/** The language to offer first: the one the client writes in, also when they type it in English letters. */
 export function guessLang(text: string): Lang {
   const hi = (text.match(/[\u0900-\u097f]/g) ?? []).length, te = (text.match(/[\u0c00-\u0c7f]/g) ?? []).length;
-  return Math.max(hi, te) < 6 ? "en" : hi >= te ? "hi" : "te";
+  if (Math.max(hi, te) >= 6) return hi >= te ? "hi" : "te";
+  // "Mujhe website chahiye": Hindi or Telugu in English letters. Three different words of it, so one "accha" in an English message is not enough.
+  const n = (re: RegExp) => new Set((text.toLowerCase().match(re) ?? [])).size, h = n(ROMAN_HI), l = n(ROMAN_TE);
+  return Math.max(h, l) < 3 ? "en" : h >= l ? "hi" : "te";
 }
 /** Devanagari and Telugu digits as 0-9. The length never changes, so positions stay right. */
 export const western = (s: string) => s.replace(/[\u0966-\u096f\u0c66-\u0c6f]/g, c => String((c.charCodeAt(0) - (c.charCodeAt(0) < 0x0c00 ? 0x0966 : 0x0c66))));
+/** Rarer ways to type "no" in English letters, as the usual ones. "Vara vadhu" is a bride and groom. The length never changes here either. */
+export const spelled = (s: string) => s.replace(/\bnakko\b/gi, "nahin").replace(/\b(?:nako|oddu)\b/gi, "nahi").replace(/(?<!\b(?:vara?|new|nava|and|aur|mariyu|the|a|our|&)\s)\bvadhu(?=\s*(?:[.,!?;\n]|$|andi\b|bro\b|ippudu\b|payment\b))/g, "vaddu");
 export const speechTag: Record<Lang, string> = { en: "en-IN", hi: "hi-IN", te: "te-IN" };

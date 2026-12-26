@@ -18,7 +18,7 @@ export function useAnswers(tokens: string[], onAnswer: (token: string, a: Answer
         return; // the next one is read after this answer is in place
       }
     };
-    void look(); const id = setInterval(look, 4000);
-    return () => { gone = true; clearInterval(id); };
+    void look(); const id = setInterval(look, 4000); document.addEventListener("visibilitychange", look); // back from the other tab: look at once
+    return () => { gone = true; clearInterval(id); document.removeEventListener("visibilitychange", look); };
   }, [key]);
 }

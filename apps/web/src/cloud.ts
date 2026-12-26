@@ -1,4 +1,5 @@
 import { API_URL } from "./api";
+import { demoCall } from "./demolinks";
 import type { Project } from "./store";
 
 /** Accounts and saved projects, kept in BriefReady's own database (services/api/app/db.py). */
@@ -24,6 +25,7 @@ export function onSession(f: (s: Session | null) => void): () => void {
 export type Reply<T> = { ok: true; data: T } | { ok: false; status: number; error: string; body?: unknown };
 /** One call to the server. Status 0 means it could not be reached. */
 export async function call<T>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<Reply<T>> {
+  const demo = demoCall<T>(method, path, body, extra); if (demo) return demo;
   if (!API_URL) return { ok: false, status: 0, error: NO_SERVER };
   const token = current?.token;
   try {

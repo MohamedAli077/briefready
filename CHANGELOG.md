@@ -2,6 +2,27 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-26
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **Found by using the whole app by hand:** the agreement shows when the work counts as finished in the client's own words, a feature the client turned down is listed under "Not included" also when the AI finds it, a video asked for on the side no longer turns a logo project into a video project, and a payment on delivery moves together with the delivery date.
+- A message that is not about work ("free for lunch?") gets a clear note instead of project questions, and is not sent to the AI.
+- The client link opens in Hindi or Telugu when the client types it in English letters. Colours and the finish line are translated.
+- The price of an agreement with extra work shows the first price, each addition and the total. The checklist and the payments have a clear button after approval.
+- On a phone the menu shows names under the icons. "Print or save as PDF" says what the button does.
+- **More WhatsApp spellings:** "nhi", "nakko", "vaddhu", "oddu", "chaiye" and "kavalii" are read like "nahi", "vaddu", "chahiye" and "kavali". "40k bola tha, 35k mein ho jayega kya?" is a question about the price, not an agreed budget, also in Hindi and Telugu letters.
+- **Fewer wrong promises:** a day for the client's own photos is not confirmed as the delivery day, money sent with a file is not the budget, a monthly price that includes ads is read as the whole price, and an existing hosting login is not a website feature.
+- A fixed release check with ten chats from an independent reviewer (`apps/web/eval/release`). See `docs/round3/RELEASE_REPORT.md`.
+- **Sentences are read part by part:** "₹45,000 mein site chahiye photos bhej di hain" keeps the budget, and "keep the blue theme but change the price" keeps the colour. Colour names are read in Hindi and Telugu too.
+- More ways to say that money was sent, or will be sent, are not read as the budget. "Should I send your payment by UPI?" is not a website feature.
+- Ads paid out of the freelancer's fee are shown as a question, not as a separate cost.
+- Finished work cannot be accepted as a whole while one part is marked as missing or wrong, and a price or a day can only be approved when the agreement has one. Demo and server count characters the same way.
+- **The demo has its own name:** a name typed there never changes yours, and yours is never shown there. Demo links follow the same rules as the server (both run one shared list of cases), and a link the browser could not store is reported.
+- **A no in Hindi or Telugu script counts for colours,** and only the wanted colour is kept. Questions about hosting, an old website, and someone who only reviews the posts settle nothing.
+- **Money already sent is not the budget,** also in Hindi and Telugu script. "Payment received" is not a feature, and "make payments possible" still is. A deposit together with the balance is the whole price.
+- **Links work inside the demo:** make a link, open it as the client, answer it, and the answer comes back. These links stay in the browser and never reach the server.
+- The demo has a ninth client who is ready to approve, four things to try first, and approved projects that look approved.
+- **"Pending approval" is a question,** not a confirmed price or date. "Deposit only" is not the whole budget. "I sent the advance by UPI" is a payment to check, not a website feature.
+- **Answers said in passing are read:** who has the hosting and the domain, colours, who approves the posts, who pays for ads, how a shop ships, who adds the products.
+- **Payments:** each amount that came in has its own line that can be corrected or removed. A later lower price also lowers what is still to come for extra work.
+- Approved projects open on the agreement. Who approves, a goal, or products the client adds are no longer listed as things to deliver.
 - **"Instead of" is read the right way round:** "65,000 instead of 40,000" means 65,000, and the same for dates, also in Hindi and Telugu.
 - **A condition stays with the price and the date:** "40,000 unless my boss says no" is a question, not a confirmed budget. "If the payment clears" is not an online payment feature.
 - **Payments:** one payment can arrive in several parts, each with its own day. Extra work that is not charged or paid back is not expected any more. A reminder never asks for more than is owed. Money dated in the future is not counted.
@@ -13,7 +34,7 @@ Online since 2026-12-25, with a permanent PostgreSQL database.
 - **Hindi and Telugu, also typed in English letters:** more everyday wishes, "not needed", price limits, rounds of changes, "dedh lakh", languages of the site, and who has the domain. "WhatsApp" is no longer read as "app".
 - The home page and the sign-in page have a button for judges that opens the complete app without an account.
 - **Finances page:** the money of all clients together: received, still to come, late, the share of each client, the months, and paid, waiting and free extra work. Currencies are never added together, and only an approved price counts as agreed.
-- **Demo workspace:** eight made-up clients to look around in without an account. It stays in the browser, apart from real projects, and can be started again.
+- **Demo workspace:** nine made-up clients to look around in without an account. It stays in the browser, apart from real projects, and can be started again.
 - **Account:** change the password while signed in, and delete the account with everything in it.
 - **Backups** can be looked at first, and deleted for ever.
 - Reading a file, a chat or a voice note can be cancelled.

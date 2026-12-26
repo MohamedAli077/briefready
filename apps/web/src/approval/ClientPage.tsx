@@ -75,7 +75,7 @@ export default function ClientPage({ token }: { token: string }) {
   const points = pointsOf(p), groups = [...new Set(points.map(x => x.group))];
   /** The whole agreement. For a change it is one tap away, because the change is what the client decides on. */
   const all = <>
-    {(p.price || p.date) && <div className="clm">{p.price && <div><small>{t("Price")}</small><b>{line(p.price)}</b></div>}{p.date && <div><small>{t("Ready by")}</small><b>{line(p.date)}</b></div>}</div>}
+    {(p.price || p.date) && <div className="clm">{p.price && <div><small>{t(p.added?.length && p.total ? "Total" : "Price")}</small><b>{line(p.added?.length && p.total ? p.total : p.price)}</b></div>}{p.date && <div><small>{t("Ready by")}</small><b>{line(p.date)}</b></div>}</div>}
     <Added a={p} say={sayIt} />
     <h2 className="asec ok">{t("What you will get")} <b>{n}</b></h2>
     <ul className="alines"><Agreed a={p} say={sayIt} provides={x => (lang === "en" ? <>You provide: {L(thing(x))}</> : <>{t("You provide: {0}", "")}{L(x)}</>)} /></ul>

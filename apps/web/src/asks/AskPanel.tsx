@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CancelLink, CancelNote } from "../approval/LinkPanel";
+import { isDemoLink } from "../demolinks";
+import { CancelLink, CancelNote, DemoLink } from "../approval/LinkPanel";
 import { isLocal } from "../approval/links";
 import { LANGS, say, type Lang } from "../lang";
 import { askUrl, EXTRA, online, type AskLink } from "./links";
@@ -23,7 +24,7 @@ export default function AskPanel({ link, count, stale, who, yourName, setYourNam
         : link?.gone ? "The server no longer knows the last link, so the client cannot open it. Make a new one."
         : link?.status === "pending" ? "You changed the questions after making the last link. Make a new one so the client sees them."
         : `${Who} opens one link and taps the answers. No account, no typing, and nothing for you to copy back.`}</p></div>
-    {live ? <>
+    {live && isDemoLink(link!.token) ? <DemoLink token={link!.token} url={url} cancel={withdraw} /> : live ? <>
       <div className="apu"><input readOnly value={url} aria-label="Answer link" onFocus={e => e.target.select()} /><button className={"rbtn cpy" + (ok ? " done" : "")} onClick={async () => note((await put(url)) ? "Link copied" : "Select the link and copy it.")}><span>Copy link</span>{ok && <span className="cpok"><i className="tk" aria-hidden="true" />Copied</span>}</button></div>
       <div className="apb"><a className="rbtn p" href={"https://wa.me/?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a><a className="rbtn" href={url} target="_blank" rel="noopener noreferrer">See what the client sees</a><CancelLink token={link.token} cancel={withdraw} /></div>
       <CancelNote token={link.token} />

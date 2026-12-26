@@ -16,8 +16,13 @@ export function pageNames(quote = ""): string[] {
   return list.split(/\s*(?:,|&|\band\b)\s*/i).map(s => s.trim().replace(/[.:]$/, "")).filter(s => s && toNumber(s) === undefined);
 }
 
+/** "It is done when all 5 pages are live" as a line for the agreement, in the client's own words. */
+export const doneText = (quote: string) => `Definition of done: “${quote.replace(/\s+/g, " ").replace(/^(?:accept(?:ed)?\s+(?:it\s+|the (?:site|website|work)\s+)?|(?:done|finished|complete)\s+)/i, "").trim()}”`;
+
 /** The claim with every detail the client gave, so "5 named pages" always shows which five. */
 export function fullText(r: Requirement): string {
+  // Projects saved before 26 December 2026 only noted that there was an answer, not which one.
+  if (r.text === "Acceptance criteria stated" && r.evidence) return doneText(r.evidence);
   const names = r.weightKey === "pages" && !r.text.includes(":") ? pageNames(r.evidence) : [];
   return names.length > 1 ? `${r.text}: ${names.map(n => n[0].toUpperCase() + n.slice(1)).join(", ")}` : r.text;
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LANGS, say, type Lang } from "../lang";
+import { isDemoLink } from "../demolinks";
 import { isLocal, linkUrl, OFF, type ApprovalLink, type Part } from "./links";
 import type { Agreement } from "./agreement";
 import { pointText, split } from "./parts";
@@ -29,9 +30,16 @@ export function OldLinks({ pid, shown }: { pid: string; /** Links that have thei
   return <p className="snote warn" role="alert">{open.length === 1 ? "One old link" : `${open.length} old links`} could not be closed yet, so the client may still open {open.length === 1 ? "it" : "them"}. <button className="link" onClick={() => open.forEach(c => void closeLink(c))}>Try again</button></p>;
 }
 
+/** In the demo the visitor plays the client. The link opens in a new tab of this browser, and nothing is sent. */
+export function DemoLink({ token, url, cancel }: { token: string; url: string; cancel: () => void }) {
+  return <><div className="apb"><a className="rbtn p" href={url} target="_blank" rel="noopener noreferrer">Open it as the client</a><CancelLink token={token} cancel={cancel} /></div>
+    <p className="apn">You play the client now. Answer in the new tab, then come back here: the answer arrives by itself. In a real project you send this link on WhatsApp or by email.</p></>;
+}
+
 /** A link that is waiting for its answer: copy it, send it, look at it, cancel it. */
 export function LinkBox({ token, text, cancel, note }: { token: string; text: string; cancel: () => void; note?: (s: string) => void }) {
   const url = linkUrl(token), [ok, put] = useCopied();
+  if (isDemoLink(token)) return <DemoLink token={token} url={url} cancel={cancel} />;
   return (<><div className="apu"><input readOnly value={url} aria-label="Approval link" onFocus={e => e.target.select()} /><button className={"rbtn p cpy" + (ok ? " done" : "")} onClick={async () => note?.((await put(url)) ? "Link copied" : "Select the link and copy it.")}><span>Copy link</span>{ok && <span className="cpok"><i className="tk" aria-hidden="true" />Copied</span>}</button></div>
     <div className="apb"><a className="rbtn" href={"https://wa.me/?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a><a className="rbtn" href={url} target="_blank" rel="noopener noreferrer">See what the client sees</a><CancelLink token={token} cancel={cancel} /></div>
     <CancelNote token={token} />

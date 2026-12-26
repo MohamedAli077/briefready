@@ -1,0 +1,334 @@
+{
+ "about": "The fixed release check for Round 3. The ten chats were written by an independent reviewer (ChatGPT) on 26 December 2026. The expected answers were written down before the code was corrected. They are regression examples now, not a measure of accuracy.",
+ "chats": [
+  {
+   "name": "Nia",
+   "type": "website",
+   "raw": "26/12/2026, 10:00 - Nia: I need a site for my pottery classes\n26/12/2026, 10:01 - Me: Do students book on it?\n26/12/2026, 10:02 - Nia: Yes online booking but no online payments\n26/12/2026, 10:03 - Me: What's the budget and when?\n26/12/2026, 10:04 - Nia: ₹38,000 for the whole site\n26/12/2026, 10:05 - Nia: I just sent ₹8,000 as advance via UPI\n26/12/2026, 10:06 - Nia: Need it live by 16 February 2027",
+   "has": [
+    "C ₹38,000",
+    "C 16 February 2027",
+    "C ^Online booking",
+    "C ^Excluded: online payments"
+   ],
+   "no": [
+    "C Payment gateway"
+   ],
+   "money": {
+    "₹38,000": "total",
+    "₹8,000": "paid"
+   }
+  },
+  {
+   "name": "Kabir",
+   "type": "ecommerce",
+   "raw": "26/12/2026, 10:00 - Kabir: Bhai ek online store chahiye\n26/12/2026, 10:01 - Me: Products kaun add karega?\n26/12/2026, 10:02 - Kabir: Main products upload karunga photos tum resize kar dena\n26/12/2026, 10:03 - Me: Colour aur budget?\n26/12/2026, 10:04 - Kabir: Pehle red theme tha ab mujhe navy blue background chahiye\n26/12/2026, 10:05 - Kabir: ₹54,000 mein store banana hai logo bhej diya hai\n26/12/2026, 10:06 - Kabir: Customers ko UPI se pay karna hai",
+   "has": [
+    "C ₹54,000",
+    "C ^Colours: navy blue$",
+    "C Payment gateway: UPI",
+    "C ^Product management: done by the client"
+   ],
+   "no": [
+    "Colours: red",
+    "Colours: .*red"
+   ],
+   "money": {
+    "₹54,000": "budget"
+   }
+  },
+  {
+   "name": "Asha",
+   "type": "website",
+   "raw": "26/12/2026, 10:00 - Asha: मुझे बेकरी के लिए वेबसाइट चाहिए\n26/12/2026, 10:01 - Me: बजट कितना है?\n26/12/2026, 10:02 - Asha: ₹32,000 में बनाना है तस्वीरें भेज दी हैं\n26/12/2026, 10:03 - Me: रंग कैसा हो?\n26/12/2026, 10:04 - Asha: लाल रंग नहीं चाहिए मुझे सफेद रंग चाहिए\n26/12/2026, 10:05 - Asha: ऑनलाइन पेमेंट नहीं चाहिए सिर्फ कैश ऑन डिलीवरी रखना",
+   "has": [
+    "C ₹32,000",
+    "C ^Colours: white$",
+    "C ^Excluded: online payments",
+    "C Cash on delivery"
+   ],
+   "no": [
+    "^Excluded: payments$",
+    "Colours: .*red"
+   ],
+   "money": {
+    "₹32,000": "budget"
+   }
+  },
+  {
+   "name": "Sai",
+   "type": "website",
+   "raw": "26/12/2026, 10:00 - Sai: Anna boutique ki website kavali\n26/12/2026, 10:01 - Me: Budget entha?\n26/12/2026, 10:02 - Sai: ₹42,000 lo website kavali logo pampanu\n26/12/2026, 10:03 - Me: Colours?\n26/12/2026, 10:04 - Sai: Nalla background vaddu tella background kavali\n26/12/2026, 10:05 - Sai: ₹7,000 advance UPI lo pampesa\n26/12/2026, 10:06 - Sai: Delivery 12 March 2027 ki kavali",
+   "has": [
+    "C ₹42,000",
+    "C ^Colours: white$",
+    "C 12 March 2027"
+   ],
+   "no": [
+    "Payment gateway"
+   ],
+   "money": {
+    "₹42,000": "budget",
+    "₹7,000": "paid"
+   }
+  },
+  {
+   "name": "Uma",
+   "type": "website",
+   "raw": "26/12/2026, 10:00 - Uma: నాకు షాప్ కోసం వెబ్‌సైట్ కావాలి\n26/12/2026, 10:01 - Me: బడ్జెట్ ఎంత?\n26/12/2026, 10:02 - Uma: మొత్తం బడ్జెట్ ₹48,000\n26/12/2026, 10:03 - Uma: నేను ₹8,000 అడ్వాన్స్ పంపాను\n26/12/2026, 10:04 - Me: ఏ రంగు కావాలి?\n26/12/2026, 10:05 - Uma: ఎరుపు వద్దు నీలం రంగు కావాలి\n26/12/2026, 10:06 - Uma: కస్టమర్లు యూపీఐ ద్వారా చెల్లించాలి",
+   "has": [
+    "C ₹48,000",
+    "C ^Colours: blue$",
+    "C Payment gateway: UPI"
+   ],
+   "no": [
+    "₹8,000"
+   ],
+   "money": {
+    "₹48,000": "budget",
+    "₹8,000": "paid"
+   }
+  },
+  {
+   "name": "Leena",
+   "type": "marketing",
+   "raw": "26/12/2026, 10:00 - Leena: Can you manage our Instagram posts?\n26/12/2026, 10:01 - Me: How many posts and who signs off?\n26/12/2026, 10:02 - Leena: 12 posts per month my editor will check the posts and I will approve them\n26/12/2026, 10:03 - Me: Do ads cost extra?\n26/12/2026, 10:04 - Leena: We pay for ads out of your monthly retainer\n26/12/2026, 10:05 - Leena: ₹30,000 per month including ₹6,000 for ads",
+   "has": [
+    "C Budget: ₹30,000",
+    "C ^Posts approved by: the client$",
+    "C ₹6,000"
+   ],
+   "no": [
+    "Budget: ₹6,000",
+    "amount not agreed"
+   ],
+   "money": {
+    "₹30,000": "budget",
+    "₹6,000": "adspend"
+   }
+  },
+  {
+   "name": "Rohit",
+   "type": "ecommerce",
+   "raw": "26/12/2026, 10:00 - Rohit: Need an online store for stationery\n26/12/2026, 10:01 - Me: Who handles setup?\n26/12/2026, 10:02 - Rohit: I have the domain and hosting tell me which login to share\n26/12/2026, 10:03 - Rohit: You edit the photos and I will add all the products\n26/12/2026, 10:04 - Me: How will customers pay?\n26/12/2026, 10:05 - Rohit: Make payments easy via UPI and cards\n26/12/2026, 10:06 - Rohit: Budget ₹76,000",
+   "has": [
+    "C hosting and domain",
+    "C ₹76,000",
+    "C ^Product management: done by the client",
+    "C Payment gateway: UPI"
+   ],
+   "no": [
+    "User accounts"
+   ],
+   "money": {
+    "₹76,000": "budget"
+   }
+  },
+  {
+   "name": "Diya",
+   "type": "website",
+   "raw": "26/12/2026, 10:00 - Diya: Need a wedding photography website\n26/12/2026, 10:01 - Me: When can you send the photos?\n26/12/2026, 10:02 - Diya: Full album by 4 April 2027\n26/12/2026, 10:03 - Diya: Launch on 18 April 2027 instead of 12 April 2027 only if Dad approves\n26/12/2026, 10:04 - Me: Price?\n26/12/2026, 10:05 - Diya: ₹25,000 is the advance only\n26/12/2026, 10:06 - Diya: Final quote abhi confirm nahi hua",
+   "has": [
+    "U 18 April 2027"
+   ],
+   "no": [
+    "C Delivery date",
+    "C 12 April",
+    "C Budget"
+   ],
+   "money": {
+    "₹25,000": "advance"
+   }
+  },
+  {
+   "name": "Kiran",
+   "type": "app",
+   "raw": "26/12/2026, 10:00 - Kiran: Gym ki app kavali Android only\n26/12/2026, 10:01 - Me: Which screens?\n26/12/2026, 10:02 - Kiran: Screens are Home, Workouts and Profile\n26/12/2026, 10:03 - Me: Price ₹90,000 with payments?\n26/12/2026, 10:04 - Kiran: No bro ₹65,000 is my limit\n26/12/2026, 10:05 - Kiran: No payment gateway members pay at reception\n26/12/2026, 10:06 - Kiran: Nenu ₹5,000 UPI dwara pampanu",
+   "has": [
+    "C ₹65,000",
+    "C Home, Workouts and Profile"
+   ],
+   "no": [
+    "Payment gateway: UPI",
+    "₹5,000"
+   ],
+   "money": {
+    "₹90,000": "quote",
+    "₹5,000": "paid"
+   }
+  },
+  {
+   "name": "Farah",
+   "type": "website",
+   "raw": "26/12/2026, 10:00 - Farah: Need a site for a dental clinic\n26/12/2026, 10:01 - Me: What should be on it?\n26/12/2026, 10:02 - Farah: Contact form and a map please no booking system\n26/12/2026, 10:03 - Farah: I want to keep the existing green theme but use a white background\n26/12/2026, 10:04 - Me: Can we agree ₹46,000?\n26/12/2026, 10:05 - Farah: ₹46,000 pending approval from my partner\n26/12/2026, 10:06 - Farah: I'll send the photos by 8 June 2027\n26/12/2026, 10:07 - Farah: Don't launch before 20 June 2027",
+   "has": [
+    "U ₹46,000",
+    "U 20 June 2027",
+    "C 8 June 2027",
+    "C ^Contact form"
+   ],
+   "no": [
+    "Date turned down",
+    "C Delivery date",
+    "^Client responsibility: .*(?:launch|20 June)",
+    "^Online booking"
+   ],
+   "money": {}
+  }
+ ],
+ "lines": [
+  {
+   "id": "file-and-money",
+   "text": "I sent my logo along with ₹8,500",
+   "no": [
+    "Budget: ",
+    "Payment gateway",
+    "^Online payments"
+   ]
+  },
+  {
+   "id": "file-and-money",
+   "text": "I sent the logo with ₹7,000 by UPI",
+   "no": [
+    "Budget: ",
+    "Payment gateway",
+    "^Online payments"
+   ]
+  },
+  {
+   "id": "file-and-money",
+   "text": "I sent the photos and the ₹7,000 payment",
+   "no": [
+    "Budget: ",
+    "Payment gateway",
+    "^Online payments"
+   ]
+  },
+  {
+   "id": "file-and-money",
+   "text": "Logo sent ₹8,000 via UPI",
+   "no": [
+    "Budget: ",
+    "Payment gateway",
+    "^Online payments"
+   ]
+  },
+  {
+   "id": "file-and-money",
+   "text": "logo ke liye bhej diya ₹7500",
+   "no": [
+    "Budget: ",
+    "Payment gateway",
+    "^Online payments"
+   ]
+  },
+  {
+   "id": "telugu-payment",
+   "text": "₹6,500 మీ ఖాతాలో జమ చేశాను",
+   "no": [
+    "Budget: ",
+    "Payment gateway",
+    "User accounts"
+   ]
+  },
+  {
+   "id": "telugu-payment",
+   "text": "₹3,500 UPI chesa",
+   "no": [
+    "Budget: ",
+    "Payment gateway",
+    "User accounts"
+   ]
+  },
+  {
+   "id": "two-gateways",
+   "text": "I need a website. I want UPI on the site and I sent your deposit via Paytm",
+   "has": [
+    "C ^Payment gateway: UPI$"
+   ],
+   "no": [
+    "Paytm"
+   ]
+  },
+  {
+   "id": "two-gateways",
+   "text": "I need a website. I sent your advance by UPI but customers should pay with Razorpay",
+   "has": [
+    "C ^Payment gateway: Razorpay$"
+   ],
+   "no": [
+    "gateway: UPI"
+   ]
+  },
+  {
+   "id": "hosting-login",
+   "text": "I need a website. I have the domain and hosting tell me which login to share",
+   "has": [
+    "C hosting and domain"
+   ],
+   "no": [
+    "User accounts"
+   ]
+  },
+  {
+   "id": "login-wanted",
+   "text": "I need a website. Customers should be able to login and see their orders",
+   "has": [
+    "C ^User accounts"
+   ]
+  },
+  {
+   "id": "login-wanted",
+   "text": "I need a website. Add login for users. I will share the hosting details.",
+   "has": [
+    "C ^User accounts"
+   ]
+  },
+  {
+   "id": "ads-inside",
+   "text": "Instagram posts for my shop. ₹30,000 per month including ₹6,000 for ads",
+   "type": "marketing",
+   "has": [
+    "C Budget: ₹30,000"
+   ],
+   "no": [
+    "Budget: ₹6,000"
+   ]
+  },
+  {
+   "id": "ads-apart",
+   "text": "Instagram posts for my shop. Budget ₹30,000 per month. ₹6,000 for ads",
+   "type": "marketing",
+   "has": [
+    "C Budget: ₹30,000"
+   ],
+   "no": [
+    "Budget: ₹6,000"
+   ]
+  },
+  {
+   "id": "date-condition",
+   "text": "Need a website. Launch on 18 April 2027 only if Dad approves",
+   "has": [
+    "U 18 April 2027"
+   ],
+   "no": [
+    "C 18 April 2027"
+   ]
+  },
+  {
+   "id": "date-plain",
+   "text": "Need a website by 18 April 2027",
+   "has": [
+    "C ^Delivery date: 18 April 2027"
+   ]
+  },
+  {
+   "id": "date-plain",
+   "text": "Need a website. I will send photos by 4 April 2027. Launch by 18 April 2027",
+   "has": [
+    "C ^Delivery date: 18 April 2027"
+   ]
+  }
+ ]
+}

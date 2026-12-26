@@ -4,11 +4,11 @@ import type { Requirement } from "./types";
 import { diffReqs } from "./merge";
 
 /** The four steps, with one line that moves to the open one. */
-export function StepBar({ steps, at, go, asks }: { steps: { label: string; short: string; desc: string }[]; at: number; go: (i: number) => void; asks: number }) {
+export function StepBar({ steps, at, go, asks, signed }: { signed?: boolean; steps: { label: string; short: string; desc: string }[]; at: number; go: (i: number) => void; asks: number }) {
   const row = useRef<HTMLElement>(null);
   useGlide(row, "[aria-current]", at);
   return (<nav className="csteps" aria-label="Workflow steps" ref={row}>{steps.map((s, i) => { const on = at === i; return (
-    <button key={s.label} className={"cstep" + (on ? " on" : "")} aria-current={on ? "step" : undefined} title={s.desc} onClick={() => go(i)}><em>{i + 1}</em>{s.short}{i === 1 && asks > 0 && <span>{asks}</span>}</button>); })}</nav>);
+    <button key={s.label} className={"cstep" + (on ? " on" : "")} aria-current={on ? "step" : undefined} title={s.desc} onClick={() => go(i)}><em>{i + 1}</em>{i === 2 && signed ? "Approved" : s.short}{i === 1 && asks > 0 && <span>{asks}</span>}</button>); })}</nav>);
 }
 
 /** The score. When it moves it counts to the new value and says what moved it, also when it goes down. */

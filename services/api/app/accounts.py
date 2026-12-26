@@ -311,8 +311,10 @@ def get_link(token: str, r: Request):
 
 def _point(shown: dict, part: str) -> bool:
     """True when this part is really in the agreement: "price", "date", or a list and a place in it, like "confirmed:2"."""
-    if part in ("scope", "price", "date"):  # "scope" comes from pages that were opened before single points existed
+    if part == "scope":  # from pages that were opened before single points existed
         return True
+    if part in ("price", "date"):
+        return bool(shown.get(part))
     name, _, at = part.partition(":")
     xs = shown.get(name) if name in ("confirmed", "limits", "provides", "excluded", "pays", "costs", "terms", "assumed") else None
     return isinstance(xs, list) and at.isascii() and at.isdigit() and len(at) < 5 and int(at) < len(xs)
@@ -323,6 +325,9 @@ def _checked(shown: dict, b: Answer) -> None:
     items = shown["delivery"].get("items") if isinstance(shown["delivery"], dict) else None
     n = len(items) if isinstance(items, list) else 0
     if b.status == "yes":
+        # "All fine" together with a part that is not fine says two things at once.
+        if not set(b.parts) <= {f"ok:{i}" for i in range(n)}:
+            raise HTTPException(400, "Choose an answer for every part.")
         return
     said = dict(p.split(":", 1)[::-1] for p in set(b.parts) if ":" in p)
     whole = len(set(b.parts)) == n == len(said) and all(said.get(str(i)) in ("ok", "fix", "none") for i in range(n))

@@ -40,7 +40,7 @@ const RULES: [RegExp, (m: RegExpMatchArray, from: string) => string | undefined]
   [/\b(?:end of (?:the |this )?month|month[- ]end|mahine ke (?:end|aakhir)|nela(?:khari| chivar)\w*)\b/i, (_, f) => { const d = new Date(f + "T00:00:00"); return iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }],
   [/\bnext (?:week|month)\b|\bagle (?:hafte|mahine)\b/i, () => undefined],
 ];
-const MARKS = /\b(?:deliver\w*|need|want|finish\w*|complete\w*|ready|launch\w*|deadline|by|before|within|tak|chahiye|kavali|give|send me|done|submit|urgent\w*|kar do|cheyyandi)\b|तक|चाहिए|కావాలి/i;
+const MARKS = /\b(?:deliver\w*|need|want|finish\w*|complete\w*|ready|launch\w*|deadline|by|before|within|tak|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|give|send me|done|submit|urgent\w*|kar do|cheyyandi)\b|तक|चाहिए|కావాలి/i;
 const NOT_WORK = /\b(?:advance|pay\w*|send you|i(?:'ll| will)|we(?:'ll| will)|call|meet\w*|talk|bhej\w*|discuss\w*|already|yesterday|free|available|busy)\b/i;
 const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 /** The delivery wording in a message that is not an exact date. The last one wins. */

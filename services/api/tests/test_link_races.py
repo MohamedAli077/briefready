@@ -103,9 +103,9 @@ def test_a_cancel_and_a_yes_at_once_agree(round_):
 
 def test_a_part_must_be_in_the_agreement():
     body = {"confirmed": ["Five pages", "Dashboard"], "costs": [{"what": "Hosting"}], "from": "Asha"}
-    for bad in ("confirmed:2", "confirmed:-1", "confirmed:x", "confirmed:", "from:0", "pays:0", "confirmed:²", "nothing"):
+    for bad in ("confirmed:2", "confirmed:-1", "confirmed:x", "confirmed:", "from:0", "pays:0", "confirmed:²", "nothing", "price", "date"):
         assert c.post(f"/approvals/{link(**body)['token']}/answer", json={"status": "partial", "name": "Ramesh", "parts": [bad]}).status_code == 400, bad
-    a = link(**body)
+    a = link(**body, price="₹20,000")
     r = say(a["token"], "partial", parts=["confirmed:0", "costs:0", "price"], note="Dashboard later")
     assert r["status"] == "partial" and r["parts"] == ["confirmed:0", "costs:0", "price"]
     assert say(a["token"])["status"] == "partial"  # a part never becomes a yes later

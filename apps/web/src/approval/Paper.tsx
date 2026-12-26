@@ -12,12 +12,12 @@ export default function Paper({ a, at, by, how, n }: { a: Agreement; at?: string
   return (<article className="agpdf">
     <h1>Scope agreement{n > 1 ? `, version ${n}` : ""}</h1>
     <p>{project ? `${project}. ` : ""}{a.kind ? `${a.kind}. ` : ""}{at ? `Approved ${at}.` : `Draft of ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. Not approved yet.`}</p>
-    <dl><div><dt>Price</dt><dd>{(a.total && a.total !== a.price ? a.total : a.price) || "To be agreed"}</dd></div><div><dt>Ready by</dt><dd>{a.date || "To be agreed"}</dd></div></dl>
+    <dl><div><dt>{a.added?.length && a.total ? "Total price" : "Price"}</dt><dd>{(a.total && a.total !== a.price ? a.total : a.price) || "To be agreed"}</dd></div><div><dt>Ready by</dt><dd>{a.date || "To be agreed"}</dd></div></dl>
     {list(at ? "Agreed" : "What the client asked for", [...a.confirmed.map(x => line(x)), ...(a.limits ?? []).map(x => line(x)), ...a.provides.map(x => line(`${Who} provides: ${thing(x)}`))])}
     {list("Not included", (a.excluded ?? []).map(x => line(x)))}
     {list("For later, not in this price", (a.later ?? []).map(x => line(x)))}
     {list("Payments", (a.pays ?? []).map(p => line(p.title, [p.when, p.due && `Due: ${p.due}`].filter(Boolean).join(". "), p.amount)))}
-    {list("Approved changes", (a.added ?? []).map(x => line(x.title, "", x.amount)))}
+    {list("How the price is made up", a.added?.length ? [...(a.price ? [line("First price", "", a.price)] : []), ...a.added.map(x => line(x.title, "Approved change", x.amount))] : [])}
     {list("Other costs", (a.costs ?? []).map(cost))}
     {list("Terms", (a.terms ?? []).map(x => line(x)))}
     {list(`Assumed, unless ${who} says otherwise`, a.assumed.map(x => line(x.label, x.text)))}

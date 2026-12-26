@@ -53,13 +53,13 @@ export const dates = (msgs: ChatMsg[]) => [...new Set(msgs.map(m => m.date))];
 /** The person who did not send the first message is usually the freelancer. */
 export const guessMe = (msgs: ChatMsg[]) => { const all = senders(msgs); return all.every(s => s === "Client" || s === "Me") ? "Me" : all[1] ?? ""; };
 
-const YES = /^(?:ha+n?|haan+ ?(?:ji|bhai|sir)?|ha ji|ji|ji haan|yes+|yeah|yep|yup|ok+|okay|okk|oke|k+|done|sure|fine|theek hai|theek h|thik hai|thik h|acha|accha|sahi hai|chalega|perfect|correct|confirmed?|bilkul|avunu|sare|sari|cool|great|हाँ|हां|हा|जी|जी हाँ|ठीक है|అవును|సరే|(?:👍|👌|✅|☑️?|🙏)[\u{1F3FB}-\u{1F3FF}]?)(?:[ ,]+(?:sir|bhai|bro|ji|madam|boss|anna|haan|yes|ok|okay|please|chahiye|kavali|चाहिए|కావాలి))?[.! ]*(?:👍|👌|✅|🙏|[\u{1F3FB}-\u{1F3FF}]|\ufe0f)*$/iu;
+const YES = /^(?:ha+n?|haan+ ?(?:ji|bhai|sir)?|ha ji|ji|ji haan|yes+|yeah|yep|yup|ok+|okay|okk|oke|k+|done|sure|fine|theek hai|theek h|thik hai|thik h|acha|accha|sahi hai|chalega|perfect|correct|confirmed?|bilkul|avunu|sare|sari|cool|great|हाँ|हां|हा|जी|जी हाँ|ठीक है|అవును|సరే|(?:👍|👌|✅|☑️?|🙏)[\u{1F3FB}-\u{1F3FF}]?)(?:[ ,]+(?:sir|bhai|bro|ji|madam|boss|anna|haan|yes|ok|okay|please|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|चाहिए|కావాలి))?[.! ]*(?:👍|👌|✅|🙏|[\u{1F3FB}-\u{1F3FF}]|\ufe0f)*$/iu;
 /** Words that say yes, not only "I have seen it". */
 const FIRM = /^(?:ha+n?\b|ji haan|yes|yeah|yep|yup|correct|confirm|bilkul|avunu|हाँ|हां|जी हाँ|అవును)/iu;
-const CHOICE = /\b(?:or|ya|leda|leka)\b(?!\s+(?:not|no|nahi|nahin)\b)|\bvs\b|या|లేదా/i;
-const OPEN = /\b(?:what|which|when|where|who|why|how(?: many| much)?|kya chahiye|kaun ?s[aie]|kab|kitn[aei]|kaise|kahan|enti|emiti|evaru|eppudu|enni|entha|ela|ekkada)\b|कब|कितन|कौन|कहाँ|कैसे|ఎప్పుడు|ఎంత|ఎన్ని|ఏది|ఎలా/i;
+const CHOICE = /\b(?:or|ya|leda|leka)\b(?!\s+(?:not|no|na?hi+n?)\b)|\bvs\b|या|లేదా/i;
+const OPEN = /\b(?:what|which|when|where|who|why|how(?: many| much)?|kya cha(?:hiye|hie|iye|hye|ie)|kaun ?s[aie]|kab|kitn[aei]|kaise|kahan|enti|emiti|evaru|eppudu|enni|entha|ela|ekkada)\b|कब|कितन|कौन|कहाँ|कैसे|ఎప్పుడు|ఎంత|ఎన్ని|ఏది|ఎలా/i;
 const MONEY = /₹|\b(?:rs|inr)\.?\s?\d|\$\s?\d|\d\s?(?:k|lakhs?|rupees|rs)\b|\b(?:extra charge|extra cost|advance|quotation|total price)\b/i;
-const TAKEN_BACK = /^(?:no\b|nahi|nahin|wait|actually|sorry|not now|vaddu|kadu|नहीं|వద్దు)/i;
+const TAKEN_BACK = /^(?:no\b|na?hi+n?|wait|actually|sorry|not now|vaddh?u|kadu|नहीं|వద్దు)/i;
 /** A short answer that could belong to more than one question, or that does not answer the question. */
 export interface Doubt { start: number; end: number; said: string; question: string; why: string; about: string[] }
 const asks = (t: string) => t.split(/(?<=\?)\s*|\n+/).map(x => x.trim()).filter(x => x.includes("?"));
@@ -93,9 +93,9 @@ function pairOf(pool: ChatMsg[], k: number, me: string, isClient: (m: ChatMsg) =
   return { q: last };
 }
 /** A short answer that opens with a small number and says nothing else that could be counted. */
-const PAGE_COUNT = /^(?:(?:around|about|maybe|max(?:imum)?|only|just|i think|bas|sirf)\s+)?(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|do|teen|chaar|paanch|chhe|saat|aath|das)(?=$|[\s.!,])(?!\s*(?:k\b|days?|weeks?|months?|din|lakhs?|hazaar|thousand|velu|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|pages?\b))(?:\s+(?:should|will|is|are|be|enough|fine|ok(?:ay)?|good|max(?:imum)?|only|for|now|kaafi|bas|chahiye|hai|chalu|kavali|please|sir|ji|do|to|start|with))*[.! ]*$/i;
+const PAGE_COUNT = /^(?:(?:around|about|maybe|max(?:imum)?|only|just|i think|bas|sirf)\s+)?(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|do|teen|chaar|paanch|chhe|saat|aath|das)(?=$|[\s.!,])(?!\s*(?:k\b|days?|weeks?|months?|din|lakhs?|hazaar|thousand|velu|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|pages?\b))(?:\s+(?:should|will|is|are|be|enough|fine|ok(?:ay)?|good|max(?:imum)?|only|for|now|kaafi|bas|cha(?:hiye|hie|iye|hye|ie)|hai|chalu|ka+[vw]a+li+|please|sir|ji|do|to|start|with))*[.! ]*$/i;
 /** Your one question right before it, when it asks for this. */
-const PLAIN = "how|many|much|what|whats|is|are|s|the|a|do|does|you|u|your|want|need|like|will|would|should|have|has|for|on|in|of|it|this|and|so|ok|okay|please|sir|hi|hello|then|number|total|overall|maximum|max|approximate|approx|rough|roughly|about|exact|site|website|project|app|work|logo|there|be|can|share|tell|me|us|kitna|kitne|kitni|chahiye|hai|aapka|aap|ka|ki|ke|ko|bhai|enni|entha|kavali|mee|meeku|undali|mind|whole|entire|full|complete";
+const PLAIN = "how|many|much|what|whats|is|are|s|the|a|do|does|you|u|your|want|need|like|will|would|should|have|has|for|on|in|of|it|this|and|so|ok|okay|please|sir|hi|hello|then|number|total|overall|maximum|max|approximate|approx|rough|roughly|about|exact|site|website|project|app|work|logo|there|be|can|share|tell|me|us|kitna|kitne|kitni|cha(?:hiye|hie|iye|hye|ie)|hai|aapka|aap|ka|ki|ke|ko|bhai|enni|entha|ka+[vw]a+li+|mee|meeku|undali|mind|whole|entire|full|complete";
 /** Only a question about this one thing counts. "Ad budget", "products per page" and "pages and revisions" ask for something else. */
 const onlyAbout = (q: string, thing: string) => new RegExp(`\\b(?:${thing})\\b`, "i").test(q) && !q.toLowerCase().replace(/[^\p{L}\p{M}\s]/gu, " ").split(/\s+/).some(w => w && !new RegExp(`^(?:${PLAIN}|${thing})$`).test(w));
 /** "25000": an amount with no word or sign that says it is money. */

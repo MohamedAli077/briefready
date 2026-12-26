@@ -10,7 +10,7 @@ import { dayOf, between } from "./schedule";
  */
 export interface Receipt { id: string; client: string; title: string; minor: number; on?: string }
 export interface Due { id: string; client: string; title: string; minor: number; due?: string; when?: string; late: boolean }
-export interface Extra { id: string; client: string; title: string; minor: number; /** What came in for it. Undefined when it has no payment of its own. */ got?: number; /** Not charged after all, or paid back. Nothing more is expected for this part. */ off?: number }
+export interface Extra { id: string; client: string; title: string; minor: number; /** What came in for it. Undefined when it has no payment of its own. */ got?: number; /** Not charged after all, or paid back. Nothing more is expected for this part. */ off?: number; /** Taken off this payment by a later lower price. */ cut?: number }
 export interface Line { id: string; client: string; project: string; /** Undefined when the agreed price has no fixed total. */ agreed?: number; received: number; left: number; late: number; state: "agreed" | "draft" | "cancelled" }
 export interface Client { name: string; agreed: number; received: number; left: number; late: number; /** Part of all money received, 0 to 100. */ share: number; ids: string[] }
 export interface Purse {
@@ -88,7 +88,7 @@ export function finances(items: Item[], today = new Date()): Finances {
       q.loose += s.loose;
       let room = line.left; for (const r of open) { const m = Math.min(room, r.left); room -= m; if (m > 0) q.dues.push({ ...who, title: r.pay.title, minor: m, due: r.pay.due, when: r.pay.when, late: r.late }); }
       if (room > 0) q.dues.push({ ...who, title: "Not in the payment plan", minor: room, late: false });
-      for (const o of c.approved) if ((o.cost ?? 0) > 0) { const own = s.rows.filter(r => r.pay.order === o.id), off = Math.min(o.cost!, own.reduce((n, r) => n + (r.pay.state === "waived" || r.pay.state === "refunded" ? r.minor ?? 0 : 0), 0)); q.extra.approved.push({ ...who, title: o.title, minor: o.cost!, off, got: own.length ? own.reduce((n, r) => n + came(r.pay, r.minor, now).got, 0) : line.left === 0 ? o.cost! : undefined }); }
+      for (const o of c.approved) if ((o.cost ?? 0) > 0) { const own = s.rows.filter(r => r.pay.order === o.id), off = Math.min(o.cost!, own.reduce((n, r) => n + (r.pay.state === "waived" || r.pay.state === "refunded" ? r.minor ?? 0 : 0), 0)); const plan = own.length && own.every(r => r.minor !== undefined) ? own.reduce((n, r) => n + r.minor!, 0) : o.cost!, cut = Math.max(0, o.cost! - plan); q.extra.approved.push({ ...who, title: o.title, minor: o.cost!, off, cut, got: own.length ? own.reduce((n, r) => n + came(r.pay, r.minor, now).got, 0) : line.left === 0 ? o.cost! : undefined }); }
       q.extra.credit += c.credit;
     } else if (!ok && total) q.quotes.push({ ...who, title: project, minor: total });
     if (!gone) for (const o of c.offered) if ((o.cost ?? 0) > 0) q.extra[o.state === "sent" ? "waiting" : "unsent"].push({ ...who, title: o.title, minor: o.cost! });

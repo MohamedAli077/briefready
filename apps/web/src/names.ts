@@ -4,8 +4,15 @@ const TYPE_LABEL: Record<string, string> = Object.fromEntries(TYPES.map(([k, l])
 const WHAT: Record<string, string> = { website: "website", ecommerce: "online store", restaurant: "website", logo: "logo", app: "app", ml: "ML project", video: "video", marketing: "social media", content: "content" };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+const NO_NAME = /^(?:Looking|Interested|Planning|Starting|Running|Trying|Writing|Building|Opening|Based|Happy|Sorry|Sure|Not|The|Just|Also|Very|Really|Here|From|Ready|New|Working|Owner|Good|Busy|Free|Indian|Hindu|Muslim|Christian|January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/;
+/** "Hi, I am Farah from Pune": the name a client gives in a message without a chat around it. */
+export function nameIn(text: string): string | undefined {
+  const m = text.slice(0, 400).match(/(?:^|[\s,.!-])(?:[Ii] am|[Ii]['’]m|[Mm]y name is|[Tt]his is|[Mm]yself|[Mm]era naam|[Nn]aa? peru)\s+([A-Z][a-z]{2,14})(?=\s*(?:[,.!\n]|$|from\b|and\b|here\b|hai\b|\(|-))/);
+  return m && !NO_NAME.test(m[1]) ? m[1] : undefined;
+}
+
 /** A short, human project name: "Clothing store · online store", "Bakery · logo". Falls back to the project type. */
-export function projectName(text: string, type: string, client?: string): string {
+export function projectName(text: string, type: string, client: string | undefined = nameIn(text)): string {
   const what = WHAT[type] ?? "project";
   const biz = text.match(/\b(?:my|our|apni|hamari|mera|meri)\s+((?:[a-z]+\s){0,2}?(?:store|shop|dukaan|restaurant|cafe|café|bakery|salon|clinic|gym|school|startup|company|business|brand|boutique|hotel|agency|firm|kitchen|studio))\b/i)?.[1]
     ?? text.match(/\b(?:run|own|have|manage)\s+(?:a|an)\s+((?:[a-z]+\s){0,2}?(?:store|shop|restaurant|cafe|bakery|salon|clinic|gym|startup|company|business|brand|boutique|hotel|agency|studio))\b/i)?.[1]

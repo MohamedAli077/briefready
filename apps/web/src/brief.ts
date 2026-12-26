@@ -38,10 +38,10 @@ export function buildBrief(reqs: Requirement[], type: string, approvedAt?: strin
   ];
   return L.join("\n");
 }
-/** What the freelancer hands over. How work is judged, and what the client does ("I will handle it"), are not things to deliver. */
+/** What the freelancer hands over. How work is judged, who approves it, who fills in the products, a goal nobody can promise, and what the client does ("I will handle it"), are not things to deliver. */
 const NOT_WORK = /: “(?:I|we)(?:’ll|'ll| will| shall| can| approve)\b/i;
 export const checklistFrom = (reqs: Requirement[]) =>
-  reqs.filter(r => r.status === "Confirmed" && ["deliverable", "feature", "objective", "decision"].includes(r.category) && !isExcluded(r) && !isLater(r) && r.weightKey !== "acceptance" && !NOT_WORK.test(r.text)).map(r => ({ id: r.id, text: fullText(r).replace(/^Project objective:\s*/i, "Deliver: ") }));
+  reqs.filter(r => r.status === "Confirmed" && ["deliverable", "feature", "objective", "decision"].includes(r.category) && !isExcluded(r) && !isLater(r) && !["acceptance", "approval", "products", "goal"].includes(r.weightKey ?? "") && !NOT_WORK.test(r.text)).map(r => ({ id: r.id, text: fullText(r).replace(/^Project objective:\s*/i, "Deliver: ") }));
 export const questionsText = (qs: Question[]) => qs.map(q => `P${q.priority}. ${q.text}`).join("\n");
 
 /** What is easy to forget while working through the list: limits, things left out, and things for later. */

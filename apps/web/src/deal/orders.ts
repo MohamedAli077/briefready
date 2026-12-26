@@ -43,7 +43,7 @@ const SAVING = /\b(?:save|saving|saves|discount|off|cheaper by|reduce\w*|less by
 /** "Only if you can deliver by 15 January 2027": true when the date in this offer is later. */
 const overdue = (c: string, date?: string) => { const want = /\b(?:by|before|on|until|till)\b/i.test(c) ? dayOf(c.replace(/\b(?:only )?if\b/gi, " ")) : undefined, now = date && dayOf(date); return !!want && !!now && (/\bbefore\b/i.test(c) ? now >= want : now > want); };
 const MEASURED = /\d{1,2}(?:st|nd|rd|th)?\s+[a-z]{3}|[a-z]{3}\w*\s+\d{1,2}\b|\b(?:free|charges?|costs?|price|fees?|budget|delay|deadline|delivery|on time|same date|extra (?:time|days?|money))\b|दाम|पैसे|पैसा|खर्च|कीमत|चार्ज|అదనపు|ఖర్చు|ఛార్జ|చార్జ|ధర/i;
-const FREE = /\bfree\b|\b(?:no|without|zero|any)(?: an?| any)? (?:extra|additional|more|added|further) (?:charges?|costs?|money|price|fees?|payments?|amount|charging)|\bno (?:charges?|fees?|cost)\b|(?:extra|additional|zyada|jyada)\b[^]*\b(?:nahi|nahin|lek\w+)\b|\bfree\b|(?:दाम|पैसे|पैसा|खर्च|कीमत|चार्ज)[^]*(?:नहीं|न )|(?:అదనపు|ఖర్చు|ఛార్జ|చార్జ|ధర)[^]*(?:లేక|పెరగ)|same (?:price|budget|cost)|(?:not|n['’]?t) (?:cost|charge|increase the (?:price|cost|budget))|(?:price|cost|budget|total)\b[^]*\b(?:not|never|\w+n['’]?t)\s+(?:go up|rise|increase|change|get (?:higher|bigger))|(?:price|cost|budget|total) (?:stays?|remains?|is) the same/i;
+const FREE = /\bfree\b|\b(?:no|without|zero|any)(?: an?| any)? (?:extra|additional|more|added|further) (?:charges?|costs?|money|price|fees?|payments?|amount|charging)|\bno (?:charges?|fees?|cost)\b|(?:extra|additional|zyada|jyada)\b[^]*\b(?:na?hi+n?|lek\w+)\b|\bfree\b|(?:दाम|पैसे|पैसा|खर्च|कीमत|चार्ज)[^]*(?:नहीं|न )|(?:అదనపు|ఖర్చు|ఛార్జ|చార్జ|ధర)[^]*(?:లేక|పెరగ)|same (?:price|budget|cost)|(?:not|n['’]?t) (?:cost|charge|increase the (?:price|cost|budget))|(?:price|cost|budget|total)\b[^]*\b(?:not|never|\w+n['’]?t)\s+(?:go up|rise|increase|change|get (?:higher|bigger))|(?:price|cost|budget|total) (?:stays?|remains?|is) the same/i;
 /** Somebody has to say yes. No price or date can answer that. */
 const SAYS_YES = /\b(?:approv\w*|agree[sd]?|accepts?|permission|says? (?:yes|ok(?:ay)?)|is (?:ok(?:ay)?|happy|fine) with|confirms?|allows?|likes?|partner|boss|manager|wife|husband|father|investor|board)\b/i;
 /** "It is free and my partner agrees" has two parts, and each one has to be true. */
@@ -89,7 +89,9 @@ export function propose(b: Book, asked: Finding[], msg: string, typed: Draft, wh
   // The approved terms, with the payments that have come in since.
   const old: Deal = { ...agreed, pays: withRecords(agreed.pays, b.deal.pays, amountsOf(b.deal)) };
   const plan = replan(old, cost, { id: "p-" + id, title: "Extra: " + title, minor: cost, when: "When the change is delivered", state: "unpaid", order: id }, d.spread);
-  const deal: Deal = { ...old, ...(old.price || !cost ? {} : { cur }), added: cost ? [...old.added, { id, title, minor: cost }] : old.added, pays: plan.pays };
+  // "On delivery, due 7 January" follows the delivery to its new day. A payment with a day of its own stays where it is.
+  const oldDay = dayOf(was.date), newDay1 = dayOf(newDate), follows = (p: Deal["pays"][number]) => (oldDay && newDay1 && oldDay !== newDay1 && p.due === oldDay && p.state === "unpaid" && /\b(?:deliver\w*|completion|handover)\b/i.test(p.when ?? "") ? { ...p, due: newDay1 } : p);
+  const deal: Deal = { ...old, ...(old.price || !cost ? {} : { cur }), added: cost ? [...old.added, { id, title, minor: cost }] : old.added, pays: plan.pays.map(follows) };
   const next = agreementOf(reqs, who.from, who.who, who.project, deal, edits), t0 = totalOf(old), t1 = totalOf(deal);
   const changed = fs.filter(f => f.kind === "changed" && !(f.signed && LINK({ weightKey: v.reqs.find(r => r.text === f.signed)?.weightKey } as Requirement)));
   next.n = v.n + 1; if (who.kind) next.kind = who.kind;

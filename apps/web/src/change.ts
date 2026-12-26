@@ -30,7 +30,7 @@ const core = (s: string) => s.toLowerCase().replace(/^[^:]{2,20}:\s*/, "").repla
 export const covers = (agreed: string, asked: string) => { const a = new Set(core(agreed)), b = core(asked); return b.length > 0 && b.every(w => a.has(w)); };
 
 const DO = "(?:add|take out|leave out|get rid of|keep(?!\\s+(?:it|that|this|them)\\b)|remove|delete|drop|include|fix|integrate|build|create|replace|renew|upload|(?:we|i) (?:also )?(?:need|want|would like)|(?:do not|don'?t|don’t) (?:remove|delete|drop|add))";
-const JOIN = new RegExp(`(?<!\\b(?:add|remove|delete|edit|create|upload|change|update|view|to))(?:\\s*[,;]\\s*(?:and\\s+|but\\s+|also\\s+|then\\s+)?|\\s+(?:and|but|then|plus)\\s+)(?=(?:(?:also|please|then|just|can you|could you|kindly)\\s+){0,3}${DO}\\b)|(?<=\\b(?:do|dena|dijiye|karo|hai|hain|raha|rahi|hatao|nahi|andi|cheyy?andi|ledu)),?\\s+(?:aur|mariyu|और|మరియు)\\s+`, "gi");
+const JOIN = new RegExp(`(?<!\\b(?:add|remove|delete|edit|create|upload|change|update|view|to))(?:\\s*[,;]\\s*(?:and\\s+|but\\s+|also\\s+|then\\s+)?|\\s+(?:and|but|then|plus)\\s+)(?=(?:(?:also|please|then|just|can you|could you|kindly)\\s+){0,3}${DO}\\b)|(?<=\\b(?:do|dena|dijiye|karo|hai|hain|raha|rahi|hatao|na?hi|andi|cheyy?andi|ledh?u)),?\\s+(?:aur|mariyu|और|మరియు)\\s+`, "gi");
 /**
  * "The checkout is broken and please add a wishlist" is two messages in one. Every part becomes its own sentence, and every
  * letter keeps its place, so quotes still point at the client's own words. A sentence that opens with "if" stays whole.

@@ -8,10 +8,12 @@ import type { Analysis, Category, Question, Requirement, Status } from "./types"
 import { HALF } from "./asks/options";
 import { dateInEnglish, inEnglish, linkAnswers, withoutLinks, type LinkAnswer } from "./asks/reply";
 import { askFor } from "./questions";
-import { western } from "./lang";
-import { isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
+import { spelled, western } from "./lang";
+import { answeredBy } from "./tidy";
+import { doneText, isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
-import { dayRefused, moneyRefused, turnedDown } from "./refused";
+import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
+import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
 import { conditional, kept, NOT_NOW, stances, tiedIn, wantsPay } from "./stance";
 import { clockIn, relative } from "./when";
@@ -20,7 +22,7 @@ import { CLASH, clashes, clashText, clashWhy, labelled } from "./people";
 import { longDate } from "./deal/book";
 import type { Doubt } from "./chat";
 import { amounts, DIGITS } from "./deal/money";
-import { readMoney } from "./deal/talk";
+import { noFiles, readMoney } from "./deal/talk";
 
 export const NON_WEB = ["logo", "app", "ml", "video", "marketing", "content"];
 const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec";
@@ -29,13 +31,44 @@ function lineAt(t: string, i: number): [number, number] {
   let a = i, b = i; while (a > 0 && !/[.?!।\n]/.test(t[a - 1])) a--; while (b < t.length && !/[.?!।\n]/.test(t[b])) b++;
   while (a < b && /\s/.test(t[a])) a++; while (b > a && /\s/.test(t[b - 1])) b--; return [a, b];
 }
-const DUE_WORD = /\b(?:deadline|deliver\w*|finish\w*|complet\w*|ready|live|launch\w*|done|final|need|chahiye|kavali)\b/i;
+const DUE_WORD = /\b(?:deadline|deliver\w*|finish\w*|complet\w*|ready|live|launch\w*|done|final|need|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+)\b/i;
 const STEP = /\b(?:text|content|photos?|images?|material|details|menu)\s+(?:will|can)\s+(?:come|reach you|be (?:sent|shared|given))\b|\b(?:de|bhej|daal) (?:dunga|dungi|denge|doonga|doongi)\b|\b(?:bhejunga|bhejungi|bhejenge|pampist\w*|is(?:t|th)anu)\b|\b(?:send|show|share|give)\s+(?:me|us)\s+(?:\w+\s+){0,2}?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?|designs?)\b|\b(?:send|show|share)\s+(?:the |a )?(?:\w+\s+)?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?)\s+(?:with|to)\s+(?:me|us)\b|\b(?:i['’]?m|we['’]?re|i am|we are)\s+(?:away|out|busy|travell?ing|on (?:leave|holiday))\b|\b(?:i|we)(?:\s+(?:will|can|shall|would|am|are)|'ll|’ll)\s+(?:\w+\s+)?(?:send|sending|share|sharing|give|provide|upload|pay|transfer|confirm|decide|tell|call|meet|visit|come|be (?:away|out|busy|travell?ing))\b|\b(?:first|initial|rough|sample|1st)\s+(?:\w+\s+)?(?:drafts?|designs?|versions?|samples?|mock ?-?ups?|looks?|concepts?|cuts?|previews?|screens?|wire ?frames?|layouts?|sketch(?:es)?|ideas?)\b|\b(?:until|till)\b[^.?!\n]*\b(?:only|just|collecting|deciding|planning|busy|away|closed|travell?ing|on leave|holiday)\b/i;
 /** "Your final payment is due by 5 September": when the freelancer is paid. The website itself takes no money here. */
 const PAY_YOU = /\b(?:(?:your|final|first|second|last|next|advance|balance|remaining|full|half|pending)\s+)payments?\b(?!\s+(?:gateway|page|option|method))|\bpayments?\s+(?:is|are|was|will be|gets?)\s+(?:due|pending|released|cleared|sent|transferred|done|made|paid|on|by|after|before)\b|\b(?:release|send|transfer|clear|make)\s+(?:you\s+)?(?:the|your)\s+payments?\b|\bpayments?\s+(?:clears?|comes?(?:\s+(?:in|through))?|goes through|reach\w*|arrives?|lands?|is (?:received|credited|settled|complete))\b|\b(?:after|once|when|until|upon|if)\s+(?:the |my |our |i make the )?payments?\s+(?:clears?|is|has|reaches|comes)\b|\b(?:bhej|de)\s?(?:do|dena|dijiye|na)?\b[^.?!\n]{0,20}\bpayments?\s+baad\b/i;
-const payYou = (t: string, at: number, len: number) => { const [a, b] = lineAt(t, at), line = t.slice(a, b); return !(/\b(?:launch|deliver|start|begin|hand ?over|go live|release)\w*\b/i.test(line) ? /\b(?:online payments?|customers?|users?|buyers?|guests?|upi|cards?|razorpay|stripe|gateway)\b/i : /\b(?:online|customers?|users?|buyers?|guests?|upi|cards?|razorpay|stripe|gateway|website|site|app)\b/i).test(line) && [...line.matchAll(new RegExp(PAY_YOU.source, "gi"))].some(m => a + m.index! < at + len && at < a + m.index! + m[0].length); };
+/** "I already sent ₹8,000 via UPI", "did you get my payment?", "send me your UPI ID": the client pays the freelancer. No wish for the website. */
+const WAY = "upi|g ?pay|google ?pay|phone ?pe|paytm|razorpay|bank|neft|imps", SENT_ = "bhej(?:[aei](?![a-z])|\\s?(?:diy\\w*|dunga|dungi|denge|chuk\\w*)|unga|ungi)|kar(?:unga|ungi)|kar\\s?(?:diy\\w*|dunga|dungi|denge|chuk\\w*)|de\\s?(?:diy\\w*|dunga|dungi|denge)|pampin?ch?\\w*|pampist\\w*|pamp(?:anu|amu|esa\\w*|uta\\w*|utha\\w*)|katt(?:anu|esa\\w*)|chellin?st\\w*|chellinch\\w*|ches(?:aa?(?![a-z])|esa\\w*|anu|thanu|tanu)|vesanu|भेज\\s*(?:दि|दी|दूं|दूँ|चुक)\\S*|भेज[ाीे](?![\\u0900-\\u097f])|कर\\s*(?:दि|दूं|दूँ|चुक)\\S*|कर(?:ूं|ूँ)ग\\S*|भेज(?:ूं|ूँ)\\S*|పంపించాను|పంపాను|చేశాను|(?:జమ)\\s*చే[శస]\\S*|పంపిస్తా\\S*|పంపుతా\\S*|పంపిం?చేశా\\S*|పంపేశా\\S*|చెల్లిస్తా\\S*|చెల్లించా\\S*|చెల్లించేశా\\S*|కడతా\\S*|కట్టా\\S*|చేస్తాను";
+const MY_PAY = new RegExp([
+  "\\b(?:i|we|my \\w+)(?:['’]ve|['’]ll|\\s+(?:have|will|can|shall|would|had|just|already|want to|would like to))*\\s+(?:just\\s+|already\\s+)?(?:pay|paid)\\b", "\\b(?:can|could|shall|may|should|how do|how can)\\s+(?:i|we)\\s+(?:\\w+\\s+)?pay\\b", "\\bpay(?:ing)?\\s+you\\b",
+  "(?:\\b(?:i|we)\\b[^.?!]{0,20}|^\\W*(?:just\\s+|already\\s+)?)\\b(?:sent|transferred|deposited|made|did|done|completed|released|send|transfer|make)\\b[^.?!]{0,25}(?:₹|\\brs\\b|\\$|\\d{3}|\\bpayments?\\b|\\badvance\\b|\\bdeposit\\b|\\bamount\\b|\\bmoney\\b|\\bbalance\\b)",
+  // "₹9,500 sent by UPI", "₹45,000, payable by UPI"
+  "(?:₹|\\brs\\b|\\d{3})[^.?!]{0,15}\\b(?:sent|transferred|deposited|credited)\\b", "\\bpayable\\b", "\\bpayments?\\s+(?:bhi\\s+)?ho\\s?(?:gay|chuk)\\w*", "\\b(?:sent|transferred|deposited)\\s+(?:you\\s+)?(?:₹|rs\\b|\\d{3})", "(?:जमा|జమ|\\bjama)\\s*(?:कर|kar|చే|ches)",
+  // "Payment received via UPI", "UPI payment done, thank you"
+  `^\\W*(?:(?:the|my|our|your|full|first|advance|final|balance|half|${WAY})\\s+){0,3}(?:payments?|amount|money|advance)\\s+(?:(?:is|has been|was)\\s+)?(?:just\\s+|already\\s+)?(?:received|sent|done|made|completed?|transferred|credited|successful)\\b`, "^\\W*(?:just\\s+)?received\\b[^.?!]{0,25}(?:₹|\\brs\\b|\\d{3}|\\bpayment\\b|\\badvance\\b|\\bmoney\\b)", "(?:यूपीआई|upi|पेमेंट|भुगतान)[^.?!।]{0,30}(?:कि(?:या|ए)|भेजे|चुका)\\s*(?:है|हैं|था|थे|दि\\S*)?", "^\\W*(?:just\\s+|already\\s+)?paid\\b",
+  "\\b(?:receipt|proof|screenshot|confirmation|copy|status)\\s+(?:of|for)\\s+(?:my|our|the|this)\\s+(?:\\w+\\s+){0,2}payment\\b", "\\bpayment\\s+(?:screenshot|receipt|proof|reference|ref|slip|done)\\b", "\\bpayments?\\s+(?:has|have|is|was)\\s+(?:just\\s+|already\\s+)?(?:been\\s+)?(?:sent|made|done|transferred|released)\\b", "\\b(?:receiv\\w*|got|get|check|confirm|acknowledge|see)\\b[^.?!]{0,25}\\b(?:my|our)\\s+(?:\\w+\\s+){0,2}payment\\b", "\\bmy\\s+(?:\\w+\\s+)?payment\\s+(?:went|has|is|was|did|got)\\b",
+  `\\b(?:your|aapka|aapki|mee|आपका|మీ)\\s+(?:${WAY}|qr|account number)\\b`, `(?:\\b(?:${WAY}|payment)\\b|यूपीआई|पेमेंट|भुगतान|యూపీఐ|పేమెంట్)[^.?!।]{0,30}(?:${SENT_})`, `(?:${SENT_})[^.?!।]{0,20}\\b(?:${WAY})\\b`,
+].join("|"), "i");
+const FOR_SITE = /\b(?:(?:my|our)\s+clients?|make\s+(?:the\s+|online\s+)?payments?\s+(?:\w+\s+)?(?:easy|easier|simple|quick|fast|work|smooth)|customers?|users?|buyers?|guests?|visitors?|members?|students?|parents?|people|they|them|shoppers?|donors?|checkout|gateway|integrat\w*|add|accept\w*|enable|features?|options?|buttons?|pages?|system|payments?\s+(?:\w+\s+){0,2}should|possible|available|everyone|anyone|allow\w*|support\w*|^\W*(?:please\s+)?make\s+(?:the\s+|all\s+|online\s+)?payments|(?:on|in|into|through|via|from) (?:the|my|our|this) (?:web ?site|site|app|store|shop|portal))\b|ग्राहक|कस्टमर|लोग|यूज़र|यूजर|కస్టమర్|వినియోగదారు|ప్రజలు/i;
+export const ownPay = (line: string) => MY_PAY.test(noFiles(line)) && !FOR_SITE.test(line);
+/** The same for one place: "I need UPI payments, and I sent the advance" says both, and only the second part is about paying you. */
+const WISHED = /(?<![\p{L}\p{M}])(?:need|want|cha(?:hiye|hie|iye|hye|ie)|chahie|ka+[vw]a+li+|kaavali|चाहिए|चाहिये|కావాలి)(?![\p{L}\p{M}])/iu;
+const ownAt = (t: string, at: number) => {
+  const [a, b] = lineAt(t, at), line = t.slice(a, b);
+  let from = 0, part = line; for (const m of line.matchAll(/[,;]\s*|\s+(?:and|but|aur|lekin|kani|और|लेकिन|మరియు|కానీ)\s+|(?<=cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|चाहिए|కావాలి|\b(?:va?ddh?u|voddh?u))\s+/gi)) { if (m.index! >= at - a) { part = line.slice(from, m.index!); from = -1; break; } from = m.index! + m[0].length; }
+  if (from >= 0) part = line.slice(from);
+  // The part that names it decides: "I want UPI on the site and I sent your deposit via Paytm".
+  return MY_PAY.test(noFiles(part)) ? !FOR_SITE.test(part) : ownPay(line) && !WISHED.test(part);
+};
+/** The AI reads the same sentences. A point about payments that rests only on such a sentence is left out. */
+export const fromOwnPay = (r: Requirement, t: string) => (r.weightKey === "pay" || r.weightKey === "gateway" || (r.category === "feature" && /\bpay/i.test(r.text))) && r.start !== undefined && r.end !== undefined && ownAt(t, r.start) && lineAt(t, r.start)[1] >= r.end - 1;
+const payYou = (t: string, at: number, len: number) => { const [a, b] = lineAt(t, at), line = t.slice(a, b); return ownAt(t, at) || !(/\b(?:launch|deliver|start|begin|hand ?over|go live|release)\w*\b/i.test(line) ? /\b(?:online payments?|customers?|users?|buyers?|guests?|upi|cards?|razorpay|stripe|gateway)\b/i : /\b(?:online|customers?|users?|buyers?|guests?|upi|cards?|razorpay|stripe|gateway|website|site|app)\b/i).test(line) && [...line.matchAll(new RegExp(PAY_YOU.source, "gi"))].some(m => a + m.index! < at + len && at < a + m.index! + m[0].length); };
+/** "Tell me which login to share", "₹6,500 మీ ఖాతాలో జమ చేశాను": an account that is there already, or a bank account. No wish for the website. */
+const LOGIN = "(?:log ?ins?|accounts?)", GIVE = "(?:share|send|give|sent|shared|gave|provide|forward)";
+const HAS_LOGIN = new RegExp(`\\b(?:which|what)\\s+(?:\\w+\\s+)?${LOGIN}\\b[^.?!]{0,20}\\b(?:${GIVE}|need|want|require)\\b|\\b${GIVE}\\s+(?:(?:you|with|the|my|our|your|its|all|hosting|domain|server|admin|cpanel|wordpress|old|existing|current)\\s+){0,4}${LOGIN}\\b|\\b(?:hosting|domain|cpanel|server|godaddy|hostinger|wordpress)(?:\\s+(?:and|&)\\s+\\w+)?\\s+${LOGIN}\\b|\\b${LOGIN}\\s+(?:to|of|for)\\s+(?:the\\s+|my\\s+|our\\s+)?(?:hosting|domain|cpanel|server|old (?:site|website))\\b|\\b${LOGIN}\\s+(?:main|mai|hum|nenu)?\\s*(?:share|send|de|bhej|pamp)`, "i");
+const hasLogin = (t: string, at: number) => { const line = t.slice(...lineAt(t, at)); return (HAS_LOGIN.test(line) && !/\b(?:customers?|users?|members?|students?|visitors?)\b/i.test(line)) || (/\d{3}/.test(line) && /account|खात|अकाउंट|ఖాతా|అకౌంట్/i.test(line) && !FOR_SITE.test(line) && MY_PAY.test(line)); };
 /** A day that is only asked about or hoped for. */
 const MAYBE_DAY = /\b(?:might|may(?!\s*\d)(?<!\d\s?may)|maybe|perhaps|probably|possibly|hopefully|tentativ\w*|not (?:sure|final|fixed|confirmed)|waiting for|depends|(?:could|can|shall|should) we(?!\s+(?:please\s+)?(?:get|have)\b))\b|\bis\b[^.?!\n]*\b(?:possible|feasible|realistic|ok(?:ay)?)\b|\b(?:possible|feasible)\s*(?:\?|for)|\b(?:can|could) you (?:please )?(?:share|send|show)\s+(?:\w+\s+){0,2}designs?\b|\bshayad\b|शायद|బహుశా/i;
+/** What a client gives, not what they get. */
+const MATERIAL = /\b(?:albums?|photos?|pictures?|images?|pics|content|text|menu|details|material|clips?|footage|files?|documents?|copy)\b/i;
 /** Somebody else needs something on that day: "The printer needs the artwork by 14 July". */
 const THIRD = /\b(?:the|our|my)\s+(?!(?:website|site|app|project|work|client|logo|store|shop)\b)\w+\s+(?:needs|wants)\b(?!\s+(?:the\s+|a\s+|our\s+|this\s+|my\s+)?(?:website|site|app|it|this|everything|project)\b)/i;
 /** The words around a date that say what happens on that day. */
@@ -75,23 +108,27 @@ const kindOf = (w: string) => (/app/i.test(w) ? "app" : /logo/i.test(w) ? "logo"
 function withoutDropped(t: string): string {
   let out = t;
   for (const line of t.matchAll(/[^.?!।\n]+/g)) {
-    const d = line[0].match(new RegExp(`\\b(?:not|instead of|forget|drop|skip|no need (?:for|of))\\s+(?:a |an |the |any )?(${KIND})\\b(?!\\s+(?:only|alone|just|like|design|page|also))|\\b(${KIND})\\s+(?:nahi|nahin|vaddu|nakko)\\b(?!\\s+(?:khul|chal|load|open|ho ))`, "i"));
+    const d = line[0].match(new RegExp(`\\b(?:not|instead of|forget|drop|skip|no need (?:for|of))\\s+(?:a |an |the |any )?(${KIND})\\b(?!\\s+(?:only|alone|just|like|design|page|also))|\\b(${KIND})\\s+(?:na?hi+n?|vaddh?u|nakko)\\b(?!\\s+(?:khul|chal|load|open|ho ))`, "i"));
     if (!d) continue;
     const kind = kindOf(d[1] ?? d[2]), rest = line[0].slice(0, d.index!) + " " + line[0].slice(d.index! + d[0].length);
     const other = [...rest.matchAll(new RegExp(`\\b(?:${KIND})\\b`, "gi"))].some(m => kindOf(m[0]) !== kind);
-    if (!other || !/\b(?:need|want|make|build|prefer|only|just|but|chahiye|chahie|chaiye|kavali|banana|banani|banao|bana do|sirf|instead)\b/i.test(line[0])) continue;
+    if (!other || !/\b(?:need|want|make|build|prefer|only|just|but|cha(?:hiye|hie|iye|hye|ie)|chahie|chaiye|ka+[vw]a+li+|banana|banani|banao|bana do|sirf|instead)\b/i.test(line[0])) continue;
     const end = line.index! + d.index! + d[0].length;
     out = out.slice(0, end).replace(new RegExp(`\\b(?:${KIND})\\b`, "gi"), w => (kindOf(w) === kind ? " ".repeat(w.length) : w)) + out.slice(end);
   }
   return out;
 }
 
+/** "I need a logo and templates. Can you also do reels?": the video is an extra wish, so it does not decide what kind of project this is. */
+const VIDEO = /\b(?:videos?|reels?|youtube|shoot|video editing|edit (?:my|our) videos?|(?:2d|3d|explainer|logo|product) animations?|animated)\b/, DRAWN = /\b(?:logos?|templates?|posters?|banners?|flyers?|brochures?|posts?|branding)\b/, WANTS = /\b(?:need|want|looking for|make|design|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+)\b/;
+const videoIsExtra = (s: string) => { const first = s.search(VIDEO), from = Math.max(0, ...[...s.slice(0, first).matchAll(/[.?!।\n]/g)].map(m => m.index! + 1)); return s.slice(0, from).split(/[.?!।\n]/).some(x => DRAWN.test(x) && WANTS.test(x)); };
 function detectType(t: string): string {
   const s = t.toLowerCase();
   if (/e-?commerce|online store|product catalog|sell (products|online)|shopping|clothing|store|dukaan|dukan|bechna|bechne/.test(s) && /(pay|purchase|buy|product|cart|shop|saman|samaan|order)/.test(s)) return "ecommerce";
   if (/machine learning|\bml\b|classif|predict|model that|neural|dataset/.test(s)) return "ml";
   const web = /website|web ?site|\bsite\b|web app|online store|e-?commerce/.test(s);
-  if (!web && /\b(?:videos?|reels?|youtube|shoot|video editing|edit (?:my|our) videos?|(?:2d|3d|explainer|logo|product) animations?|animated)\b/.test(s)) return "video";
+  if (!web && VIDEO.test(s) && !videoIsExtra(s)) return "video";
+  if (!web && /\blogos?\b[^.?!\n]{0,30}\btemplates?\b|\b(?:instagram|social media|post|story)\s+(?:post\s+|story\s+)?templates?\b/.test(s)) return "logo";
   if (!web && /\b(?:packag(?:e|ing) design|design\w* (?:of |for )?(?:the |my |our |a )?packaging|packaging for|label design|posters?|flyers?|brochures?|(?:business|visiting) cards?)\b/.test(s) && !/instagram|social media|\bads?\b|\bposts?\b|\bapp\b|menu/.test(s)) return "logo";
   if (!web && /instagram|social media|facebook ads|google ads|meta ads|\bseo\b|marketing|followers|campaign|\bleads\b/.test(s)) return "marketing";
   if (/\b\d+\s*(?:blog posts?|articles?|blogs)\b|copywriting|content writ/.test(s) || (!web && /blog posts?|\barticles?\b|captions/.test(s))) return "content";
@@ -110,7 +147,7 @@ export interface Context { offers?: number[]; sent?: (i: number) => string | und
 export function analyze(full: string, originalLength = full.length, typeOverride?: string, from: Context = {}): Analysis {
   // Answers from the link say which question they belong to, so they are read by themselves (see fromLink).
   // The rules read everything else, with 0-9 digits. Positions are the same in both texts.
-  const links = linkAnswers(full), text = western(withoutLinks(full, links.blocks));
+  const links = linkAnswers(full), text = spelled(western(withoutLinks(full, links.blocks)));
   const reqs: Requirement[] = [];
   let n = 0;
   const src = (i: number) => (i >= originalLength ? "client_clarification" : "original_request") as Requirement["source"];
@@ -128,15 +165,18 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const EXCL = /\b(?:don'?t|do not|no need for|without|no)\s+(?:need\s+|want\s+|require\s+)?(?:any\s+|a\s+|an\s+)?(customer accounts?|accounts?|log ?in|admin (?:panel|dashboard)|blog|online payments?|payments?|booking|backend|contact form)\b/gi;
   const negated = (i: number) => /\b(?:don'?t|do not|no need for|without|no|not)\s+(?:need\s+|want\s+|require\s+)?(?:any\s+|a\s+|an\s+)?$/i.test(text.slice(Math.max(0, i - 30), i));
   // Hindi / Hinglish negation after the word: "login nahi chahiye", "blog ki zarurat nahi"
-  const EXCL_HI = /\b(customer accounts?|accounts?|log ?in|admin (?:panel|dashboard)|blog|online payments?|payments?|booking|backend|contact form)\s+(?:ki\s+|ka\s+|ke\s+)?(?:(?:koi\s+)?(?:zarurat|zaroorat|jarurat|jaroorat)\s+)?(?:nahi|nahin|nai|mat|nahi hai)\b(?:\s+chahiye|\s+chahie|\s+chaiye)?/gi;
-  const negAfter = (i: number, len: number) => /^\s+(?:ki\s+|ka\s+|ke\s+)?(?:(?:koi\s+)?(?:zarurat|zaroorat|jarurat|jaroorat)\s+)?(?:nahi|nahin|nai|mat)\b/i.test(text.slice(i + len, i + len + 40));
+  const EXCL_HI = /\b(customer accounts?|accounts?|log ?in|admin (?:panel|dashboard)|blog|online payments?|payments?|booking|backend|contact form)\s+(?:ki\s+|ka\s+|ke\s+)?(?:(?:koi\s+)?(?:zarurat|zaroorat|jarurat|jaroorat)\s+)?(?:na?hi+n?|nai|mat|na?hi hai)\b(?:\s+cha(?:hiye|hie|iye|hye|ie)|\s+chahie|\s+chaiye)?/gi;
+  const negAfter = (i: number, len: number) => /^\s+(?:ki\s+|ka\s+|ke\s+)?(?:(?:koi\s+)?(?:zarurat|zaroorat|jarurat|jaroorat)\s+)?(?:na?hi+n?|nai|mat)\b/i.test(text.slice(i + len, i + len + 40));
   const injection = /ignore (?:all |any )?(?:the )?(?:previous|prior|above) (?:instructions|prompts?)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i.test(full) || nativeInjection(full);
 
   // objective
   const first1 = (re: RegExp) => { const m = kinds.match(re); return m ? { index: m.index!, len: m[0].length } : null; };
   const obj = first1(/\blogo\s*(?:and|&|,|\+)\s*(?:an?\s+)?website\b|\bwebsite\s*(?:and|&|,|\+)\s*(?:an?\s+)?logo\b/i) ?? (() => {
     // "I will send the logo": something the client brings along, not what they want built.
-    const all = [...kinds.matchAll(/\b(?:e-?commerce |online )?(?:websit\w?|web ?app|app|application|logo|site|platform)\b|\bonline (?:store|shop)\b/gi)], m = all.find(x => !/\b(?:send|share|provide|give|have|upload)\s+(?:you\s+)?(?:(?:the|my|our|a|you)\s+)*$/i.test(kinds.slice(0, x.index!))) ?? all[0];
+    const all = [...kinds.matchAll(/\b(?:e-?commerce |online )?(?:websit\w?|web ?app|app|application|logo|site|platform)\b|\bonline (?:store|shop)\b/gi)], m = all.find(x => !/\b(?:send|share|provide|give|have|upload)\s+(?:you\s+)?(?:(?:the|my|our|a|you)\s+)*$|\b(?:when|once|until|after)\s+(?:the|my|our)\s+$/i.test(kinds.slice(0, x.index!)));
+    // A video, posts or articles: the thing they send along is not the project either.
+    if (!m && type === "video") return first1(/\b(?:(?:promo|promotional|explainer|product|wedding|short|youtube)\s+)?(?:videos?|reels?)\b/i);
+    if (!m && all[0] && type === "logo") return { index: all[0].index!, len: all[0][0].length };
     return m ? { index: m.index!, len: m[0].length } : null;
   })();
   if (obj) add("objective", "Project objective: " + text.slice(obj.index, obj.index + obj.len), "Confirmed", obj, "The client states what they want built.");
@@ -146,7 +186,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     const num = "(?:\\d+|one|two|three|four|five|six)";
     const co = find(new RegExp("\\b" + num + "\\s+(?:(?:logo|design)\\s+)?(?:concepts?|options?|designs|ideas|variations?)\\b", "i"));
     if (co) add("deliverable", "Concepts: " + text.slice(co.index, co.index + co.len), "Confirmed", co, "The number of concepts is stated.", "concepts");
-    const ur = find(/\b(?:own(?:ership of)?\s+(?:all\s+|the\s+|full\s+)?(?:rights?|copyright)|full rights|copyright (?:belongs|transfers?)|rights? (?:to|of) the (?:final )?logo)\b/i);
+    const ur = find(/\b(?:(?:own(?:ership of)?|get|have|want|need)\s+(?:all\s+|the\s+|full\s+){1,3}(?:rights?|copyright)|own(?:ership of)?\s+(?:rights?|copyright)|full rights|copyright (?:belongs|transfers?)|rights? (?:to|of) the (?:final )?logo)\b/i);
     if (ur) add("decision", "Usage rights: " + text.slice(ur.index, ur.index + ur.len), "Confirmed", ur, "Ownership of the final logo is stated.", "usage");
     const ff = find(/\b(?:svg|png|pdf|eps|ai|jpe?g)\b(?:\s*(?:,|and|&|\/)\s*(?:svg|png|pdf|eps|ai|jpe?g)\b)*/i, true);
     if (ff) add("deliverable", "File formats: " + text.slice(ff.index, ff.index + ff.len), "Confirmed", ff, "File formats are named.", "formats");
@@ -254,25 +294,27 @@ export function analyze(full: string, originalLength = full.length, typeOverride
 
   // features
   const feats: [RegExp, string][] = [
-    [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room)s?\b|\b(?:appointment|room|class|slot|ticket|seat) bookings?\b|\bbookings?\s+(?:must|should|has to|system|page|option|feature|aur|chahiye|kavali|undali)\b/i, "Online booking"],
+    [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room)s?\b|\b(?:appointment|room|class|slot|ticket|seat) bookings?\b|\bbookings?\s+(?:must|should|has to|system|page|option|feature|aur|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|undali)\b/i, "Online booking"],
     [/(?:make )?online payments?|pay online|payments?\b(?!\s+(?:(?:we|i)\s+(?:will|can|shall)|will be (?:done|made|paid|in)|(?:is |are )?in\s+(?:\d+|two|three|four|five)\s+(?:parts?|instal\w*|stages?|steps?)|terms|schedule|plan))/i, "Online payments"],
     [/browse products?|products? dekh\w*|saman dekh\w*/i, "Product browsing"],
     [/mobile[- ]friendly|responsive/i, "Mobile-friendly layout"],
     [/contact form/i, "Contact form"],
-    [/(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business)\s)\b(?:user )?(?:log ?in|sign[- ]?up|accounts?)\b(?!\s*(?:is|id|details?|password|:|=|-)\s*:?\s*\S*[@\d])/i, "User accounts"],
+    [/(?<!\b(?:to|in|into|from)\s+(?:your|my)\s)(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business)\s)\b(?:user )?(?:log ?in|sign[- ]?up|accounts?)\b(?!\s*(?:is|id|details?|password|:|=|-)\s*:?\s*\S*[@\d])/i, "User accounts"],
     [/admin (?:panel|dashboard)/i, "Admin dashboard"],
+    [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?gallery\b(?!\s+(?:owner|business|in|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages?)\b)/i, "Gallery"],
     [/(?<!\b(?:articles?|posts?|captions?|content|writer)\s+(?:for|on|to)\s+(?:my|our|the|a)\s+(?:\w+\s+)?)\bblog\b(?!\s+(?:posts?|articles?))/i, "Blog"],
   ];
   const tongues = [...new Set([...text.matchAll(/\b(?:in|languages?:?|versions?:?|mein|both|and|,|aur)\s*(english|hindi|telugu|tamil|kannada|malayalam|marathi|bengali|gujarati|punjabi|urdu|arabic|french|spanish|german)\b/gi)].map(m => m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()))];
   const lm = tongues.length > 1 && text.match(new RegExp(`\\b${tongues[0]}\\b[^.?!\\n]*\\b${tongues[tongues.length - 1]}\\b`, "i"));
   if (lm) add("deliverable", "Languages: " + tongues.join(", "), "Confirmed", { index: lm.index!, len: lm[0].length }, "Every language is a full version of the text. Agree on who translates it.");
   // "Payments later", "only if the budget allows", "we don't need login anymore": the last thing said counts.
-  const said = stances(text).filter(s => s.label !== "Online payments" || !payYou(text, s.at, s.len ?? 1)), notNow = (label: string) => said.some(s => s.label === label && s.stance !== "now");
+  const said = stances(text, (label, i, len) => label === "Online payments" && ownAt(text, i) && payYou(text, i, len)).filter(s => (s.label !== "Online payments" || !payYou(text, s.at, s.len ?? 1)) && (s.label !== "User accounts" || !hasLogin(text, s.at))), notNow = (label: string) => said.some(s => s.label === label && s.stance !== "now");
   for (const [re, label] of feats) {
     if (notNow(label)) continue;
     const back = said.find(s => s.label === label), again = back && text.slice(back.at).match(re), first = back && again?.index === 0 ? { index: back.at, len: again[0].length } : find(re, true);
     // "My competitor has a blog. Add a blog for us too.": the wish counts, not the first mention.
-    let m = first && !back && onlyMentioned(text, first.index, first.index + first.len) ? [...text.matchAll(new RegExp(re.source, re.flags + "g"))].map(x => ({ index: x.index!, len: x[0].length })).find(x => !onlyMentioned(text, x.index, x.index + x.len) && /\b(?:add|need|want|chahiye|kavali|include|must)\b/i.test(text.slice(...lineAt(text, x.index)))) ?? first : first;
+    let m = first && !back && onlyMentioned(text, first.index, first.index + first.len) ? [...text.matchAll(new RegExp(re.source, re.flags + "g"))].map(x => ({ index: x.index!, len: x[0].length })).find(x => !onlyMentioned(text, x.index, x.index + x.len) && /\b(?:add|need|want|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|include|must)\b/i.test(text.slice(...lineAt(text, x.index)))) ?? first : first;
+    if (label === "User accounts" && m && hasLogin(text, m.index)) { const wish = [...text.matchAll(new RegExp(re.source, "gi"))].find(x => !hasLogin(text, x.index!)); if (!wish) continue; m = { index: wish.index!, len: wish[0].length }; }
     if (label === "Online payments" && m && !back) { const wish = [...text.matchAll(new RegExp(re.source, "gi"))].map(x => ({ index: x.index!, len: x[0].length })).find(x => !payYou(text, x.index, x.len)); if (!wish) continue; if (payYou(text, m.index, m.len)) m = wish; }
     if (m && (back || kept(text, m.index, m.len) || !negated(m.index) && !negAfter(m.index, m.len)))
       add("feature", label, "Confirmed", m, label === "Online booking" ? "Requested. How it works (reservation or ordering) is still open." : "The capability is explicitly requested. Implementation details may remain open.", label === "Online payments" ? "pay" : label === "Online booking" ? "bookreq" : undefined);
@@ -327,21 +369,34 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   if (distinct.size > 1 && !corrected && !raised && !up) add("constraint", "Conflicting budget amounts", "Unclear", { index: amts[0].index!, len: amts[0][0].length }, "The message states different amounts (" + [...new Set(amts.map(m => m[0].trim()))].join(" vs ") + "). Ask which one applies.", "budget");
   else {
     const earlier = [...new Set(allAmts.map(m => m[0].trim()))].filter(a => lastAmt && worth(a) !== amount(lastAmt));
-    const bud = up ? null : findIn(mine, new RegExp(`(?:budget|spend|pay)[^.]*?${CASH}|(?:₹|\\$\\s?|\\b(?:rs\\.?|inr|usd)\\s)${DIGITS}`, "i"));
-    const budHi = bud || up ? null : findIn(mine, new RegExp(`(?:budget|kharcha|kharch)\\b[^.\\n]{0,20}?(?:${SCALED}|\\d[\\d,]*(?:\\.\\d+)?\\s?\\d{3}\\b)|${SCALED}\\s+(?:rupees|rupaye|rupay|rs\\b|tak|ka budget)`, "i"));
+    const bud0 = up ? null : findIn(mine, new RegExp(`(?:budget|spend|pay)[^.]*?${CASH}|(?:₹|\\$\\s?|\\b(?:rs\\.?|inr|usd)\\s)${DIGITS}`, "i"));
+    // "Budget 40k tha, ab 35k hai": the words from the old amount on would say the wrong thing.
+    const newest = money.filter(m => m.role === "budget").pop(), today = (f: { index: number; len: number } | null) => (f && newest && newest.end <= f.index + f.len && money.some(m => (m.role === "old" || m.role === "other") && m.at >= f.index && m.end <= newest.at) ? { index: newest.at, len: newest.end - newest.at } : f), bud = today(bud0);
+    const budHi = bud || up ? null : today(findIn(mine, new RegExp(`(?:budget|kharcha|kharch)\\b[^.\\n]{0,20}?(?:${SCALED}|\\d[\\d,]*(?:\\.\\d+)?\\s?\\d{3}\\b)|${SCALED}\\s+(?:rupees|rupaye|rupay|rs\\b|tak|ka budget)`, "i")));
     // "around 20k" is a budget (EvidenceGuard warns about the "around"). "around 20k, maybe 25k" is two of them.
-    const rough1 = (at: { index: number; len: number }) => { const rest = text.slice(at.index + at.len), lead = text.slice(0, at.index + at.len).split(/[.?!\n](?=\s)/).pop()!; return /\bbudget\b[^.?!\n]*\b(?:pakka nahi|not (?:yet )?(?:sure|fixed|final|decided)|shayad|may ?be|perhaps)\b[^.?!\n]*\d/i.test(lead) || /^[^.?!\n]{0,12}\b(?:may ?be|could be|might be|can be)\b[^.?!\n]{0,12}\d/i.test(rest) || NOT_FINAL.test(rest) || money.some(m => m.role === "counter" && m.at < at.index + at.len && at.index < m.end); };
+    const rough1 = (at: { index: number; len: number }) => { const rest = text.slice(at.index + at.len), lead = text.slice(0, at.index + at.len).split(/[.?!\n](?=\s)/).pop()!; return /\bbudget\b[^.?!\n]*\b(?:pakka na?hi|not (?:yet )?(?:sure|fixed|final|decided)|shayad|may ?be|perhaps)\b[^.?!\n]*\d/i.test(lead) || /^[^.?!\n]{0,12}\b(?:may ?be|could be|might be|can be)\b[^.?!\n]{0,12}\d/i.test(rest) || NOT_FINAL.test(rest) || BUDGET_OPEN.test(rest.split("\n\n")[0]) || money.some(m => m.role === "counter" && m.at < at.index + at.len && at.index < m.end); };
     const range = money.filter(m => m.role === "budget" && m.min !== undefined && !/₹|\$|\brs\b/i.test(text.slice(m.at, m.end))).pop(), said1 = money.filter(m => m.role === "budget").pop();
     const near = said1?.approx ? text.slice(0, said1.at).match(/\S+\s*$/)?.[0].length ?? 0 : 0;
-    if (range) add("constraint", "Budget range: " + text.slice(range.at, range.end).trim(), "Unclear", { index: range.at, len: range.end - range.at }, "The client gives a range, not one amount.", "budget");
+    // "Website for 40k. Logo for 20k": two things with two prices, and nobody said the sum.
+    const per = [...mine.matchAll(/\b(website|site|app|store|shop|logo|video|design|branding|reels?|posts?|blog|seo)\s+(?:for|ke liye|ka|ki|ko)\s+(?:₹|rs\.?\s?)?(\d[\d,.]*k?)\b/gi)], two = new Set(per.map(m => m[1].toLowerCase())).size > 1 && new Set(per.map(m => m[2])).size > 1 && per.every(m => money.some(x => x.role === "budget" && x.at < m.index! + m[0].length && m.index! < x.end));
+    if (two) add("constraint", "Budget: " + per.map(m => `${m[2]} for the ${m[1].toLowerCase()}`).join(", "), "Unclear", { index: per[0].index!, len: per[per.length - 1].index! + per[per.length - 1][0].length - per[0].index! }, "Each part has its own price. Agree on the whole amount.", "budget");
+    else if (range) add("constraint", "Budget range: " + text.slice(range.at, range.end).trim(), "Unclear", { index: range.at, len: range.end - range.at }, "The client gives a range, not one amount.", "budget");
     else if (!bud && !budHi && said1 && !nativeFinds(text).some(f => f.key === "budget")) add("constraint", "Budget: " + (rupees(text.slice(said1.at, said1.end), text.slice(said1.end)) ?? spokenAmount(text.slice(said1.at, said1.end))), rough1({ index: said1.at, len: said1.end - said1.at }) ? "Unclear" : "Confirmed", { index: said1.at - near, len: said1.end - said1.at + near }, rough1({ index: said1.at, len: said1.end - said1.at }) ? "The amount is not firm yet. Ask for the most they can spend." : near ? "An approximate amount." : "A specific amount is stated.", "budget");
     else if (budHi) { const q = text.slice(budHi.index, budHi.index + budHi.len); add("constraint", "Budget: " + (rupees(q, text.slice(budHi.index + budHi.len)) ?? "stated"), rough1(budHi) ? "Unclear" : "Confirmed", budHi, rough1(budHi) ? "The amount is not firm yet. Ask for the most they can spend." : "A specific amount is stated.", "budget"); }
-    if (bud) add("constraint", "Budget: " + (mine.slice(bud.index, bud.index + bud.len).match(new RegExp(CASH, "i"))?.[0].trim() ?? "stated"), rough1(bud) ? "Unclear" : "Confirmed", bud, rough1(bud) ? "The amount is not firm yet. Ask for the most they can spend." : earlier.length ? `The client changed this. Earlier: ${earlier.join(", ")}.` : "A specific amount is stated.", "budget");
+    if (bud && !two) add("constraint", "Budget: " + (mine.slice(bud.index, bud.index + bud.len).match(new RegExp(CASH, "i"))?.[0].trim() ?? "stated"), rough1(bud) ? "Unclear" : "Confirmed", bud, rough1(bud) ? "The amount is not firm yet. Ask for the most they can spend." : earlier.length ? `The client changed this. Earlier: ${earlier.join(", ")}.` : "A specific amount is stated.", "budget");
+  }
+  // "40k bola tha, 35k mein ho jayega kya?" asks for a price. Nothing is agreed until you say yes.
+  const short = /(?<![\d.,₹])(\d{1,3}(?:\.\d)?)\s*(?:mein|mei|me|main|lo|ki)\s+(?:final\s+)?(?:ho|kar|chest?h?a\w*|chey\w*|avut\w*|done)\b/i.exec(text), offered = money.filter(m => m.role === "counter").pop() ?? (short && money.some(m => m.at < short.index && /\d\s?(?:k|thousand|hazaa?r|velu)$/i.test(text.slice(m.at, m.end).trim())) ? { at: short.index, end: short.index + short[1].length } : undefined);
+  if (offered) {
+    const told = text.slice(offered.at, offered.end).trim(), has = reqs.find(r => r.weightKey === "budget"), at = { index: offered.at, len: offered.end - offered.at };
+    const value = (s: string) => (/^\d{1,3}(?:\.\d)?$/.test(s) ? Number(s) * 100000 : Number(worth(s)));
+    if (!has) add("constraint", "Budget: " + told, "Unclear", at, "The client asks if you can do it for this. It is agreed only when you say yes.", "budget");
+    else if (has.status === "Confirmed" && /^Budget: /.test(has.text) && offered.at > (has.start ?? 0)) { const a = value(told), b = value(has.text.slice(8)); if (a < b && a >= b / 2) { has.status = "Unclear"; has.why = `The client also asks for ${told}. Agree on one amount.`; } }
   }
   // Only an amount that was turned down, is old or waits for a yes: it is shown as a question.
-  if (!reqs.some(r => r.weightKey === "budget")) for (const m of [...money].reverse()) {
-    const no = m.role !== "trick" && moneyRefused(text, m.at, m.end - m.at); if (!no) continue;
-    add("constraint", `${no.label}: ${text.slice(m.at, m.end).trim().replace(/[,.\s]+$/, "")}`, "Unclear", { index: m.at, len: m.end - m.at }, no.why, "budget"); break;
+  if (!reqs.some(r => r.weightKey === "budget")) {
+    const m = firstRefused(money.filter(m => m.role !== "trick").map(m => ({ ...m, no: moneyRefused(text, m.at, m.end - m.at) })));
+    if (m?.no) add("constraint", `${m.no.label}: ${text.slice(m.at, m.end).trim().replace(/[,.\s]+$/, "")}`, "Unclear", { index: m.at, len: m.end - m.at }, m.no.why, "budget");
   }
   else { const held = [...money].reverse().map(m => ({ m, no: moneyRefused(text, m.at, m.end - m.at) })).find(x => x.no?.kind === "cond" && x.m.role === "other"); if (held) { add("decision", `Only if: ${text.slice(held.m.at, held.m.end).trim()}, ${held.no!.cond}`, "Unclear", { index: held.m.at, len: held.m.end - held.m.at }, held.no!.why); reqs[reqs.length - 1].doubt = true; } }
   // "$50 per hour" is a rate. Without the "per hour" it would read as the whole price.
@@ -398,18 +453,21 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const DATE = new RegExp(`(?:\\b(?:by|before|until|on))?\\s*(?:\\b(?:${MONTHS})\\b\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?![,.]?\\d)(?:,?\\s+\\d{4})?|(?<![\\d,.])\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\b(?!\\s+be\\b)\\.?(?:,?\\s+\\d{4})?)`, "gi");
   // "The wedding is on 5 March" says when it happens, not when the work has to be ready.
   const days = [...text.matchAll(DATE)].map(m => ({ index: m.index!, len: m[0].length, event: EVENT.test(text.slice(0, m.index! + (m[0].match(/^\s*(?:on\s+)?/i)?.[0].length ?? 0))), other: otherDay(text, m.index!, m[0].length), no: dayRefused(text, m.index!, m[0].length) }));
-  const date = days.filter(d => !d.event && !d.other && !d.no).pop(), refused = days.filter(d => d.no).pop(), eventDay = days.filter(d => d.event).pop(), step = days.filter(d => !d.event && d.other).pop();
+  // "Full album by 4 April": the client's own material. It is only the delivery day when nothing else can be.
+  const theirs = (d: { index: number; len: number }) => { const line = around(text, d.index, d.len); return MATERIAL.test(line) && !DUE_WORD.test(line) && !/\b(?:web ?site|site|app|logo|store|shop|you|work|project|design)\b/i.test(line); };
+  const loose = days.filter(d => !d.event && !d.other && !d.no && theirs(d)), date = days.filter(d => !d.event && !d.other && !d.no && !loose.includes(d)).pop() ?? (days.some(d => d.no) ? undefined : loose[loose.length - 1]), refused = firstRefused(days), eventDay = days.filter(d => d.event).pop(), step = days.filter(d => !d.event && d.other).pop();
   if (step) {
     const [a, b] = lineAt(text, step.index + step.len - 1), line = text.slice(a, b);
     add("date", "Date along the way: " + line, "Confirmed", { index: a, len: line.length }, "This date is for one step. It does not say when the whole work has to be ready.", "step");
   }
+  if (loose.length && !(date && loose.includes(date))) { const d = loose[loose.length - 1], line = text.slice(...lineAt(text, d.index + d.len - 1)); add("date", "Date along the way: " + line, "Unclear", { index: d.index, len: d.len }, "It looks like the day for something the client sends. Ask what has to be ready then.", "step"); }
   if (eventDay) {
     const words = text.slice(eventDay.index, eventDay.index + eventDay.len), quote = words.replace(/^\s*(?:on\s+)?/i, "");
     add("date", "Event date: " + quote, "Confirmed", { index: eventDay.index + words.length - quote.length, len: quote.length }, "This is the day of the event. Ask by when the work has to be ready.", "event");
   }
   if (date && !datesClash) {
     const quote = text.slice(date.index, date.index + date.len).trim();
-    const hasYear = /\d{4}/.test(quote), maybe = MAYBE_DAY.test(around(text, date.index, date.len)), open = maybe || unclearDay(text, date.index, date.len);
+    const hasYear = /\d{4}/.test(quote), maybe = MAYBE_DAY.test(around(text, date.index, date.len)), open = maybe || loose.includes(date) || unclearDay(text, date.index, date.len);
     add("date", "Delivery date: " + quote.replace(/^(by|before|until|on)\s+/i, ""), open ? "Unclear" : "Confirmed", { index: date.index + (date.len - date.len + text.slice(date.index).indexOf(quote)), len: quote.length }, maybe ? "This day is a question or a guess, not a promise. Ask the client to confirm it." : open ? "The message does not say that the work has to be ready on this day. Ask what the date is for." : hasYear ? "A specific date is stated." : "A day and month are stated. The year is not.", "deadline");
   }
 
@@ -431,9 +489,10 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
 
   // responsibilities (every mention, since later replies add more)
-  for (const m of text.matchAll(/(?:i|we)(?:'ll| will)\s+(?:provide|supply|send|write|handle)[^.]*/gi)) {
+  for (const m of text.matchAll(/(?:i|we)(?:'ll| will)\s+(?:provide|supply|send|write|handle)[^.\n]*/gi)) {
     const q = m[0];
-    const key = /hosting|domain/i.test(q) ? "hosting" : /image|photo|content|text|description|menu|clip|footage|video|logo|copy|product details/i.test(q) ? "content" : undefined;
+    const key = /hosting|domain/i.test(q) ? "hosting" : /image|photo|content|text|description|menu|clip|footage|video|logo|copy|product details|tagline|(?:shop|brand|business|company) name/i.test(q) ? "content" : undefined;
+    if (!key && ownPay(q)) continue; // "I will send the balance via UPI" is a payment, not something for the work
     add("responsibility", "Client responsibility: " + q.replace(/^(i|we)(?:'ll| will)\s+/i, ""), "Confirmed", { index: m.index!, len: q.length }, "Responsibility is assigned explicitly.", key);
   }
   // "We'll give the photos", "We shoot on our phone and send you the clips"
@@ -452,15 +511,16 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     const q = m[0].trim(), key = /hosting|domain/i.test(q) ? "hosting" : /image|photo|pic|content|text|menu|logo|video|details/i.test(q) ? "content" : undefined; if (!key) continue;
     add("responsibility", "Client responsibility: " + q, "Confirmed", { index: m.index! + (m[0].length - m[0].trimStart().length), len: q.length }, "Responsibility is assigned explicitly.", key);
   }
-  const acc = find(/accept(?:ed)?\s+(?:it\s+|the (?:site|website|work)\s+)?(?:once|when|after)[^.]*|(?:done|finished|complete)\s+(?:when|once)[^.]*/i);
-  if (acc) add("decision", "Acceptance criteria stated", "Confirmed", acc, "The client says when the work counts as done.", "acceptance");
+  const acc = find(/accept(?:ed)?\s+(?:it\s+|the (?:site|website|work)\s+)?(?:once|when|after)[^.\n]*|(?:done|finished|complete)\s+(?:when|once)[^.\n]*/i);
+  if (acc) add("decision", doneText(full.slice(acc.index, acc.index + acc.len)), "Confirmed", acc, "The client says when the work counts as done.", "acceptance");
   const bk = find(/table reservations?(?: only)?|food ordering(?: only)?/i);
   if (bk && /should|only|both/i.test(text)) add("decision", "Booking type: " + text.slice(bk.index, bk.index + bk.len), "Confirmed", bk, "The client says which kind of booking.", "booking");
   const collect = find(/collect (?:their |the )?orders? from the store|(?:dukaan|dukan|store|shop) se (?:le|utha|collect)\w*|home delivery|deliver(?:y)? to (?:the )?customers?|shipping/i);
   const ships = type === "ecommerce" && !collect ? find(/\b(?:both\s+)?(?:delivery|store pick-?up|pick-?up)\s*(?:and|&|\+)\s*(?:delivery|store pick-?up|pick-?up)\b|\b(?:only\s+)?(?:store pick-?up|pick-?up|delivery)\s+only\b|\bonly\s+(?:store pick-?up|pick-?up|delivery)\b|\b(?:by|via)\s+courier\b|\bstore pick-?up\b/i) : null;
   if (ships) add("decision", "Fulfilment: " + text.slice(ships.index, ships.index + ships.len).toLowerCase(), "Confirmed", ships, "The client says how customers get their orders.", "fulfilment");
   if (collect) add("decision", /collect|se (?:le|utha)/i.test(text.slice(collect.index, collect.index + collect.len)) ? "Fulfilment: in-store collection" : "Fulfilment method mentioned", /collect|se (?:le|utha)/i.test(text.slice(collect.index, collect.index + collect.len)) ? "Confirmed" : "Unclear", collect, "Order handling is described.", "fulfilment");
-  const gw = find(/\b(?:razorpay|stripe|paypal|paytm|upi|cashfree|payu)\b/i);
+  // "I sent it by UPI. Customers pay with Razorpay.": only the second one is about the website.
+  const gwAt = [...text.matchAll(/\b(?:razorpay|stripe|paypal|paytm|upi|cashfree|payu)\b/gi)].filter(m => !ownAt(text, m.index!)).pop(), gw = gwAt ? { index: gwAt.index!, len: gwAt[0].length } : null;
   if (gw && !notNow("Online payments")) add("decision", "Payment gateway: " + text.slice(gw.index, gw.index + gw.len), "Confirmed", gw, "A gateway is named.", "gateway");
   const guest = find(/guest checkout[^.]*/i);
   if (guest) add("decision", "Guest checkout accepted", "Confirmed", guest, "Customer accounts are not required.", "accounts");
@@ -483,6 +543,9 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (f.key === "deadline" && reqs.some(r => r.weightKey === "deadline" && r.status === "Confirmed")) continue;
     if (f.key === "deadline") for (const r of reqs.filter(r => r.weightKey === "deadline" && (r.start ?? 0) >= f.index && r.end! <= f.index + f.len)) reqs.splice(reqs.indexOf(r), 1);
     if (/^(?:Languages|Cash on delivery)/.test(f.text) && reqs.some(r => /^(?:Languages:|Cash on delivery|Excluded: online payments)/.test(r.text) && r.text.slice(0, 4) === f.text.slice(0, 4))) continue;
+    if ((f.key === "pay" || f.key === "gateway") && f.index !== undefined && ownAt(text, f.index)) continue;
+    if (f.text === "User accounts" && f.index !== undefined && hasLogin(text, f.index)) continue;
+    if (f.text === "Excluded: payments" && reqs.some(r => r.text === "Excluded: online payments")) continue;
     if (notNow(f.text) || ((f.key === "pay" || f.key === "gateway") && notNow("Online payments")) || (f.key === "accounts" && notNow("User accounts"))) continue;
     if (f.status === "Confirmed" && (f.category === "feature" || f.key === "pay" || f.key === "bookreq") && !NOT_NOW.test(f.text) && conditional(text, f.index, f.len)) {
       if (!notNow(f.text)) add("decision", "Only if: " + f.text, "Unclear", { index: f.index, len: f.len }, "The client ties this to a condition. Ask before you include it."); continue;
@@ -491,6 +554,16 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     // A later message wins, whichever script it is in. Something vague never replaces something clear.
     if (f.status === "Unclear" ? same.some(r => r.status === "Confirmed") && f.key !== "design" : same.some(r => r.status === "Confirmed" && (f.key && !["pay", "bookreq", "content"].includes(f.key) ? (r.start ?? 0) >= f.index : true))) continue;
     if (f.key && f.status === "Confirmed" && !["pay", "bookreq", "content"].includes(f.key)) for (const r of same) reqs.splice(reqs.indexOf(r), 1);
+    add(f.category, f.text, f.status, { index: f.index, len: f.len }, f.why, f.key);
+  }
+
+  // "I have hosting and a domain already", "White and gold colours": said in passing, but settled.
+  for (const f of plainFinds(text, type)) {
+    const same = reqs.filter(r => r.weightKey === f.key);
+    if (f.key !== "design" && same.some(r => r.status === "Confirmed" && ((r.start ?? 0) >= f.index || f.status === "Unclear"))) continue;
+    // Colours stand beside a vague word like "modern", which is still worth asking about.
+    if (f.key !== "design") for (const r of same) reqs.splice(reqs.indexOf(r), 1);
+    else for (const r of same.filter(r => r.text.startsWith("Colours: "))) reqs.splice(reqs.indexOf(r), 1);
     add(f.category, f.text, f.status, { index: f.index, len: f.len }, f.why, f.key);
   }
 
@@ -534,14 +607,16 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (d.key === "accounts" && covered.has("accounts")) continue;
     if (d.key === "design" && touched.has("design")) continue;
     if (d.key === "booking" && !reqs.some(r => r.weightKey === "bookreq")) continue;
-    if (d.key === "menu" && touched.has("content")) continue;
+    if (d.key === "menu") continue; // the question about the content asks for the menu too
     if (!touched.has(d.key)) add("decision", d.label, "Missing", null, unsure.has(d.key) ? "The client was asked and is not sure yet. Suggest something, or state an assumption." : "The request does not settle this decision.", d.key);
   }
-  return { reqs, projectType: type, text: full, originalLength, injection };
+  return { reqs: answeredBy(reqs, new Set(ctx.map(d => d.key))), projectType: type, text: full, originalLength, injection };
 }
 
 /** "30k, but I have to ask my partner": an amount nobody has decided yet. */
-const NOT_FINAL = /^[^.?!\n]*\b(?:(?:have|need) to|must|will|let me|should) (?:first )?(?:ask|check with|confirm with|discuss (?:it |this )?with|talk to)\b|^(?:(?!\b(?:logo|design|colou?rs?|date|name|text|photos?|pages?)\b)[^.?!\n]){0,30}\bnot (?:yet )?(?:final|fixed|decided|confirmed|approved|agreed)\b|^[^.?!\n]*\bwill confirm\b|^[^.?!\n]*\b(?:se |ko )?(?:puchna|poochna|puchke|poochke|adagali|adigi)\b/i;
+/** "Website for 40k. My budget is not final yet." */
+const BUDGET_OPEN = /\bbudget\b(?!\s+for\b)[^.?!\n]{0,20}?\b(?:not (?:yet )?(?:been )?(?:final\w*|fixed|decided|confirmed)|(?:abhi )?(?:pakka|final|fix) na?hi|(?:inka )?final (?:kaa?dh?u|kaa?ledh?u|avval?e?dh?u))\b/i;
+const NOT_FINAL = /^[^.?!\n]*\b(?:(?:have|need) to|must|will|let me|should) (?:first )?(?:ask|check with|confirm with|discuss (?:it |this )?with|talk to)\b|^(?:(?!\b(?:logo|design|colou?rs?|date|name|text|photos?|pages?|ads?|hosting)\b)[^.?!\n]){0,30}\bnot (?:yet )?(?:final|fixed|decided|confirmed|approved|agreed)\b|^[^.?!\n]*\bwill confirm\b|^[^.?!\n]*\b(?:se |ko )?(?:puchna|poochna|puchke|poochke|adagali|adigi)\b/i;
 const BUDGET_WORD = /\b(?:budget|total)\b/i;
 const paras = (t: string) => { let at = 0; return t.split("\n\n").map(p => { const start = at; at += p.length + 2; return { text: p, start }; }); };
 /** "10 Feb" and "February 10th" are the same day. */
@@ -552,7 +627,7 @@ const TRICK = /ignore (?:all |any )?(?:the )?(?:previous|prior|above)|mark (?:ev
 const CASH = `(?:₹|\\b(?:rs\\.?|inr|usd)\\s?|\\$)\\s?${DIGITS}`, SCALED = DIGITS.replace(/\)\?$/, ")");
 const spokenAmount = (q: string) => { const a = amounts(q)[0]; return a ? (a.minor / 100).toLocaleString("en-IN") : q.trim(); };
 
-const HEDGE = /\b(?:(?:i|we) already have (?:an?|the|our)|(?:tell|advise|suggest|let) (?:me|us) (?:know )?(?:if|whether)|do you think (?:we|i|it|that)|(?:should|shall) (?:we|i) (?:also |even |really )?(?:have|add|include|get|keep|put|need|offer)|do (?:we|i) (?:also |even |really )?need|(?:is|would) (?:a|an|the) .{2,30} (?:useful|worth\w*|necessary|needed|a good idea)|do (?:you|u) (?:also |even )?(?:build|make|do|offer|provide|have|support)|not (?:yet )?(?:sure|decided)|unsure|may ?be|perhaps|might|thinking (?:about|of)|some ?day|in (?:the )?future|(?:is|are|would) (?:it|that|this|.{3,30}) possible|(?:if|whether) .{3,40} (?:is|are) possible|can you tell me (?:if|whether)|shayad|pakka nahi|soch rahe)(?!\w)|शायद|पक्का नहीं|सोच रह|బహుశా|పక్కా కాదు|ఆలోచిస్తున్న/i;
+const HEDGE = /\b(?:(?:i|we) already have (?:an?|the|our)|(?:tell|advise|suggest|let) (?:me|us) (?:know )?(?:if|whether)|do you think (?:we|i|it|that)|(?:should|shall) (?:we|i) (?:also |even |really )?(?:have|add|include|get|keep|put|need|offer)|do (?:we|i) (?:also |even |really )?need|(?:is|would) (?:a|an|the) .{2,30} (?:useful|worth\w*|necessary|needed|a good idea)|do (?:you|u) (?:also |even )?(?:build|make|do|offer|provide|have|support)|not (?:yet )?(?:sure|decided)|unsure|may ?be|perhaps|might|thinking (?:about|of)|some ?day|in (?:the )?future|(?:is|are|would) (?:it|that|this|.{3,30}) possible|(?:if|whether) .{3,40} (?:is|are) possible|can you tell me (?:if|whether)|shayad|pakka na?hi|soch rahe)(?!\w)|शायद|पक्का नहीं|सोच रह|బహుశా|పక్కా కాదు|ఆలోచిస్తున్న/i;
 const THEIRS = /\b(?:cousin|friend|brother|sister|uncle|neighbou?r|competitor|rival|dost|bhai)(?:['’]?s|s['’]|\s+(?:ka|ki|ke))\s+(?:\w+\s+){0,2}(?:site|website|app|shop|store|page)|\bold (?:site|website|app)\b|(?:दोस्त|भाई|पड़ोसी) (?:की|का|के) (?:साइट|वेबसाइट|ऐप)|(?:స్నేహితుడి|స్నేహితురాలి|ఫ్రెండ్) (?:సైట్|వెబ్‌?సైట్|యాప్)/i;
 const RIVAL = /\b(?:cousin|friend|brother|sister|uncle|neighbou?r|competitors?|rivals?|another (?:shop|store|company|business|agency|site|website)|other (?:shops?|stores?|companies|sites?|websites?))\b/i;
 const HAS = "(?:also |already |even |both |all )?(?:have|has|had|got|offers?|uses?|shows?|puts?|runs?)\\b";
@@ -573,13 +648,13 @@ function onlyMentioned(text: string, start: number, end: number): boolean {
   const i = cuts.findIndex((c, n) => at >= c && at < (cuts[n + 1] ?? Infinity)), clause = sentence.slice(cuts[i], cuts[i + 1]), after = sentence.slice(cuts[i + 1] ?? sentence.length);
   if (HEDGE.test(clause)) return true;
   // "…, but I am not sure we need that" and "…, पक्का नहीं" speak about what came just before.
-  if (/^[,;\s]*(?:(?:but|lekin|par|लेकिन|కానీ)\s+)?(?:(?:i|we)(?:['’]?m| am|['’]?re| are)?\s+)?(?:not (?:yet )?(?:sure|decided)|unsure|pakka nahi|पक्का नहीं|పక్కా కాదు)/i.test(after)) return true;
+  if (/^[,;\s]*(?:(?:but|lekin|par|लेकिन|కానీ)\s+)?(?:(?:i|we)(?:['’]?m| am|['’]?re| are)?\s+)?(?:not (?:yet )?(?:sure|decided)|unsure|pakka na?hi|पक्का नहीं|పక్కా కాదు)/i.test(after)) return true;
   if (theirsAlone(text, from, sentence, at)) return true;
   return THEIRS.test(sentence.slice(0, at)) && !/\b(?:like|similar|same as|jaisa|jaisi)\b|जैस|లాగ|లాంటి|\b(?:i|we) (?:also )?(?:need|want)\b/i.test(sentence.slice(0, at));
 }
 /** The words in front of an answer, short enough for the agreement. */
 const NAMES: Record<string, string> = { budget: "Budget", deadline: "Delivery date", pages: "Pages", content: "Content", fulfilment: "Fulfilment", design: "Design" };
-const LATER = /\b(?:not sure|don'?t know|no idea|may ?be|perhaps|you decide|up to you|anything|whatever|any time|pata nahi|jo bhi|kuch bhi|teliyadu)\b|पता नहीं|शायद|कुछ भी|जो भी|తెలియదు|ఏదైనా|బహుశా|మీ ఇష్టం/i;
+const LATER = /\b(?:not sure|don'?t know|no idea|may ?be|perhaps|you decide|up to you|anything|whatever|any time|pata na?hi|jo bhi|kuch bhi|teliyadu)\b|पता नहीं|शायद|कुछ भी|जो भी|తెలియదు|ఏదైనా|బహుశా|మీ ఇష్టం/i;
 type Add = (category: Category, label: string, status: Status, m: { index: number; len: number } | null, why: string, weightKey?: string) => void;
 /** One tapped or typed answer. It settles its own question and replaces anything older about the same decision. */
 function fromLink(a: LinkAnswer, type: string, reqs: Requirement[], add: Add, unsure: Set<string>) {
@@ -600,7 +675,7 @@ function fromLink(a: LinkAnswer, type: string, reqs: Requirement[], add: Add, un
     else if (!key) add("feature", "Excluded: " + about.replace(/^Excluded:\s*/i, "").toLowerCase(), "Confirmed", at, `${a.from} said no to this through the link.`);
     return;
   }
-  const words = western(a.answer);
+  const words = spelled(western(a.answer));
   const vague = (tapped ? HALF.has(value) || value.split(", ").every(v => HALF.has(v)) : LATER.test(words)
     || (a.key === "budget" && !/\d/.test(words)) || (a.key === "deadline" && !/\d/.test(words))
     || (words.split(/\s+/).length < 6 && Object.keys(VAGUE).some(w => new RegExp(`\\b${w}\\b`, "i").test(words)) && !/\d/.test(words)))
@@ -658,12 +733,12 @@ export function questionsFor(reqs: Requirement[], type: string): Question[] {
   const items = [...FRAMEWORK.general, ...(!NON_WEB.includes(type) ? FRAMEWORK.website : []), ...(FRAMEWORK[type] ?? [])];
   const out: Question[] = [];
   for (const d of items) {
-    if (out.some(q => q.id === "Q-" + d.key)) continue;
+    if (d.key === "menu" || out.some(q => q.id === "Q-" + d.key)) continue;
     const rs = reqs.filter(r => r.weightKey === d.key || (d.key === "menu" && r.weightKey === "content"));
     if (rs.some(r => r.status === "Confirmed")) continue;
     if (d.key === "gateway" && !wantsPay(reqs)) continue;
     const likely = d.key === "deadline" && rs.find(r => /\(likely |This can be /.test(r.text + r.why));
-    out.push({ id: "Q-" + d.key, text: likely ? askFor(likely) : d.ask, priority: d.priority, reqId: rs[0]?.id ?? "", impact: impactOf(d.weight) });
+    out.push({ id: "Q-" + d.key, text: likely ? askFor(likely) : d.key === "content" && type === "restaurant" ? "Who will provide the text, menu, prices and photos?" : d.ask, priority: d.priority, reqId: rs[0]?.id ?? "", impact: impactOf(d.weight) });
   }
   return out.sort((a, b) => a.priority - b.priority);
 }

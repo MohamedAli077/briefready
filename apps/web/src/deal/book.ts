@@ -120,9 +120,18 @@ export function priceText(p?: Price): string {
 
 /** The money of one payment, each arrival with its own day. A day that has not come yet is not money received: "ahead" names it. */
 export function came(p: Pay, minor: number | undefined, today: string): { got: number; ahead: number; list: { minor: number; on?: string }[] } {
-  const all = p.state === "paid" ? p.got ?? minor ?? 0 : p.state === "partial" ? p.got ?? 0 : 0, parts = p.parts ?? [], before = parts.reduce((n, x) => n + x.minor, 0), split = before <= all;
-  const list = [...(split ? parts : []), { minor: split ? all - before : all, on: p.on }].filter(x => x.minor > 0), here = list.filter(x => !x.on || x.on <= today), got = here.reduce((n, x) => n + x.minor, 0);
+  const all = p.state === "paid" ? p.got ?? minor ?? 0 : p.state === "partial" ? p.got ?? 0 : 0, parts = p.parts ?? [], before = parts.reduce((n, x) => n + x.minor, 0); let room = all;
+  // A total that was corrected to less than its parts: the earliest ones keep their day, the last ones shrink.
+  const list = [...parts.map(x => { const minor = Math.min(room, x.minor); room -= minor; return { ...x, minor }; }), { minor: Math.max(0, all - before), on: p.on }].filter(x => x.minor > 0), here = list.filter(x => !x.on || x.on <= today), got = here.reduce((n, x) => n + x.minor, 0);
   return { got, ahead: all - got, list: here };
+}
+/** Every arrival of a payment, the last one included, so each can be corrected on its own. */
+export const arrivals = (p: Pay): { minor: number; on?: string }[] => { const parts = p.parts ?? []; return [...parts, { minor: Math.max(0, (p.got ?? 0) - parts.reduce((n, x) => n + x.minor, 0)), on: p.on }]; };
+/** The same payment after its arrivals were corrected. The total is always their sum. */
+export function withArrivals(list: { minor: number; on?: string }[], full?: number): Partial<Pay> {
+  const got = list.reduce((n, x) => n + x.minor, 0), end = list[list.length - 1], parts = list.slice(0, -1);
+  if (!end || !got && list.length < 2) return { state: "unpaid", got: undefined, on: undefined, parts: undefined };
+  return { state: full !== undefined && got >= full ? "paid" : "partial", got, on: end.on, parts: parts.length ? parts : undefined };
 }
 export interface PayRow { pay: Pay; minor?: number; left: number; late: boolean }
 export interface PaySum { rows: PayRow[]; /** Sum of the plan, when every part has an amount. */ planned?: number; total?: number; diff?: number; received: number; /** Noted as received on a day that has not come yet. */ ahead: number; /** Open payments ask for this much more than is owed, because money came in that belongs to none of them. */ loose: number; left?: number; /** Came in above what the agreement asks for now. */ over: number; cur: string }

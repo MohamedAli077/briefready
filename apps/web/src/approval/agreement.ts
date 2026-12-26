@@ -1,6 +1,6 @@
 import { assumptionsFrom, type Edits } from "../assume";
 import { fullText, isConflict } from "../details";
-import { known, type Lang } from "../lang";
+import { dateIn, known, type Lang } from "../lang";
 import { baseTotal, longDate, moneyOf, NO_DEAL, paySum, priced, priceText, totalOf, type Deal } from "../deal/book";
 import { show } from "../deal/money";
 import { veilAll } from "../privacy";
@@ -44,6 +44,8 @@ const costLines = (a: Agreement) => (a.costs ?? []).flatMap(c => [c.what]);
 export const linesOf = (a: Agreement) => [...new Set([a.price, a.date, a.budget ?? "", ...a.confirmed, ...a.provides, ...(a.limits ?? []), ...(a.excluded ?? []), ...(a.later ?? []), ...a.assumed.flatMap(x => [x.label, x.text]), ...a.open.flatMap(x => [x.text, x.note]),
   ...(a.added ?? []).map(x => x.title), ...(a.pays ?? []).flatMap(p => [p.title, p.when, p.due ?? ""]), ...costLines(a), ...(a.terms ?? []), ...(a.change ? [...a.change.added, ...a.change.removed, ...a.change.modified.flatMap(m => [m.was, m.now])] : [])].filter(Boolean))];
 export const withLang = (a: Agreement, lang: Lang): Agreement => ({ ...a, lang, own: linesOf(a).filter(l => known(l, "hi") === undefined || known(l, "te") === undefined) });
+/** "2 jan" and "January 20, 2027" as "2 January" and "20 January 2027". Anything that is more than a date stays as it is. */
+const oneDate = (t: string) => dateIn(t, "en") ?? t;
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const LATER = /^(?:Later|Only if):\s*/;
 export const isLater = (r: Requirement) => LATER.test(r.text);
@@ -77,8 +79,8 @@ export function agreementOf(reqs: Requirement[], from: string, who: string, proj
       ...unsaid.map(r => ({ text: r.text, note: "Not discussed yet" })),
       ...deal.costs.filter(c => c.sure === "unknown" && !c.included).map(c => ({ text: c.what, note: "The cost is not known yet" }))],
     price: priceText(deal.price),
-    budget: clash(r => r.weightKey === "budget") ? "" : val("budget", /^Budget:\s*/i),
-    date: clash(r => r.weightKey === "deadline" || /dates/i.test(r.text)) ? "" : val("deadline", /^Delivery date:\s*/i),
+    budget: clash(r => r.weightKey === "budget") ? "" : val("budget", /^(?:the\s+)?budget(?::|\s+is\b|\s+of\b)\s*/i),
+    date: clash(r => r.weightKey === "deadline" || /dates/i.test(r.text)) ? "" : oneDate(val("deadline", /^Delivery date:\s*/i)),
     added: deal.added.map(a => ({ title: a.title, amount: show(a.minor, cur) })),
     total: deal.added.length || baseTotal(deal.price).basis ? money(t.minor) : "",
     pays: p.rows.map(r => ({ title: r.pay.title, amount: r.minor === undefined ? (r.pay.pct !== undefined ? r.pay.pct + "%" : "") : money(r.minor) + (r.pay.pct !== undefined ? ` (${r.pay.pct}%)` : ""), when: r.pay.when?.trim() ?? "", ...(r.pay.due ? { due: longDate(r.pay.due) } : {}) })),

@@ -75,6 +75,8 @@ function spoken(raw: string): Said[] {
   })];
 }
 
+/** "35000 में हो जाएगा?", "40000 చెప్పారు": a plain number that somebody offers or repeats as a price. */
+const PRICE_ASK = /^\s*(?:(?:में|मे|mein|mei|me|main)\s*(?:हो (?:जाए|पाए|सक)|कर (?:दो|दें|सक)|ho (?:ja|pa|sak)|kar (?:do|de|sak))|(?:కి|కు|లో|ki|lo)\s*(?:చేస్తా|చేయ|అవుతుంద|chest|chey|avut)|(?:बोला|बोले|कहा|बताया) (?:था|थे)|(?:చెప్పా|అన్నా)|(?:bola|bole|kaha|bataya) (?:tha|the)\b|(?:annaru|cheppaa?ru)\b)/i;
 /** Every amount of money in a text, with its place, so the client's own words stay attached to it. */
 export function amounts(raw: string): Said[] {
   const text = western(raw), out: Said[] = [];
@@ -94,7 +96,7 @@ export function amounts(raw: string): Said[] {
     if (!second && n2) { len = text.slice(m.index!, m.index! + m[0].length).match(new RegExp("^" + ONE, "iu"))![0].trimEnd().length; cur = curOf(pre1) || curOf(post1); scale2 = 1; }
     const after = text.slice(m.index! + len);
     // "6,000 avutundi" and "6,000 lagega" are prices without a currency.
-    const marked = !!cur || !!s1 || (!!second && !!s2) || (/^\d{1,3}(?:,\d{2,3})+$/.test(n1) && /^\s*(?:avutundi|avuthundi|avtundi|lagega|lagenge|padega|hoga|ok(?:ay)?\b|final\b|అవుతుంది|लगेगा|होगा)/i.test(after)), digits = n1.replace(/\D/g, "").length;
+    const marked = !!cur || !!s1 || (!!second && !!s2) || (/^\d{1,3}(?:,\d{2,3})+$/.test(n1) && /^\s*(?:avutundi|avuthundi|avtundi|lagega|lagenge|padega|hoga|ok(?:ay)?\b|final\b|అవుతుంది|लगेगा|होगा)/i.test(after)) || (/^\d{4,6}$/.test(n1) && !/^(?:19|20)\d\d$/.test(n1) && PRICE_ASK.test(after)), digits = n1.replace(/\D/g, "").length;
     if (s1 === "L" && !cur && !money) continue;
     if (!marked && (!money || digits < 3 || /^(?:19|20)\d\d,*$/.test(n1) && !/(?:budget|price|cost|pay|paid|advance)\W+(?:\w+\W+)?$/i.test(text.slice(0, m.index)))) continue;
     if (!cur && COUNTED.test(after)) continue;

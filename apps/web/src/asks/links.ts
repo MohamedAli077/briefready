@@ -1,6 +1,7 @@
 import { veilAll } from "../privacy";
 import { API_URL } from "../api";
-import { apart, APART } from "../apart";
+import { apart } from "../apart";
+import { isDemoLink } from "../demolinks";
 import { call, type Reply } from "../cloud";
 import type { Lang } from "../lang";
 import type { Asked, Given } from "./reply";
@@ -12,7 +13,7 @@ export interface AskState { payload: AskPayload | null; status: "pending" | "don
 /** The last answer, when "anything else" was filled in. It has no question. */
 export const EXTRA = "extra";
 
-export const createAsk = async (p: AskPayload): Promise<Reply<{ token: string; key: string }>> => apart() ? { ok: false, status: 0, error: APART } : call<{ token: string; key: string }>("POST", "/asks", { ...p, questions: veilAll(p.questions), own: veilAll(p.own) });
+export const createAsk = async (p: AskPayload): Promise<Reply<{ token: string; key: string }>> => call<{ token: string; key: string }>("POST", "/asks", { ...p, questions: veilAll(p.questions), own: veilAll(p.own) });
 export const readAsk = (token: string, key?: string) => call<AskState>("GET", "/asks/" + token, undefined, key ? { "X-Link-Key": key } : undefined);
 export const answerAsk = (token: string, body: { name: string; lang: Lang; answers: Given[] }) => call<{ ok: boolean }>("POST", `/asks/${token}/answer`, body);
 /** The sender's own lines in another language, checked by the server. Empty when that did not work. */
@@ -21,8 +22,8 @@ export async function translated(kind: "asks" | "approvals", token: string, lang
   return r.ok ? r.data.texts ?? {} : null;
 }
 const base = () => (import.meta.env.VITE_PUBLIC_URL as string | undefined)?.replace(/\/$/, "") ?? location.origin;
-export const askUrl = (token: string) => base() + "/#q/" + token;
+export const askUrl = (token: string) => (isDemoLink(token) ? location.origin : base()) + "/#q/" + token;
 export const askToken = (hash: string) => hash.match(/^#q\/([0-9a-f]{32})$/)?.[1] ?? null;
-export const online = () => !!API_URL;
+export const online = () => !!API_URL || apart();
 /** What went wrong, in one of the lines that exist in every language. */
 export const problem = (status: number) => (status === 0 ? "Check your internet and try again." : status === 429 ? "Too many tries. Wait a minute." : "That did not work. Try again.");

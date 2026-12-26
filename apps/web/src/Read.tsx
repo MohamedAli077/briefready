@@ -7,6 +7,7 @@ import { signature, type Correction } from "./merge";
 import { Dots } from "./icons";
 import { phraseColors, tight } from "./colors";
 import { agreementOf } from "./approval/agreement";
+import { dateIn } from "./lang";
 
 type Check = ReturnType<typeof checkEvidence>;
 const CHIP: Record<Status, [string, string]> = { Unclear: [STATUS_WORD.Unclear, "c-v"], Missing: [STATUS_WORD.Missing, "c-m"], Confirmed: [STATUS_WORD.Confirmed, "c-c"] };
@@ -47,8 +48,8 @@ export default function ReadView({ full, originalLength, sep, chatSpans, who, re
   const segs = segments(full, originalLength, sep, chatSpans);
   const open = reqs.filter(r => r.status !== "Confirmed"), clear = reqs.filter(r => r.status === "Confirmed");
   const todo = [...open].sort((a, b) => rank(a) - rank(b));
-  const { price, date } = agreementOf(reqs, "", "", "");
-  const name = (r: Requirement) => /^Client responsibility:/i.test(fullText(r)) ? "Client provides: " + thing(fullText(r).replace(/^Client responsibility:\s*/i, "")) : fullText(r).replace(/^(?:Project objective|Client responsibility):\s*/i, "").replace(/^\w/, c => c.toUpperCase());
+  const { price, budget, date } = agreementOf(reqs, "", "", "");
+  const name = (r: Requirement) => /^Client responsibility:/i.test(fullText(r)) ? "Client provides: " + thing(fullText(r).replace(/^Client responsibility:\s*/i, "")) : r.weightKey === "deadline" && /^Delivery date: /.test(r.text) ? "Delivery date: " + (dateIn(r.text.slice(15), "en") ?? r.text.slice(15)) : fullText(r).replace(/^(?:Project objective|Client responsibility):\s*/i, "").replace(/^Excluded: /, "Not included: ").replace(/^\w/, c => c.toUpperCase());
   const upd = (id: string, p: Partial<Requirement>, label: string) => change(label, rs => rs.map(r => (r.id === id ? { ...r, ...p, manual: r.manual ?? signature(r) } : r)));
   const settle = (r: Requirement, v: string) => {
     setAnswer(null); if (!v.trim()) return;
@@ -117,14 +118,14 @@ export default function ReadView({ full, originalLength, sep, chatSpans, who, re
         <button className="rbtn p" onClick={applyFixes}>Apply corrections</button></details>}
       {locked && <p className="lockn">This scope is approved. Edits here do not change the approved version until the client says yes again.</p>}
       {view === "open" ? <>
-        <h2 className="rph">{open.length ? `${open.length} thing${open.length === 1 ? "" : "s"} to ask ${who}` : "Nothing left to ask"}</h2>
-        <p className="rsub">{open.length ? "Click one if you already know the answer." : "Every point is clear. Get the client’s yes next."}</p>
+        <h2 className="rph">{open.length ? `${open.length} point${open.length === 1 ? "" : "s"} still open` : "Nothing left to ask"}</h2>
+        <p className="rsub">{open.length ? `Click one if you already know the answer.${questions > 0 && questions < open.length ? ` ${questions === 1 ? "One question covers" : `${questions} questions cover`} them all, because some points are asked together.` : ""}` : "Every point is clear. Get the client’s yes next."}</p>
         {todo.map(row)}
         <button className="radd" onClick={() => { const id = "U" + Date.now().toString(36); change("Added a point", rs => [...rs, { id, category: "decision", text: "New point", status: "Missing", why: "Added by you.", source: "user_added", manual: "|new point " + id }]); setActive(id); setEdit(id); }}>Add a point</button>
         <div className="rbar">{questions > 0 ? <button className="btn primary" onClick={onAsk}>Next: ask {questions} question{questions === 1 ? "" : "s"}</button> : <button className="btn primary" onClick={onAgreement}>Next: get approval</button>}</div>
       </> : <>
         <h2 className="rph">Already agreed</h2>
-        <dl className="rpd"><div><dt>Price</dt><dd className={price ? "" : "no"}>{price || "Not settled"}</dd></div><div><dt>Ready by</dt><dd className={date ? "" : "no"}>{date || "Not settled"}</dd></div></dl>
+        <dl className="rpd"><div><dt>{price || !budget ? "Price" : "Client’s budget"}</dt><dd className={price || budget ? "" : "no"}>{price || budget || "Not settled"}</dd></div><div><dt>Ready by</dt><dd className={date ? "" : "no"}>{date || "Not settled"}</dd></div></dl>
         {clear.length ? clear.map(row) : <p className="rsub">Nothing is clear yet.</p>}
         <div className="rpf"><button className="rbtn" onClick={onAgreement}>See the full agreement</button></div>
       </>}

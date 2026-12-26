@@ -2,6 +2,7 @@ import { CLASH } from "./people";
 import { covers } from "./change";
 import { fullText, HALFWAY, THEN_WORK, isConflict, pageNames, sameValue, toNumber } from "./details";
 import { NOT_NOW } from "./stance";
+import { answeredBy, counted, givenBack, leftOut } from "./tidy";
 import { UNSEEN, WATCH } from "./watchouts";
 import type { Requirement, Status } from "./types";
 
@@ -55,11 +56,21 @@ function once(rs: Requirement[]): Requirement[] {
   });
 }
 
+/** "Budget is 10k" under the name Budget would read "Budget: Budget is 10k". */
+const plainly = (a: Requirement): Requirement => (a.weightKey === "budget" ? { ...a, text: a.text.replace(/^(?:the\s+|client['’]s\s+)?(?:maximum\s+|total\s+)?budget\s+(?:is|of|=)\s+(?=\S*\d)/i, "Budget: ") } : a);
+/** "Online booking" and "Appointment booking calendar" from the same words are one point. The more exact name stays. */
+function oneBooking(rs: Requirement[]): Requirement[] {
+  const plain = rs.find(r => r.text === "Online booking" && r.status === "Confirmed" && !r.ai && r.manual === undefined);
+  const exact = plain && rs.find(r => r.ai && !r.weightKey && r.status === "Confirmed" && r.category !== "objective" && !NOT_NOW.test(r.text) && /\bbooking|\bappointments?\b|\breservations?\b/i.test(r.text) && r.text.split(/\s+/).length < 7 && !/\band\b|,/i.test(r.text) && overlaps(r, plain));
+  return exact ? rs.filter(r => r !== exact).map(r => (r === plain ? { ...r, text: exact.text } : r)) : rs;
+}
+
 /**
  * Combines the built-in rules with a (later) AI result. The AI adds findings, but it can never
  * downgrade or drop a key decision that the rules confirmed with an exact quote.
  */
-export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<string>): Requirement[] {
+export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<string>): Requirement[] {
+  const rules = givenBack(found);
   // "A logo and a website" are two things. An AI point that names only one of them may not replace both.
   const both = rules.find(r => r.category === "objective" && r.status === "Confirmed" && BOTH(r.evidence ?? "") && !ai.some(a => a.status === "Confirmed" && overlaps(a, r) && BOTH(a.text)));
   const kept = rules.filter(r => r === both || held(r) || CLASH.test(r.text) || WATCH.test(r.text) || (/^Delivery time: /.test(r.text) && !ai.some(a => a.evidence && r.evidence && a.text.includes(r.evidence))) || (r.weightKey && (r.status === "Confirmed" || isConflict(r))));
@@ -70,7 +81,7 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
   const vague = rules.filter(r => r.weightKey && r.weightKey !== "design" && r.status === "Unclear");
   // A wish the AI finds unclear ("a blog, but I am not sure") is a yes or no question for the client.
   const wish = (a: Requirement) => (a.status === "Unclear" && a.category === "feature" && !a.weightKey && a.evidence && !/^Vague wording|^Excluded/.test(a.text) ? { ...a, text: a.text.charAt(0).toUpperCase() + a.text.slice(1), doubt: true } : a);
-  const fromAi = ai.map(a => {
+  const fromAi = ai.map(plainly).map(a => {
     // "The budget is not fixed" is a true sentence, and still an open point.
     if (a.status === "Confirmed" && (a.weightKey === "budget" || a.weightKey === "deadline" || /\b(?:budget|price|cost|deadline|date)\b/i.test(a.text)) && UNSETTLED.test(a.text)) a = { ...a, status: "Unclear" };
     // Five pages asked, seven names given: the AI may not pick one of them.
@@ -85,7 +96,7 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
     // "Around five pages" is not settled by reading the same words again.
     const v = a.status === "Confirmed" && vague.find(r => r.weightKey === a.weightKey && overlaps(r, a));
     return v ? { ...a, status: "Unclear" as const, why: v.why } : a;
-  }).map(wish).filter(a => {
+  }).map(a => counted(leftOut(a))).map(wish).filter(a => { // after the wrong keys are gone: the AI likes to file everything under "content"
     // "Reply any time, 24/7" has a warning and a question, so the AI may not call the same words agreed.
     if (a.category !== "objective" && !/^(?:budget|deadline|gateway|pages)$/.test(a.weightKey ?? "") && kept.some(k => WATCH.test(k.text) && overlaps(a, k) && aboutSame(a, k))) return false;
     if (both && overlaps(a, both) && !a.weightKey && /\blogo\b|\bweb ?site\b/i.test(a.text)) return false;
@@ -118,7 +129,7 @@ export function mergeAi(rules: Requirement[], ai: Requirement[], keys: Set<strin
   const have = new Set(out.map(r => r.weightKey).filter(Boolean));
   const rest = rules.filter(r => !used.has(r.id) && (
     r.status === "Missing" ? !have.has(r.weightKey) : r.status === "Confirmed" ? !fromAi.some(a => overlaps(a, r) && !(r.category === "feature" && (a.category === "objective" || (/\bweb ?site\b|\bapp\b|\bstore\b/i.test(a.text) && !/^(?:online )?(?:booking|payment)/i.test(a.text))))) : isConflict(r) || !fromAi.some(a => a.status !== "Confirmed" && overlaps(a, r))));
-  return once([...out, ...rest]).sort((a, b) => (a.start ?? 1e9) - (b.start ?? 1e9));
+  return answeredBy(oneBooking(once([...out, ...rest])).sort((a, b) => (a.start ?? 1e9) - (b.start ?? 1e9)), keys);
 }
 
 /**

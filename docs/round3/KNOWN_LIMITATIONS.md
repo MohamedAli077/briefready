@@ -44,7 +44,7 @@
 - The live site runs Round 3 and keeps its data in a PostgreSQL database since 25 December 2026. Older versions of a project are kept by themselves, at most one an hour and the last ten, and a deleted project for 30 days, both under **Backups**. These copies are in the same database, so they do not help when the whole database is lost. For that there is **Download all**, and the database provider's free plan can go back up to 6 hours.
 
 **Demo workspace**
-- It stays in one browser and starts again each day. The AI, links for clients, file reading and voice notes are off in it. Make a project of your own to try those.
+- It stays in one browser and starts again each day. Links for clients work, but only in the same browser, so they cannot be opened on another phone. The AI, file reading and voice notes are off in it. Make a project of your own to try those.
 
 **Two devices**
 - When two devices change the same project, both versions are kept, one as a copy. They are not merged.

@@ -30,7 +30,7 @@ export function Terms({ a, say }: { a: Agreement; say: Say }) {
 /** The approved changes under the price, so the total can be followed. */
 export function Added({ a, say }: { a: Agreement; say: Say }) {
   if (!a.added?.length && !a.total) return null;
-  return (<ul className="alines sums">{a.added!.map((x, i) => <li key={i} className="as"><span>{say.L(x.title)}<small>{say.t("Approved change")}</small></span><b className="amt">{x.amount}</b></li>)}{a.total && <li><span><b>{say.t("Total")}</b></span><b className="amt">{a.total}</b></li>}</ul>);
+  return (<ul className="alines sums">{!!a.added?.length && a.price && <li className="as"><span>{say.t("First price")}</span><b className="amt">{a.price}</b></li>}{(a.added ?? []).map((x, i) => <li key={i} className="as"><span>{say.L(x.title)}<small>{say.t("Approved change")}</small></span><b className="amt">{x.amount}</b></li>)}{a.total && <li><span><b>{say.t("Total")}</b></span><b className="amt">{a.total}</b></li>}</ul>);
 }
 /** What one change does: the work, the price and the date, old next to new. */
 export function ChangeBox({ c, say }: { c: ChangeLines; say: Say }) {

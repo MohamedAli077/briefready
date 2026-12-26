@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { isDemo, type Project } from "./store";
+import { DEMO_TAG, isDemo, type Project } from "./store";
 import { askFor } from "./questions";
 import { fullText, isConflict, SEP, STATUS_WORD } from "./details";
 import type { Requirement } from "./types";
@@ -21,7 +21,7 @@ import { projectName, looksLikeSentence } from "./names";
 type Stage = "open" | "ready" | "approved";
 type Filter = "all" | Stage;
 const stageOf = (p: Project): Stage => (p.signed ? "approved" : p.score >= 75 ? "ready" : "open");
-const TAB: Record<Filter, string> = { all: "All", open: "Waiting", ready: "Ready", approved: "Locked" };
+const TAB: Record<Filter, string> = { all: "All", open: "Waiting", ready: "Ready", approved: "Approved" };
 
 interface View { p: Project; title: string; kind: string; who: string; bubbles: { text: string; at?: string; reply?: boolean }[]; reqs: Requirement[]; ask: Map<string, string>; last: string }
 
@@ -83,7 +83,7 @@ function Dialog({ label, onClose, children, side }: { label: string; onClose: ()
 function Row({ v, open, peek, answered, rename, save, remove }: { v: View; open: () => void; peek: () => void; answered: boolean; rename: () => void; save: () => void; remove: () => void }) {
   const st = stageOf(v.p), gaps = v.reqs.filter(r => r.status !== "Confirmed").length, done = v.reqs.length - gaps;
   const deal = bookOf(v.p.book), a = active(deal)?.agreement ?? agreementOf(v.reqs, "", "", "", deal.deal), price = a.total || a.price;
-  const tag = answered ? "New answers" : st === "approved" ? "Approved" : st === "ready" ? "Ready to approve" : `${gaps} to ask`;
+  const tag = answered ? "New answers" : st === "approved" ? "Approved" : st === "ready" ? "Ready to approve" : `${gaps} still open`;
   return (<li className="crow" style={{ ["--h" as string]: clientColor(v.title) }}>
     <button className="crb" onClick={open} aria-label={`Open ${v.title}, ${tag}`}>
       <span className="crav" aria-hidden="true">{v.title[0]?.toUpperCase()}</span>
@@ -103,7 +103,7 @@ const STEPS = ["Read", "Ask", "Approve", "Track"];
 
 export default function Projects({ page, go, demo, temporary, answered, email, verified, restore, projects, load, retry, onTour, device, removeHere, addDevice, open, remove, rename, exportOne, signOut, exportAll, importFile, composer, theme, toggleTheme }: {
   /** The list of clients, or the money of all of them. */ page: "clients" | "money"; go: (p: "clients" | "money") => void; /** Set in the demo workspace, which has no account. */ demo?: { reset: () => void; exit: () => void };
-  /** The server may be cleared at a restart. */ temporary: boolean; answered: Set<string>; email: string; verified: boolean; restore: (id: string, day: string) => Promise<boolean>; projects: Project[]; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; removeHere: (id: string) => void; addDevice: (ids: string[]) => Promise<void>; open: (id: string, step?: string) => void; remove: (p: Project) => void; rename: (p: Project, name: string) => void; exportOne: (p: Project) => void;
+  /** The server may be cleared at a restart. */ temporary: boolean; answered: Set<string>; email: string; verified: boolean; restore: (id: string, day: string) => Promise<boolean>; projects: Project[]; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; removeHere: (id: string) => void; addDevice: (ids: string[]) => Promise<void>; open: (id: string, step?: string, /** Straight to the link for the client. Only the demo uses it. */ send?: boolean) => void; remove: (p: Project) => void; rename: (p: Project, name: string) => void; exportOne: (p: Project) => void;
   signOut: () => void; exportAll: () => void; importFile: (f?: File) => void; composer: ComposerProps;
   theme: "light" | "dark"; toggleTheme: () => void; 
 }) {
@@ -163,10 +163,16 @@ export default function Projects({ page, go, demo, temporary, answered, email, v
   return (<div className="inbox">
     <Rail onTour={onTour} active={page} onHome={demo?.exit} onClients={() => { setSel(null); go("clients"); }} onMoney={() => { setSel(null); go("money"); }} onNew={demo ? () => { demo.exit(); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); } : () => setComposing(true)} theme={theme} toggleTheme={toggleTheme} account={demo ? <span /> : <Account email={email} verified={verified} note={composer.note} onSignOut={signOut} compact />} />
     <main className="desk">
-      {demo && <aside className="dbar" aria-label="Demo"><span>Demo workspace. Every client, message and payment here is made up. Change anything you like. It stays in this browser and starts again each day.</span><button onClick={demo.reset}>Start the demo again</button><button onClick={demo.exit}>Leave the demo</button></aside>}
+      {demo && <aside className="dbar" aria-label="Demo"><span>Demo workspace. Every client here is made up. Change anything: it stays in this browser and starts again each day.</span><button onClick={demo.reset}>Start the demo again</button><button onClick={demo.exit}>Leave the demo</button></aside>}
+      {demo && page === "clients" && <section className="dtry" aria-label="Things to try"><h2>Four things to try</h2><ul>{([
+        ["priya", "2", "Ask what is missing", "Priya wrote in Hindi. Make a link and answer it as Priya."],
+        ["meera", "3", "Get a yes", "Meera’s agreement is ready. Send it, then approve it as Meera."],
+        ["ananya", "4", "Catch extra work", "Ananya wants subtitles too. Put a price on it and get a yes."],
+        ["", "", "Follow the money", "What came in, what is late and what is still to come."],
+      ]).filter(([who]) => !who || projects.some(p => p.id === DEMO_TAG + who)).map(([who, step, title, text]) => <li key={title}><button onClick={() => (who ? open(DEMO_TAG + who, step, step !== "4") : go("money"))}><b>{title}</b><span>{text}</span></button></li>)}</ul></section>}
       {page === "money" ? <><header className="dkh"><div><h1>Finances</h1><p>What your clients agreed to, what came in, and what is still to come.</p></div></header>
         {loading ? <p role="status" className="muted">Loading your projects…</p> : <><Failed on={load === "error"} retry={retry} some={projects.length > 0} /><Finances items={money} open={open} /></>}</> : <>
-      <header className="dkh"><div><h1>Clients</h1>{!loading && projects.length > 0 && <p>{counts.open ? `${counts.open} waiting for answers` : "Nothing is waiting for answers"}, {counts.ready} ready to approve, {counts.approved} locked</p>}</div>
+      <header className="dkh"><div><h1>Clients</h1>{!loading && projects.length > 0 && <p>{counts.open ? `${counts.open} waiting for answers` : "Nothing is waiting for answers"}, {counts.ready} ready to approve, {counts.approved} approved</p>}</div>
         {!demo && <button className="ib dark" onClick={() => setComposing(true)}>+ New review</button>}</header>
       <div className="dkbar"><div className="itabs" role="tablist">{(["all", "open", "ready", "approved"] as Filter[]).map(k => <button key={k} role="tab" aria-selected={f === k} className={f === k ? "on" : ""} onClick={() => setF(k)}>{TAB[k]} {!loading && <span>{counts[k]}</span>}</button>)}</div><input className="isearch" type="search" placeholder={load === "ready" ? `Search ${projects.length} project${projects.length === 1 ? "" : "s"}` : "Search projects"} disabled={loading} value={q} onChange={e => setQ(e.target.value)} aria-label="Search projects" /></div>
       {temporary && projects.length > 0 && <p className="gnote">This is a trial server, and a restart can clear accounts. Your projects also stay in this browser. <button className="link" onClick={exportAll}>Download a backup</button></p>}
@@ -176,7 +182,7 @@ export default function Projects({ page, go, demo, temporary, answered, email, v
       : <ul className="clist" aria-busy={loading}>
         {loading ? <><li className="vh" role="status">Loading your projects</li>{[0, 1, 2, 3].map(i => <li key={i} className="isk" />)}</>
           : list.length === 0 ? <li className="inone">{projects.length ? <><p>{q.trim() ? `Nothing matches “${q.trim()}”${f === "all" ? "" : ` in ${TAB[f]}`}.` : `No ${TAB[f].toLowerCase()} projects.`}</p><button className="rbtn" onClick={() => { setQ(""); setF("all"); }}>Show all projects</button></> : <p>{load === "error" ? "No copies on this device." : "No projects yet."}</p>}</li>
-          : list.map(v => <Row key={v.p.id} v={v} answered={answered.has(v.p.id)} open={() => open(v.p.id)} peek={() => setSel(v.p.id)} remove={() => remove(v.p)} save={() => exportOne(v.p)} rename={() => { const n = prompt("Project name", v.title)?.trim(); if (n && n !== v.title) rename(v.p, n.slice(0, 80)); }} />)}
+          : list.map(v => <Row key={v.p.id} v={v} answered={answered.has(v.p.id)} open={() => open(v.p.id, stageOf(v.p) === "open" ? "1" : "3")} peek={() => setSel(v.p.id)} remove={() => remove(v.p)} save={() => exportOne(v.p)} rename={() => { const n = prompt("Project name", v.title)?.trim(); if (n && n !== v.title) rename(v.p, n.slice(0, 80)); }} />)}
       </ul>}
       {!demo && <p className="ifoot"><button className="link" onClick={() => setBackups(true)}>Backups</button> · <button className="link" onClick={exportAll}>Download my projects</button> · <label className="link file">Restore from a file<input type="file" accept=".json,application/json" aria-label="Restore projects from a backup file" onChange={e => { importFile(e.target.files?.[0]); e.target.value = ""; }} /></label>{!loading && device.length > 0 && <> · <button className="link" onClick={() => setPick(new Set(device.filter(p => !isDemo(p.raw)).map(p => p.id)))}>Add projects from this device</button></>}</p>}</>}
     </main>

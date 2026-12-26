@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { analyze, pointQuestions, questionsFor, readiness, TYPES, weightItems, type Context, type Score } from "./analyze";
+import { analyze, fromOwnPay, pointQuestions, questionsFor, readiness, TYPES, weightItems, type Context, type Score } from "./analyze";
 import { turnedDown } from "./refused";
 import { setApart } from "./apart";
 import { API_URL, analyzeRemote, checkMeaning, type Verdict } from "./api";
@@ -18,7 +18,7 @@ import { named, purger, secrets } from "./privacy";
 import Paper from "./approval/Paper";
 import { contextOf } from "./when";
 import Checks from "./Checks";
-import { DEMO, isWork, openWorkspace } from "./workspace";
+import { DEMO, DEMO_ME, isWork, openWorkspace } from "./workspace";
 import { EXAMPLE_EXTRA, exampleProject, isExample } from "./demo";
 import { bossOf, FINAL } from "./people";
 import { risksOf, standing } from "./risk";
@@ -62,7 +62,8 @@ import { Deliver, Finish, lifeOf, LogList, Payments, Versions, Waits } from "./d
 import { useAnswers } from "./approval/watch";
 import { askFor } from "./questions";
 import VoiceTools from "./VoiceTools";
-import { projectName, looksLikeSentence } from "./names";
+import { nameIn, projectName, looksLikeSentence } from "./names";
+import { noProject } from "./tidy";
 import { scopeHistory, type Step } from "./history";
 import { signoffText, buildBrief, checklistFrom, questionsText, reminders } from "./brief";
 import { REPLIES, SAMPLES } from "./data";
@@ -104,6 +105,11 @@ const PARTS = { read: "open" as "open" | "agreed" | "message" | "map", ask: "pic
 const tabOf = (step: string): Tab => (step === "score" ? "limits" : STEPS[+step - 1].tabs[0][0]);
 const stepOf = (t: Tab) => STEPS.findIndex(s => s.tabs.some(x => x[0] === t));
 
+/** The print window of the browser, where the page can also be saved as a PDF. The page title becomes the file name. */
+function printPage(name: string) {
+  const was = document.title; document.title = name.replace(/[\\/:*?"<>|·]+/g, "-").replace(/\s*-\s*/g, " - ").trim() || was;
+  window.addEventListener("afterprint", () => { document.title = was; }, { once: true }); setTimeout(() => window.print(), 150);
+}
 function download(name: string, body: string, mime: string) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: mime })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
@@ -128,7 +134,7 @@ export default function App() {
   const [pname, setPname] = useState("");
   const [raw, setRaw] = useState("");
   const [signed, setSigned] = useState<Signed | undefined>();
-  const [yourName, setYourName] = useState(() => getSettings().yourName);
+  const [ownName, setYourName] = useState(() => getSettings().yourName);
   const [projects, setProjects] = useState<Project[]>([]);
   const [session, setSession] = useState<Session | null>(signedIn);
   const [authFor, setAuthFor] = useState<string | null>(() => (location.hash === "#signin" ? "" : null));
@@ -186,6 +192,10 @@ export default function App() {
   const [scoreFrom, setScoreFrom] = useState<number | null>(null);
   /** Where the open project is kept. Demos and projects started while signed out never enter an account silently. */
   const [home, setHome] = useState<"account" | "device" | "none" | "demo">("device");
+  /** The demo chats are written by a freelancer called Ali, so the client pages say so too. */
+  const [demoName, setDemoName] = useState(DEMO_ME), yourName = home === "demo" ? demoName : ownName;
+  /** A name typed in the demo stays in the demo. It never reaches the user's own projects, and theirs is never shown there. */
+  const nameMe = (n: string) => { if (home === "demo") return setDemoName(n); setYourName(n); setSettings({ yourName: n }); };
   const pidRef = useRef("");
   /** What the open chat export knows besides its words: when each message was sent, and unclear short answers. */
   const ctxRef = useRef<Context>({});
@@ -208,9 +218,12 @@ export default function App() {
   const full = original + replies.map(r => SEP + r).join("");
   const started = original !== "";
   const kindName = TYPES.find(t => t[0] === type)?.[1] ?? type;
-  const clientWho = chat?.msgs.find(m => m.sender !== chat.me)?.sender?.replace(/\s+(client|customer)$/i, "") ?? "the client";
+  const clientWho = chat?.msgs.find(m => m.sender !== chat.me)?.sender?.replace(/\s+(client|customer)$/i, "") ?? (chat ? undefined : nameIn(original)) ?? "the client";
   /** The language to talk to the client in: what the user chose, else the script the client writes in. */
-  const lang: Lang = langPick ?? guessLang(full);
+  const lang: Lang = langPick ?? (approval?.status === "pending" ? approval.lang : undefined) ?? (ask?.status === "pending" ? ask.lang : undefined) ?? guessLang(full);
+  const [asJob, setAsJob] = useState("");
+  /** Nothing in this message is about work, so eight project questions would be silly. The user can still go on with it. */
+  const noJob = started && !busy && !signed && replies.length === 0 && asJob !== pid && noProject(original, reqs);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
   const note = (text: string, undo = false) => { clearTimeout(toastTimer.current); setToast({ text, undo }); toastTimer.current = setTimeout(() => setToast(null), undo ? 7000 : 3500); };
 
@@ -339,7 +352,7 @@ export default function App() {
       setBusy(false);
       if (res && "reqs" in res) {
         const keys = new Set(weightItems(projectType).map(d => d.key));
-        const t = combine(text, rs), merged = mergeAi(rules, aiBeside(res.reqs, t).map(r => turnedDown(r, t)), keys), next = before ? steady(before.reqs, merged, before.length, t) : merged;
+        const t = combine(text, rs), merged = mergeAi(rules, aiBeside(res.reqs, t).filter(r => !fromOwnPay(r, t)).map(r => turnedDown(r, t)), keys), next = before ? steady(before.reqs, merged, before.length, t) : merged;
         setReqs(cur => afterCheck(carryOver(cur, next, goneRef.current, false), seen.current));
         setInjection(res.injection || injected); setAiNote("ok:" + res.provider);
       } else { setAiNote("off:" + (res?.error ?? "")); console.warn("[BriefReady] AI unavailable:", res?.error); }
@@ -393,7 +406,7 @@ export default function App() {
     try {
       clearWork(); setRaw(input.trim()); setPid(newId()); setSigned(undefined); setWeights({}); setTypeOv(undefined);
       savedAs.current = ""; setHome(!keep ? "none" : session ? "account" : "device");
-      const a = run(t, [], undefined, [], [], ai);
+      const a = run(t, [], undefined, [], [], ai && !noProject(t, analyze(t).reqs)); // a message about lunch does not use up the AI
       setPname(projectName(t, a.projectType, client)); window.scrollTo(0, 0);
     } catch { note("The analysis failed. Your text is kept, so try again."); }
   }
@@ -573,8 +586,8 @@ export default function App() {
       if (!r.ok || r.data.status !== "done" || !r.data.answers) return;
       gone = true; takeAnswers.current(r.data);
     };
-    void look(); const t = setInterval(look, 4000);
-    return () => { gone = true; clearInterval(t); };
+    void look(); const t = setInterval(look, 4000); document.addEventListener("visibilitychange", look);
+    return () => { gone = true; clearInterval(t); document.removeEventListener("visibilitychange", look); };
   }, [started, ask?.token, ask?.status]); // eslint-disable-line react-hooks/exhaustive-deps
   const takeAnswers = useRef<(s: AskState) => void>(() => undefined);
   /** Adds the answers as a client reply. The brief, the score and the agreement are all worked out from that text. */
@@ -753,12 +766,13 @@ export default function App() {
   const card = useMemo(() => signed?.agreement ?? (signed ? rebuilt(agreed, yourName, clientWho, pname, signed.deal) : { ...agreementOf(agreed, yourName, clientWho, pname, book.deal, book.assume), kind: kindName }), [signed, agreed, yourName, clientWho, pname, book.deal, book.assume, kindName]);
   const talk = useMemo(() => chatLines(chat ? { msgs: chat.msgs, me: chat.me, exclude } : null, chat ? replies : [original, ...replies]), [chat, exclude, original, replies]);
   const brief = buildBrief(agreed, kindName, signed?.at, { agreement: card, n: signed?.n, by: signed?.by, method: signed?.how });
-  const risks = useMemo(() => risksOf({ reqs, type, deal: book.deal, card, said: readMoney(talk), waits: book.waits, boss: bossOf(book.people), na: book.na }), [reqs, type, book, card, talk]);
-  const state = standing({ signed: !!signed, drifted, waiting: approval?.status === "pending" && !linkStale, changing: sent.length > 0, risks, card, empty: !reqs.some(r => r.status === "Confirmed" && r.category !== "objective") });
+  const risks = useMemo(() => risksOf({ reqs, type, deal: book.deal, card, said: readMoney(talk), waits: book.waits, boss: bossOf(book.people), na: book.na, lines: talk }), [reqs, type, book, card, talk]);
+  const checklist = useMemo(() => checklistFrom(agreed), [agreed]);
+  const markOf = (id: string) => book.marks[id]?.state ?? (done.has(id) ? "sent" : "");
+  const state = standing({ work: signed ? { all: checklist.length, sent: checklist.filter(c => markOf(c.id) === "sent").length, accepted: checklist.filter(c => markOf(c.id) === "accepted").length } : undefined, signed: !!signed, drifted, waiting: approval?.status === "pending" && !linkStale, changing: sent.length > 0, risks, card, empty: !reqs.some(r => r.status === "Confirmed" && r.category !== "objective") });
   const historySteps = useMemo((): Step[] => (chat ? chat.spans.map((sp): Step => ({ label: sp.msg.date ? `${sp.msg.date}, ${sp.msg.time}  ${sp.msg.sender}` : sp.msg.sender, text: sp.msg.text })).concat(replies.map((r, i) => ({ label: "Reply " + (i + 1), text: r, reply: true }))) : [{ label: "Original request", text: original }, ...replies.map((r, i) => ({ label: "Reply " + (i + 1), text: r, reply: true }))]), [chat, replies, original]);
   const changes = useMemo(() => (baseline ? diffReqs(baseline, reqs) : []), [baseline, reqs]);
   const checks = useMemo(() => Object.fromEntries(reqs.map(r => [r.id, checkEvidence(r, full)])), [reqs, full]);
-  const checklist = useMemo(() => checklistFrom(agreed), [agreed]);
   /** Every candidate question: the standard ones for open decisions, plus ones added from Read or written by the user. */
   // Two different amounts from the client must always be settled, so that question is selected by default.
   const conflictQs: Question[] = useMemo(() => pointQuestions(reqs, type), [reqs, type]);
@@ -810,7 +824,7 @@ export default function App() {
   const toggleTheme = () => { const next = theme === "dark" ? "light" : "dark"; switchTheme(next, () => setTheme(next)); };
   if (wanted && !started) return <div className="boot" role="status"><span className="mark">B</span>Opening your project…</div>;
   const page = view.endsWith("money") ? "money" as const : "clients" as const;
-  if (!started && view.startsWith("demo")) return (<><Projects key="demo" page={page} go={p => goHome(p === "money" ? "demo-money" : "demo")} demo={{ reset: () => { setDemoPs(openWorkspace(true)); note("The demo is as it was at the start"); }, exit: () => goHome("home") }} email="" verified answered={new Set()} projects={demoPs} temporary={false} load="ready" retry={() => undefined} onTour={startTour} open={(id, step) => void openProject(id, step)} composer={composer} theme={theme} toggleTheme={toggleTheme}
+  if (!started && view.startsWith("demo")) return (<><Projects key="demo" page={page} go={p => goHome(p === "money" ? "demo-money" : "demo")} demo={{ reset: () => { setDemoName(DEMO_ME); setDemoPs(openWorkspace(true)); note("The demo is as it was at the start"); }, exit: () => goHome("home") }} email="" verified answered={new Set()} projects={demoPs} temporary={false} load="ready" retry={() => undefined} onTour={startTour} open={(id, step, send) => { if (openProject(id, step) && send) setPart({ ask: "send", approve: "send" }); }} composer={composer} theme={theme} toggleTheme={toggleTheme}
     device={[]} removeHere={() => undefined} addDevice={async () => undefined} signOut={() => undefined} restore={async () => false} importFile={() => undefined} exportAll={() => undefined}
     remove={removeDemo} rename={(p, name) => { saveProject({ ...p, name, updated: Date.now() }, DEMO); setDemoPs(listProjects(DEMO)); note("Renamed"); }} exportOne={p => download("briefready-demo-project.json", exportProjects([p]), "application/json")} />{toastEl}</>);
   if (!started && session && view !== "about") return (<><Projects page={page} go={p => goHome(p === "money" ? "money" : "home")} email={session.user.email ?? ""} verified={!!session.user.verified} answered={answered} projects={projects} temporary={temporary} load={load} retry={() => void loadCloud(uid.current)} onTour={startTour} open={(id, step) => void openProject(id, step)} composer={composer} theme={theme} toggleTheme={toggleTheme}
@@ -852,27 +866,30 @@ export default function App() {
               <button onClick={() => copy(questionsText(qs.map(q => ({ ...q, text: qEdits[q.id] ?? q.text }))), note)}>Copy questions</button>
               <button onClick={() => download("brief.md", brief, "text/markdown")}>Download brief</button>
               <button onClick={() => download("analysis.json", JSON.stringify({ projectType: type, readiness: score.value, requirements: reqs, questions: qs }, null, 2), "application/json")}>Download data</button>
-              <button onClick={() => { setPaper("brief"); setTab("brief"); setTimeout(() => window.print(), 150); }}>Print the full brief or save it as PDF</button>
+              <button onClick={() => { setPaper("brief"); setTab("brief"); printPage(pname + " brief"); }}>Print the full brief or save it as PDF</button>
               {home === "device" && <button className="danger" onClick={() => removeHere(pid)}>Delete project</button>}
               {home === "demo" && <button className="danger" onClick={() => { const p = listProjects(DEMO).find(x => x.id === pid); if (p) removeDemo(p); }}>Delete project</button>}
               {home === "account" && session && <button className="danger" onClick={() => { const p = listProjects().find(x => x.id === pid); if (p) void removeAccount(p); }}>Delete project</button>}</div></details>
           </div>
-          <StepBar steps={STEPS} at={stepOf(tab)} go={i => setTab(STEPS[i].tabs[0][0])} asks={qs.length} />
+          <StepBar steps={STEPS} at={stepOf(tab)} go={i => setTab(STEPS[i].tabs[0][0])} asks={noJob ? 0 : qs.length} signed={!!signed} />
         </header>
         <section className="main" aria-label="Analysis">
-          {home === "demo" && tab !== "limits" && <aside className="dbar" aria-label="Demo"><span>Demo project. The client, the messages and the payments are made up.</span><button onClick={() => goHome("demo")}>All demo clients</button><button onClick={() => goHome("home")}>Leave the demo</button></aside>}
+          {home === "demo" && tab !== "limits" && <aside className="dbar" aria-label="Demo"><span>Demo project. Everything is made up, and nothing leaves this browser.</span><button onClick={() => goHome("demo")}>All demo clients</button><button onClick={() => goHome("home")}>Leave the demo</button></aside>}
           {isExample(pid) && tab !== "limits" && <aside className="example" aria-label="Made-up example"><p><b>A made-up project.</b> Nobody here is real, and nothing is sent to anyone.</p>
             <div>{([["The agreement", () => { setPart({ approve: "card" }); setTab("brief"); }], ["The photos came late", () => { setPart({ approve: "list" }); setTab("brief"); }], ["She asks for more", () => { setPart({ extra: "new" }); setTab("scope"); }], ["Start again", openExample]] as [string, () => void][]).map(([t, f]) => <button key={t} className="link" onClick={f}>{t}</button>)}</div></aside>}
           <h1 className={tab === "limits" ? "lh" : "vh"}>{tab === "limits" ? "How the score works" : STEPS[stepOf(tab)]?.label}</h1>
-          {!busy && reqs.length > 0 && reqs.every(r => !r.evidence && r.manual === undefined) && <p className="snote warn" role="status">Nothing about a project was found in this message. Check that you pasted the right text, or ask the questions below.</p>}
+          {!noJob && !busy && reqs.length > 0 && reqs.every(r => !r.evidence && r.manual === undefined) && <p className="snote warn" role="status">Nothing about a project was found in this message. Check that you pasted the right text, or ask the questions below.</p>}
           <OldLinks pid={pid} shown={[...(approval?.status === "pending" ? [approval.token] : []), ...(ask?.status === "pending" ? [ask.token] : []), ...sent.map(o => o.token!)]} />
           {injection && <p className="snote warn" role="alert">The message tried to give the tool instructions. They were ignored.</p>}
           {found.length > 0 && <p className="snote warn" role="status">This message has {named(found)} in it. It stays out of the AI, the links and the agreement. <button className="link" onClick={hidePrivate}>Hide it here too</button></p>}
-          {tab !== "limits" && tab !== "review" && stepOf(tab) !== 1 && <NextStep reqs={reqs} qs={qs.length} replies={replies.length} signed={!!signed} tab={tab} go={setTab} />}
+          {signed && stepOf(tab) === 2 && parts.approve !== "list" ? <div className="next" role="status"><p><b>Next step.</b> The scope is approved. Tick off the work and note the payments as they come in.</p><button className="btn primary sm" onClick={() => setPart({ approve: "list" })}>Checklist and payments</button></div>
+            : !noJob && tab !== "limits" && tab !== "review" && stepOf(tab) !== 1 && <NextStep reqs={reqs} qs={qs.length} replies={replies.length} signed={!!signed} tab={tab} go={setTab} />}
           {tab === "review" && <Reading busy={busy} checking={checkingNow} points={reqs.filter(r => r.status !== "Missing").length} />}
           {tab === "review" && aiNote.startsWith("off") && !busy && tour === null && replies.length === 0 && <p className="airest">The AI could not be reached, so the built-in rules read this message. <button className="link" onClick={recheck}>Try the AI again</button></p>}
+          {noJob && tab !== "limits" ? <section className="rpanel nojob" role="status"><h2 className="rph">This does not look like a project message</h2><p className="rsub">There is no work, price or feature in it, so there is nothing to ask or agree on yet. The message says: “{original.trim()}”</p>
+            <div className="rbar"><button className="btn primary" onClick={() => { goHome("home"); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }}>Paste another message</button><button className="rbtn" onClick={() => { setAsJob(pid); recheck(); }}>It is about a project, read it anyway</button></div></section> :
           <div className="stepin" key={tab === "limits" ? "limits" : stepOf(tab)} data-dir={stepWay.current.dir}>
-          {tab === "review" && <Tabs label="Read" on={parts.read} pick={read => { setActive(null); setPart({ read }); }} items={[["open", "To ask", reqs.filter(r => r.status !== "Confirmed").length], ["agreed", "Agreed", reqs.filter(r => r.status === "Confirmed").length], ["message", "Message"], ["map", "Word map"]]} />}
+          {tab === "review" && <Tabs label="Read" on={parts.read} pick={read => { setActive(null); setPart({ read }); }} items={[["open", "Still open", reqs.filter(r => r.status !== "Confirmed").length], ["agreed", "Agreed", reqs.filter(r => r.status === "Confirmed").length], ["message", "Message"], ["map", "Word map"]]} />}
           {tab === "review" && parts.read === "map" && <Threads full={full} originalLength={original.length} sep={SEP} spans={chat?.spans} who={clientWho} reqs={reqs} active={active} setActive={setActive} asked={inQuestions} ask={toggleQ} />}
           {tab === "review" && parts.read !== "map" && <ReadView view={parts.read} full={full} originalLength={original.length} sep={SEP} chatSpans={chat?.spans} who={clientWho} reqs={reqs} edit={editReqs} fixes={fixes} applyFixes={() => { stopAi(); editReqs("Corrected the saved findings", rs => applyCorrections(rs, fixes)); }} locked={!!signed} active={active} setActive={setActive} checks={checks} allQs={allQs} qGone={qGone} inQuestions={inQuestions} toggleQ={toggleQ} skipQ={skipQ} questions={qs.length} onAsk={() => { setPart({ ask: "pick" }); setTab("questions"); }} onAgreement={() => { setPart({ approve: "card" }); setTab("brief"); }} />}
           {stepOf(tab) === 1 && (<div className="pane flow">
@@ -886,7 +903,7 @@ export default function App() {
                 msg={msg} setMsg={setMsgEdit} resetMsg={() => setMsgEdit(null)} edited={msgEdit !== null}
                 share={<Share text={msg} subject="A few questions about your project" note={note} />}
                 link={<AskPanel key={ask?.token ?? "none"} link={ask} count={qs.length} who={clientWho} note={note} lang={lang} setLang={setLangPick}
-                  yourName={yourName} setYourName={n => { setYourName(n); setSettings({ yourName: n }); }}
+                  yourName={yourName} setYourName={nameMe}
                   stale={ask?.status === "pending" && (ask.lang !== lang || JSON.stringify(ask.asked.map(q => q.text)) !== JSON.stringify(askedFrom(qs, textOf, reqs).slice(0, 40).map(q => q.text)))}
                   create={makeAsk} withdraw={dropAsk} onSeeAnswers={() => setPart({ ask: "reply" })}
                   again={askGone ? () => addAnswers(ask!, [ask!.reply!], ask!.name ?? "The client") : undefined} />} />); })()}
@@ -895,14 +912,14 @@ export default function App() {
             </section>}
           </div>)}
           {stepOf(tab) === 2 && (() => { const smsg = signEdit ?? signoffText(card); return (
-            <Approve part={parts.approve} setPart={approve => setPart({ approve })} reqs={agreed} drifted={drifted} onAsk={() => setTab("questions")} onProof={() => { setPart({ read: "map" }); setTab("review"); }} who={clientWho} project={pname} kind={TYPES.find(t => t[0] === type)?.[1] ?? type} yourName={yourName} setYourName={n => { setYourName(n); setSettings({ yourName: n }); }}
+            <Approve part={parts.approve} setPart={approve => setPart({ approve })} reqs={agreed} drifted={drifted} onAsk={() => setTab("questions")} onProof={() => { setPart({ read: "map" }); setTab("review"); }} who={clientWho} project={pname} kind={TYPES.find(t => t[0] === type)?.[1] ?? type} yourName={yourName} setYourName={nameMe}
               signedAt={signed?.at} signedBy={signed?.by} shown={signed?.agreement} deal={signed ? signed.deal ?? bookOf(undefined).deal : book.deal} edits={signed ? {} : book.assume} how={signed?.how} version={signed ? signed.n : (inForce(book)?.n ?? 0) + 1}
               terms={<TermsEdit key={pid} deal={book.deal} set={deal => setBook(b => ({ ...b, deal }))} lines={talk} reqs={reqs} edits={book.assume} setEdits={assume => setBook(b => ({ ...b, assume }))} who={clientWho === "the client" ? "The client" : clientWho} />}
               link={<LinkPanel key={approval?.token ?? "none"} lang={lang} setLang={setLangPick} link={approval} stale={linkStale} who={clientWho} project={pname} yourName={yourName} create={makeLink} withdraw={dropLink} note={note}
                 useNote={t => { if (applyReply(t, "Applied the change request")) setTab("questions"); }} />}
               msg={smsg} setMsg={setSignEdit} resetMsg={() => setSignEdit(null)} edited={signEdit !== null}
               share={stop && !signed ? <p className="twarn" role="alert">{stop} <button className="link" onClick={moneyOk}>Go to the price</button></p> : <Share text={smsg} subject="Please confirm the project scope" note={note} primary="Copy" />}
-              onPrint={() => { if (!signed && !moneyOk()) return; setPaper("card"); setTimeout(() => window.print(), 150); }}
+              onPrint={() => { if (!signed && !moneyOk()) return; setPaper("card"); printPage(pname + " agreement"); }}
               onLock={async how => { if (!moneyOk()) return; if (reqs.some(isConflict) && !confirm("The client gave conflicting answers that are still open. Lock the scope anyway?")) return; if (!(await endLink())) return; remember("Approved the scope"); const rs = reqs.map(r => ({ ...r })); approve("m-" + Date.now().toString(36), { at: stamp(), how, reqs: rs, deal: book.deal, agreement: card }); note("Scope approved and locked", true); }}
               onUnlock={async () => { if (sent.length && !confirm("You have sent the client a change that is still open. Unlocking cancels that link. Unlock anyway?")) return; const id = pid, was = await Promise.all(sent.map(o => stopLink("approvals", o.token!, o.key!, false))); if (pidRef.current !== id) return; if (was.includes("answered")) return note("The client has just answered your change. Look at that answer first."); remember("Unlocked the scope"); setBook(b => ({ ...b, orders: b.orders.map(x => (sent.some(o => o.id === x.id) && x.state === "sent" ? { ...x, state: "withdrawn" } : x)) })); setSigned(undefined); note("Unlocked. The approved version stays in force until the client says yes again.", true); }}
               onBack={!signed && inForce(book) ? async () => { if (!(await endLink())) return; const v = inForce(book)!; remember("Went back to the approved version"); clearBoxes(); stopAi(); setReqs(v.reqs.map(r => ({ ...r }))); if (v.deal) setBook(b => ({ ...b, deal: { ...v.deal!, pays: withRecords(v.deal!.pays, b.deal.pays, amountsOf(b.deal)) } })); setSigned({ at: v.at, reqs: v.reqs, by: v.by, how: v.method, deal: v.deal, agreement: v.agreement, n: v.n }); note("Back to the approved version", true); } : undefined}
@@ -924,12 +941,12 @@ export default function App() {
               book={book} setBook={setBook} date={card.date} offer={(fs, m, d: Draft) => propose(book, fs, m, d, names(), {})} sendOrder={sendOrder} answerOrder={recordOrder} cancelOrder={cancelOrder} linkText={linkText}
               onDraft={(m, fs) => { const base = applyReply(m, "Added to the draft", false); if (base) setReqs(cur => afterChange(cur.length ? cur : base, fs.filter(f => f.kind !== "changed" && f.kind !== "settled"), "d" + Date.now().toString(36))); }} />}
             {parts.extra === "story" && <Life steps={historySteps} type={type} weights={weights} score={signed ? readiness(signed.reqs, type, weights).value : score.value} signedAt={signed?.at} who={clientWho} asked={asked} offers={book.orders.filter(o => o.state !== "withdrawn").map(o => ({ id: o.id, title: o.title, tone: o.state === "approved" ? "ok" as const : "mid" as const, sub: o.state === "approved" ? `Agreed${o.next?.agreement.change?.cost ? ", " + o.next.agreement.change.cost : ""}` : o.state === "declined" ? "Kept as it was" : "Still open" }))} />}
-            {parts.extra === "history" && <Versions book={book} print={v => { setPaper(v); setTimeout(() => window.print(), 150); }} />}
+            {parts.extra === "history" && <Versions book={book} print={v => { setPaper(v); printPage(`${pname} agreement version ${v.n}`); }} />}
             {parts.extra === "history" && <History steps={historySteps} reqs={reqs} type={type} weights={weights} />}
             {parts.extra === "history" && <LogList book={book} raw={raw} name={pname} who={clientWho} save={t => download("project-record.txt", t, "text/plain")} />}
           </div>)}
           {tab === "limits" && <Limits type={type} weights={weights} setWeights={setWeights} reqs={reqs} />}
-          </div>
+          </div>}
         </section>
       </main>
       <div className="printdoc" aria-hidden="true">
@@ -1004,7 +1021,7 @@ function Limits({ type, weights, setWeights, reqs }: { type: string; weights: Re
   const tot = rows.reduce((n, r) => n + r.w, 0), got = rows.reduce((n, r) => n + r.pts, 0);
   const pct = tot ? Math.round((got / tot) * 100) : 0;
   const L: [string, string][] = [
-    ["It checks words, not intent", "Every quote is confirmed to be in the message, but a real quote can still be misread. Skim the Review step."],
+    ["It checks words, not intent", "Every quote is confirmed to be in the message, but a real quote can still be misread. Look through step 1, Read, before you quote."],
     ["Recordings cannot be cleaned first", "Phone numbers and emails are hidden in typed text before the AI sees it. In a voice recording that is not possible, so the app asks before it sends the first one."],
     ["Voice notes can mishear", "Names and numbers in transcripts can be wrong. Check them before you quote."],
     ["A high score is not a contract", "It means the key decisions are answered, not that the price is right."],

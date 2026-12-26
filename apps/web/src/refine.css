@@ -40,7 +40,7 @@
 
 @media (max-width:820px){
   .wsx{grid-template-columns:minmax(0,1fr)}
-  .irail{padding:8px 14px}.irail .ir{width:42px;min-height:42px;flex:none}.irail .ir small{display:none}.ilogo{margin:0 6px 0 0}
+  .irail{padding:8px 14px}.irail .ir{width:auto;min-width:46px;min-height:48px;flex:none;gap:3px;padding:5px 3px}.irail .ir small{display:block;font-size:11px;white-space:nowrap}.irail,.wsx .irail{gap:2px;padding:6px 8px}.ilogo{margin:0 6px 0 0}
 }
 @media (max-width:760px){
   .inbox{grid-template-columns:minmax(0,1fr)}
@@ -73,3 +73,5 @@ body{font-size:var(--t5);font-feature-settings:normal}
 button,input,select,textarea{font-family:inherit}
 .stairs header p,.life header p{text-wrap:pretty;max-width:78ch}
 pre{font-family:var(--sans)}
+.nojob{max-width:720px}.nojob .rsub{overflow-wrap:anywhere}.nojob .rbar{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:480px){.irail .ir{min-width:0;flex:1 1 0;padding:5px 1px}.irail .ir small{font-size:10px}.irail .sp{flex:0 1 0}.ilogo{width:32px;height:32px;margin:0 2px 0 0}}
