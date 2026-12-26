@@ -65,6 +65,12 @@ const UPKEEP = /\bafter (?:the |it (?:is|goes) )?(?:launch\w*|live|delivery|hand
 /** "My cousin paid 3,000 for hers": somebody else's money. */
 const THEIR_MONEY = /\b(?:cousin|friend|brother|sister|uncle|aunt\w*|neighbou?r|competitor|rival|someone|somebody|dost)\b[^.?!\n]*\b(?:paid|pays|spent|gave|charged)\b(?!\s+(?:to )?you\b)/i;
 
+/** "My receptionist costs me 15,000 a month", "rent is 40,000", "our yearly budget is 6 lakh": money of the business, not for this work. */
+const RUNNING = /\b(?:salary|salaries|wages|rent|turnover|revenue|kiraya|kiraaya|tankhwah|jeetam|addhe|adde)\b(?!\s+(?:page|calculator|slip|app|site|website|module|system|software))[^.?!\n]*$|\bcosts (?:me|us)\s+(?:about |around )?(?:₹|rs\.?|inr)?\s*$|किराय[ाे]|तनख़?्?वाह|वेतन|అద్దె|జీతం/i;
+const YEARLY = /\b(?:yearly|annual|whole[- ]year)\s+(?:\w+\s+)?budget\b/i, THE_WORK = /\b(?:web ?site|site|app|logo|video|design|project|store|shop)\b|वेबसाइट|వెబ్‌?సైట్/i;
+/** "Ma cousin shop ki 1 lakh ayyindi", "board banane wala 7 hazaar le raha hai": what somebody else paid or takes. */
+const PERSON = /\b(?:cousin|friend|brother|sister|uncle|neighbou?r|competitor|dost|padosi|snehitudu|snehithudu)\b/i, WENT = /^\s*(?:rupees|rs|rupaye)?\s*(?:ayy?ind[iy]|ayyay\w*|ayindh?i|lag(?:e|a|aye|aaye)\b|kharch\w*|mein (?:bana|bani|banwa\w*))/i;
+const TAKER = /\b\w+\s?(?:wala|wale|waala|waale|wali)\s*$/i, TAKES = /^\s*(?:rupees|rs|rupaye)?\s*(?:le raha|le rahe|le rahi|leta|lete|leti|maang\w*|mang\w*)\b/i;
 /** A budget for something next to the project: "hosting budget", "budget for photography". */
 const SIDE = "ads?|advert\\w*|hosting|domain|server|maintenance|upkeep|photo\\w*|print\\w*|travel|old|previous|last|earlier|sms";
 const SIDE_BUDGET = new RegExp(`\\b(?:${SIDE})(?:\\s+\\w+)?\\s+(?:budget|allowance)\\b|\\bbudget\\s+(?:for|of)\\s+(?:the\\s+|our\\s+)?(?:${SIDE})\\b|(?:विज्ञापन|होस्टिंग|डोमेन|मेंटेनेंस|ప్రకటన\\S*|హోస్టింగ్|డొమైన్|మెయింటెనెన్స్)\\s+(?:\\S+\\s+)?(?:बजट|బడ్జెట్)`, "i");
@@ -112,6 +118,7 @@ function roles(line: Line, n: number): Money[] {
     else if (line.who === "client" && PART_AFTER.test(after) && !BUDGET.test(before) && !TOTAL.test(t)) role = "other";
     else if (s.every && UPKEEP.test(t) && !/\bbudget\b/i.test(before)) { role = "expense"; what = "Maintenance"; }
     else if (line.who === "client" && THEIR_MONEY.test(before)) role = "other";
+    else if (line.who === "client" && (RUNNING.test(before) || (YEARLY.test(before) && !THE_WORK.test(t)) || (PERSON.test(before) && WENT.test(after)) || (TAKER.test(before) && TAKES.test(after)))) role = "other";
     else if (cost && !BUDGET.test(before)) { role = "expense"; what = cost[1]; }
     else if (line.who === "client" && !/\bbudget\b|बजट|బడ్జెట్/i.test(t) && (OWED_AFTER.test(after) || OWED_BEFORE.test(before))) role = "other";
     else if (((PAID.test(now) && !FOR_IT.test(after) && !/^\s*(?:is|hai)?\s*(?:my|the|our)?\s*(?:total\s+)?budget\b/i.test(after)) || carried) && !FUTURE.test(now) && !/\bbudget\b|बजट|బడ్జెట్/i.test(before)) role = "paid";

@@ -1,7 +1,9 @@
 # Changelog
 
-## [Unreleased] - Round 3, worked on until 2026-12-26
+## [Unreleased] - Round 3, worked on until 2026-12-27
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **The second AI check knows what a point is used for:** ad money or a friend's price can no longer stand as the budget without a question. Tested on 30 new chats, old check against new ([result](docs/round3/MEANING_CHECK.md)).
+- Wages, rent, a yearly budget and what somebody else pays are not the budget. "Payment salon mein hi lenge" is a no to online payment. "iPhone later, Android now" means Android.
 - **Found by using the whole app by hand:** the agreement shows when the work counts as finished in the client's own words, a feature the client turned down is listed under "Not included" also when the AI finds it, a video asked for on the side no longer turns a logo project into a video project, and a payment on delivery moves together with the delivery date.
 - A message that is not about work ("free for lunch?") gets a clear note instead of project questions, and is not sent to the AI.
 - The client link opens in Hindi or Telugu when the client types it in English letters. Colours and the finish line are translated.

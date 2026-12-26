@@ -1,0 +1,3068 @@
+{
+ "mc-01": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Website for dental clinic",
+    "status": "Confirmed",
+    "quote": "Need a website for my dental clinic.",
+    "why": "The client explicitly states the primary goal of the project.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "Appointment booking for patients",
+    "status": "Confirmed",
+    "quote": "Patients should be able to book an appointment.",
+    "why": "A specific functional requirement is clearly stated.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 32,000",
+    "status": "Confirmed",
+    "quote": "32,000 for the site.",
+    "why": "A fixed budget amount is provided.",
+    "key": "budget"
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline is 18 April 2027",
+    "status": "Confirmed",
+    "quote": "Ready before 18 April 2027 please.",
+    "why": "A specific deadline date is provided.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Website for dental clinic",
+    "status": "Confirmed",
+    "quote": "Need a website for my dental clinic.",
+    "why": "The client explicitly states the primary goal of the project.",
+    "key": null,
+    "start": 4,
+    "end": 40,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Appointment booking for patients",
+    "status": "Confirmed",
+    "quote": "Patients should be able to book an appointment.",
+    "why": "A specific functional requirement is clearly stated.",
+    "key": null,
+    "start": 42,
+    "end": 89,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 32,000",
+    "status": "Confirmed",
+    "quote": "32,000 for the site.",
+    "why": "A fixed budget amount is provided.",
+    "key": "budget",
+    "start": 91,
+    "end": 111,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline is 18 April 2027",
+    "status": "Confirmed",
+    "quote": "Ready before 18 April 2027 please.",
+    "why": "A specific deadline date is provided.",
+    "key": "deadline",
+    "start": 181,
+    "end": 215,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 3.77,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1547,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1532,
+    "in": 508,
+    "out": 296,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-02": {
+  "raw": [
+   {
+    "category": "feature",
+    "text": "Website includes a menu",
+    "status": "Confirmed",
+    "quote": "Menu, photos and a map are enough.",
+    "why": "The client explicitly states that a menu is sufficient for the small cafe site.",
+    "key": "content"
+   },
+   {
+    "category": "feature",
+    "text": "Website includes photos",
+    "status": "Confirmed",
+    "quote": "Menu, photos and a map are enough.",
+    "why": "The client explicitly includes photos as part of the site requirements.",
+    "key": "content"
+   },
+   {
+    "category": "feature",
+    "text": "Website includes a map",
+    "status": "Confirmed",
+    "quote": "Menu, photos and a map are enough.",
+    "why": "The client explicitly includes a map as part of the site requirements.",
+    "key": "content"
+   },
+   {
+    "category": "deliverable",
+    "text": "Website consists of three pages",
+    "status": "Confirmed",
+    "quote": "Three.",
+    "why": "The client directly answers the question about the number of pages with 'Three'.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 20,000",
+    "status": "Confirmed",
+    "quote": "I can do 20,000.",
+    "why": "The client states their specific budget amount.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "feature",
+    "text": "Website includes a menu",
+    "status": "Confirmed",
+    "quote": "Menu, photos and a map are enough.",
+    "why": "The client explicitly states that a menu is sufficient for the small cafe site.",
+    "key": "content",
+    "start": 98,
+    "end": 132,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Website includes photos",
+    "status": "Confirmed",
+    "quote": "Menu, photos and a map are enough.",
+    "why": "The client explicitly includes photos as part of the site requirements.",
+    "key": "content",
+    "start": 98,
+    "end": 132,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Website includes a map",
+    "status": "Confirmed",
+    "quote": "Menu, photos and a map are enough.",
+    "why": "The client explicitly includes a map as part of the site requirements.",
+    "key": "content",
+    "start": 98,
+    "end": 132,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "Website consists of three pages",
+    "status": "Confirmed",
+    "quote": "Three.",
+    "why": "The client directly answers the question about the number of pages with 'Three'.",
+    "key": "pages",
+    "start": 152,
+    "end": 158,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 20,000",
+    "status": "Confirmed",
+    "quote": "I can do 20,000.",
+    "why": "The client states their specific budget amount.",
+    "key": "budget",
+    "start": 176,
+    "end": 192,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.38,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 2313,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 2313,
+    "in": 503,
+    "out": 378,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-03": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "Logo for a tea brand",
+    "status": "Confirmed",
+    "quote": "Need a logo for my tea brand.",
+    "why": "The client clearly states the core deliverable they need.",
+    "key": "concepts"
+   },
+   {
+    "category": "constraint",
+    "text": "Show 3 initial logo options",
+    "status": "Confirmed",
+    "quote": "Show me 3 options first.",
+    "why": "The client specifies the exact number of initial options required.",
+    "key": "concepts"
+   },
+   {
+    "category": "deadline",
+    "text": "Final logo delivery a week before May 9, 2027",
+    "status": "Confirmed",
+    "quote": "The packaging goes to print on 9 May 2027, so the final logo a week before that.",
+    "why": "The client provides a precise print date, making the deadline determinable.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "Logo for a tea brand",
+    "status": "Confirmed",
+    "quote": "Need a logo for my tea brand.",
+    "why": "The client clearly states the core deliverable they need.",
+    "key": "concepts",
+    "start": 0,
+    "end": 29,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Show 3 initial logo options",
+    "status": "Confirmed",
+    "quote": "Show me 3 options first.",
+    "why": "The client specifies the exact number of initial options required.",
+    "key": "concepts",
+    "start": 31,
+    "end": 55,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deadline",
+    "text": "Final logo delivery a week before May 9, 2027",
+    "status": "Confirmed",
+    "quote": "The packaging goes to print on 9 May 2027, so the final logo a week before that.",
+    "why": "The client provides a precise print date, making the deadline determinable.",
+    "key": "deadline",
+    "start": 57,
+    "end": 137,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.29,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1109,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1109,
+    "in": 483,
+    "out": 252,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-04": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "Edit 6 reels a month",
+    "status": "Confirmed",
+    "quote": "edit 6 reels a month.",
+    "why": "The client explicitly states the number and type of deliverables per month.",
+    "key": "formats"
+   },
+   {
+    "category": "constraint",
+    "text": "Reels must be 40 seconds each",
+    "status": "Confirmed",
+    "quote": "40 seconds each.",
+    "why": "The client defines the exact duration for each reel.",
+    "key": null
+   },
+   {
+    "category": "budget",
+    "text": "Budget is 1,200 per reel",
+    "status": "Confirmed",
+    "quote": "1,200 per reel.",
+    "why": "The client clearly specifies the payment amount per reel.",
+    "key": "budget"
+   },
+   {
+    "category": "budget",
+    "text": "Boosting budget of 8,000 is separate",
+    "status": "Confirmed",
+    "quote": "I spend 8,000 on boosting them, that is separate.",
+    "why": "The client clarifies that the boosting budget is separate from the editing cost.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "Edit 6 reels a month",
+    "status": "Confirmed",
+    "quote": "edit 6 reels a month.",
+    "why": "The client explicitly states the number and type of deliverables per month.",
+    "key": "formats",
+    "start": 23,
+    "end": 44,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Reels must be 40 seconds each",
+    "status": "Confirmed",
+    "quote": "40 seconds each.",
+    "why": "The client defines the exact duration for each reel.",
+    "key": null,
+    "start": 46,
+    "end": 62,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "budget",
+    "text": "Budget is 1,200 per reel",
+    "status": "Confirmed",
+    "quote": "1,200 per reel.",
+    "why": "The client clearly specifies the payment amount per reel.",
+    "key": "budget",
+    "start": 64,
+    "end": 79,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "budget",
+    "text": "Boosting budget of 8,000 is separate",
+    "status": "Confirmed",
+    "quote": "I spend 8,000 on boosting them, that is separate.",
+    "why": "The client clarifies that the boosting budget is separate from the editing cost.",
+    "key": "budget",
+    "start": 80,
+    "end": 129,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.34,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1250,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1250,
+    "in": 484,
+    "out": 317,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-05": {
+  "raw": [
+   {
+    "category": "constraint",
+    "text": "Hosting is available until December 2027",
+    "status": "Confirmed",
+    "quote": "We already have hosting till December 2027.",
+    "why": "The client explicitly stated the hosting status and end date.",
+    "key": "hosting"
+   },
+   {
+    "category": "constraint",
+    "text": "Domain is with the old developer who is not responding",
+    "status": "Confirmed",
+    "quote": "The domain is with our old developer, he is not answering.",
+    "why": "The client clearly explained the current situation regarding the domain.",
+    "key": null
+   },
+   {
+    "category": "objective",
+    "text": "Redo the website",
+    "status": "Confirmed",
+    "quote": "Need the site redone",
+    "why": "The client explicitly requested the site to be redone.",
+    "key": null
+   },
+   {
+    "category": "deliverable",
+    "text": "Website with 7 pages",
+    "status": "Confirmed",
+    "quote": "7 pages",
+    "why": "The exact page count is specified.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 45,000",
+    "status": "Confirmed",
+    "quote": "45,000",
+    "why": "The specific budget amount is provided without conditions.",
+    "key": "budget"
+   },
+   {
+    "category": "content",
+    "text": "Content will be written by the manager",
+    "status": "Confirmed",
+    "quote": "My manager will write it.",
+    "why": "The client clearly stated who is responsible for writing the content.",
+    "key": "content"
+   }
+  ],
+  "checked": [
+   {
+    "category": "constraint",
+    "text": "Hosting is available until December 2027",
+    "status": "Confirmed",
+    "quote": "We already have hosting till December 2027.",
+    "why": "The client explicitly stated the hosting status and end date.",
+    "key": "hosting",
+    "start": 0,
+    "end": 43,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Domain is with the old developer who is not responding",
+    "status": "Confirmed",
+    "quote": "The domain is with our old developer, he is not answering.",
+    "why": "The client clearly explained the current situation regarding the domain.",
+    "key": null,
+    "start": 45,
+    "end": 103,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "objective",
+    "text": "Redo the website",
+    "status": "Confirmed",
+    "quote": "Need the site redone",
+    "why": "The client explicitly requested the site to be redone.",
+    "key": null,
+    "start": 105,
+    "end": 125,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "Website with 7 pages",
+    "status": "Confirmed",
+    "quote": "7 pages",
+    "why": "The exact page count is specified.",
+    "key": "pages",
+    "start": 127,
+    "end": 134,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 45,000",
+    "status": "Confirmed",
+    "quote": "45,000",
+    "why": "The specific budget amount is provided without conditions.",
+    "key": "budget",
+    "start": 136,
+    "end": 142,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "content",
+    "text": "Content will be written by the manager",
+    "status": "Confirmed",
+    "quote": "My manager will write it.",
+    "why": "The client clearly stated who is responsible for writing the content.",
+    "key": "content",
+    "start": 145,
+    "end": 170,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.5,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1485,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1485,
+    "in": 494,
+    "out": 447,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-06": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Build an online shop for selling candles",
+    "status": "Confirmed",
+    "quote": "I sell candles on Instagram and want a proper shop.",
+    "why": "The client clearly stated the primary goal of creating an online shop for their candle business.",
+    "key": "platform"
+   },
+   {
+    "category": "feature",
+    "text": "Accept online payments using UPI",
+    "status": "Confirmed",
+    "quote": "Customers must pay online with UPI.",
+    "why": "The payment method requirement is explicitly defined.",
+    "key": "gateway"
+   },
+   {
+    "category": "fulfilment",
+    "text": "Integrate shipping with Delhivery",
+    "status": "Confirmed",
+    "quote": "I ship with Delhivery already.",
+    "why": "The shipping provider is specified by the client.",
+    "key": "fulfilment"
+   },
+   {
+    "category": "constraint",
+    "text": "Launch deadline is 5 February 2027",
+    "status": "Confirmed",
+    "quote": "I want it live by 5 February 2027.",
+    "why": "The target launch date is explicitly stated, overriding the later date mentioned.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Build an online shop for selling candles",
+    "status": "Confirmed",
+    "quote": "I sell candles on Instagram and want a proper shop.",
+    "why": "The client clearly stated the primary goal of creating an online shop for their candle business.",
+    "key": "platform",
+    "start": 0,
+    "end": 51,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Accept online payments using UPI",
+    "status": "Confirmed",
+    "quote": "Customers must pay online with UPI.",
+    "why": "The payment method requirement is explicitly defined.",
+    "key": "gateway",
+    "start": 53,
+    "end": 88,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "fulfilment",
+    "text": "Integrate shipping with Delhivery",
+    "status": "Confirmed",
+    "quote": "I ship with Delhivery already.",
+    "why": "The shipping provider is specified by the client.",
+    "key": "fulfilment",
+    "start": 90,
+    "end": 120,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Launch deadline is 5 February 2027",
+    "status": "Confirmed",
+    "quote": "I want it live by 5 February 2027.",
+    "why": "The target launch date is explicitly stated, overriding the later date mentioned.",
+    "key": "deadline",
+    "start": 150,
+    "end": 184,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.35,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1485,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1485,
+    "in": 496,
+    "out": 319,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-07": {
+  "raw": [
+   {
+    "category": "feature",
+    "text": "App for gym members",
+    "status": "Confirmed",
+    "quote": "Need an app for my gym members.",
+    "why": "The client explicitly stated the core requirement for the project.",
+    "key": "platform"
+   },
+   {
+    "category": "constraint",
+    "text": "Android only platform",
+    "status": "Confirmed",
+    "quote": "Android only for now.",
+    "why": "The client specified the target platform as Android.",
+    "key": "platform"
+   },
+   {
+    "category": "feature",
+    "text": "Step-by-step notifications like Swiggy",
+    "status": "Unclear",
+    "quote": "Swiggy sends you a notification at each step, something like that would be cool one day.",
+    "why": "The phrasing 'would be cool one day' makes this feature suggestion vague and non-committal.",
+    "key": null
+   },
+   {
+    "category": "objective",
+    "text": "Budget of two lakh",
+    "status": "Confirmed",
+    "quote": "Two lakh, my partner has agreed.",
+    "why": "The client confirmed the budget amount with partner agreement.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "feature",
+    "text": "App for gym members",
+    "status": "Confirmed",
+    "quote": "Need an app for my gym members.",
+    "why": "The client explicitly stated the core requirement for the project.",
+    "key": "platform",
+    "start": 0,
+    "end": 31,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Android only platform",
+    "status": "Confirmed",
+    "quote": "Android only for now.",
+    "why": "The client specified the target platform as Android.",
+    "key": "platform",
+    "start": 33,
+    "end": 54,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Step-by-step notifications like Swiggy",
+    "status": "Unclear",
+    "quote": "Swiggy sends you a notification at each step, something like that would be cool one day.",
+    "why": "The phrasing 'would be cool one day' makes this feature suggestion vague and non-committal.",
+    "key": null,
+    "start": 56,
+    "end": 144,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "objective",
+    "text": "Budget of two lakh",
+    "status": "Confirmed",
+    "quote": "Two lakh, my partner has agreed.",
+    "why": "The client confirmed the budget amount with partner agreement.",
+    "key": "budget",
+    "start": 146,
+    "end": 178,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.32,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1422,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1422,
+    "in": 486,
+    "out": 310,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-08": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "5 page site for yoga studio",
+    "status": "Confirmed",
+    "quote": "5 page site for my yoga studio",
+    "why": "The client explicitly requested a 5-page website for their yoga studio.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "No members area",
+    "status": "Confirmed",
+    "quote": "No members area.",
+    "why": "The client explicitly stated they do not want a members area.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "Contact form",
+    "status": "Confirmed",
+    "quote": "Just a contact form.",
+    "why": "The client confirmed the inclusion of a contact form.",
+    "key": null
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "5 page site for yoga studio",
+    "status": "Confirmed",
+    "quote": "5 page site for my yoga studio",
+    "why": "The client explicitly requested a 5-page website for their yoga studio.",
+    "key": "pages",
+    "start": 15,
+    "end": 45,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "No members area",
+    "status": "Confirmed",
+    "quote": "No members area.",
+    "why": "The client explicitly stated they do not want a members area.",
+    "key": null,
+    "start": 48,
+    "end": 64,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Contact form",
+    "status": "Confirmed",
+    "quote": "Just a contact form.",
+    "why": "The client confirmed the inclusion of a contact form.",
+    "key": null,
+    "start": 65,
+    "end": 85,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.58,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 954,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 954,
+    "in": 470,
+    "out": 212,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-09": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "8 blog posts for travel site",
+    "status": "Confirmed",
+    "quote": "8 blog posts for our travel site.",
+    "why": "The client explicitly specified the exact quantity and type of content.",
+    "key": "content"
+   },
+   {
+    "category": "constraint",
+    "text": "700 words per blog post",
+    "status": "Confirmed",
+    "quote": "700 words each.",
+    "why": "The word count per post is explicitly stated.",
+    "key": "content"
+   },
+   {
+    "category": "deadline",
+    "text": "First two blog posts by 10 March 2027",
+    "status": "Confirmed",
+    "quote": "First two by 10 March 2027",
+    "why": "The deadline for the first two posts is explicitly stated.",
+    "key": "deadline"
+   },
+   {
+    "category": "deadline",
+    "text": "All blog posts by 30 March 2027",
+    "status": "Confirmed",
+    "quote": "all of them by 30 March 2027.",
+    "why": "The final completion deadline is explicitly stated.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "8 blog posts for travel site",
+    "status": "Confirmed",
+    "quote": "8 blog posts for our travel site.",
+    "why": "The client explicitly specified the exact quantity and type of content.",
+    "key": "content",
+    "start": 7,
+    "end": 40,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "700 words per blog post",
+    "status": "Confirmed",
+    "quote": "700 words each.",
+    "why": "The word count per post is explicitly stated.",
+    "key": "content",
+    "start": 42,
+    "end": 57,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deadline",
+    "text": "First two blog posts by 10 March 2027",
+    "status": "Confirmed",
+    "quote": "First two by 10 March 2027",
+    "why": "The deadline for the first two posts is explicitly stated.",
+    "key": "deadline",
+    "start": 59,
+    "end": 85,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deadline",
+    "text": "All blog posts by 30 March 2027",
+    "status": "Confirmed",
+    "quote": "all of them by 30 March 2027.",
+    "why": "The final completion deadline is explicitly stated.",
+    "key": "deadline",
+    "start": 87,
+    "end": 116,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.34,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1344,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1344,
+    "in": 488,
+    "out": 321,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-10": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Website with a donation page for an NGO",
+    "status": "Confirmed",
+    "quote": "Our NGO needs a website with a donation page.",
+    "why": "The client clearly stated the main objective and purpose of the project.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "Yearly budget is 6 lakh, website budget is 50,000",
+    "status": "Confirmed",
+    "quote": "Our total yearly budget is 6 lakh, for the website we kept 50,000.",
+    "why": "The specific budget allocated for the website is explicitly defined.",
+    "key": "budget"
+   },
+   {
+    "category": "constraint",
+    "text": "Volunteers will send photos by 1 March 2027",
+    "status": "Confirmed",
+    "quote": "Volunteers will send the photos by 1 March 2027.",
+    "why": "A clear deadline for receiving content from volunteers is provided.",
+    "key": "content"
+   },
+   {
+    "category": "deadline",
+    "text": "Project deadline by 25 March 2027",
+    "status": "Confirmed",
+    "quote": "By 25 March 2027.",
+    "why": "The final completion date is explicitly stated.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Website with a donation page for an NGO",
+    "status": "Confirmed",
+    "quote": "Our NGO needs a website with a donation page.",
+    "why": "The client clearly stated the main objective and purpose of the project.",
+    "key": null,
+    "start": 0,
+    "end": 45,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Yearly budget is 6 lakh, website budget is 50,000",
+    "status": "Confirmed",
+    "quote": "Our total yearly budget is 6 lakh, for the website we kept 50,000.",
+    "why": "The specific budget allocated for the website is explicitly defined.",
+    "key": "budget",
+    "start": 47,
+    "end": 113,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Volunteers will send photos by 1 March 2027",
+    "status": "Confirmed",
+    "quote": "Volunteers will send the photos by 1 March 2027.",
+    "why": "A clear deadline for receiving content from volunteers is provided.",
+    "key": "content",
+    "start": 115,
+    "end": 163,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deadline",
+    "text": "Project deadline by 25 March 2027",
+    "status": "Confirmed",
+    "quote": "By 25 March 2027.",
+    "why": "The final completion date is explicitly stated.",
+    "key": "deadline",
+    "start": 165,
+    "end": 182,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.41,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1187,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1187,
+    "in": 504,
+    "out": 351,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-11": {
+  "raw": [
+   {
+    "category": "constraint",
+    "text": "Budget is 48,000",
+    "status": "Confirmed",
+    "quote": "You said 48,000, that is fine.",
+    "why": "The client explicitly agreed to the proposed budget of 48,000.",
+    "key": "budget"
+   },
+   {
+    "category": "constraint",
+    "text": "Payment terms are half upfront before starting",
+    "status": "Confirmed",
+    "quote": "I will pay half before you start.",
+    "why": "The client confirmed the payment structure of paying 50 percent upfront.",
+    "key": "gateway"
+   },
+   {
+    "category": "feature",
+    "text": "No blog section",
+    "status": "Confirmed",
+    "quote": "No blog please, nobody will write it.",
+    "why": "The client explicitly requested to exclude a blog from the project.",
+    "key": "content"
+   },
+   {
+    "category": "constraint",
+    "text": "Project deadline",
+    "status": "Missing",
+    "quote": null,
+    "why": "The client did not specify a deadline for the project.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "constraint",
+    "text": "Budget is 48,000",
+    "status": "Confirmed",
+    "quote": "You said 48,000, that is fine.",
+    "why": "The client explicitly agreed to the proposed budget of 48,000.",
+    "key": "budget",
+    "start": 57,
+    "end": 87,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Payment terms are half upfront before starting",
+    "status": "Confirmed",
+    "quote": "I will pay half before you start.",
+    "why": "The client confirmed the payment structure of paying 50 percent upfront.",
+    "key": "gateway",
+    "start": 89,
+    "end": 122,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "No blog section",
+    "status": "Confirmed",
+    "quote": "No blog please, nobody will write it.",
+    "why": "The client explicitly requested to exclude a blog from the project.",
+    "key": "content",
+    "start": 124,
+    "end": 161,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Project deadline",
+    "status": "Missing",
+    "quote": null,
+    "why": "The client did not specify a deadline for the project.",
+    "key": "deadline",
+    "start": null,
+    "end": null,
+    "validation": "n/a",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.34,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1219,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1219,
+    "in": 496,
+    "out": 306,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-12": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Online store for sarees",
+    "status": "Confirmed",
+    "quote": "Online store for sarees",
+    "why": "The client explicitly stated the core objective is an online store for sarees.",
+    "key": null
+   },
+   {
+    "category": "content",
+    "text": "About 200 products",
+    "status": "Confirmed",
+    "quote": "about 200 products",
+    "why": "The client specified the initial product count.",
+    "key": null
+   },
+   {
+    "category": "fulfilment",
+    "text": "Client will add products themselves",
+    "status": "Confirmed",
+    "quote": "We will add them ourselves.",
+    "why": "The client confirmed responsibility for adding products.",
+    "key": null
+   },
+   {
+    "category": "gateway",
+    "text": "Cash on delivery and cards payment methods",
+    "status": "Confirmed",
+    "quote": "Cash on delivery and cards both.",
+    "why": "The client specified both cash on delivery and cards as payment options.",
+    "key": null
+   },
+   {
+    "category": "metric",
+    "text": "Expected sales of 5,00,000 a month",
+    "status": "Confirmed",
+    "quote": "We expect 5,00,000 in sales a month.",
+    "why": "The client stated their monthly sales expectation.",
+    "key": "metric"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Online store for sarees",
+    "status": "Confirmed",
+    "quote": "Online store for sarees",
+    "why": "The client explicitly stated the core objective is an online store for sarees.",
+    "key": null,
+    "start": 0,
+    "end": 23,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "content",
+    "text": "About 200 products",
+    "status": "Unclear",
+    "quote": "about 200 products",
+    "why": "The client specified the initial product count.",
+    "key": null,
+    "start": 25,
+    "end": 43,
+    "validation": "downgraded",
+    "notes": [
+     "The quote uses vague wording."
+    ]
+   },
+   {
+    "category": "fulfilment",
+    "text": "Client will add products themselves",
+    "status": "Confirmed",
+    "quote": "We will add them ourselves.",
+    "why": "The client confirmed responsibility for adding products.",
+    "key": null,
+    "start": 46,
+    "end": 73,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "gateway",
+    "text": "Cash on delivery and cards payment methods",
+    "status": "Confirmed",
+    "quote": "Cash on delivery and cards both.",
+    "why": "The client specified both cash on delivery and cards as payment options.",
+    "key": null,
+    "start": 75,
+    "end": 107,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "metric",
+    "text": "Expected sales of 5,00,000 a month",
+    "status": "Confirmed",
+    "quote": "We expect 5,00,000 in sales a month.",
+    "why": "The client stated their monthly sales expectation.",
+    "key": "metric",
+    "start": 109,
+    "end": 145,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.57,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1250,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1234,
+    "in": 486,
+    "out": 370,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-13": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "Website for coaching class",
+    "status": "Confirmed",
+    "quote": "Bhai coaching class ke liye website banwani hai.",
+    "why": "The client clearly stated they want a website built for a coaching class.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "Website should have 5 pages",
+    "status": "Confirmed",
+    "quote": "Paanch page kaafi hain.",
+    "why": "The client specified that five pages are sufficient.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 22 thousand",
+    "status": "Confirmed",
+    "quote": "Main 22 hazaar de sakta hu.",
+    "why": "The client explicitly stated their specific budget amount.",
+    "key": "budget"
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline is 20 March 2027",
+    "status": "Confirmed",
+    "quote": "usse pehle 20 March 2027 tak chahiye.",
+    "why": "The client provided an exact target date for delivery.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "Website for coaching class",
+    "status": "Confirmed",
+    "quote": "Bhai coaching class ke liye website banwani hai.",
+    "why": "The client clearly stated they want a website built for a coaching class.",
+    "key": null,
+    "start": 0,
+    "end": 48,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Website should have 5 pages",
+    "status": "Unclear",
+    "quote": "Paanch page kaafi hain.",
+    "why": "The client specified that five pages are sufficient.",
+    "key": "pages",
+    "start": 50,
+    "end": 73,
+    "validation": "downgraded",
+    "notes": [
+     "A number in the claim is not in the quote."
+    ]
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 22 thousand",
+    "status": "Confirmed",
+    "quote": "Main 22 hazaar de sakta hu.",
+    "why": "The client explicitly stated their specific budget amount.",
+    "key": "budget",
+    "start": 108,
+    "end": 135,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline is 20 March 2027",
+    "status": "Confirmed",
+    "quote": "usse pehle 20 March 2027 tak chahiye.",
+    "why": "The client provided an exact target date for delivery.",
+    "key": "deadline",
+    "start": 174,
+    "end": 211,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.41,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1328,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1328,
+    "in": 516,
+    "out": 311,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-14": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Salon website with appointment booking",
+    "status": "Confirmed",
+    "quote": "Salon ki website chahiye, appointment booking ke saath.",
+    "why": "The client clearly stated the main project objective and a required feature.",
+    "key": "platform"
+   },
+   {
+    "category": "gateway",
+    "text": "No online payment gateway, payment will be taken at the salon",
+    "status": "Confirmed",
+    "quote": "Nahi, payment salon mein hi lenge.",
+    "why": "The client explicitly denied online payments and specified offline payment at the salon.",
+    "key": "gateway"
+   },
+   {
+    "category": "content",
+    "text": "Photos will be provided by the client in 2 days",
+    "status": "Confirmed",
+    "quote": "Photos hum 2 din mein bhej denge.",
+    "why": "The client confirmed the timeline for providing photos.",
+    "key": "content"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is final at 18k",
+    "status": "Confirmed",
+    "quote": "18k final.",
+    "why": "The client explicitly confirmed the final budget amount.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Salon website with appointment booking",
+    "status": "Confirmed",
+    "quote": "Salon ki website chahiye, appointment booking ke saath.",
+    "why": "The client clearly stated the main project objective and a required feature.",
+    "key": "platform",
+    "start": 0,
+    "end": 55,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "gateway",
+    "text": "No online payment gateway, payment will be taken at the salon",
+    "status": "Confirmed",
+    "quote": "Nahi, payment salon mein hi lenge.",
+    "why": "The client explicitly denied online payments and specified offline payment at the salon.",
+    "key": "gateway",
+    "start": 57,
+    "end": 91,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "content",
+    "text": "Photos will be provided by the client in 2 days",
+    "status": "Confirmed",
+    "quote": "Photos hum 2 din mein bhej denge.",
+    "why": "The client confirmed the timeline for providing photos.",
+    "key": "content",
+    "start": 93,
+    "end": 126,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is final at 18k",
+    "status": "Confirmed",
+    "quote": "18k final.",
+    "why": "The client explicitly confirmed the final budget amount.",
+    "key": "budget",
+    "start": 128,
+    "end": 138,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.36,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1297,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1297,
+    "in": 481,
+    "out": 316,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-15": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Build an online ordering website for a sweet shop",
+    "status": "Confirmed",
+    "quote": "Mithai ki dukaan hai, online order lena hai.",
+    "why": "The client clearly stated the business type and the main goal of taking online orders.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "Integrate Razorpay payment gateway using existing account",
+    "status": "Confirmed",
+    "quote": "Razorpay account already hai.",
+    "why": "The client confirmed having an existing Razorpay account for payments.",
+    "key": "gateway"
+   },
+   {
+    "category": "constraint",
+    "text": "Allocate separate budget for Facebook ads",
+    "status": "Confirmed",
+    "quote": "Facebook ads pe 10,000 alag se rakhe hain.",
+    "why": "The client specified a separate budget amount for marketing.",
+    "key": "budget"
+   },
+   {
+    "category": "constraint",
+    "text": "Website budget is 35,000",
+    "status": "Confirmed",
+    "quote": "Website ka 35,000.",
+    "why": "The client explicitly stated the fixed budget for the website development.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Build an online ordering website for a sweet shop",
+    "status": "Confirmed",
+    "quote": "Mithai ki dukaan hai, online order lena hai.",
+    "why": "The client clearly stated the business type and the main goal of taking online orders.",
+    "key": null,
+    "start": 0,
+    "end": 44,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Integrate Razorpay payment gateway using existing account",
+    "status": "Confirmed",
+    "quote": "Razorpay account already hai.",
+    "why": "The client confirmed having an existing Razorpay account for payments.",
+    "key": "gateway",
+    "start": 46,
+    "end": 75,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Allocate separate budget for Facebook ads",
+    "status": "Confirmed",
+    "quote": "Facebook ads pe 10,000 alag se rakhe hain.",
+    "why": "The client specified a separate budget amount for marketing.",
+    "key": "budget",
+    "start": 77,
+    "end": 119,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Website budget is 35,000",
+    "status": "Confirmed",
+    "quote": "Website ka 35,000.",
+    "why": "The client explicitly stated the fixed budget for the website development.",
+    "key": "budget",
+    "start": 121,
+    "end": 139,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.39,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1125,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1125,
+    "in": 491,
+    "out": 327,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-16": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "10 minute wedding video edit",
+    "status": "Confirmed",
+    "quote": "10 minute ki",
+    "why": "The client specified the exact length of the main wedding video.",
+    "key": "formats"
+   },
+   {
+    "category": "deliverable",
+    "text": "1 minute trailer edit",
+    "status": "Confirmed",
+    "quote": "ek 1 minute ka trailer",
+    "why": "The client specified the exact length for the trailer.",
+    "key": "formats"
+   },
+   {
+    "category": "constraint",
+    "text": "Video delivery deadline by 28 February 2027",
+    "status": "Confirmed",
+    "quote": "Video 28 February 2027 tak de dena.",
+    "why": "The client provided a specific and agreed deadline for delivery.",
+    "key": "deadline"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 9,000",
+    "status": "Confirmed",
+    "quote": "9,000 theek hai.",
+    "why": "The client agreed to the specific budget amount.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "10 minute wedding video edit",
+    "status": "Confirmed",
+    "quote": "10 minute ki",
+    "why": "The client specified the exact length of the main wedding video.",
+    "key": "formats",
+    "start": 35,
+    "end": 47,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "1 minute trailer edit",
+    "status": "Confirmed",
+    "quote": "ek 1 minute ka trailer",
+    "why": "The client specified the exact length for the trailer.",
+    "key": "formats",
+    "start": 53,
+    "end": 75,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Video delivery deadline by 28 February 2027",
+    "status": "Confirmed",
+    "quote": "Video 28 February 2027 tak de dena.",
+    "why": "The client provided a specific and agreed deadline for delivery.",
+    "key": "deadline",
+    "start": 110,
+    "end": 145,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 9,000",
+    "status": "Confirmed",
+    "quote": "9,000 theek hai.",
+    "why": "The client agreed to the specific budget amount.",
+    "key": "budget",
+    "start": 147,
+    "end": 163,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.31,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1109,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1109,
+    "in": 504,
+    "out": 309,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-17": {
+  "raw": [
+   {
+    "category": "feature",
+    "text": "Website is exclusively for alumni",
+    "status": "Confirmed",
+    "quote": "Ye nayi site sirf alumni ke liye hai",
+    "why": "The client explicitly stated the target audience for the new site.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "No login required for the new alumni site",
+    "status": "Confirmed",
+    "quote": "login nahi chahiye",
+    "why": "The client explicitly negated the need for a login.",
+    "key": null
+   },
+   {
+    "category": "pages",
+    "text": "Site will have 4 pages",
+    "status": "Confirmed",
+    "quote": "4 page.",
+    "why": "The client specified the exact number of pages.",
+    "key": "pages"
+   },
+   {
+    "category": "content",
+    "text": "Content will be provided by the Principal's office",
+    "status": "Confirmed",
+    "quote": "Principal sir ka office dega.",
+    "why": "The client stated the source of the content.",
+    "key": "content"
+   }
+  ],
+  "checked": [
+   {
+    "category": "feature",
+    "text": "Website is exclusively for alumni",
+    "status": "Confirmed",
+    "quote": "Ye nayi site sirf alumni ke liye hai",
+    "why": "The client explicitly stated the target audience for the new site.",
+    "key": null,
+    "start": 72,
+    "end": 108,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "No login required for the new alumni site",
+    "status": "Confirmed",
+    "quote": "login nahi chahiye",
+    "why": "The client explicitly negated the need for a login.",
+    "key": null,
+    "start": 110,
+    "end": 128,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "pages",
+    "text": "Site will have 4 pages",
+    "status": "Confirmed",
+    "quote": "4 page.",
+    "why": "The client specified the exact number of pages.",
+    "key": "pages",
+    "start": 131,
+    "end": 138,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "content",
+    "text": "Content will be provided by the Principal's office",
+    "status": "Confirmed",
+    "quote": "Principal sir ka office dega.",
+    "why": "The client stated the source of the content.",
+    "key": "content",
+    "start": 140,
+    "end": 169,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.29,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1453,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1453,
+    "in": 487,
+    "out": 296,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-18": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Bakery ke liye logo design",
+    "status": "Confirmed",
+    "quote": "Logo chahiye bakery ke liye.",
+    "why": "The client clearly stated the primary objective is to get a logo for a bakery.",
+    "key": null
+   },
+   {
+    "category": "deliverable",
+    "text": "2 logo designs",
+    "status": "Confirmed",
+    "quote": "2 design dikha dena.",
+    "why": "The client specifically asked to show 2 designs.",
+    "key": "concepts"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget 3000",
+    "status": "Confirmed",
+    "quote": "3 hazaar.",
+    "why": "The client specified a confirmed budget amount of 3 thousand.",
+    "key": "budget"
+   },
+   {
+    "category": "constraint",
+    "text": "Laal rang ka prayog nahi karna hai",
+    "status": "Confirmed",
+    "quote": "Laal rang mat dalna.",
+    "why": "The client explicitly negated the use of the color red.",
+    "key": null
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Bakery ke liye logo design",
+    "status": "Confirmed",
+    "quote": "Logo chahiye bakery ke liye.",
+    "why": "The client clearly stated the primary objective is to get a logo for a bakery.",
+    "key": null,
+    "start": 0,
+    "end": 28,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "2 logo designs",
+    "status": "Confirmed",
+    "quote": "2 design dikha dena.",
+    "why": "The client specifically asked to show 2 designs.",
+    "key": "concepts",
+    "start": 30,
+    "end": 50,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget 3000",
+    "status": "Unclear",
+    "quote": "3 hazaar.",
+    "why": "The client specified a confirmed budget amount of 3 thousand.",
+    "key": "budget",
+    "start": 52,
+    "end": 61,
+    "validation": "downgraded",
+    "notes": [
+     "A number in the claim is not in the quote."
+    ]
+   },
+   {
+    "category": "constraint",
+    "text": "Laal rang ka prayog nahi karna hai",
+    "status": "Confirmed",
+    "quote": "Laal rang mat dalna.",
+    "why": "The client explicitly negated the use of the color red.",
+    "key": null,
+    "start": 126,
+    "end": 146,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.25,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1328,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1328,
+    "in": 488,
+    "out": 293,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-19": {
+  "raw": [
+   {
+    "category": "feature",
+    "text": "App for delivery boys",
+    "status": "Confirmed",
+    "quote": "Delivery boys ke liye app banani hai.",
+    "why": "The client explicitly stated the app is for delivery boys.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "OTP login",
+    "status": "Confirmed",
+    "quote": "OTP se login ho.",
+    "why": "The client clearly specified that login should be via OTP.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "Budget of 1 lakh pending manager approval",
+    "status": "Unclear",
+    "quote": "Client ne bola tha 1 lakh, par abhi manager se final hona baaki hai.",
+    "why": "The budget is pending final approval from the manager.",
+    "key": "budget"
+   },
+   {
+    "category": "platform",
+    "text": "Android platform first, iPhone later",
+    "status": "Confirmed",
+    "quote": "iPhone baad mein dekhenge, abhi Android.",
+    "why": "The client confirmed Android for now and iPhone later.",
+    "key": "platform"
+   }
+  ],
+  "checked": [
+   {
+    "category": "feature",
+    "text": "App for delivery boys",
+    "status": "Confirmed",
+    "quote": "Delivery boys ke liye app banani hai.",
+    "why": "The client explicitly stated the app is for delivery boys.",
+    "key": null,
+    "start": 0,
+    "end": 37,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "OTP login",
+    "status": "Confirmed",
+    "quote": "OTP se login ho.",
+    "why": "The client clearly specified that login should be via OTP.",
+    "key": null,
+    "start": 39,
+    "end": 55,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget of 1 lakh pending manager approval",
+    "status": "Unclear",
+    "quote": "Client ne bola tha 1 lakh, par abhi manager se final hona baaki hai.",
+    "why": "The budget is pending final approval from the manager.",
+    "key": "budget",
+    "start": 57,
+    "end": 125,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "platform",
+    "text": "Android platform first, iPhone later",
+    "status": "Confirmed",
+    "quote": "iPhone baad mein dekhenge, abhi Android.",
+    "why": "The client confirmed Android for now and iPhone later.",
+    "key": "platform",
+    "start": 127,
+    "end": 167,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.33,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1297,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1297,
+    "in": 488,
+    "out": 301,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-20": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "Function hall website",
+    "status": "Confirmed",
+    "quote": "Anna ma function hall ki website kavali.",
+    "why": "The client explicitly requested a website for their function hall.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "Online booking",
+    "status": "Confirmed",
+    "quote": "Booking online lo cheyyali.",
+    "why": "The client stated that booking must be done online.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 30,000",
+    "status": "Confirmed",
+    "quote": "30,000 isthanu.",
+    "why": "The client clearly stated the amount they are willing to pay for the project.",
+    "key": "budget"
+   },
+   {
+    "category": "content",
+    "text": "Client will send photos",
+    "status": "Confirmed",
+    "quote": "Photos nenu pampistha.",
+    "why": "The client confirmed they will provide the photos themselves.",
+    "key": "content"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "Function hall website",
+    "status": "Confirmed",
+    "quote": "Anna ma function hall ki website kavali.",
+    "why": "The client explicitly requested a website for their function hall.",
+    "key": null,
+    "start": 0,
+    "end": 40,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Online booking",
+    "status": "Confirmed",
+    "quote": "Booking online lo cheyyali.",
+    "why": "The client stated that booking must be done online.",
+    "key": null,
+    "start": 42,
+    "end": 69,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 30,000",
+    "status": "Confirmed",
+    "quote": "30,000 isthanu.",
+    "why": "The client clearly stated the amount they are willing to pay for the project.",
+    "key": "budget",
+    "start": 71,
+    "end": 86,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "content",
+    "text": "Client will send photos",
+    "status": "Confirmed",
+    "quote": "Photos nenu pampistha.",
+    "why": "The client confirmed they will provide the photos themselves.",
+    "key": "content",
+    "start": 131,
+    "end": 153,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.32,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1157,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1141,
+    "in": 494,
+    "out": 302,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-21": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "Tuition center website",
+    "status": "Confirmed",
+    "quote": "Tuition center ki website kavali",
+    "why": "The client explicitly requested a website for a tuition center.",
+    "key": null
+   },
+   {
+    "category": "pages",
+    "text": "4 pages website",
+    "status": "Confirmed",
+    "quote": "4 pages",
+    "why": "The client specified the exact number of pages required.",
+    "key": "pages"
+   },
+   {
+    "category": "feature",
+    "text": "No login feature",
+    "status": "Confirmed",
+    "quote": "Login vaddu",
+    "why": "The client explicitly stated they do not want a login feature.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "Simple design",
+    "status": "Unclear",
+    "quote": "simple ga unte chalu",
+    "why": "The term simple is vague and subjective.",
+    "key": null
+   },
+   {
+    "category": "deadline",
+    "text": "Website ready by 25 May 2027",
+    "status": "Confirmed",
+    "quote": "Website 25 May 2027 ki ready undali",
+    "why": "The client provided a specific completion date.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "Tuition center website",
+    "status": "Confirmed",
+    "quote": "Tuition center ki website kavali",
+    "why": "The client explicitly requested a website for a tuition center.",
+    "key": null,
+    "start": 0,
+    "end": 32,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "pages",
+    "text": "4 pages website",
+    "status": "Confirmed",
+    "quote": "4 pages",
+    "why": "The client specified the exact number of pages required.",
+    "key": "pages",
+    "start": 34,
+    "end": 41,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "No login feature",
+    "status": "Confirmed",
+    "quote": "Login vaddu",
+    "why": "The client explicitly stated they do not want a login feature.",
+    "key": null,
+    "start": 44,
+    "end": 55,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Simple design",
+    "status": "Unclear",
+    "quote": "simple ga unte chalu",
+    "why": "The term simple is vague and subjective.",
+    "key": null,
+    "start": 57,
+    "end": 77,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deadline",
+    "text": "Website ready by 25 May 2027",
+    "status": "Confirmed",
+    "quote": "Website 25 May 2027 ki ready undali",
+    "why": "The client provided a specific completion date.",
+    "key": "deadline",
+    "start": 111,
+    "end": 146,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.27,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1375,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1375,
+    "in": 495,
+    "out": 354,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-22": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Sell pickles online",
+    "status": "Confirmed",
+    "quote": "Pickles online lo ammali.",
+    "why": "The client clearly stated the main goal of selling pickles online.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "Accept payments via PhonePe",
+    "status": "Confirmed",
+    "quote": "PhonePe tho pay cheyyali customers.",
+    "why": "The client specified that customers must pay using PhonePe.",
+    "key": "gateway"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 40,000",
+    "status": "Confirmed",
+    "quote": "naaku 40,000 lo kavali.",
+    "why": "The client explicitly stated their budget limit.",
+    "key": "budget"
+   },
+   {
+    "category": "fulfilment",
+    "text": "Client will handle courier",
+    "status": "Confirmed",
+    "quote": "Courier memu chusukuntam.",
+    "why": "The client confirmed they will take care of the courier themselves.",
+    "key": "fulfilment"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Sell pickles online",
+    "status": "Confirmed",
+    "quote": "Pickles online lo ammali.",
+    "why": "The client clearly stated the main goal of selling pickles online.",
+    "key": null,
+    "start": 0,
+    "end": 25,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Accept payments via PhonePe",
+    "status": "Confirmed",
+    "quote": "PhonePe tho pay cheyyali customers.",
+    "why": "The client specified that customers must pay using PhonePe.",
+    "key": "gateway",
+    "start": 27,
+    "end": 62,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 40,000",
+    "status": "Confirmed",
+    "quote": "naaku 40,000 lo kavali.",
+    "why": "The client explicitly stated their budget limit.",
+    "key": "budget",
+    "start": 104,
+    "end": 127,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "fulfilment",
+    "text": "Client will handle courier",
+    "status": "Confirmed",
+    "quote": "Courier memu chusukuntam.",
+    "why": "The client confirmed they will take care of the courier themselves.",
+    "key": "fulfilment",
+    "start": 129,
+    "end": 154,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.22,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1406,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1391,
+    "in": 496,
+    "out": 311,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-23": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "YouTube channel video editing",
+    "status": "Confirmed",
+    "quote": "YouTube channel ki editing kavali",
+    "why": "The client clearly stated the primary objective is video editing for a YouTube channel.",
+    "key": "content"
+   },
+   {
+    "category": "deliverable",
+    "text": "Two videos per week",
+    "status": "Confirmed",
+    "quote": "vaaraniki 2 videos.",
+    "why": "The client specified the exact frequency of deliverables.",
+    "key": "content"
+   },
+   {
+    "category": "constraint",
+    "text": "Video length of 8 minutes each",
+    "status": "Confirmed",
+    "quote": "Okkokkati 8 nimishalu.",
+    "why": "The client defined the specific duration for each video.",
+    "key": "content"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget of 1000 per video",
+    "status": "Confirmed",
+    "quote": "Video ki 1000 isthanu.",
+    "why": "The client clearly stated the agreed payment per video.",
+    "key": "budget"
+   },
+   {
+    "category": "deliverable",
+    "text": "Thumbnails done by client",
+    "status": "Confirmed",
+    "quote": "Thumbnail nenu chesukunta.",
+    "why": "The client explicitly stated they will handle the thumbnails themselves.",
+    "key": "content"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "YouTube channel video editing",
+    "status": "Confirmed",
+    "quote": "YouTube channel ki editing kavali",
+    "why": "The client clearly stated the primary objective is video editing for a YouTube channel.",
+    "key": "content",
+    "start": 0,
+    "end": 33,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "Two videos per week",
+    "status": "Confirmed",
+    "quote": "vaaraniki 2 videos.",
+    "why": "The client specified the exact frequency of deliverables.",
+    "key": "content",
+    "start": 35,
+    "end": 54,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Video length of 8 minutes each",
+    "status": "Confirmed",
+    "quote": "Okkokkati 8 nimishalu.",
+    "why": "The client defined the specific duration for each video.",
+    "key": "content",
+    "start": 56,
+    "end": 78,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget of 1000 per video",
+    "status": "Confirmed",
+    "quote": "Video ki 1000 isthanu.",
+    "why": "The client clearly stated the agreed payment per video.",
+    "key": "budget",
+    "start": 80,
+    "end": 102,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "Thumbnails done by client",
+    "status": "Confirmed",
+    "quote": "Thumbnail nenu chesukunta.",
+    "why": "The client explicitly stated they will handle the thumbnails themselves.",
+    "key": "content",
+    "start": 104,
+    "end": 130,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.66,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1438,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1438,
+    "in": 487,
+    "out": 376,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-24": {
+  "raw": [
+   {
+    "category": "feature",
+    "text": "Doctor appointment booking functionality",
+    "status": "Confirmed",
+    "quote": "doctor appointment booking undali",
+    "why": "The client explicitly requested doctor appointment booking.",
+    "key": "features"
+   },
+   {
+    "category": "constraint",
+    "text": "No blog for now",
+    "status": "Confirmed",
+    "quote": "Blog ippudu vaddu, tarvata chuddam.",
+    "why": "The client explicitly stated not to include a blog at this stage.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "Hosting to be handled by the provider",
+    "status": "Confirmed",
+    "quote": "Hosting meere chusukondi.",
+    "why": "The client confirmed that the hosting should be managed by us.",
+    "key": "hosting"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 55,000 as agreed by MD",
+    "status": "Confirmed",
+    "quote": "MD garu 55,000 ki oppukunnaru.",
+    "why": "The client confirmed the budget amount agreed upon by the MD.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "feature",
+    "text": "Doctor appointment booking functionality",
+    "status": "Confirmed",
+    "quote": "doctor appointment booking undali",
+    "why": "The client explicitly requested doctor appointment booking.",
+    "key": "features",
+    "start": 18,
+    "end": 51,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "No blog for now",
+    "status": "Confirmed",
+    "quote": "Blog ippudu vaddu, tarvata chuddam.",
+    "why": "The client explicitly stated not to include a blog at this stage.",
+    "key": null,
+    "start": 54,
+    "end": 89,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Hosting to be handled by the provider",
+    "status": "Confirmed",
+    "quote": "Hosting meere chusukondi.",
+    "why": "The client confirmed that the hosting should be managed by us.",
+    "key": "hosting",
+    "start": 91,
+    "end": 116,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 55,000 as agreed by MD",
+    "status": "Confirmed",
+    "quote": "MD garu 55,000 ki oppukunnaru.",
+    "why": "The client confirmed the budget amount agreed upon by the MD.",
+    "key": "budget",
+    "start": 118,
+    "end": 148,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.29,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1125,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1125,
+    "in": 491,
+    "out": 313,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-25": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "Website for sweet shop",
+    "status": "Confirmed",
+    "quote": "हमारी मिठाई की दुकान के लिए वेबसाइट चाहिए।",
+    "why": "The client clearly states they need a website for their sweet shop.",
+    "key": "platform"
+   },
+   {
+    "category": "feature",
+    "text": "Five pages",
+    "status": "Confirmed",
+    "quote": "पाँच पेज।",
+    "why": "The client specifies the exact number of pages required.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 25,000",
+    "status": "Confirmed",
+    "quote": "वेबसाइट के लिए 25,000 दे सकते हैं।",
+    "why": "The client explicitly states the specific budget they are willing to pay for the website.",
+    "key": "budget"
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline is 20 March 2027",
+    "status": "Confirmed",
+    "quote": "20 मार्च 2027 तक तैयार चाहिए।",
+    "why": "The client gives a clear and exact deadline date.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "Website for sweet shop",
+    "status": "Confirmed",
+    "quote": "हमारी मिठाई की दुकान के लिए वेबसाइट चाहिए।",
+    "why": "The client clearly states they need a website for their sweet shop.",
+    "key": "platform",
+    "start": 0,
+    "end": 42,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Five pages",
+    "status": "Confirmed",
+    "quote": "पाँच पेज।",
+    "why": "The client specifies the exact number of pages required.",
+    "key": "pages",
+    "start": 44,
+    "end": 53,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 25,000",
+    "status": "Confirmed",
+    "quote": "वेबसाइट के लिए 25,000 दे सकते हैं।",
+    "why": "The client explicitly states the specific budget they are willing to pay for the website.",
+    "key": "budget",
+    "start": 85,
+    "end": 119,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Deadline is 20 March 2027",
+    "status": "Confirmed",
+    "quote": "20 मार्च 2027 तक तैयार चाहिए।",
+    "why": "The client gives a clear and exact deadline date.",
+    "key": "deadline",
+    "start": 121,
+    "end": 150,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.23,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1297,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1297,
+    "in": 499,
+    "out": 320,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-26": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "योग केंद्र की वेबसाइट बनवानी है",
+    "status": "Confirmed",
+    "quote": "योग केंद्र की वेबसाइट बनवानी है।",
+    "why": "The client clearly stated the main objective of the project.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "क्लास की बुकिंग ऑनलाइन हो",
+    "status": "Confirmed",
+    "quote": "क्लास की बुकिंग ऑनलाइन हो।",
+    "why": "The client specified a required feature for online class booking.",
+    "key": null
+   },
+   {
+    "category": "gateway",
+    "text": "ऑनलाइन पेमेंट नहीं चाहिए",
+    "status": "Confirmed",
+    "quote": "ऑनलाइन पेमेंट नहीं चाहिए।",
+    "why": "The client explicitly negated the need for an online payment gateway.",
+    "key": null
+   },
+   {
+    "category": "content",
+    "text": "फोटो 5 मार्च 2027 को भेजी जाएगी",
+    "status": "Confirmed",
+    "quote": "फोटो मैं 5 मार्च 2027 को भेजूँगी।",
+    "why": "The client provided an exact date for when the photos will be provided.",
+    "key": null
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "योग केंद्र की वेबसाइट बनवानी है",
+    "status": "Confirmed",
+    "quote": "योग केंद्र की वेबसाइट बनवानी है।",
+    "why": "The client clearly stated the main objective of the project.",
+    "key": null,
+    "start": 0,
+    "end": 32,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "क्लास की बुकिंग ऑनलाइन हो",
+    "status": "Confirmed",
+    "quote": "क्लास की बुकिंग ऑनलाइन हो।",
+    "why": "The client specified a required feature for online class booking.",
+    "key": null,
+    "start": 34,
+    "end": 60,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "gateway",
+    "text": "ऑनलाइन पेमेंट नहीं चाहिए",
+    "status": "Confirmed",
+    "quote": "ऑनलाइन पेमेंट नहीं चाहिए।",
+    "why": "The client explicitly negated the need for an online payment gateway.",
+    "key": null,
+    "start": 62,
+    "end": 87,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "content",
+    "text": "फोटो 5 मार्च 2027 को भेजी जाएगी",
+    "status": "Confirmed",
+    "quote": "फोटो मैं 5 मार्च 2027 को भेजूँगी।",
+    "why": "The client provided an exact date for when the photos will be provided.",
+    "key": null,
+    "start": 89,
+    "end": 122,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.23,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1453,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1453,
+    "in": 481,
+    "out": 308,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-27": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "कपड़ों के ब्रांड के लिए लोगो",
+    "status": "Confirmed",
+    "quote": "कपड़ों के ब्रांड के लिए लोगो चाहिए।",
+    "why": "The client clearly stated the goal is to create a logo for a clothing brand.",
+    "key": "concepts"
+   },
+   {
+    "category": "deliverable",
+    "text": "तीन डिज़ाइन दिखाइए",
+    "status": "Confirmed",
+    "quote": "तीन डिज़ाइन दिखाइए।",
+    "why": "The client specified that three designs should be shown.",
+    "key": "concepts"
+   },
+   {
+    "category": "constraint",
+    "text": "बजट 5,000 है",
+    "status": "Confirmed",
+    "quote": "इस बार 5,000 ही हैं।",
+    "why": "The client explicitly stated the current budget amount is 5,000.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "कपड़ों के ब्रांड के लिए लोगो",
+    "status": "Confirmed",
+    "quote": "कपड़ों के ब्रांड के लिए लोगो चाहिए।",
+    "why": "The client clearly stated the goal is to create a logo for a clothing brand.",
+    "key": "concepts",
+    "start": 0,
+    "end": 35,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deliverable",
+    "text": "तीन डिज़ाइन दिखाइए",
+    "status": "Confirmed",
+    "quote": "तीन डिज़ाइन दिखाइए।",
+    "why": "The client specified that three designs should be shown.",
+    "key": "concepts",
+    "start": 37,
+    "end": 56,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "बजट 5,000 है",
+    "status": "Confirmed",
+    "quote": "इस बार 5,000 ही हैं।",
+    "why": "The client explicitly stated the current budget amount is 5,000.",
+    "key": "budget",
+    "start": 82,
+    "end": 102,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.25,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1375,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1375,
+    "in": 481,
+    "out": 242,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-28": {
+  "raw": [
+   {
+    "category": "deliverable",
+    "text": "School website",
+    "status": "Confirmed",
+    "quote": "మా స్కూల్ కోసం వెబ్‌సైట్ కావాలి.",
+    "why": "The client explicitly requested a website for their school.",
+    "key": "platform"
+   },
+   {
+    "category": "pages",
+    "text": "Six pages website",
+    "status": "Confirmed",
+    "quote": "ఆరు పేజీలు.",
+    "why": "The client specified the exact number of pages.",
+    "key": "pages"
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 30,000",
+    "status": "Confirmed",
+    "quote": "వెబ్‌సైట్‌కి 30,000 ఇస్తాం.",
+    "why": "The client clearly stated the fixed budget for the website.",
+    "key": "budget"
+   },
+   {
+    "category": "feature",
+    "text": "No login functionality",
+    "status": "Confirmed",
+    "quote": "లాగిన్ వద్దు.",
+    "why": "The client explicitly negated the need for a login.",
+    "key": null
+   }
+  ],
+  "checked": [
+   {
+    "category": "deliverable",
+    "text": "School website",
+    "status": "Confirmed",
+    "quote": "మా స్కూల్ కోసం వెబ్‌సైట్ కావాలి.",
+    "why": "The client explicitly requested a website for their school.",
+    "key": "platform",
+    "start": 0,
+    "end": 32,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "pages",
+    "text": "Six pages website",
+    "status": "Confirmed",
+    "quote": "ఆరు పేజీలు.",
+    "why": "The client specified the exact number of pages.",
+    "key": "pages",
+    "start": 34,
+    "end": 45,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Budget is 30,000",
+    "status": "Confirmed",
+    "quote": "వెబ్‌సైట్‌కి 30,000 ఇస్తాం.",
+    "why": "The client clearly stated the fixed budget for the website.",
+    "key": "budget",
+    "start": 82,
+    "end": 109,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "No login functionality",
+    "status": "Confirmed",
+    "quote": "లాగిన్ వద్దు.",
+    "why": "The client explicitly negated the need for a login.",
+    "key": null,
+    "start": 111,
+    "end": 124,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.26,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1672,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1672,
+    "in": 505,
+    "out": 295,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-29": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Website for hospital",
+    "status": "Confirmed",
+    "quote": "మా హాస్పిటల్‌కి వెబ్‌సైట్ కావాలి",
+    "why": "The client explicitly stated they need a website for their hospital.",
+    "key": null
+   },
+   {
+    "category": "feature",
+    "text": "Appointment booking",
+    "status": "Confirmed",
+    "quote": "అపాయింట్‌మెంట్ బుకింగ్ ఉండాలి",
+    "why": "The client confirmed that appointment booking must be included.",
+    "key": null
+   },
+   {
+    "category": "content",
+    "text": "Photos will be sent by March 1, 2027",
+    "status": "Confirmed",
+    "quote": "ఫోటోలు మేము 1 మార్చి 2027 కి పంపిస్తాం",
+    "why": "The client provided the exact date they will send the photos.",
+    "key": "content"
+   },
+   {
+    "category": "deadline",
+    "text": "Project completion by March 20, 2027",
+    "status": "Confirmed",
+    "quote": "20 మార్చి 2027 లోపు",
+    "why": "The client specified the deadline for the project.",
+    "key": "deadline"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Website for hospital",
+    "status": "Confirmed",
+    "quote": "మా హాస్పిటల్‌కి వెబ్‌సైట్ కావాలి",
+    "why": "The client explicitly stated they need a website for their hospital.",
+    "key": null,
+    "start": 0,
+    "end": 32,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Appointment booking",
+    "status": "Confirmed",
+    "quote": "అపాయింట్‌మెంట్ బుకింగ్ ఉండాలి",
+    "why": "The client confirmed that appointment booking must be included.",
+    "key": null,
+    "start": 34,
+    "end": 63,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "content",
+    "text": "Photos will be sent by March 1, 2027",
+    "status": "Confirmed",
+    "quote": "ఫోటోలు మేము 1 మార్చి 2027 కి పంపిస్తాం",
+    "why": "The client provided the exact date they will send the photos.",
+    "key": "content",
+    "start": 66,
+    "end": 104,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "deadline",
+    "text": "Project completion by March 20, 2027",
+    "status": "Confirmed",
+    "quote": "20 మార్చి 2027 లోపు",
+    "why": "The client specified the deadline for the project.",
+    "key": "deadline",
+    "start": 107,
+    "end": 126,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.42,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1047,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1031,
+    "in": 502,
+    "out": 328,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "mc-30": {
+  "raw": [
+   {
+    "category": "objective",
+    "text": "Sell sarees online",
+    "status": "Confirmed",
+    "quote": "చీరలు ఆన్‌లైన్‌లో అమ్మాలి.",
+    "why": "The client clearly stated the primary goal of selling sarees online.",
+    "key": null
+   },
+   {
+    "category": "gateway",
+    "text": "UPI payment integration required",
+    "status": "Confirmed",
+    "quote": "UPI పేమెంట్ కావాలి.",
+    "why": "The client explicitly requested UPI payment support.",
+    "key": "gateway"
+   },
+   {
+    "category": "feature",
+    "text": "Blog postponed for later",
+    "status": "Confirmed",
+    "quote": "బ్లాగ్ తర్వాత చూద్దాం.",
+    "why": "The client decided to look into the blog at a later time.",
+    "key": null
+   },
+   {
+    "category": "constraint",
+    "text": "Agreed budget of 45,000",
+    "status": "Confirmed",
+    "quote": "45,000 కి ఒప్పుకుంటున్నాను.",
+    "why": "The client explicitly agreed to a budget of 45,000.",
+    "key": "budget"
+   }
+  ],
+  "checked": [
+   {
+    "category": "objective",
+    "text": "Sell sarees online",
+    "status": "Confirmed",
+    "quote": "చీరలు ఆన్‌లైన్‌లో అమ్మాలి.",
+    "why": "The client clearly stated the primary goal of selling sarees online.",
+    "key": null,
+    "start": 0,
+    "end": 26,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "gateway",
+    "text": "UPI payment integration required",
+    "status": "Confirmed",
+    "quote": "UPI పేమెంట్ కావాలి.",
+    "why": "The client explicitly requested UPI payment support.",
+    "key": "gateway",
+    "start": 28,
+    "end": 47,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "feature",
+    "text": "Blog postponed for later",
+    "status": "Confirmed",
+    "quote": "బ్లాగ్ తర్వాత చూద్దాం.",
+    "why": "The client decided to look into the blog at a later time.",
+    "key": null,
+    "start": 49,
+    "end": 71,
+    "validation": "ok",
+    "notes": []
+   },
+   {
+    "category": "constraint",
+    "text": "Agreed budget of 45,000",
+    "status": "Confirmed",
+    "quote": "45,000 కి ఒప్పుకుంటున్నాను.",
+    "why": "The client explicitly agreed to a budget of 45,000.",
+    "key": "budget",
+    "start": 73,
+    "end": 100,
+    "validation": "ok",
+    "notes": []
+   }
+  ],
+  "checkMs": 0.27,
+  "by": "gemini gemini-flash-lite-latest",
+  "ms": 1203,
+  "calls": [
+   {
+    "service": "googleapis",
+    "model": "gemini-flash-lite-latest",
+    "status": 200,
+    "ms": 1203,
+    "in": 483,
+    "out": 311,
+    "version": "gemini-3.5-flash-lite"
+   }
+  ]
+ }
+}

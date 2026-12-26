@@ -33,6 +33,8 @@ def _sent(r: httpx.Request) -> None:
 def _came(r: httpx.Response) -> None:
     r.read()
     c = calls[-1]
+    if r.headers.get("x-ratelimit-remaining-requests"):  # only Groq says how many questions are left
+        c["left"] = r.headers["x-ratelimit-remaining-requests"] + " of " + r.headers.get("x-ratelimit-limit-requests", "?")
     c.update(status=r.status_code, ms=round((time.monotonic() - c.pop("at")) * 1000))
     try:
         d = r.json()

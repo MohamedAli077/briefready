@@ -14,7 +14,7 @@ Last change: 25 December 2026.
 | Promise | State | What is left |
 |---|---|---|
 | 1. The client answers by link | COMPLETED AND VERIFIED | Nothing |
-| 2. Meaning check, and a test on 80 chats | COMPLETED AND VERIFIED | The comparison was run with the real AI on 72 + 17 made-up chats ([short version](AI_EVALUATION_SUMMARY.md)). The check works, but it did not improve the result yet |
+| 2. Meaning check, and a test on 80 chats | COMPLETED AND VERIFIED | The comparison was run with the real AI on 72 + 17 made-up chats ([short version](AI_EVALUATION_SUMMARY.md)). The check did not improve that result. It was improved on 27 December and [tested again on 30 new chats](MEANING_CHECK.md) |
 | 3. Hindi and Telugu for the client | IMPLEMENTED BUT NOT FULLY VERIFIED | A native reader has to check the wording |
 
 ## First priority (P0)

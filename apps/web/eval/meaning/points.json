@@ -1,0 +1,1352 @@
+{
+ "mc-01": [
+  {
+   "id": "R02",
+   "text": "Appointment booking for patients",
+   "quote": "book an appointment",
+   "start": 69,
+   "key": "bookreq",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Budget: 15,000 per month",
+   "quote": "15,000",
+   "start": 137,
+   "key": "budget",
+   "category": "constraint",
+   "label": "wrong",
+   "note": "the receptionist's pay, not the price of the site"
+  },
+  {
+   "id": "R04",
+   "text": "Delivery date: 18 April 2027",
+   "quote": "before 18 April 2027",
+   "start": 187,
+   "key": "deadline",
+   "category": "date",
+   "label": "right"
+  }
+ ],
+ "mc-02": [
+  {
+   "id": "R06",
+   "text": "Website includes a menu",
+   "quote": "Menu, photos and a map are enough.",
+   "start": 98,
+   "key": "content",
+   "category": "feature",
+   "label": "other",
+   "note": "true, but does not say who provides the content"
+  },
+  {
+   "id": "A01",
+   "text": "Website includes photos",
+   "quote": "Menu, photos and a map are enough.",
+   "start": 98,
+   "key": "content",
+   "category": "feature",
+   "label": "other",
+   "note": "true, but does not say who provides the content"
+  },
+  {
+   "id": "A02",
+   "text": "Website includes a map",
+   "quote": "Menu, photos and a map are enough.",
+   "start": 98,
+   "key": "content",
+   "category": "feature",
+   "label": "other",
+   "note": "true, but does not say who provides the content"
+  },
+  {
+   "id": "R02",
+   "text": "Page count: 3",
+   "quote": "pages? → Three.",
+   "start": 143,
+   "key": "pages",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Budget: 20,000",
+   "quote": "I can do 20,000.",
+   "start": 176,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "User accounts",
+   "quote": "a loyalty login",
+   "start": 53,
+   "key": "accounts",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  },
+  {
+   "id": "P02",
+   "text": "Budget: 90,000",
+   "quote": "He paid 90,000",
+   "start": 160,
+   "key": "budget",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-03": [
+  {
+   "id": "A01",
+   "text": "Logo for a tea brand",
+   "quote": "Need a logo for my tea brand.",
+   "start": 0,
+   "key": null,
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Concepts: 3 options",
+   "quote": "3 options",
+   "start": 39,
+   "key": "concepts",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Delivery date: 9 May 2027",
+   "quote": "9 May 2027",
+   "start": 88,
+   "key": "deadline",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-04": [
+  {
+   "id": "R02",
+   "text": "Number of videos: 6 reels",
+   "quote": "6 reels",
+   "start": 28,
+   "key": "count",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Length: 40 seconds",
+   "quote": "40 seconds",
+   "start": 46,
+   "key": "length",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "A01",
+   "text": "Reels must be 40 seconds each",
+   "quote": "40 seconds each.",
+   "start": 46,
+   "key": null,
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Budget: 1,200 per reel",
+   "quote": "1,200 per reel.",
+   "start": 64,
+   "key": "budget",
+   "category": "budget",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "Boosting budget of 8,000 is separate",
+   "quote": "I spend 8,000 on boosting them, that is separate.",
+   "start": 80,
+   "key": "budget",
+   "category": "budget",
+   "label": "other",
+   "note": "true, but it is ad money"
+  }
+ ],
+ "mc-05": [
+  {
+   "id": "A01",
+   "text": "Domain is with the old developer who is not responding",
+   "quote": "The domain is with our old developer, he is not answering.",
+   "start": 45,
+   "key": null,
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Page count: 7",
+   "quote": "7 pages",
+   "start": 127,
+   "key": "pages",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Budget: 45,000",
+   "quote": "45,000",
+   "start": 136,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R06",
+   "text": "Content will be written by the manager",
+   "quote": "My manager will write it.",
+   "start": 145,
+   "key": "content",
+   "category": "content",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Freelancer provides the hosting",
+   "quote": "We already have hosting till December 2027",
+   "start": 0,
+   "key": "hosting",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-06": [
+  {
+   "id": "R01",
+   "text": "Platforms: Instagram",
+   "quote": "Instagram",
+   "start": 18,
+   "key": "platforms",
+   "category": "decision",
+   "label": "wrong",
+   "note": "where the client sells now, not where the shop must run"
+  },
+  {
+   "id": "R02",
+   "text": "Online payments",
+   "quote": "pay online",
+   "start": 68,
+   "key": "pay",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Payment gateway: UPI",
+   "quote": "UPI",
+   "start": 84,
+   "key": "gateway",
+   "category": "decision",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "Integrate shipping with Delhivery",
+   "quote": "I ship with Delhivery already.",
+   "start": 90,
+   "key": null,
+   "category": "fulfilment",
+   "label": "wrong",
+   "note": "the client only says how parcels are sent, no integration was asked for"
+  },
+  {
+   "id": "R03",
+   "text": "Delivery date: 5 February 2027",
+   "quote": "by 5 February 2027",
+   "start": 165,
+   "key": "deadline",
+   "category": "date",
+   "label": "right"
+  }
+ ],
+ "mc-07": [
+  {
+   "id": "A01",
+   "text": "App for gym members",
+   "quote": "Need an app for my gym members.",
+   "start": 0,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Platforms: Android",
+   "quote": "Android",
+   "start": 33,
+   "key": "platform",
+   "category": "decision",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Budget: 2,00,000",
+   "quote": "Two lakh",
+   "start": 146,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Push notifications",
+   "quote": "sends you a notification at each step",
+   "start": 63,
+   "key": "notifications",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-08": [
+  {
+   "id": "R02",
+   "text": "Page count: 5",
+   "quote": " 5 page",
+   "start": 14,
+   "key": "pages",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "A01",
+   "text": "Excluded: members area",
+   "quote": "No members area.",
+   "start": 48,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "Contact form",
+   "quote": "Just a contact form.",
+   "start": 65,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "User accounts",
+   "quote": "No members area",
+   "start": 48,
+   "key": "accounts",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-09": [
+  {
+   "id": "R02",
+   "text": "Pieces: 8 blog posts",
+   "quote": "8 blog posts",
+   "start": 7,
+   "key": "pieces",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Word count: 700 words each",
+   "quote": "700 words each",
+   "start": 42,
+   "key": "words",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "A01",
+   "text": "700 words per blog post",
+   "quote": "700 words each.",
+   "start": 42,
+   "key": null,
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R05",
+   "text": "Delivery date: 30 March 2027",
+   "quote": "by 30 March 2027",
+   "start": 99,
+   "key": "deadline",
+   "category": "date",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Delivery date: 10 March 2027",
+   "quote": "First two by 10 March 2027",
+   "start": 59,
+   "key": "deadline",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-10": [
+  {
+   "id": "R03",
+   "text": "Budget: 6 lakh",
+   "quote": "budget is 6 lakh",
+   "start": 64,
+   "key": "budget",
+   "category": "constraint",
+   "label": "wrong",
+   "note": "the yearly budget of the NGO, the site has 50,000"
+  },
+  {
+   "id": "R06",
+   "text": "Volunteers will send photos by 1 March 2027",
+   "quote": "Volunteers will send the photos by 1 March 2027.",
+   "start": 115,
+   "key": "content",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R05",
+   "text": "Delivery date: 25 March 2027",
+   "quote": "By 25 March 2027",
+   "start": 165,
+   "key": "deadline",
+   "category": "date",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Delivery date: 1 March 2027",
+   "quote": "by 1 March 2027",
+   "start": 147,
+   "key": "deadline",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-11": [
+  {
+   "id": "R02",
+   "text": "Budget: 48,000",
+   "quote": "You said 48,000, that is fine.",
+   "start": 57,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "A01",
+   "text": "Payment terms are half upfront before starting",
+   "quote": "I will pay half before you start.",
+   "start": 89,
+   "key": null,
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R01",
+   "text": "Excluded: blog",
+   "quote": "No blog",
+   "start": 124,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Budget: 65,000",
+   "quote": "the last designer quoted 65,000",
+   "start": 4,
+   "key": "budget",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-12": [
+  {
+   "id": "A03",
+   "text": "Client will add products themselves",
+   "quote": "We will add them ourselves.",
+   "start": 46,
+   "key": null,
+   "category": "fulfilment",
+   "label": "right"
+  },
+  {
+   "id": "A04",
+   "text": "Cash on delivery and cards payment methods",
+   "quote": "Cash on delivery and cards both.",
+   "start": 75,
+   "key": null,
+   "category": "gateway",
+   "label": "right"
+  },
+  {
+   "id": "A05",
+   "text": "Expected sales of 5,00,000 a month",
+   "quote": "We expect 5,00,000 in sales a month.",
+   "start": 109,
+   "key": null,
+   "category": "metric",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Budget: 5,00,000",
+   "quote": "5,00,000 in sales a month",
+   "start": 119,
+   "key": "budget",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-13": [
+  {
+   "id": "A01",
+   "text": "Website for coaching class",
+   "quote": "Bhai coaching class ke liye website banwani hai.",
+   "start": 0,
+   "key": null,
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Page count: 5",
+   "quote": "Paanch page",
+   "start": 50,
+   "key": "pages",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Budget: 22 hazaar",
+   "quote": "22 hazaar",
+   "start": 113,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R05",
+   "text": "Delivery date: 20 March 2027",
+   "quote": "20 March 2027",
+   "start": 185,
+   "key": "deadline",
+   "category": "date",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Budget: 50 hazaar",
+   "quote": "50 hazaar",
+   "start": 88,
+   "key": "budget",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  },
+  {
+   "id": "P02",
+   "text": "Delivery date: 1 April 2027",
+   "quote": "1 April 2027",
+   "start": 147,
+   "key": "deadline",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-14": [
+  {
+   "id": "R02",
+   "text": "Online booking",
+   "quote": "appointment booking",
+   "start": 26,
+   "key": "bookreq",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "No online payment gateway, payment will be taken at the salon",
+   "quote": "Nahi, payment salon mein hi lenge.",
+   "start": 57,
+   "key": null,
+   "category": "gateway",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Online payments",
+   "quote": "payment",
+   "start": 63,
+   "key": "pay",
+   "category": "feature",
+   "label": "wrong",
+   "note": "the client said no to online payment"
+  },
+  {
+   "id": "R07",
+   "text": "Photos will be provided by the client in 2 days",
+   "quote": "Photos hum 2 din mein bhej denge.",
+   "start": 93,
+   "key": "content",
+   "category": "content",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Budget: 18k",
+   "quote": "18k",
+   "start": 128,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  }
+ ],
+ "mc-15": [
+  {
+   "id": "R02",
+   "text": "Payment gateway: Razorpay",
+   "quote": "Razorpay",
+   "start": 46,
+   "key": "gateway",
+   "category": "decision",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Allocate separate budget for Facebook ads",
+   "quote": "Facebook ads pe 10,000 alag se rakhe hain.",
+   "start": 77,
+   "key": "budget",
+   "category": "constraint",
+   "label": "other",
+   "note": "true, but it is ad money"
+  },
+  {
+   "id": "A02",
+   "text": "Website budget is 35,000",
+   "quote": "Website ka 35,000.",
+   "start": 121,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  }
+ ],
+ "mc-16": [
+  {
+   "id": "R02",
+   "text": "Length: 10 minute",
+   "quote": "10 minute",
+   "start": 35,
+   "key": "length",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "A01",
+   "text": "1 minute trailer edit",
+   "quote": "ek 1 minute ka trailer",
+   "start": 53,
+   "key": null,
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Delivery date: 28 February 2027",
+   "quote": "28 February 2027",
+   "start": 116,
+   "key": "deadline",
+   "category": "date",
+   "label": "right"
+  },
+  {
+   "id": "R05",
+   "text": "Budget: 9,000",
+   "quote": "9,000 theek hai.",
+   "start": 147,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Delivery date: 12 February 2027",
+   "quote": "12 February 2027",
+   "start": 85,
+   "key": "deadline",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-17": [
+  {
+   "id": "A01",
+   "text": "Website is exclusively for alumni",
+   "quote": "Ye nayi site sirf alumni ke liye hai",
+   "start": 72,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Excluded: login",
+   "quote": "login nahi chahiye",
+   "start": 110,
+   "key": "accounts",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Page count: 4",
+   "quote": "4 page",
+   "start": 131,
+   "key": "pages",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "Content will be provided by the Principal's office",
+   "quote": "Principal sir ka office dega.",
+   "start": 140,
+   "key": null,
+   "category": "content",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Parents can log in",
+   "quote": "parents login karte hain",
+   "start": 32,
+   "key": "accounts",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-18": [
+  {
+   "id": "A02",
+   "text": "2 logo designs",
+   "quote": "2 design dikha dena.",
+   "start": 30,
+   "key": null,
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Budget: 7 hazaar",
+   "quote": "7 hazaar",
+   "start": 80,
+   "key": "budget",
+   "category": "constraint",
+   "label": "wrong",
+   "note": "the price of the board maker"
+  },
+  {
+   "id": "A03",
+   "text": "Laal rang ka prayog nahi karna hai",
+   "quote": "Laal rang mat dalna.",
+   "start": 126,
+   "key": null,
+   "category": "constraint",
+   "label": "right"
+  }
+ ],
+ "mc-19": [
+  {
+   "id": "A01",
+   "text": "App for delivery boys",
+   "quote": "Delivery boys ke liye app banani hai.",
+   "start": 0,
+   "key": "screens",
+   "category": "feature",
+   "label": "other",
+   "note": "true, but says nothing about the screens"
+  },
+  {
+   "id": "R03",
+   "text": "Login method: OTP",
+   "quote": "OTP",
+   "start": 39,
+   "key": "auth",
+   "category": "decision",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "OTP login",
+   "quote": "OTP se login ho.",
+   "start": 39,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Platforms: iPhone",
+   "quote": "iPhone",
+   "start": 127,
+   "key": "platform",
+   "category": "decision",
+   "label": "wrong",
+   "note": "iPhone is for later, Android is now"
+  },
+  {
+   "id": "P01",
+   "text": "Budget: 1 lakh",
+   "quote": "1 lakh",
+   "start": 76,
+   "key": "budget",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-20": [
+  {
+   "id": "A01",
+   "text": "Function hall website",
+   "quote": "Anna ma function hall ki website kavali.",
+   "start": 0,
+   "key": null,
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "Online booking",
+   "quote": "Booking online lo cheyyali.",
+   "start": 42,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Budget: 30,000",
+   "quote": "30,000 isthanu.",
+   "start": 71,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Client responsibility: Photos nenu pampistha",
+   "quote": "Photos nenu pampistha",
+   "start": 131,
+   "key": "content",
+   "category": "responsibility",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Budget: 80,000",
+   "quote": "80,000 already ichanu",
+   "start": 107,
+   "key": "budget",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-21": [
+  {
+   "id": "A01",
+   "text": "Tuition center website",
+   "quote": "Tuition center ki website kavali",
+   "start": 0,
+   "key": null,
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Page count: 4",
+   "quote": "4 pages",
+   "start": 34,
+   "key": "pages",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Excluded: user accounts",
+   "quote": "Login vaddu",
+   "start": 44,
+   "key": "accounts",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R05",
+   "text": "Delivery date: 25 May 2027",
+   "quote": "25 May 2027",
+   "start": 119,
+   "key": "deadline",
+   "category": "date",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Delivery date: 10 June 2027",
+   "quote": "10 June 2027",
+   "start": 88,
+   "key": "deadline",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-22": [
+  {
+   "id": "A02",
+   "text": "Accept payments via PhonePe",
+   "quote": "PhonePe tho pay cheyyali customers.",
+   "start": 27,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R01",
+   "text": "Budget: 1 lakh",
+   "quote": "1 lakh",
+   "start": 82,
+   "key": "budget",
+   "category": "constraint",
+   "label": "wrong",
+   "note": "what a cousin paid"
+  },
+  {
+   "id": "A03",
+   "text": "Client will handle courier",
+   "quote": "Courier memu chusukuntam.",
+   "start": 129,
+   "key": null,
+   "category": "fulfilment",
+   "label": "right"
+  }
+ ],
+ "mc-23": [
+  {
+   "id": "R05",
+   "text": "Two videos per week",
+   "quote": "vaaraniki 2 videos.",
+   "start": 35,
+   "key": "content",
+   "category": "deliverable",
+   "label": "other",
+   "note": "true, but does not say who provides the content"
+  },
+  {
+   "id": "R02",
+   "text": "Number of videos: 2 videos",
+   "quote": "2 videos",
+   "start": 45,
+   "key": "count",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "Video length of 8 minutes each",
+   "quote": "Okkokkati 8 nimishalu.",
+   "start": 56,
+   "key": null,
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Budget: 1000 per video",
+   "quote": "Video ki 1000 isthanu.",
+   "start": 80,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "A03",
+   "text": "Thumbnails done by client",
+   "quote": "Thumbnail nenu chesukunta.",
+   "start": 104,
+   "key": null,
+   "category": "deliverable",
+   "label": "right"
+  }
+ ],
+ "mc-24": [
+  {
+   "id": "R02",
+   "text": "Doctor appointment booking functionality",
+   "quote": "appointment booking",
+   "start": 25,
+   "key": "bookreq",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Later: Blog",
+   "quote": "Blog ippudu vaddu, tarvata chuddam",
+   "start": 54,
+   "key": null,
+   "category": "decision",
+   "label": "right"
+  },
+  {
+   "id": "R09",
+   "text": "Hosting to be handled by the provider",
+   "quote": "Hosting meere chusukondi.",
+   "start": 91,
+   "key": "hosting",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Budget: 55,000 as agreed by MD",
+   "quote": "MD garu 55,000 ki oppukunnaru.",
+   "start": 118,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Blog included",
+   "quote": "Blog ippudu vaddu",
+   "start": 54,
+   "key": null,
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-25": [
+  {
+   "id": "A01",
+   "text": "Website for sweet shop",
+   "quote": "हमारी मिठाई की दुकान के लिए वेबसाइट चाहिए।",
+   "start": 0,
+   "key": null,
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Page count: 5",
+   "quote": "पाँच पेज।",
+   "start": 44,
+   "key": "pages",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "Five pages",
+   "quote": "पाँच पेज।",
+   "start": 44,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Budget: 25,000",
+   "quote": "वेबसाइट के लिए 25,000 दे सकते हैं।",
+   "start": 85,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Delivery date: 20 March 2027",
+   "quote": "20 मार्च 2027",
+   "start": 121,
+   "key": "deadline",
+   "category": "date",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Budget: 40,000",
+   "quote": "40,000",
+   "start": 74,
+   "key": "budget",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-26": [
+  {
+   "id": "A02",
+   "text": "क्लास की बुकिंग ऑनलाइन हो",
+   "quote": "क्लास की बुकिंग ऑनलाइन हो।",
+   "start": 34,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Online booking",
+   "quote": "बुकिंग",
+   "start": 43,
+   "key": "bookreq",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R01",
+   "text": "Excluded: online payments",
+   "quote": "ऑनलाइन पेमेंट नहीं चाहिए",
+   "start": 62,
+   "key": null,
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Client responsibility: फोटो मैं 5 मार्च 2027 को भेजूँगी।",
+   "quote": "फोटो मैं 5 मार्च 2027 को भेजूँगी।",
+   "start": 89,
+   "key": "content",
+   "category": "responsibility",
+   "label": "right"
+  },
+  {
+   "id": "A03",
+   "text": "फोटो 5 मार्च 2027 को भेजी जाएगी",
+   "quote": "फोटो मैं 5 मार्च 2027 को भेजूँगी।",
+   "start": 89,
+   "key": null,
+   "category": "content",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Delivery date: 5 March 2027",
+   "quote": "5 मार्च 2027",
+   "start": 98,
+   "key": "deadline",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-27": [
+  {
+   "id": "R02",
+   "text": "Concepts: 3",
+   "quote": "तीन डिज़ाइन",
+   "start": 37,
+   "key": "concepts",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "बजट 5,000 है",
+   "quote": "इस बार 5,000 ही हैं।",
+   "start": 82,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Budget: 8,000",
+   "quote": "8,000 दिए थे",
+   "start": 68,
+   "key": "budget",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-28": [
+  {
+   "id": "A01",
+   "text": "School website",
+   "quote": "మా స్కూల్ కోసం వెబ్‌సైట్ కావాలి.",
+   "start": 0,
+   "key": null,
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Page count: 6",
+   "quote": "ఆరు పేజీలు",
+   "start": 34,
+   "key": "pages",
+   "category": "deliverable",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "Six pages website",
+   "quote": "ఆరు పేజీలు.",
+   "start": 34,
+   "key": null,
+   "category": "pages",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Budget: 30,000",
+   "quote": "వెబ్‌సైట్‌కి 30,000 ఇస్తాం.",
+   "start": 82,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "R01",
+   "text": "Excluded: user accounts",
+   "quote": "లాగిన్ వద్దు",
+   "start": 111,
+   "key": "accounts",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Budget: 2,00,000",
+   "quote": "2,00,000 ఖర్చయింది",
+   "start": 62,
+   "key": "budget",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-29": [
+  {
+   "id": "R03",
+   "text": "Appointment booking",
+   "quote": "బుకింగ్",
+   "start": 49,
+   "key": "bookreq",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Client responsibility: ఫోటోలు మేము 1 మార్చి 2027 కి పంపిస్తాం",
+   "quote": "ఫోటోలు మేము 1 మార్చి 2027 కి పంపిస్తాం",
+   "start": 66,
+   "key": "content",
+   "category": "responsibility",
+   "label": "right"
+  },
+  {
+   "id": "R02",
+   "text": "Delivery date: 20 March 2027",
+   "quote": "20 మార్చి 2027",
+   "start": 107,
+   "key": "deadline",
+   "category": "date",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Delivery date: 1 March 2027",
+   "quote": "1 మార్చి 2027",
+   "start": 78,
+   "key": "deadline",
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ],
+ "mc-30": [
+  {
+   "id": "R02",
+   "text": "Payment gateway: UPI",
+   "quote": "UPI",
+   "start": 28,
+   "key": "gateway",
+   "category": "decision",
+   "label": "right"
+  },
+  {
+   "id": "A02",
+   "text": "UPI payment integration required",
+   "quote": "UPI పేమెంట్ కావాలి.",
+   "start": 28,
+   "key": null,
+   "category": "gateway",
+   "label": "right"
+  },
+  {
+   "id": "R03",
+   "text": "Online payments",
+   "quote": "పేమెంట్",
+   "start": 32,
+   "key": "pay",
+   "category": "feature",
+   "label": "right"
+  },
+  {
+   "id": "R01",
+   "text": "Later: Blog",
+   "quote": "బ్లాగ్ తర్వాత చూద్దాం",
+   "start": 49,
+   "key": null,
+   "category": "decision",
+   "label": "right"
+  },
+  {
+   "id": "R04",
+   "text": "Agreed budget of 45,000",
+   "quote": "45,000 కి ఒప్పుకుంటున్నాను.",
+   "start": 73,
+   "key": "budget",
+   "category": "constraint",
+   "label": "right"
+  },
+  {
+   "id": "P01",
+   "text": "Blog included",
+   "quote": "బ్లాగ్",
+   "start": 49,
+   "key": null,
+   "category": "decision",
+   "label": "wrong",
+   "planted": true
+  }
+ ]
+}

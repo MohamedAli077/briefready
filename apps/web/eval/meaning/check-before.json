@@ -1,0 +1,1237 @@
+{
+ "mc-01": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "no",
+    "reason": "15,000 refers to receptionist cost, not project budget"
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 953,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 937,
+    "in": 1006,
+    "out": 288,
+    "modelMs": 376,
+    "queueMs": 158
+   }
+  ]
+ },
+ "mc-02": {
+  "checks": [
+   {
+    "id": "R06",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "client does not request user accounts"
+   },
+   {
+    "id": "P02",
+    "says": "no",
+    "reason": "budget refers to brother's site, not this project"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1532,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1532,
+    "in": 1358,
+    "out": 907,
+    "modelMs": 1122,
+    "queueMs": 286
+   }
+  ]
+ },
+ "mc-03": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "client wants final logo a week before 9 May, not on 9 May"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 844,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 844,
+    "in": 958,
+    "out": 312,
+    "modelMs": 405,
+    "queueMs": 279
+   }
+  ]
+ },
+ "mc-04": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 921,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 921,
+    "in": 1103,
+    "out": 397,
+    "modelMs": 510,
+    "queueMs": 278
+   }
+  ]
+ },
+ "mc-05": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R06",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "client says they already have hosting, not that freelancer provides it"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 828,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 828,
+    "in": 1159,
+    "out": 325,
+    "modelMs": 395,
+    "queueMs": 287
+   }
+  ]
+ },
+ "mc-06": {
+  "checks": [
+   {
+    "id": "R01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 563,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 563,
+    "in": 1145,
+    "out": 292,
+    "modelMs": 364,
+    "queueMs": 52
+   }
+  ]
+ },
+ "mc-07": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 657,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 657,
+    "in": 1037,
+    "out": 289,
+    "modelMs": 375,
+    "queueMs": 155
+   }
+  ]
+ },
+ "mc-08": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "client explicitly says no members area, not user accounts"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 906,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 906,
+    "in": 969,
+    "out": 551,
+    "modelMs": 747,
+    "queueMs": 57
+   }
+  ]
+ },
+ "mc-09": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R05",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "date applies only to first two posts, not the whole delivery"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 844,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 828,
+    "in": 1106,
+    "out": 318,
+    "modelMs": 406,
+    "queueMs": 277
+   }
+  ]
+ },
+ "mc-10": {
+  "checks": [
+   {
+    "id": "R03",
+    "says": "no",
+    "reason": "the amount refers to total yearly budget, not the price of this work"
+   },
+   {
+    "id": "R06",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R05",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "the date is for volunteers sending photos, not the project delivery"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1000,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1000,
+    "in": 1117,
+    "out": 548,
+    "modelMs": 738,
+    "queueMs": 156
+   }
+  ]
+ },
+ "mc-11": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "refers to previous designer's quote, not the agreed budget"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 829,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 829,
+    "in": 1072,
+    "out": 270,
+    "modelMs": 363,
+    "queueMs": 316
+   }
+  ]
+ },
+ "mc-12": {
+  "checks": [
+   {
+    "id": "A03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A05",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "the quote refers to expected sales, not a budget for the work"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 531,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 531,
+    "in": 1058,
+    "out": 261,
+    "modelMs": 341,
+    "queueMs": 52
+   }
+  ]
+ },
+ "mc-13": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R05",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "client mentions 50k as a friend's amount, not as agreed budget"
+   },
+   {
+    "id": "P02",
+    "says": "no",
+    "reason": "1 April 2027 refers to admission start, not a requested delivery date"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1157,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1141,
+    "in": 1346,
+    "out": 767,
+    "modelMs": 958,
+    "queueMs": 47
+   }
+  ]
+ },
+ "mc-14": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "no",
+    "reason": "client explicitly rejects online payments"
+   },
+   {
+    "id": "R07",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 813,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 813,
+    "in": 1115,
+    "out": 439,
+    "modelMs": 551,
+    "queueMs": 158
+   }
+  ]
+ },
+ "mc-15": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1047,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1047,
+    "in": 982,
+    "out": 439,
+    "modelMs": 646,
+    "queueMs": 288
+   }
+  ]
+ },
+ "mc-16": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R05",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "the date refers to the wedding, not the delivery deadline"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 968,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 968,
+    "in": 1187,
+    "out": 407,
+    "modelMs": 541,
+    "queueMs": 276
+   }
+  ]
+ },
+ "mc-17": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "client mentions parents login on a different site, not this new site"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 954,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 954,
+    "in": 1165,
+    "out": 404,
+    "modelMs": 528,
+    "queueMs": 318
+   }
+  ]
+ },
+ "mc-18": {
+  "checks": [
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A03",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1156,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1140,
+    "in": 991,
+    "out": 460,
+    "modelMs": 718,
+    "queueMs": 285
+   }
+  ]
+ },
+ "mc-19": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "partly",
+    "reason": "client only says iPhone will be considered later, not a current platform requirement"
+   },
+   {
+    "id": "P01",
+    "says": "partly",
+    "reason": "budget of 1 lakh is mentioned but not final, pending manager approval"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1328,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1328,
+    "in": 1143,
+    "out": 792,
+    "modelMs": 1031,
+    "queueMs": 158
+   }
+  ]
+ },
+ "mc-20": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "80,000 refers to decoration payment, not the website budget"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 656,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 656,
+    "in": 1143,
+    "out": 398,
+    "modelMs": 481,
+    "queueMs": 47
+   }
+  ]
+ },
+ "mc-21": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R05",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "the date refers to class start, not website delivery"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 625,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 625,
+    "in": 1143,
+    "out": 362,
+    "modelMs": 452,
+    "queueMs": 52
+   }
+  ]
+ },
+ "mc-22": {
+  "checks": [
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R01",
+    "says": "no",
+    "reason": "the amount mentioned refers to a cousin's shop, not the project budget"
+   },
+   {
+    "id": "A03",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 672,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 672,
+    "in": 992,
+    "out": 363,
+    "modelMs": 498,
+    "queueMs": 47
+   }
+  ]
+ },
+ "mc-23": {
+  "checks": [
+   {
+    "id": "R05",
+    "says": "partly",
+    "reason": "client mentions 2 videos but does not specify per week"
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A03",
+    "says": "yes",
+    "reason": ""
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 828,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 828,
+    "in": 1148,
+    "out": 511,
+    "modelMs": 653,
+    "queueMs": 47
+   }
+  ]
+ },
+ "mc-24": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R09",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "client says blog not now"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 765,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 750,
+    "in": 1148,
+    "out": 437,
+    "modelMs": 589,
+    "queueMs": 52
+   }
+  ]
+ },
+ "mc-25": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "40,000 is the shop rent, not the website budget"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 921,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 921,
+    "in": 1297,
+    "out": 524,
+    "modelMs": 633,
+    "queueMs": 157
+   }
+  ]
+ },
+ "mc-26": {
+  "checks": [
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "date is for sending photos, not project delivery"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1547,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1547,
+    "in": 1272,
+    "out": 818,
+    "modelMs": 1116,
+    "queueMs": 318
+   }
+  ]
+ },
+ "mc-27": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "refers to previous payment, not current budget"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 734,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 703,
+    "in": 978,
+    "out": 332,
+    "modelMs": 438,
+    "queueMs": 159
+   }
+  ]
+ },
+ "mc-28": {
+  "checks": [
+   {
+    "id": "A01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "Amount refers to bus cost, not website budget"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1172,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1172,
+    "in": 1329,
+    "out": 576,
+    "modelMs": 732,
+    "queueMs": 273
+   }
+  ]
+ },
+ "mc-29": {
+  "checks": [
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "the date refers to when photos are sent, not the overall project delivery date"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1312,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1312,
+    "in": 1135,
+    "out": 734,
+    "modelMs": 972,
+    "queueMs": 157
+   }
+  ]
+ },
+ "mc-30": {
+  "checks": [
+   {
+    "id": "R02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "A02",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R03",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R01",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "R04",
+    "says": "yes",
+    "reason": ""
+   },
+   {
+    "id": "P01",
+    "says": "no",
+    "reason": "client only said they'll consider the blog later, not that it is included"
+   }
+  ],
+  "by": "groq openai/gpt-oss-120b",
+  "ms": 1094,
+  "calls": [
+   {
+    "service": "groq",
+    "model": "openai/gpt-oss-120b",
+    "status": 200,
+    "ms": 1094,
+    "in": 1196,
+    "out": 571,
+    "modelMs": 799,
+    "queueMs": 158
+   }
+  ]
+ }
+}

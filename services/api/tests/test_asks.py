@@ -101,6 +101,15 @@ def test_meaning_check_reads_real_quotes_only():
     assert "a gallery" not in p.seen
 
 
+def test_meaning_check_is_told_which_decision_a_point_settles():
+    p = Says({"checks": [{"id": "1", "says": "yes", "fits": False, "reason": "Ad money."}, {"id": "2", "says": "yes", "fits": False}]})
+    at = TEXT.index("₹20,000")
+    out = check_meaning(MeaningRequest(text=TEXT, points=[{"id": "1", "text": "Money for ads", "quote": "₹20,000", "start": at, "key": "budget"},
+                                                          {"id": "2", "text": "Blog", "quote": "a blog", "start": TEXT.index("a blog"), "key": "unknown"}]), p)
+    assert "the price the client agrees to pay" in p.seen
+    assert [v.fits for v in out] == [False, True]  # without a decision there is nothing that could not fit
+
+
 def test_meaning_check_refuses_a_useless_answer():
     with pytest.raises(ValueError):
         check_meaning(MeaningRequest(text=TEXT, points=[{"id": "1", "text": "Blog", "quote": "a blog", "start": TEXT.index("a blog")}]), Says({"checks": "all good"}))

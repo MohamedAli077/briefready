@@ -3,7 +3,7 @@
 **Reading messages**
 - Rules look for words. A new way to say the same thing can be missed or read wrong. Read every line before you send it.
 - The tests use made-up chats. How well it does on real chats is not known yet.
-- The AI sometimes files a true sentence under the wrong decision, for example ad money as the budget. The meaning check does not notice this. [Details](AI_COMPARATIVE_EVALUATION.md)
+- The AI sometimes files a true sentence under the wrong decision, for example ad money as the budget. The meaning check looks for this since 27 December, and found all 7 such points in a small test of our own. It still misses some wrong points. [Details](MEANING_CHECK.md)
 - The step that hides names works by pattern. It can still hide a normal word, or miss a name. The rules read the full text either way.
 - When a client changes the budget, the date or the kind of work, the latest clear message counts. Unusual ways to say it can be missed.
 - Hindi and Telugu work for common phrases. Long sentences and local spellings are weaker. The wording was not checked by a native reader.

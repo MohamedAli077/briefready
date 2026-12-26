@@ -33,9 +33,9 @@ export async function analyzeRemote(text: string, originalLength: number, type?:
   } catch (e) { return { error: (e as Error)?.name === "TimeoutError" ? "The AI took too long to answer." : "The AI server is not running or cannot be reached." }; }
 }
 
-export interface Verdict { id: string; says: "yes" | "partly" | "no"; reason: string }
+export interface Verdict { id: string; says: "yes" | "partly" | "no"; reason: string; /** False: the words are true, but they settle another matter, such as ad money that stood as the budget. */ fits?: boolean }
 /** The second look at the clear points. Null when it could not run: the points then stay as they were. */
-export async function checkMeaning(text: string, points: { id: string; text: string; quote: string; start: number }[]): Promise<Verdict[] | null> {
+export async function checkMeaning(text: string, points: { id: string; text: string; quote: string; start: number; key?: string }[]): Promise<Verdict[] | null> {
   if (!API_URL || apart() || !points.length) return null;
   try {
     const r = await fetch(API_URL + "/meaning", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: veil(text), points: points.map(p => ({ ...p, quote: veil(p.quote) })) }), signal: AbortSignal.timeout(60000) });

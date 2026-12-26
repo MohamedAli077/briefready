@@ -193,7 +193,9 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
 
   if (type === "app") {
-    const pf = find(/\b(?:android|ios|iphone|both platforms|cross-platform|flutter|react native)\b(?:\s*(?:,|and|&|\/)\s*(?:android|ios|iphone))*/i, true);
+    // "iPhone baad mein dekhenge, abhi Android": the phone that is wanted now.
+    const PHONES = /\b(?:android|ios|iphone|both platforms|cross-platform|flutter|react native)\b(?:\s*(?:,|and|&|\/)\s*(?:android|ios|iphone))*/i, PUT_OFF = /^[^,.?!\n]{0,20}?\b(?:later|baad mein|baad me|not now|next year|abhi na?hi|tarvata|tarvatha|taruvata|ippudu vad+h?u)\b/i;
+    const first = find(PHONES, true), nowOn = first && PUT_OFF.test(text.slice(first.index + first.len)) ? [...text.matchAll(new RegExp(PHONES.source, "gi"))].map(m => ({ index: m.index!, len: m[0].length })).find(m => m.index > first.index && !PUT_OFF.test(text.slice(m.index + m.len)) && !negated(m.index) && !negAfter(m.index, m.len)) : null, pf = nowOn ?? first;
     if (pf) add("decision", "Platforms: " + text.slice(pf.index, pf.index + pf.len), "Confirmed", pf, "Platforms are named.", "platform");
     const sc = find(/\b(?:screens?|features?|users? (?:can|should|must|need)|login|sign ?up|tracking|notifications?|chat|map)\b[^.]*/i, true);
     if (sc && sc.len > 12) add("deliverable", "Features: " + text.slice(sc.index, sc.index + sc.len), "Unclear", sc, "Features are mentioned but not listed as screens or priorities.", "screens");
@@ -220,7 +222,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     grab(/\b(?:royalty[- ]free|licensed|copyright[- ]free)\s+music\b|\bmusic\b[^.]{0,30}\b(?:licen[sc]e|royalty|copyright)\w*/i, "decision", "Music", "music", "Music licensing is addressed.");
   }
   if (type === "marketing") {
-    grab(/\b(?:instagram|facebook|linkedin|youtube|google ads|meta ads|twitter)\b(?:\s*(?:,|and|&|\/)\s*(?:instagram|facebook|linkedin|youtube|google ads|meta ads|twitter))*/i, "decision", "Platforms", "platforms", "Platforms are named.");
+    // "I sell candles on Instagram and want a proper shop" says where they sell today.
+    if (!/\b(?:sell|selling)\b[^.?!\n]{0,40}\bon (?:instagram|facebook)\b[^.?!\n]*\b(?:want|need)\b[^.?!\n]*\b(?:shop|store|site|website|app)\b/i.test(text)) grab(/\b(?:instagram|facebook|linkedin|youtube|google ads|meta ads|twitter)\b(?:\s*(?:,|and|&|\/)\s*(?:instagram|facebook|linkedin|youtube|google ads|meta ads|twitter))*/i, "decision", "Platforms", "platforms", "Platforms are named.");
     grab(/\b\d+\s*(?:posts?|reels?|creatives?|stories)\s*(?:per|a|every|\/)\s*(?:week|month|day)\b/i, "deliverable", "Output", "output", "The posting volume is stated.");
     grab(/\b\d[\d,]*\s*k?\s*(?:followers|leads|sales|clicks|enquiries|inquiries)\b/i, "decision", "Goal", "goal", "A measurable goal is stated.");
     grab(/\b\d+\s*months?\b/i, "constraint", "Duration", "duration", "A duration is stated.");
@@ -422,6 +425,14 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const noAcc = [...text.matchAll(EXCL), ...text.matchAll(EXCL_HI)].find(m => /account|log ?in/i.test(m[1]));
   const needs = find(/order history|track (?:my |their |the )?orders?|wish ?list|saved address(?:es)?|my account|loyalty points|reorder/i, true);
   if (noAcc && needs) add("decision", "Possible conflict: no accounts, but “" + text.slice(needs.index, needs.index + needs.len) + "” usually needs one", "Unclear", needs, "Ask whether customers sign in, or how this works without accounts.");
+
+  // "Nahi, payment salon mein hi lenge", "they pay at the counter only": the money is taken on the spot, so nothing is paid online.
+  const SPOT = "(?:shop|store|salon|clinic|counter|reception|dukaa?n|hotel|restaurant|office|cent(?:er|re)|gym|school|venue|hospital)";
+  const spot = text.match(new RegExp(`\\bpayments?\\s+(?:\\w+\\s+)?${SPOT}\\s*(?:mein|me|mei|main|pe|par|lo|daggara)\\s+(?:hi|ae|mathrame)\\b(?:\\s+(?:le\\w*|hog\\w*|kar\\w*|tees\\w*|this\\w*))?|\\b(?:they|customers?|patients?|clients?|people|members|guests)\\s+(?:will\\s+)?pay\\s+(?:only\\s+)?(?:at|in)\\s+(?:the|our|my)\\s+${SPOT}(?:\\s+only)?\\b`, "i"));
+  if (spot && !/\bonline payments? (?:too|also|as well|bhi|kuda|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+)\b/i.test(text)) {
+    for (const r of reqs.filter(r => r.weightKey === "pay" && r.text === "Online payments" && r.start! >= spot.index! && r.start! < spot.index! + spot[0].length)) reqs.splice(reqs.indexOf(r), 1);
+    if (!reqs.some(r => r.weightKey === "pay" || /^Excluded: .*pay/i.test(r.text))) add("feature", "Excluded: online payments", "Confirmed", { index: spot.index!, len: spot[0].length }, "The customers pay on the spot. Keep online payment out of the scope.", "pay");
+  }
 
   // "Sirf cash on delivery": they pay at the door, so no online payment is needed.
   const cod = text.match(/\b(?:only|sirf|just|bas|mathrame)\s+(?:cash on delivery|cod)\b|\b(?:cash on delivery|cod)\s+(?:only|hi|mathrame)\b/i);

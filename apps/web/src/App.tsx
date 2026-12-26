@@ -740,7 +740,7 @@ export default function App() {
     if (!points.length) { if (checking.current === "done") setChecked(n => n ?? 0); return; } // every point was already checked
     const id = runId.current;
     checking.current = "busy"; setCheckingNow(true);
-    void checkMeaning(text, points.map(r => ({ id: r.id, text: r.text, quote: r.evidence!, start: r.start! }))).then(vs => {
+    void checkMeaning(text, points.map(r => ({ id: r.id, text: r.text, quote: r.evidence!, start: r.start!, key: r.weightKey }))).then(vs => {
       checking.current = vs ? "done" : "failed"; setCheckingNow(false);
       if (id !== runId.current) return setCheckAgain(n => n + 1);
       // A check that failed says nothing about the points. They stay unchecked, and are asked again twice, later.
@@ -754,7 +754,7 @@ export default function App() {
       if (!left) checkTries.current = 0; else { const wait = 20000 * ++checkTries.current; checkHold.current = checkTries.current > 2 ? Infinity : Date.now() + wait; if (checkTries.current <= 2) window.setTimeout(() => setCheckAgain(n => n + 1), wait + 50); }
       const byId = new Map(points.map(r => [r.id, r]));
       for (const v of vs) { const r = byId.get(v.id); if (r) seen.current.set(claimKey(r), v); }
-      const n = vs.filter(v => v.says !== "yes").length;
+      const n = vs.filter(v => v.says !== "yes" || v.fits === false).length;
       setCheckAgain(x => x + 1); // more than 60 points: the rest comes next
       setChecked(m => (m ?? 0) + n); if (n) setReqs(cur => afterCheck(cur, seen.current));
     });

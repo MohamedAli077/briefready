@@ -52,7 +52,7 @@ Every mistake is listed in `apps/web/eval/chats/*.md`.
 | Right among confirmed | 96% (116/121) | 67% (97/144) | 88% (117/133) | 88% (112/128) |
 | Found | 97% (116/119) | 82% (97/119) | 98% (117/119) | 94% (112/119) |
 
-The meaning check did not improve the result: it took back 11 points, all 11 were right.
+The meaning check did not improve the result: it took back 11 points, all 11 were right. It was improved on 27 December and tested again on 30 new chats: [result](MEANING_CHECK.md).
 
 ## In a real browser (Chrome, controlled by a script, pictures looked at by eye)
 
