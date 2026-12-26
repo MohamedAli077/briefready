@@ -405,7 +405,7 @@ export default function App() {
     note(label, true);
     return a.reqs;
   }
-  function reset() { clearWork(); setChat(null); setMe(""); setExclude([]); setFrom(""); setPid(""); setSigned(undefined); setOriginal(""); setReplies([]); setReqs([]); setDraft(""); }
+  function reset() { clearWork(); setHome("none"); setChat(null); setMe(""); setExclude([]); setFrom(""); setPid(""); setSigned(undefined); setOriginal(""); setReplies([]); setReqs([]); setDraft(""); }
   /** Back to the project list. Saves that are still waiting carry on in the background. */
   function goHome(to: View = home === "demo" && started ? "demo" : "home", keepMessage = false) { if (to.startsWith("demo")) setDemoPs(openWorkspace()); if (tourPid.current) { deleteProject(tourPid.current, DRAFTS); tourPid.current = ""; } if (isExample(pid)) deleteProject(pid, DRAFTS); reset(); if (!keepMessage) setToast(null); if (session) setProjects(listProjects()); setDevice(listProjects(DEVICE)); setView(to); window.scrollTo(0, 0); }
   function myProjects() { if (session) goHome(); else askSignIn("Sign in to see your projects."); }

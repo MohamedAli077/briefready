@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newBook, type Book, type Deal, type Order, type Pay } from "../src/deal/book";
+import { newBook, paySum, type Book, type Deal, type Order, type Pay } from "../src/deal/book";
 import { finances, months, percents, type Item } from "../src/deal/finance";
 import type { Project } from "../src/store";
 
@@ -67,5 +67,12 @@ describe("numbers that used to disagree", () => {
   it("an offer that was not sent waits for nobody", () => { const q = inr(item("A", deal(100), { orders: [order({ state: "draft", cost: 100 }), order({ state: "sent", cost: 200 })] })); expect([q.extra.unsent, q.extra.waiting].map(x => x.map(o => o.minor))).toEqual([[100], [200]]); });
   it("free work belongs to its own currency", () => { const f = finances([item("A", deal(100), { orders: [order({ free: true, hours: 5 })] }), item("D", { ...deal(0), price: { kind: "fixed", minor: 100, cur: "USD" } })], TODAY); expect(f.purses.map(q => [q.cur, q.hoursFree, q.free.length])).toEqual([["INR", 5, 1], ["USD", 0, 0]]); });
   it("money that came in two times stays in two months", () => { const q = inr(item("A", deal(25000, [paid(2500000, { got: 2500000, on: "2026-12-20", parts: [{ minor: 500000, on: "2026-11-30" }] })]))), m = months(q.receipts, 6, TODAY); expect(m.slice(-2).map(x => x.minor)).toEqual([500000, 2000000]); expect(q.received).toBe(2500000); });
-  it("a payment on a day that has not come is named", () => expect(inr(item("A", deal(100, [paid(10000, { on: "2027-02-10" })]))).ahead).toBe(10000));
+  it("a payment on a day that has not come is named, and not counted", () => { const q = inr(item("A", deal(100, [paid(10000, { on: "2027-02-10" })]))); expect(q).toMatchObject({ ahead: 10000, received: 0, left: 10000, receipts: [] }); });
+  it("extra work that is not charged or paid back is not expected any more", () => {
+    for (const state of ["waived", "refunded"] as const) { const a = order({ cost: 1200000 }), q = inr(item("A", deal(75000, [paid(7500000), pay(1200000, { order: a.id, state })]), { orders: [a] })); expect(q.extra.approved).toEqual([expect.objectContaining({ minor: 1200000, got: 0, off: 1200000 })]); expect(q.dues).toEqual([]); }
+  });
+  it("reminders know when open payments ask for more than is owed", () => {
+    const d = deal(40000, [pay(2500000, { due: "2027-02-01" }), pay(1500000, { due: "2026-12-01" }), paid(2500000)]); expect(paySum(d, TODAY)).toMatchObject({ left: 1500000, loose: 2500000 }); expect(paySum(deal(40000, [pay(2500000), paid(1500000)]), TODAY).loose).toBe(0);
+  });
+  it("three arrivals stay in three months", () => { const q = inr(item("A", deal(25000, [pay(2500000, { state: "partial", got: 1200000, on: "2026-11-10", parts: [{ minor: 500000, on: "2026-10-10" }] })]))); expect(months(q.receipts, 3, TODAY).map(m => m.minor)).toEqual([500000, 700000, 0]); });
 });

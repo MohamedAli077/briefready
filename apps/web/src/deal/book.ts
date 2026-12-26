@@ -118,24 +118,30 @@ export function priceText(p?: Price): string {
   }
 }
 
+/** The money of one payment, each arrival with its own day. A day that has not come yet is not money received: "ahead" names it. */
+export function came(p: Pay, minor: number | undefined, today: string): { got: number; ahead: number; list: { minor: number; on?: string }[] } {
+  const all = p.state === "paid" ? p.got ?? minor ?? 0 : p.state === "partial" ? p.got ?? 0 : 0, parts = p.parts ?? [], before = parts.reduce((n, x) => n + x.minor, 0), split = before <= all;
+  const list = [...(split ? parts : []), { minor: split ? all - before : all, on: p.on }].filter(x => x.minor > 0), here = list.filter(x => !x.on || x.on <= today), got = here.reduce((n, x) => n + x.minor, 0);
+  return { got, ahead: all - got, list: here };
+}
 export interface PayRow { pay: Pay; minor?: number; left: number; late: boolean }
-export interface PaySum { rows: PayRow[]; /** Sum of the plan, when every part has an amount. */ planned?: number; total?: number; diff?: number; received: number; left?: number; /** Came in above what the agreement asks for now. */ over: number; cur: string }
+export interface PaySum { rows: PayRow[]; /** Sum of the plan, when every part has an amount. */ planned?: number; total?: number; diff?: number; received: number; /** Noted as received on a day that has not come yet. */ ahead: number; /** Open payments ask for this much more than is owed, because money came in that belongs to none of them. */ loose: number; left?: number; /** Came in above what the agreement asks for now. */ over: number; cur: string }
 /** Works out every payment in whole paise. Percentages that make 100% add up to the price exactly: the last one takes the rounding. */
 export function paySum(d: Deal, today = new Date()): PaySum {
   const base = baseTotal(d.price).minor, total = totalOf(d).minor, cur = moneyOf(d), own = d.pays.filter(p => p.pct !== undefined);
   const full = base !== undefined && own.length > 1 && Math.round(own.reduce((n, p) => n + p.pct! * 100, 0)) === 10000;
-  let given = 0;
+  let given = 0, ahead = 0, received = 0; const now = iso(today);
   const rows = d.pays.map((pay): PayRow => {
     let minor = pay.minor;
     if (pay.pct !== undefined) { minor = base === undefined ? undefined : full ? (pay === last(own) ? base - given : Math.min(share(base, pay.pct), base - given)) : share(base, pay.pct); given += minor ?? 0; }
-    const got = pay.state === "paid" ? pay.got ?? minor ?? 0 : pay.state === "partial" ? pay.got ?? 0 : 0;
+    const c = came(pay, minor, now), got = c.got; ahead += c.ahead; received += got;
     const left = pay.state === "waived" || pay.state === "refunded" ? 0 : Math.max(0, (minor ?? 0) - got);
-    return { pay, minor, left, late: left > 0 && !!pay.due && pay.due < iso(today) };
+    return { pay, minor, left, late: left > 0 && !!pay.due && pay.due < now };
   });
   const known = rows.length > 0 && rows.every(r => r.minor !== undefined), planned = known ? rows.reduce((n, r) => n + r.minor!, 0) : undefined;
-  const received = rows.reduce((n, r) => n + (r.pay.state === "paid" ? r.pay.got ?? r.minor ?? 0 : r.pay.state === "partial" ? r.pay.got ?? 0 : 0), 0);
   const off = rows.reduce((n, r) => n + (r.pay.state === "waived" || r.pay.state === "refunded" ? r.minor ?? 0 : 0), 0);
-  return { rows, planned, total, diff: planned !== undefined && total !== undefined ? planned - total : undefined, received, left: total === undefined ? undefined : Math.max(0, total - off - received), over: total === undefined ? 0 : Math.max(0, received - Math.max(0, total - off)), cur };
+  const left = total === undefined ? undefined : Math.max(0, total - off - received), open = rows.reduce((n, r) => n + r.left, 0);
+  return { rows, ahead, loose: left === undefined ? 0 : Math.max(0, open - left), planned, total, diff: planned !== undefined && total !== undefined ? planned - total : undefined, received, left, over: total === undefined ? 0 : Math.max(0, received - Math.max(0, total - off)), cur };
 }
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** "20 January 2027" from "2027-01-20". */

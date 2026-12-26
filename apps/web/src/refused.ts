@@ -3,7 +3,8 @@
  * "₹30,000 is too high" and "do not launch on 11 May" say a number clearly, and still mean the opposite of an agreement.
  * The same check is used for the built-in rules and for the answers of the AI. It only looks at the words around the number.
  */
-export interface Refusal { label: string; why: string; kind: "no" | "old" | "open" | "theirs" }
+import { tiedIn } from "./stance";
+export interface Refusal { label: string; why: string; cond?: string; kind: "no" | "old" | "open" | "theirs" | "cond" }
 /** A sentence ends at a mark, or at a full stop with a space after it. "₹1.5 lakh" goes on. */
 const ends = (t: string, i: number) => /[!?।\n]/.test(t[i]) || (t[i] === "." && (i + 1 >= t.length || /\s/.test(t[i + 1])));
 /** The words before and after a place in its sentence. "Head" and "tail" stop at a comma, "but" or "and". */
@@ -13,6 +14,26 @@ function around(t: string, at: number, len: number) {
   const cuts = [...before.matchAll(CUT)], c = cuts[cuts.length - 1], d = after.search(new RegExp(CUT.source, "i"));
   return { before, after, head: c ? before.slice(c.index! + c[0].length) : before, tail: d >= 0 ? after.slice(0, d) : after, asks: t[b] === "?" };
 }
+/** "65,000 instead of 40,000", "55,000 ki jagah 65,000": the one that is replaced. */
+const SWAP_BEFORE = /\b(?:instead of|rather than|in place of|as opposed to|in lieu of|and not|replacing)\s+(?:(?:the|our|my|a|an|on|by|at|before|around|about|old|earlier|previous|original|budget|price|date|deadline|of|launching|delivering|delivery|launch|spending|paying)\s+){0,5}(?:₹|rs\.?|inr|\$)?\s*$/i;
+const SWAP_AFTER = /^\s*(?:rupees|rupaye|rs\.?|velu|ko|na|ki|tak|को|रुपये|रुपए|రూపాయల|రూపాయలు|న|కు)?\s*(?:(?:k[ei]|ko)\s+(?:jagah|jagha|badle|bajaye?|bajay)|(?:ki\s+)?badulu(?:ga)?|(?:की|के)\s*(?:जगह|बदले|बजाय)|(?:కి|కు)?\s*బదులు(?:గా)?)(?![a-z])/i;
+/** "Unless my boss says no", "only if legal approves": the number stands, but only with its condition. */
+const IF = "(?:only\\s+(?:if|when|once|after)|unless|provided(?:\\s+that)?|as long as|subject to|on (?:the )?condition|depend(?:s|ing) on|once|if|assuming)";
+const NOT_IF = "(?!\\s+(?:possible|needed|required|necessary|any\\b|that(?:['’]s| is| works)|(?:it|that|this)\\s+(?:helps?|works?|is|suits)|you\\b|the\\s+(?:site|website|work|project|app|job)\\s+(?:is|looks|has)|everything\\s+is|(?:a|the|any)?\\s*(?:customer|user|buyer|visitor|guest|student|patient)))";
+const COND_AFTER = new RegExp(`^(?:(?!\\s(?:and|but|also)\\s|\\b(?:let|tell|see|check|ask|wonder\\w*|know|add|include)\\b)[^,;])*?,?\\s*\\b(${IF}\\b${NOT_IF}[^,;]+)`, "i"), COND_FIRST = new RegExp(`^\\s*(?:and\\s+|but\\s+|so\\s+)?(${IF}\\b${NOT_IF}[^,;]+)(?:,[^,;]*)?$`, "i");
+const POSSIBLE = /\b(?:possible|ho sake|kudirithe|veelaithe)\b|हो सके|కుదిరితే|వీలైతే/i;
+/** "Boss oppukunte": if the boss agrees. */
+const YES_TE = /[\w\u0c00-\u0c7f]+\s+(?:oppukunte(?:ne)?|(?:ok|sare|yes)\s+ante(?:ne)?|(?:ok|approve)\s+chest?h?e(?:ne)?|(?:haan|ok|approve)\s+(?:bole|kare|kar de)\s+(?:to|toh|tabhi)|ఒప్పుకుంటే(?:నే)?|సరే అంటే(?:నే)?)(?![a-z])/iu;
+function condOf(t: string, at: number, len: number): string | undefined {
+  const { before, after } = around(t, at, len), m = after.match(COND_AFTER) ?? before.match(COND_FIRST); if (m) return m[1].trim().replace(/\s+(?:then|so)?\s*$/, "");
+  const yes = /\bagar\b|अगर/i.test(before) ? null : (before + " | " + after).match(YES_TE); if (yes) return yes[0].trim();
+  const s = before + t.slice(at, at + len) + after, c = tiedIn(s);
+  return c && !(before.length < c.to && c.from < before.length + len) && !POSSIBLE.test(c.text) && !/[,;]\s*\S+\s+\S+/.test(c.from > before.length ? s.slice(before.length + len, c.from) : s.slice(c.to, before.length)) ? c.text : undefined;
+}
+/** "I wish I had 70,000" is a dream, not a budget. */
+const WISH = /\b(?:i|we) wish\b|\bif only\b|\bif (?:i|we) (?:had|could (?:spend|afford))\b|\b(?:would have|could have) (?:paid|spent)\b|\bkaash\b|काश/i;
+const NO_TO = /\b(?:decided against|ruled? out|ruling out|say(?:ing)? no to|said no to|reject(?:ed|ing)?|(?:skip|drop)(?:ping)?|forget(?: about)?|avoid(?:ing)?|(?:any(?:thing| day| date)?|all)[^,;]{0,14}\b(?:except|but|other than))\s+(?:(?!\b(?:after|later|beyond|past|delay\w*)\b)[^,;]){0,30}$/i;
+const WONT = /^\s*(?:is\s+)?(?:beyond|above|more than) what (?:we|i)\b|^\s*(?:rupees?\s+|rs\.?\s+)?(?:(?:is|was|will|would|does|do|just|simply|budget|price|quote|really)\s+){0,2}(?:(?:won|wouldn|doesn|isn|don|can|ca)n?['’]?t|not|cannot)\s+(?:(?:be|going to|really|be able to)\s+){0,2}(?:work|happen|fit|do\b|suit|possible|feasible|doable|in (?:my|our) budget|within (?:my|our) budget|an option|affordable)|^\s*(?:is |was |seems )?(?:out of (?:the )?question|a (?:clear |big )?no\b|a deal ?breaker|impossible)|^\s*(?:rupees\s+)?(?:to\s+)?(?:nahi+n?\s+(?:chale?ga|ho (?:payega|paega|sakta)|hoga|de (?:sakt\w+|paunga|payenge))|possible nahi|kudaradu|kudharadu|avv?adu|kastam|नहीं (?:चलेगा|हो पाएगा|होगा)|కుదరదు|అవ్వదు|కష్టం)/i;
 const PAST = /\b(?:last|previous) (?:year|time|month|project)\b|\b(?:years?|months?) (?:ago|back)\b|\b(?:pichh?l[ei]|gaye?) (?:saal|baar|mahine)\b|\b(?:poyina|gata) (?:samvatsaram|sari|nela|yedadi)\b|पिछले (?:साल|बार|महीने)|పోయిన (?:సంవత్సరం|సారి|ఏడాది|నెల)|గత (?:సంవత్సరం|ఏడాది|నెల)/i;
 const NOW = /\b(?:now|this (?:year|time)|ab|ippudu|is baar|ee sari)\b|\bअब\b|ఇప్పుడు|ఈసారి/i, TOLD = /\b(?:said|told|mentioned|wrote|as i|as we|bola tha|bataya)\b/i;
 /** "But I haven't agreed yet", after the number. Being unsure about a colour or the logo says nothing about the money. */
@@ -28,11 +49,14 @@ const LESS = /^\s*(?:rupees?|rs\.?)?\s*(?:se\s+(?:thoda\s+)?kam\s+(?:kar\w*|kiji
 /** Why this amount is not the budget. Undefined when nothing speaks against it. */
 export function moneyRefused(t: string, at: number, len: number): Refusal | undefined {
   const { before, after, head, tail } = around(t, at, len);
-  if (TOO_HIGH.test(after) || CANT.test(head) || LESS.test(after)) return { kind: "no", label: "Price turned down", why: "The client says this is too much. Ask what they can spend." };
+  if (SWAP_BEFORE.test(head) || SWAP_AFTER.test(after)) return { kind: "old", label: "Old amount", why: "The client replaces this amount with another one. Ask what the budget is now." };
+  if (WISH.test(before)) return { kind: "no", label: "Not the budget", why: "The client wishes for this amount, but does not have it. Ask what the budget is." };
+  if (TOO_HIGH.test(after) || WONT.test(after) || NO_TO.test(head) || CANT.test(head) || LESS.test(after)) return { kind: "no", label: "Price turned down", why: "The client says this is too much. Ask what they can spend." };
   if (DENY.test(head) || NOT_THIS.test(head) || NOT_THIS_AFTER.test(after)) return { kind: "no", label: "Not the budget", why: "The client says that this is not the budget. Ask what it is." };
   if (OPEN.test(after) || OPEN.test(head)) return { kind: "open", label: "Budget", why: "The client has not agreed to this amount. Ask who decides, and what the budget is." };
   const was = PAST.test(head) || PAST.test(tail) || /\b(?:budget|price|limit)\s+(?:was|used to be|had been)\b/i.test(head) || /^\s*(?:rupees?\s+|rs\s+)?(?:tha|thi|undedi|unde|था|थी|ఉండేది)(?![a-z])/i.test(after);
   if (was && !NOW.test(head) && !NOW.test(tail) && !TOLD.test(before)) return { kind: "old", label: "Old amount", why: "This is an amount from before. Ask what the budget is now." };
+  const cond = condOf(t, at, len); if (cond) return { kind: "cond", label: "Budget", cond, why: `The client ties this to a condition: “${cond}”. Settle that before you count on the amount.` };
 }
 
 const WORK = "(?:launch|deliver|finish|complet|release|publish|go live|start|make|be ready|be done|get it done|have it|do (?:it|this|that)|open|do\\b|need (?:it|this|the \\w+)|want (?:it|this|the \\w+)|meet|promise|commit|manage)";
@@ -48,19 +72,22 @@ export function dayRefused(t: string, at: number, len: number): Refusal | undefi
   if (t[at + len - 1] === "." && ends(t, at + len - 1)) len--;
   // The match may start with "by" or a space. What the client says about the day stands before those.
   const { before, after, head, tail, asks } = around(t, at, len), left = head + (t.slice(at, at + len).match(/^\s*(?:by|before|until|on)?\s*/i)?.[0] ?? "");
+  if (SWAP_BEFORE.test(left) || SWAP_AFTER.test(after)) return { kind: "old", label: "Old date", why: "The client replaces this day with another one. Ask what the date is now." };
+  if (/\bprefer\b/i.test(before) && /\b(?:over|to|than)\s*$/i.test(left)) return { kind: "old", label: "Old date", why: "The client prefers another day. Ask what the date is now." };
   if (OTHERS.test(head)) return { kind: "theirs", label: "Somebody else’s date", why: "Another person promised this day. Ask by when this work has to be ready." };
   if (DENY.test(head)) return { kind: "no", label: "Date not agreed", why: "The client says that this day was never agreed. Ask by when the work has to be ready." };
-  if (!asks && (NO_DAY.test(left) || /\bnot\s+(?:on\s+|by\s+|before\s+)?$/i.test(left) || NO_DAY_AFTER.test(after) || BAD_DAY.test(after))) return { kind: "no", label: "Date turned down", why: "The client says that it should not or cannot be this day. Ask by when the work has to be ready." };
+  if (!asks && (NO_DAY.test(left) || NO_TO.test(left) || WONT.test(after) || /\bnot\s+(?:on\s+|by\s+|before\s+)?$/i.test(left) || NO_DAY_AFTER.test(after) || BAD_DAY.test(after))) return { kind: "no", label: "Date turned down", why: "The client says that it should not or cannot be this day. Ask by when the work has to be ready." };
   if (GIVEN_UP.test(after)) return { kind: "old", label: "Date that no longer holds", why: "The client says that this day does not work any more. Ask for the new date." };
   if (OPEN.test(after)) return { kind: "open", label: "Delivery date", why: "The client has not agreed to this day. Ask them to confirm it." };
   if (/\b(?:date|deadline|delivery|launch|plan)\s+(?:was|used to be|had been)\b/i.test(head) && !NOW.test(head) && !NOW.test(tail) && !TOLD.test(before)) return { kind: "old", label: "Old date", why: "This was the date before. Ask what the date is now." };
+  const cond = asks ? undefined : condOf(t, at, len); if (cond) return { kind: "cond", label: "Delivery date", cond, why: `The client ties this to a condition: “${cond}”. Settle that before you promise the day.` };
 }
 
 const SUM = /(?:₹|\$|\brs\.?\s?)?\s?\d[\d,]*(?:\.\d+)?\s?(?:k\b|thousand|haz?aa?r|hajaa?r|velu|lakhs?|lakshalu|हज़ार|हजार|लाख|వేలు|లక్షలు?)?/i;
 const DAY = /\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:,?\s+\d{4})?|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{1,2}\s*[\u0900-\u0c7f]+|[\u0900-\u0c7f]+\s*\d{1,2}|\b(?:sun|mon|tues|wednes|thurs|fri|satur)day\b/i;
 /** The points this file makes. */
 const TURNED = /^(?:Price turned down|Not the budget|Old amount|Somebody else’s date|Date not agreed|Date turned down|Date that no longer holds|Old date): /;
-export const isTurned = (r: { text: string; why: string }) => TURNED.test(r.text) || r.why.startsWith("The client has not agreed to this");
+export const isTurned = (r: { text: string; why: string }) => TURNED.test(r.text) || /^The client (?:has not agreed to this|ties this to a condition: )/.test(r.why);
 type Point = { text: string; status: string; why: string; weightKey?: string; start?: number; end?: number; evidence?: string };
 /** A clear budget or delivery date that the client's own sentence speaks against becomes a question. Everything else stays as it is. */
 export function turnedDown<T extends Point>(r: T, t: string): T {

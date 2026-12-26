@@ -188,6 +188,8 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
   for (const m of msg.matchAll(/[^.?!\n]*\b(?:k[eio] (?:badle|bajaye?)|badulu)\b[^.?!\n]*|\b(?:instead of|switch(?:ing)? to|change (?:it |the \w+ )?to|replace)\b[^.?!\n]*/gi)) {
     const span = { start: m.index!, end: m.index! + m[0].length };
     if (out.some(o => o.kind !== "within" && overlap(o, span))) continue;
+    // "24 May instead of 10 May": the new day is already listed.
+    if (/^instead of/i.test(m[0].trim()) && out.some(o => o.kind === "changed" && o.end <= span.start && !/[.?!\n]\s/.test(msg.slice(o.end, span.start)))) continue;
     for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === "within" && overlap(out[i], span)) out.splice(i, 1);
     out.push({ kind: "changed", label: "Change of decision: " + m[0].trim(), quote: m[0], ...span, why: "The client is changing something. Check which confirmed item it touches." });
   }

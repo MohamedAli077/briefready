@@ -1,5 +1,5 @@
 import type { Project } from "../store";
-import { active, bookOf, iso, moneyOf, paySum, priced, totalOf, withOldApproval, type Book, type Deal } from "./book";
+import { active, came, bookOf, iso, moneyOf, paySum, priced, totalOf, withOldApproval, type Book, type Deal } from "./book";
 import { creep } from "./orders";
 import { amountsOf, withRecords } from "./plan";
 import { dayOf, between } from "./schedule";
@@ -10,7 +10,7 @@ import { dayOf, between } from "./schedule";
  */
 export interface Receipt { id: string; client: string; title: string; minor: number; on?: string }
 export interface Due { id: string; client: string; title: string; minor: number; due?: string; when?: string; late: boolean }
-export interface Extra { id: string; client: string; title: string; minor: number; /** What came in for it. Undefined when it has no payment of its own. */ got?: number }
+export interface Extra { id: string; client: string; title: string; minor: number; /** What came in for it. Undefined when it has no payment of its own. */ got?: number; /** Not charged after all, or paid back. Nothing more is expected for this part. */ off?: number }
 export interface Line { id: string; client: string; project: string; /** Undefined when the agreed price has no fixed total. */ agreed?: number; received: number; left: number; late: number; state: "agreed" | "draft" | "cancelled" }
 export interface Client { name: string; agreed: number; received: number; left: number; late: number; /** Part of all money received, 0 to 100. */ share: number; ids: string[] }
 export interface Purse {
@@ -76,11 +76,8 @@ export function finances(items: Item[], today = new Date()): Finances {
     if (!cur) continue;
     const q = purse(cur), line: Line = { ...who, project, received: s.received, left: 0, late: 0, state: gone ? "cancelled" : ok ? "agreed" : "draft" };
     q.received += s.received; q.hoursFree += c.hoursFree; for (const o of c.free) q.free.push({ ...who, title: o.title, hours: o.hours ?? 0 });
-    for (const r of s.rows) { const got = r.pay.state === "paid" ? r.pay.got ?? r.minor ?? 0 : r.pay.state === "partial" ? r.pay.got ?? 0 : 0; if (!got) continue;
-      // Money that came in two or three times belongs to the month of each time.
-      const parts = r.pay.parts ?? [], before = parts.reduce((n, x) => n + x.minor, 0), ok1 = before < got;
-      for (const x of [...(ok1 ? parts : []), { minor: ok1 ? got - before : got, on: r.pay.on }]) { q.receipts.push({ ...who, title: r.pay.title, minor: x.minor, on: x.on }); if (x.on && x.on > now) q.ahead += x.minor; }
-    }
+    // Money that came in two or three times belongs to the month of each time. A day that has not come yet counts nowhere.
+    q.ahead += s.ahead; for (const r of s.rows) for (const x of came(r.pay, r.minor, now).list) q.receipts.push({ ...who, title: r.pay.title, minor: x.minor, on: x.on });
     if (ok && !gone) {
       if (total !== undefined && (priced(deal.price) || total)) { line.agreed = total; q.agreed += total; q.deals++; }
       // Late ones first, so the list and the late sum always say the same.
@@ -88,10 +85,10 @@ export function finances(items: Item[], today = new Date()): Finances {
       // With a total, what is left is the total less what came in. Without one, only payments with their own amount can be owed.
       line.left = total !== undefined ? s.left ?? 0 : planned; line.late = Math.min(line.left, open.filter(r => r.late).reduce((n, r) => n + r.left, 0));
       q.left += line.left; q.late += line.late; q.over += s.over;
-      if (total !== undefined && planned > line.left) q.loose += planned - line.left;
+      q.loose += s.loose;
       let room = line.left; for (const r of open) { const m = Math.min(room, r.left); room -= m; if (m > 0) q.dues.push({ ...who, title: r.pay.title, minor: m, due: r.pay.due, when: r.pay.when, late: r.late }); }
       if (room > 0) q.dues.push({ ...who, title: "Not in the payment plan", minor: room, late: false });
-      for (const o of c.approved) if ((o.cost ?? 0) > 0) { const own = s.rows.filter(r => r.pay.order === o.id); q.extra.approved.push({ ...who, title: o.title, minor: o.cost!, got: own.length ? own.reduce((n, r) => n + (r.pay.state === "paid" ? r.pay.got ?? r.minor ?? 0 : r.pay.state === "partial" ? r.pay.got ?? 0 : 0), 0) : line.left === 0 ? o.cost! : undefined }); }
+      for (const o of c.approved) if ((o.cost ?? 0) > 0) { const own = s.rows.filter(r => r.pay.order === o.id), off = Math.min(o.cost!, own.reduce((n, r) => n + (r.pay.state === "waived" || r.pay.state === "refunded" ? r.minor ?? 0 : 0), 0)); q.extra.approved.push({ ...who, title: o.title, minor: o.cost!, off, got: own.length ? own.reduce((n, r) => n + came(r.pay, r.minor, now).got, 0) : line.left === 0 ? o.cost! : undefined }); }
       q.extra.credit += c.credit;
     } else if (!ok && total) q.quotes.push({ ...who, title: project, minor: total });
     if (!gone) for (const o of c.offered) if ((o.cost ?? 0) > 0) q.extra[o.state === "sent" ? "waiting" : "unsent"].push({ ...who, title: o.title, minor: o.cost! });

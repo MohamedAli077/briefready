@@ -45,3 +45,31 @@ test("the AI's answer goes through the same check", () => {
   expect(turnedDown({ text: "Launch on 11 May", status: "Confirmed", why: "", weightKey: "deadline", ...at("Please do not launch on 11 May") }, t)).toMatchObject({ status: "Unclear", text: "Date turned down: 11 May" });
   expect(turnedDown({ text: "Budget is ₹30,000", status: "Confirmed", why: "", weightKey: "budget", ...at("₹30,000") }, t)).toMatchObject({ status: "Unclear" });
 });
+
+const open = (t: string, k: string) => analyze(SITE + t).reqs.filter(r => r.weightKey === k && r.status !== "Missing").map(r => `${r.status}: ${r.text.replace(/\.$/, "")}`);
+describe("one thing instead of another", () => {
+  test.each<[string, string, string]>([
+    ["Our budget is ₹65,000 instead of ₹40,000.", "budget", "Budget: ₹65,000"], ["Budget is ₹85,000 instead of ₹55,000.", "budget", "Budget: ₹85,000"], ["Instead of ₹40,000, our budget is ₹65,000.", "budget", "Budget: ₹65,000"], ["Let's make the budget 65k rather than 40k.", "budget", "Budget: 65k"], ["Budget ₹55,000 ki jagah ₹65,000 kar do.", "budget", "Budget: ₹65,000"], ["बजट ₹55,000 की जगह ₹65,000 है।", "budget", "Budget: ₹65,000"], ["బడ్జెట్ ₹55,000 బదులు ₹65,000.", "budget", "Budget: ₹65,000"],
+    ["Launch on 24 May instead of 10 May.", "deadline", "Delivery date: 24 May"], ["Please deliver by 5 July instead of 8 July.", "deadline", "Delivery date: 5 July"], ["Deliver on 20 June rather than 5 June.", "deadline", "Delivery date: 20 June"], ["10 May ki jagah 24 May ko launch karo.", "deadline", "Delivery date: 24 May"], ["5 June won't work, make it 12 June.", "deadline", "Delivery date: 12 June"],
+  ])("%s", (t, k, want) => { expect(open(t, k)).toEqual(["Confirmed: " + want]); const f = sortRequest(base, t, "website"); expect(f.map(x => `${x.kind}: ${x.label.replace(/\.$/, "")}`)).toEqual(["changed: " + want]); });
+  test("a blog that is replaced is not wanted", () => { const x = texts("Add a gallery instead of a blog."); expect(x).toContain("Excluded: blog"); expect(x).not.toContain("Blog"); });
+});
+describe("other ways to say no", () => {
+  test.each<[string, string, string]>([
+    ["₹60,000 won't work for us.", "budget", "Price turned down: ₹60,000"], ["₹50,000 is out of the question.", "budget", "Price turned down: ₹50,000"], ["I wish I had ₹70,000 to spend.", "budget", "Not the budget: ₹70,000"], ["₹60,000 kudaradu andi.", "budget", "Price turned down: ₹60,000"],
+    ["We decided against launching on 15 May.", "deadline", "Date turned down: 15 May"], ["Avoid launching on 8 July.", "deadline", "Date turned down: 8 July"], ["5 June does not work for us.", "deadline", "Date turned down: 5 June"],
+  ])("%s", (t, k, want) => { expect(open(t, k)).toEqual(["Unclear: " + want]); expect(sortRequest(base, t, "website").map(f => `${f.kind}: ${f.label}`)).toEqual(["unclear: " + want]); });
+});
+describe("a budget or a day with a condition", () => {
+  test.each<[string, string, string]>([
+    ["Budget ₹40,000 unless my boss says no.", "budget", "unless my boss says no"], ["Budget is ₹40,000 if my partner agrees.", "budget", "if my partner agrees"], ["Agar boss haan bole toh budget ₹40,000 hai.", "budget", "Agar boss haan bole toh"], ["Boss oppukunte budget ₹40,000.", "budget", "Boss oppukunte"],
+    ["Launch on 10 May only if legal approves.", "deadline", "only if legal approves"], ["We need delivery by 20 May unless the supplier is delayed.", "deadline", "unless the supplier is delayed"], ["If legal approves, launch on 10 May.", "deadline", "If legal approves"], ["Launch on 10 May if the payment clears.", "deadline", "if the payment clears"],
+  ])("%s", (t, k, cond) => { const r = analyze(SITE + t).reqs.find(x => x.weightKey === k)!; expect(r.status).toBe("Unclear"); expect(r.why).toContain(cond); expect(sortRequest(base, t, "website").map(f => f.kind)).toEqual(["unclear"]); });
+  test.each(["Budget is ₹40,000 if that helps.", "If you have any questions call me, budget is ₹40,000.", "I will pay ₹40,000 once the site is ready.", "Budget is ₹40,000 and add a chat only if it is free.", "Do not go against our budget of ₹40,000."])("no condition: %s", t => expect(open(t, "budget")).toEqual(["Confirmed: Budget: ₹40,000"]));
+  test("paying you is not a payment feature", () => { for (const t of ["Launch on 10 May if the payment clears.", "Once the payment clears, launch the site on 10 May."]) { expect(texts(t)).not.toContain("Online payments"); expect(sortRequest(base, t, "website").some(f => f.kind === "new")).toBe(false); } expect(texts("Launch on 10 May and add online payments.")).toContain("Online payments"); });
+});
+test("three things after one no", () => {
+  expect(texts("Don't include a blog, gallery or contact form.")).toEqual(expect.arrayContaining(["Excluded: blog", "Excluded: gallery", "Excluded: contact form"]));
+  expect(texts("Do not add login, a blog or a gallery.")).toEqual(expect.arrayContaining(["Excluded: blog", "Excluded: gallery"]));
+  expect(texts("We need a gallery, a map and reviews. No blog.")).not.toContain("Excluded: gallery");
+});

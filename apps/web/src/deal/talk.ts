@@ -77,9 +77,9 @@ function roles(line: Line, n: number): Money[] {
     const upfront = !!adv && !found.some(x => x !== s && x.index >= p.at && x.index < p.at + t.length && near(x) < near(s));
     const outOf = prev && /\bout of\b|\bof the\b|\bmein se\b|\bme se\b|में से/i.test(line.text.slice(prev.index + prev.len, s.index));
     const cost = included.length ? undefined : EXPENSES.find(([re]) => re.test(before)) ?? EXPENSES.find(([re]) => re.test(after));
-    const no = line.who === "client" ? moneyRefused(line.text, s.index, s.len) : undefined;
+    const no = line.who === "client" ? moneyRefused(line.text, s.index, s.len) : undefined, tied = no?.kind === "cond";
     // "₹30,000 is too high": your price as they repeat it. An old or open amount is no budget either.
-    if (no) role = no.label === "Price turned down" ? "quote" : "other";
+    if (no && !tied) role = no.label === "Price turned down" ? "quote" : "other";
     else if (outOf) role = "total";
     else if (line.who === "client" && (SAVES.test(before) || OFF.test(after))) role = "other";
     else if (line.who === "client" && BUDGET_TO.test(before) && !/\?/.test(t)) role = "budget";
@@ -104,6 +104,8 @@ function roles(line: Line, n: number): Money[] {
     else if (line.who === "me") role = BUDGET.test(t) ? "budget" : "quote";
     // "20k but I can stretch to 25k": the second amount belongs to the same subject as the first.
     else role = prev && out[i - 1]?.role === "budget" ? "budget" : s.every || s.unit ? "quote" : "budget";
+    // "40,000 unless my boss says no" is no budget yet.
+    if (tied && role === "budget") role = "other";
     out.push({ ...s, role, line: n, who: line.who, what, included: included.length ? included : undefined });
   });
   return out;

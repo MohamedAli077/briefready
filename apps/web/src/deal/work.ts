@@ -106,7 +106,8 @@ export function sortRequest(signed: Requirement[], msg: string, type: string, ro
     else if (SERVICE.test(t) && LAPSED.test(t)) { const r = ok.find(x => /host|domain|maint/i.test(x.text) && x.weightKey !== "budget"); instead("external", `A service outside your work has stopped or needs renewing. ${r ? `The agreement says: “${r.text}”.` : "The agreement does not say who looks after it, so settle that first."}`, !r); }
     else if (WRONG.test(t)) instead("wrong", "Something delivered may not match what was agreed or sent. Compare it with the file or text the client gave you before deciding who fixes it.");
     else if (agreedSpeed) instead("defect", "Speed was part of the agreement. Measure it against the agreed figure first.");
-    else if (BROKEN.test(t)) instead("defect", a ? `This is about something you agreed: “${a}”. Check it first. The cause can be your work, their account, or an outside service.` : "The client reports a fault. Nothing agreed was found that matches it, so ask what exactly fails and where.", !a);
+    // "5 June won't work, make it 12 June" is about the day, not about a fault.
+    else if (BROKEN.test(t) && !out.some(o => inside(o) && o.kind === "changed" && /^(?:Budget|Delivery date)/.test(o.label))) instead("defect", a ? `This is about something you agreed: “${a}”. Check it first. The cause can be your work, their account, or an outside service.` : "The client reports a fault. Nothing agreed was found that matches it, so ask what exactly fails and where.", !a);
     else if (wishes) instead("later", "The client puts this in the future. Keep it out of the current price.");
     else if (REDO.test(t)) instead("changed", a ? `“${a}” was already agreed. Redoing it is a change of scope, not a small revision.` : "Redoing finished work is a change of scope, not a small revision.", true, "Redo: " + short(quote));
     else if (TWEAK.test(t) && !(ADDS.test(t) && out.some(o => inside(o) && o.kind === "new")) && !/\bpages?\b/i.test(t) && !out.some(o => inside(o) && o.kind === "changed" && /budget|date/i.test(o.label))) {
@@ -121,8 +122,8 @@ export function sortRequest(signed: Requirement[], msg: string, type: string, ro
     else if (!out.some(inside) && !(TALK.test(t) && !DOES.test(t)) && amounts(t).length === 0 && /\b(?:can|could|please|need|want|change|update|kar do|chahiye|kavali)\b/i.test(t) && t.split(/\s+/).length > 2) out.push({ kind: "unclear", label: short(quote), quote, start: s.start, end: s.end, why: "BriefReady cannot tell what this changes. Read it yourself, or ask the client.", review: false });
   }
   // "₹30,000 is too high", "do not launch on 11 May": no change yet, but something the freelancer has to answer.
-  if (/\d/.test(msg)) for (const r of analyze(msg, msg.length, type).reqs) if (isTurned(r) && r.start !== undefined && !out.some(o => o.start < r.end! && r.start! < o.end && o.kind !== "unclear")) {
-    for (let i = out.length - 1; i >= 0; i--) if (out[i].kind === "unclear" && out[i].start < r.end! && r.start! < out[i].end) out.splice(i, 1);
+  if (/\d/.test(msg)) for (const r of analyze(msg, msg.length, type).reqs) if (isTurned(r) && r.start !== undefined && !out.some(o => o.start < r.end! && r.start! < o.end && !["unclear", "defect"].includes(o.kind))) {
+    for (let i = out.length - 1; i >= 0; i--) if (["unclear", "defect"].includes(out[i].kind) && out[i].start < r.end! && r.start! < out[i].end) out.splice(i, 1);
     out.push({ kind: "unclear", label: r.text, quote: r.evidence!, start: r.start!, end: r.end!, why: r.why, review: false });
   }
   return out.sort((x, y) => x.start - y.start).map((f, i) => {

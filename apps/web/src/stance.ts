@@ -19,12 +19,16 @@ const NOT = /\b(?:no|without|don'?t (?:need|want)|do not (?:need|want))\s+(?:(?:
 /** "Leave the blog out": the verb stands before the thing and "out" after it. */
 /** "Remove online payments and the blog": both go. */
 const NOT_BOTH = /\b(?:remove|drop|skip|cancel|delete|take out|get rid of)\s+(?:(?!\b(?:add|keep|need|want|include|put)\b)[^.?!,;\n]){1,40}\s(?:and|or|&)\s+(?:the\s+|our\s+)?$/i;
+/** "A gallery instead of a blog": the blog is the one that goes. */
+export const SWAPPED = /\b(?:instead of|rather than|in place of)\s+(?:(?:a|an|the|any|online|user|our)\s+){0,2}$/i;
 /** "Do not add a blog or a contact form", "no blog, contact form or login": the "no" holds for all of them, until another wish begins. */
 const NO_LEAD = "\\b(?:don['’]?t|do not|dont|never|no need (?:for|of|to)|without|no)\\s+(?:(?:want|need|require|you|to|us|please|really|have|any|a|an|the)\\s+){0,4}(?:(?:add|include|build|make|put|have|create|give|show|want|need)\\s+)?";
 const NO_REST = "(?:(?!\\b(?:add|but|include|want|need|keep|instead|only|just|should|must|will|please|with|then|is|are|we|i|you|remove|delete|drop|wait|forget)\\b)[^.?!;:\\n]){1,90}?";
 const NO_OR = new RegExp(NO_LEAD + NO_REST + "\\s(?:or|nor)\\s+(?:(?:a|an|the|any|online|user|customer)\\s+){0,2}$", "i"), NO_COMMA = new RegExp(NO_LEAD + NO_REST + ",\\s*(?:(?:a|an|the|any|online|user|customer)\\s+){0,2}$", "i"), OR_LATER = /^[^.?!;:\n]{0,60}\b(?:or|nor)\s/i;
 const NO_AND = new RegExp("\\b(?:don['’]?t|do not|dont)\\s+(?:(?:want|need|you|to|please)\\s+){0,3}(?:add|include|build|make|put|create|want|need)?\\s*" + NO_REST + "\\s(?:and|&)\\s+(?:(?:a|an|the|any|online|user|customer)\\s+){0,2}$", "i");
-const inNoList = (before: string, after: string) => { const s = before.split(/[.?!\n]/).pop()!.slice(-160); return NO_OR.test(s) || NO_AND.test(s) || (NO_COMMA.test(s) && OR_LATER.test(after)); };
+/** "No gallery": the first thing after the no. */
+const NO_FIRST = new RegExp(NO_LEAD + "(?:(?:a|an|the|any|online)\\s+){0,2}$", "i");
+export const inNoList = (before: string, after: string) => { const s = before.split(/[.?!\n]/).pop()!.slice(-160); return NO_FIRST.test(s) || NO_OR.test(s) || NO_AND.test(s) || (NO_COMMA.test(s) && OR_LATER.test(after)); };
 /** "Blog aur contact form nahi chahiye": in Hindi and Telugu the "no" comes after the last one. */
 const JOINED = /^\s*(?:page\s+|section\s+)?(?:(?:aur|ya|mariyu|leda|and|or)\s|(?:और|या|మరియు|లేదా)\s)\s*(?:(?!(?:add|chah?iy?e|chaiye|kavali|undali|hai|do|karo|kar|चाहिए|కావాలి|ఉండాలి)(?![a-z]))\S+\s+){1,3}?(?=(?:(?:ki|ka|ko)\s+)?(?:nahi|nahin|nai|mat|va?ddu|voddu|avasaram|akkar\w*|zarurat|zaroorat|hata\w*|नहीं|मत|వద్దు|అవసరం|అక్కర్లేదు|తీసే)(?![a-z]))/iu;
 /** What stands after a list that this word opens. "" when it opens none. */
@@ -68,7 +72,7 @@ function stanceOf(text: string, i: number, len: number): Seen {
   const alone = then.split(/\s+/).length < 9 && !FEATURES.some(([re]) => re.test(then));
   if (COND_ANY.test(whole) || ONLY.test(clause) || (/^\s*(?:if|agar)\b/i.test(whole) && ONLY.test(whole))) return { stance: "only", ...at(a, b) };
   const stays = kept(text, i, len), gone = (s: string) => IT_NOT.test(s.replace(KEEP_ANY, " "));
-  const no = !stays && (NOT.test(before.slice(-60)) || NOT_AFTER.test(after) || NOT_BOTH.test(before) || inNoList(before, after) || (!!pastList(after) && !KEEP_AFTER.test(pastList(after)) && NOT_AFTER.test(pastList(after))) || (OUT_BEFORE.test(before) && OUT_AFTER.test(after)));
+  const no = !stays && (NOT.test(before.slice(-60)) || NOT_AFTER.test(after) || NOT_BOTH.test(before) || inNoList(before, after) || (SWAPPED.test(before) && !/pay|razor|stripe/i.test(text.slice(i, i + len))) || (!!pastList(after) && !KEEP_AFTER.test(pastList(after)) && NOT_AFTER.test(pastList(after))) || (OUT_BEFORE.test(before) && OUT_AFTER.test(after)));
   if (no && (KEEP_IT.test(rest) || (alone && KEEP_IT.test(then)))) return { stance: "now", index: i, len };
   if (LATER_WORDS.test(clause) || (no && LATER_WORDS.test(rest)) || (no && alone && LATER_WORDS.test(then))) return { stance: "later", ...(no && alone && LATER_WORDS.test(then) && !LATER_WORDS.test(whole) ? at(a, next![1]) : at(a, b)) };
   if (V1.test(whole)) return { stance: "not", ...at(a, b) };

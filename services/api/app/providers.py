@@ -17,7 +17,7 @@ Return ONLY a JSON array. Each item: {"category": "objective|feature|constraint|
 "why": one sentence, "key": one of budget|deadline|pages|content|hosting|acceptance|gateway|fulfilment|platform|screens|data|metric|deploy|formats|concepts or null}.
 Rules: Confirmed needs an exact quote and no vague wording. Vague words (modern, ASAP, affordable) are Unclear.
 Anything the client did not state is Missing with quote null. Never invent facts. Respect negation ("no login", "login nahi chahiye"), also when one "no" covers a list ("no blog or contact form").
-A budget or a deadline is Confirmed only when the client agrees to it now. An amount that is too high, old, or waiting for somebody's yes, and a day that is refused, no longer possible or promised by somebody else, is Unclear.
+A budget or a deadline is Confirmed only when the client agrees to it now. An amount that is too high, old, or waiting for somebody's yes, and a day that is refused, no longer possible or promised by somebody else, is Unclear. So is one that holds only on a condition; name the condition. "X instead of Y" means X.
 Text after a "— Client reply —" line is the client's newer answer: it settles or replaces earlier wording on the same point, so quote the reply and do not report the older value as unclear.
 Without such a reply, two different amounts or dates for the same thing are one Unclear item whose "why" ends with "(first vs second)".
 The text may mix English and Hindi (Roman script such as "budget 25k hai", "jaldi chahiye", or Devanagari) or Telugu (Roman or Telugu script). Understand the meaning,

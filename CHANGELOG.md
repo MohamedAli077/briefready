@@ -2,6 +2,10 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-26
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **"Instead of" is read the right way round:** "65,000 instead of 40,000" means 65,000, and the same for dates, also in Hindi and Telugu.
+- **A condition stays with the price and the date:** "40,000 unless my boss says no" is a question, not a confirmed budget. "If the payment clears" is not an online payment feature.
+- **Payments:** one payment can arrive in several parts, each with its own day. Extra work that is not charged or paid back is not expected any more. A reminder never asks for more than is owed. Money dated in the future is not counted.
+- The first own project after a look at the demo is read by the AI again.
 - **A no is read as a no:** a price that is too high, an old budget, an amount nobody agreed to, and a day that was turned down or promised by somebody else are questions now, not confirmed points. One "no" for several things counts for all of them. In English, Hindi and Telugu, and also for what the AI finds.
 - A wish with a condition ("only if it costs nothing extra") is shown as a question from the first reading.
 - **Finances:** a restored older version is not counted next to its original, money that came in two times stays in two months, approved extra work shows how much of it is paid, offers that were not sent are named apart, and free work has its own currency.

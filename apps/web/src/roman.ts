@@ -1,3 +1,4 @@
+import { inNoList, SWAPPED } from "./stance";
 import type { NativeFind } from "./native";
 
 /**
@@ -33,6 +34,8 @@ export function romanFinds(t: string): NativeFind[] {
     for (const [re, label] of THINGS) for (const m of all(`\\b(?:${re})`)) {
       const rest = line.slice(m.index! + m[0].length); if (/^[a-z]{4}/i.test(rest)) continue;
       if (STAYS.test(rest)) { add("feature", label, "Confirmed", at + m.index!, m[0].length, "The client wants to keep this."); break; }
+      // "Don't include a blog, gallery or contact form", in English.
+      if ((inNoList(line.slice(0, m.index!), rest) || SWAPPED.test(line.slice(0, m.index!))) && !/^\s+(?:changes?|issues?|problems?|yet)\b/i.test(rest)) { add("feature", "Excluded: " + label.toLowerCase().replace("whatsapp", "WhatsApp"), "Confirmed", at + m.index!, m[0].length, "The client says they do not want this. Keep it out of the scope."); break; }
       const v = rest.match(VERB); if (!v || v[3]) continue;
       const end = m[0].length + v.index! + v[0].length, near = end <= 60;
       if (v[1]) add("feature", "Excluded: " + label.toLowerCase().replace("whatsapp", "WhatsApp"), "Confirmed", at + m.index!, near ? end : m[0].length, "The client says they do not want this. Keep it out of the scope.");
