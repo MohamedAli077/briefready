@@ -33,6 +33,11 @@ export function corrected(text: string, from: number): { text: string; at: numbe
 }
 
 const NOT = "(?:nahi+n?|nai|kaadu|kadu|kaadhu|नहीं|नही|కాదు)";
+/** "The budget went from ₹20,000 to ₹26,000", "raised from 20k to 26k": the second one counts. */
+export function moved(text: string): { text: string; at: number; len: number; was: string } | undefined {
+  const m = [...text.matchAll(new RegExp(`\\bbudget\\b[^.?!\\n]{0,24}?\\b(?:went|gone|moved|changed?|raised?|increased?|reduced?|cut|dropped|revised|came down|up|down)\\s+(?:up\\s+|down\\s+)?from\\s+(${ONE})\\s+to\\s+(${ONE})`, "giu"))].pop();
+  return m && sumOf(m[2]) >= 500 ? { text: m[2].trim(), at: m.index! + m[0].length - m[2].length, len: m[2].trim().length, was: m[1].trim() } : undefined;
+}
 /** "50 nahi, 40 hazaar", "50 వేలు కాదు, 40 వేలు": the first is wrong, the second is the budget. */
 export function notBut(text: string, from: number): { text: string; at: number; len: number } | undefined {
   const m = [...text.matchAll(new RegExp(`(${ONE})\\s*${NOT}(?:\\s+(?:bhai|bhaiya|anna|yaar|sir|ji|boss|andi|bro|dost|akka|bas|भाई|जी|यार|सर|అన్నా|అండి|సార్))?\\s*[,.;-]?\\s*(?:balki\\s+|बल्कि\\s+|sirf\\s+|only\\s+)?(${ONE})(?!\\s*(?:${NOT}|se|से))`, "giu"))].find(x => x.index! <= from + 8 && x.index! + x[1].length >= from); if (!m) return;

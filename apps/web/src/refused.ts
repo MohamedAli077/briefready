@@ -3,7 +3,7 @@
  * "₹30,000 is too high" and "do not launch on 11 May" say a number clearly, and still mean the opposite of an agreement.
  * The same check is used for the built-in rules and for the answers of the AI. It only looks at the words around the number.
  */
-import { rangeIn, sumOf } from "./sums";
+import { moved, rangeIn, sumOf } from "./sums";
 import { doubted, NOT_NOW, tied } from "./stance";
 import { tiedIn } from "./stance";
 export interface Refusal { label: string; why: string; cond?: string; kind: "no" | "old" | "open" | "theirs" | "cond" | "part" }
@@ -142,7 +142,7 @@ const num0 = (s: string) => +(s.match(/\d[\d,]*(?:\.\d+)?/)?.[0].replace(/,/g, "
 function oddAmount(r: Point, t: string): { text: string; why: string } | undefined {
   const [x, y] = [Math.max(0, r.start! - 60), Math.min(t.length, r.end! + 40)], lead = t.slice(x, r.start!).split(/[.?!।\n]/).pop()!, piece = lead + t.slice(r.start!, r.end!) + t.slice(r.end!, y).split(/[.?!।\n]/)[0], wide = rangeIn(piece);
   // "18 se 22 hazaar": both ends share the unit, so the first number alone is never the budget.
-  if (wide && !/range/i.test(r.text) && [wide.low, wide.high].some(n => n === sumOf(r.text) || String(num0(r.text)) === String(n).replace(/0+$/, "") || num0(r.text) * 1000 === n)) return { text: `Budget range: ${wide.text}`, why: "The client gives a range, not one amount." };
+  if (wide && moved(t)?.text !== t.slice(r.start!, r.end!).trim() && !/range/i.test(r.text) && [wide.low, wide.high].some(n => n === sumOf(r.text) || String(num0(r.text)) === String(n).replace(/0+$/, "") || num0(r.text) * 1000 === n)) return { text: `Budget range: ${wide.text}`, why: "The client gives a range, not one amount." };
   const from = Math.max(0, r.start! - 6), s = t.slice(from, r.start! + r.evidence!.length + 24), minus = s.match(/(?:₹|\brs\.?|\binr|\bis)\s*[-−]\s?(\d[\d,]*)|:\s[-−](\d[\d,]*)|\bminus\s+(\d[\d,]*)/i);
   if (minus && r.text.replace(/\D/g, "").startsWith((minus[1] ?? minus[2] ?? minus[3]).replace(/\D/g, ""))) return { text: `Amount that is not clear: ${minus[0].replace(/^:\s/, "").trim()}`, why: "A budget cannot be less than zero. Ask the client for the amount." };
   if (/^\D*0+(?:\.0+)?\D*$/.test(r.evidence!) && /\d/.test(r.evidence!)) return { text: `Amount that is not clear: ${r.evidence!.trim()}`, why: "A budget of zero is no budget. Ask the client for the amount." };

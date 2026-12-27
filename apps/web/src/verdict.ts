@@ -132,7 +132,7 @@ const ENGLISH = new Set("it that them this now later next phase maybe optional d
 /** A word that only the Hindi or Telugu lists know. */
 const indic = (s: string) => (s.match(/[a-z]{4,}/gi) ?? []).some(w => { const p = plain(w); return !ENGLISH.has(p) && p.length > 3 && !["?", "FILL", "IN", "OF", "BE", "JOIN", "HAVE", "PRON", "IF"].includes(kindOf(w)) && !/^(?:cancel|remove|confus|must|rak|pet|bak|dal|sam|laga?n)/.test(p); });
 /** "Blog: no. Gallery: yes": a list with an answer behind each name. */
-const TICK = /^(?:\s*(?:[:=–—-]|\?)\s*|\s+(?=stays|remains|matters|is (?:the )?(?:main|most|very|important|key)))(stays|remains|matters(?: most)?(?! less| little)|is (?:the )?(?:main thing|main part|most important|very important|important|key)|no|nope|nahi|nahin|vadd?h?u|नहीं|వద్దు|yes|yep|haan|ha|avunu|हाँ|हां|అవును|maybe|later|not sure|not now)(?![\p{L}\p{M}])/iu;
+const TICK = /^(?:\s*(?:[:=–—-]|\?)\s*|\s+(?=stays?|remains?|matters|is (?:the )?(?:main|most|very|important|key)))(stays?|remains?|matters(?: most)?(?! less| little)|is (?:the )?(?:main thing|main part|most important|very important|important|key)|no|nope|nahi|nahin|vadd?h?u|नहीं|వద్దు|yes|yep|haan|ha|avunu|हाँ|हां|అవును|maybe|later|not sure|not now)(?![\p{L}\p{M}])/iu;
 /** What the client decided about each feature, in the order it was said. Only the last word about each one is returned. */
 export function verdicts(text: string): Said[] {
   const last = new Map<string, Said>(); let near: string[] = [];
@@ -153,8 +153,13 @@ export function verdicts(text: string): Said[] {
     }
     // "Agar …", "jab …" at the start holds for everything up to the first comma after a wish.
     const lead = ts.findIndex(t => t.kind === "IF");
+    // "Blog hatao, gallery rehne do": next to a thing that goes, "let it be" means that it stays.
+    if (fs.length > 1 && ts.some(t => t.kind === "REMOVE" && !/^(?:r[ae]h?ne|रहने)$/iu.test(t.w))) for (const t of ts) if (/^(?:r[ae]h?ne|रहने)$/iu.test(t.w) && t.kind === "REMOVE") t.kind = "KEEP";
     for (const i of fs) {
       const a = after(ts, i), b = before(ts, i);
+      // "Abhi sirf gallery, login agle mahine": the word for now belongs to the first one, "later" to the other.
+      const cut = ts.findIndex((t, j) => j > i && t.kind === "JOIN"), front = ts.slice(ts.slice(0, i).reduce((n, t, j) => (t.kind === "JOIN" ? j + 1 : n), 0), i);
+      if (cut > 0 && !ts[cut].or && ts.slice(i + 1, cut).every(t => t.kind === "FILL" || t.kind === "ENOUGH") && front.length < 4 && front.every(t => ["NOW", "FILL", "HAVE", "?"].includes(t.kind)) && front.some(t => /^(?:abhi|ab|pehle|pahle|mundu|munduga|modata|modati?ga|ippudu|filha+l|अभी|पहले|फिलहाल|ముందు|ముందుగా|ఇప్పుడు|మొదట|మొదటగా)$/iu.test(t.w)) && ts.slice(cut).some(t => t.kind === "F" && t.label !== ts[i].label) && ts.slice(cut).some(t => t.kind === "LATER") && !ts.slice(cut).some(t => t.kind === "WITHOUT")) { last.set(ts[i].label!, { label: ts[i].label!, verdict: "yes", at: ts[i].at, len: ts[i].end - ts[i].at, from: ts[i].at, sure: true }); continue; }
       const early = lead >= 0 && lead < i && lead < fs[0] && !ts.slice(lead, i).some(t => ["WANT", "NEG", "REMOVE", "NOADD", "ENOUGH"].includes(t.kind)) ? "if" as Verdict : undefined;
       // "Chat nahi, bas contact form": only this one.
       let o = i - 1; while (o > 0 && (ts[o].kind === "JOIN" || ts[o].kind === "F")) o--;
@@ -178,6 +183,8 @@ export function verdicts(text: string): Said[] {
     const end = m.index! + m[0].length, a = text.slice(end, end + 24).match(TICK); if (!a || (last.get(label)?.at ?? -1) > m.index!) continue;
     last.set(label, { label, verdict: /^(?:y|h|av|stay|remain|matter|is|हा|అవ)/i.test(a[1]) ? "yes" : /maybe|sure/i.test(a[1]) ? "unsure" : /later|now/i.test(a[1]) ? "later" : "no", at: m.index!, len: m[0].length + a[0].length, from: m.index!, sure: true });
   }
+  // "Skip chat.", "No reviews.": nothing else stands in that part of an English sentence.
+  for (const [label, re] of NAMES) for (const m of text.matchAll(new RegExp(`(?:^|[.?!\\n,;]\\s*|\\b(?:and|but)\\s+)(?:please\\s+)?(?:skip|drop|remove|cut|forget|scrap|ditch|no)\\s+(?:the\\s+|any\\s+)?(?:${re.source})(?:\\s+(?:page|section|part|option|feature|please))*\\s*(?=$|[.!,;\\n]|and\\b|but\\b)`, "giu"))) { if ((last.get(label)?.at ?? -1) > m.index!) continue; last.set(label, { label, verdict: "no", at: m.index!, len: m[0].trimEnd().length, from: m.index!, sure: true }); }
   // "Swap the blog for a gallery": one goes, the other comes.
   const names = NAMES.map(([, re]) => `(${re.source})`).join("|");
   for (const m of text.matchAll(new RegExp(`\\b(?:swap|replace|trade|switch)\\s+(?:out\\s+)?(?:the\\s+|our\\s+|that\\s+)?(?:${names})\\s+(?:section\\s+|page\\s+)?(?:for|with|to)\\s+(?:an?\\s+|the\\s+)?(?:photo\\s+)?(?:${names})`, "giu"))) {

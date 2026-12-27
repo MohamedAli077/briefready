@@ -11,9 +11,16 @@ const GATE = new RegExp([
   `${PERM_HI}\\s+(?:\\S+\\s+){0,2}?(?:पर|मिल\\S*|आए|आने|के बाद|लेकर|ले कर|हो|चाहिए|से)(?![\\p{L}\\p{M}])`, "(?:मिल|आ|बोल|कह|मान|बढ़|बच|दे|हो)ने\\s+(?:पर|के\\s+बाद)(?![\\p{L}\\p{M}])", "\\S+ने\\s+पर\\s+ही(?![\\p{L}\\p{M}])",
   PERM_TE, "(?:చెప్ప|వచ్చ|ఇచ్చ|ఒప్పుకున్న|అయ్య)(?:ాక|ాకే|ాకనే|ిన\\s+తర్వాత\\S*|ిన\\s+తరువాత\\S*)(?![\\p{L}\\p{M}])",
 ].join("|"), "iu");
+/** Somebody other than the client, and a word for deciding: "after the insurance people clear it", "pehle papa se puchh lu", "faisla meri partner karegi". */
+const WHO = "(?:mother|father|mom|mum|dad|wife|husband|brother|sister|uncle|aunt\\w*|parents|family|partners?|boss|manager|owner|director|principal|head|chief|chair\\w*|president|trustees?|board|committee|council|lawyer|accountant|investors?|landlord|warden|doctor|people|team|office|management|sir|madam|ma'?am|papa|pitaji|mummy|maa|bhaiya?|bhai|didi|behen|chacha|biwi|pati|seth|malik|nanna\\w*|amma|akka|anna|annayya|garu|yajamani|bharta|bharya|मैडम|मैम|सर|पापा|पिताजी|मम्मी|माँ|भैया|भाई|दीदी|पत्नी|पति|मालिक|मैनेजर|पार्टनर|कमेटी|बॉस|నాన్న\\S*|అమ్మ\\S*|అక్క|అన్న\\S*|సార్|సర్|మేడమ్|మేడం|మేనేజర్\\S*|ఓనర్\\S*|పార్ట్‌?నర్\\S*|భర్త|భార్య|యజమాని|బాస్)";
+const DECIDE = "(?:ok(?:ay)?s?|okays|approves?|agrees?|clears?|confirms?|decides?|allows?|permits?|signs?|accepts?|likes?|nods?|haan|haa|han|hami|faisla|fais?le|decision|final|puch+h?\\w*|pooch\\w*|batay?e\\w*|bole\\w*|bolenge|kahe\\w*|maan\\w*|raazi|razi|oppuk\\w*|adig\\w*|adag\\w*|chepp\\w*|nirnay\\w*|हाँ|हां|फैसला|फ़ैसला|पूछ\\S*|बोल\\S*|कहे\\S*|मान\\S*|राज़ी|राजी|तय|ఒప్పుకు\\S*|అడిగి\\S*|అడగ\\S*|చెప్ప\\S*|చెప్తే\\S*|నిర్ణయ\\S*)";
+const E1 = "(?<![\\p{L}\\p{M}])", E2 = "(?![\\p{L}\\p{M}])";
+const DECIDER = new RegExp(`${E1}(?:once|after|when|until|till|if|unless|as soon as)${E2}[^.?!।\\n]{0,30}${E1}${WHO}${E2}[^.?!।\\n]{0,20}${E1}${DECIDE}${E2}|${E1}(?:jab|tab|tabhi|agar|pehle|ka|ki|जब|तब|तभी|अगर|पहले|का|की|matram|kosam|gurinchi|మాత్రం|గురించి)${E2}[^.?!।\\n]{0,40}${E1}${WHO}${E2}[^.?!।\\n]{0,24}${E1}${DECIDE}${E2}|${E1}(?:fais+la|फैसला|फ़ैसला|nirnayam|నిర్ణయం)${E2}`, "iu");
+/** "Approval ravali", "मंज़ूरी बाकी है": the word itself, unless it is already there or nobody asks for it. */
+const ANY_PERM = new RegExp(`${E1}(?:${PERM}|${PERM_HI})${E2}|${PERM_TE}`, "iu"), HAVE_PERM = /\b(?:mil\s+ga[yi]\w*|mil\s+chuk\w*|already|got|have|has|given|received|vach+indi|vachesindi|no|not|without any|don['’]?t|nahi\w*)\b|मिल\s+(?:गई|गयी|चुकी)|नहीं|వచ్చింది|వచ్చేసింది|అక్కర్లేదు|అవసరం లేదు/iu;
 /** "Order aane par notification", "after admin approval the post is shown": how the site works, not whether the client wants it. */
 const WORKS = /\b(?:orders?|clicks?|submit\w*|register\w*|log ?in|sign ?up|book\w*|scan|users?|customers?|visitors?|students?|patients?|guests?|members?|admin)\b[^.?!।\n]{0,25}?(?:\b\w+ne\s+(?:par|pe|ke)\b|\bapproval\b)|(?:ऑर्डर|क्लिक|ग्राहक|ग्राहकों|यूज़र|कस्टमर|एडमिन)[^.?!।\n]{0,25}?ने\s+(?:पर|के)|(?:కస్టమర్|యూజర్|ఆర్డర్|అడ్మిన్)/iu;
-export const gated = (s: string) => GATE.test(s) && !WORKS.test(s);
+export const gated = (s: string) => (GATE.test(s) || DECIDER.test(s) || (ANY_PERM.test(s) && !HAVE_PERM.test(s))) && !WORKS.test(s);
 
 interface Part { a: number; b: number }
 /** The parts of the text that hold one thought each. `s` counts the sentences. */
@@ -30,7 +37,7 @@ function parts(text: string): (Part & { s: number })[] {
 const OWN_JOB = /\b(?:photos?|pics?|images?|content|text|logo|videos?|payments?|pay|balance|invoice|advance|bhej\w*|pampi\w*|send|share)\b|फोटो|फ़ोटो|भेज|पेमेंट|भुगतान|दूँगा|दूंगा|ఫోటో|పంపి|పేమెంట్|చెల్లి/iu;
 /** Which wishes stand under such a condition. A condition with no wish of its own belongs to the one before it, or else to the one behind it. */
 export function waiting(text: string, wishes: Requirement[], names: [string, RegExp][], add: (name: string, at: number, len: number) => void): Requirement[] {
-  if (!GATE.test(text)) return [];
+  if (!GATE.test(text) && !DECIDER.test(text) && !ANY_PERM.test(text)) return [];
   const ps = parts(text), inside = (p: Part) => wishes.filter(r => r.start !== undefined && r.start < p.b && p.a < r.end!), out = new Set<Requirement>();
   ps.forEach((p, i) => {
     if (!gated(text.slice(p.a, p.b))) return;

@@ -1,0 +1,52 @@
+Website for our library. My team will add the books. Gallery and contact form please.|+Gallery +contact
+Site for my boss, he wants a gallery and a blog.|+Gallery +Blog
+The manager confirmed the plan. Build a website with online booking.|+booking
+Our doctor has already approved the gallery, so include it.|+Gallery
+Papa ki dukaan ki website chahiye. Gallery aur contact form lagao.|+Gallery +contact
+Sir ne approval de diya hai, booking add kar do.|+booking
+Mera bhai photos dega. Gallery chahiye website mein.|+Gallery
+Maa sir ki website kavali. Gallery pettandi, contact form kuda.|+Gallery +contact
+Maa akka photos istundi. Gallery kavali website lo.|+Gallery
+पापा की दुकान की वेबसाइट चाहिए। गैलरी और ब्लॉग रखना।|+Gallery +Blog
+మా అన్న షాప్ వెబ్‌సైట్ కావాలి. గ్యాలరీ పెట్టండి.|+Gallery
+Parents should be able to book a visit. Teachers write the blog, so add one.|+booking +Blog
+Need a website with login. The office will approve new members inside the site.|+accounts
+Website for a law firm. Chat is on hold until the senior partner decides.|?chat
+Website for a dance class. Whether we get a gallery is up to my sister.|?Gallery
+Gym website. I still have to convince my wife about the blog.|?Blog
+Website for a hostel. Payments go in once the bank clears us.|?payment
+Website chahiye. Reviews wala section, dekho agar malik raazi hue.|?reviews
+Site banao. Blog ka abhi ghar pe discuss karna hai.|?Blog
+Website kavali. Login gurinchi maa partner tho matladali.|?accounts
+Website kavali. Gallery pettala vadda ani amma ni adagali.|?Gallery
+वेबसाइट चाहिए। ऑनलाइन पेमेंट के बारे में पिताजी से बात करनी है।|?payment
+వెబ్‌సైట్ కావాలి. బ్లాగ్ గురించి మా పార్ట్‌నర్ నిర్ణయిస్తారు.|?Blog
+వెబ్‌సైట్ కావాలి. గ్యాలరీ పెట్టాలో లేదో ఇంకా తెలియదు.|?Gallery
+Website please. I told you 25k last week. Make it 21k.|budget=21000
+Website please. Total budget 60k, we already paid 10k to another person.|budget=60000
+Need a site. My limit was 15k, I can now do 19k.|budget=19000
+Website chahiye. Budget 22k kaha tha par ab 26k tak ja sakte hain.|budget=26000
+Website chahiye. 45 hazaar nahi de sakta, 32 hazaar de sakta hu.|budget=32000
+Website kavali. Budget 28k annanu kani 24k matrame undi.|budget=24000
+Website kavali. 50 velu ekkuva, 35 velu ayithe ok.|budget=35000
+वेबसाइट चाहिए। बजट 25 हज़ार है, 30 हज़ार नहीं।|budget=25000
+వెబ్‌సైట్ కావాలి. బడ్జెట్ ముందు 45 వేలు, ఇప్పుడు 38 వేలు.|budget=38000
+Website for a shop. Budget is flexible, somewhere near 40k.|budget?
+Website chahiye. Budget abhi fix nahi, shayad 25k.|budget?
+Website kavali. Budget inka anukoledu, 20k ayi undochu.|budget?
+Website with a gallery. Forget the blog. Keep the contact form simple.|+Gallery -blog +contact
+No login, no payments, only a gallery on the website.|-login +Gallery
+Website chahiye. Na blog, na chat, bas contact form.|-blog -chat +contact
+Website kavali. Blog vaddu, chat vaddu, gallery okkate chalu.|-blog -chat +Gallery
+वेबसाइट चाहिए। ब्लॉग भी नहीं और चैट भी नहीं, सिर्फ़ गैलरी।|-blog -chat +Gallery
+వెబ్‌సైట్ కావాలి. బ్లాగ్ వద్దు, చాట్ కూడా వద్దు, గ్యాలరీ ఉండాలి.|-blog -chat +Gallery
+Website for a hotel. Booking from day one, blog after we open.|+booking 0blog
+Website chahiye. Ab booking chahiye, reviews next time.|+booking 0reviews
+Website kavali. Gallery ippudu, login next year.|+Gallery 0accounts
+Website for a bakery. White and pink. You buy the domain and hosting, I will repay.|+hosting +pink
+Website chahiye. Domain mera hai, hosting tum dekh lo.|+hosting
+Website kavali. Hosting meeru chusukondi, domain maa daggara undi.|+hosting
+Website please, ready before 9 September. The exhibition is on 15 September.|day=9_September
+Website chahiye 11 August tak. Dukaan 20 August ko khulegi.|day=11_August
+Website kavali 25 October lopu. Opening 2 November.|day=25_October
+వెబ్‌సైట్ ఆగస్టు 8 లోపు కావాలి. ఫోటోలు జూలై 30 కి పంపిస్తాను.|day=8_August
