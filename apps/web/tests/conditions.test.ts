@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import { analyze, pointQuestions, questionsFor } from "../src/analyze";
 import { agreementOf } from "../src/approval/agreement";
 import { signoffText } from "../src/brief";
-import { say } from "../src/lang";
+import { say, western } from "../src/lang";
 import { mask } from "../src/privacy";
 import { turnedDown } from "../src/refused";
+import { sumOf } from "../src/sums";
 
 /**
  * Short messages with a condition, a wish taken back, a day that does not exist or an odd amount. eval/conditions.json has the message and
@@ -17,10 +18,12 @@ const read = (t: string) => { const { reqs, projectType } = analyze(t, t.length)
 describe("conditions, wishes taken back, days and amounts", () => {
   it.each(cases)("%s: %s", (_set, msg, want) => {
     const { live, a, asks } = read(msg);
-    for (const e of (want === "budget" ? ["b"] : want.split(/ (?=[+\-?0]|day=)/))) {
+    for (const e of (want === "budget" ? ["b"] : want.split(/ (?=[+\-?0]|day=|budget[=?])/))) {
       const shown = `${e} in\n${live.map(r => `${r.status[0]} ${r.text}`).join("\n")}`;
       if (e === "b") { expect(live.some(r => /budget|amount/i.test(r.text)), shown).toBe(true); continue; }
       if (e.startsWith("day=")) { expect(live.some(r => /different dates/i.test(r.text)), shown).toBe(false); expect(a.date, shown).toBe(e.slice(4).replace(/_/g, " ")); continue; }
+      // "budget=24000": exactly this amount is agreed. "budget?": no amount is agreed, and somebody is asked.
+      if (/^budget[=?]/.test(e)) { const b = live.filter(r => r.weightKey === "budget"), yes = b.filter(r => r.status === "Confirmed"); if (e[6] === "?") { expect(yes.length, shown).toBe(0); expect(b.length, shown).toBeGreaterThan(0); expect(asks.some(q => q.id === "Q-budget" || b.some(r => q.reqId === r.id || q.id === "X-" + r.id)), "no question for " + shown).toBe(true); } else expect(yes.map(r => sumOf(western(r.text))), shown).toEqual([+e.slice(7)]); continue; }
       const k = e.slice(1), hit = live.filter(r => (NAMES[k] ?? new RegExp(k, "i")).test(r.text));
       const yes = hit.filter(r => r.status === "Confirmed" && !/^(?:Excluded|Later|Only if|Event|Date along)/.test(r.text));
       if (e[0] === "+") expect(yes.length, shown).toBeGreaterThan(0); else expect(yes.length, shown).toBe(0);
@@ -42,6 +45,7 @@ describe("conditions, wishes taken back, days and amounts", () => {
   });
   it("hides a flat and building, and keeps ordinary words", () => {
     expect(mask("I live at Flat 7B, Indigo Residency, Jaipur. Need a site.")).toBe("I live at [address hidden]. Need a site.");
+    expect(mask("Send it to House 19 Lotus Enclave Pune. Need a site.")).toBe("Send it to [address hidden]. Need a site.");
     expect(mask("Flat 402, Green Residency, KPHB colony. Need a site.")).toBe("[address hidden]. Need a site.");
     for (const s of ["Plot size filter for a colony website", "House tour page, 5 pages and a garden photo", "Flat design, modern look, dark towers in the picture"]) expect(mask(s)).toBe(s);
   });

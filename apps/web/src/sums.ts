@@ -35,9 +35,20 @@ export function corrected(text: string, from: number): { text: string; at: numbe
 const NOT = "(?:nahi+n?|nai|kaadu|kadu|kaadhu|नहीं|नही|కాదు)";
 /** "50 nahi, 40 hazaar", "50 వేలు కాదు, 40 వేలు": the first is wrong, the second is the budget. */
 export function notBut(text: string, from: number): { text: string; at: number; len: number } | undefined {
-  const m = [...text.matchAll(new RegExp(`(${ONE})\\s*${NOT}\\s*[,.;-]?\\s*(?:balki\\s+|बल्कि\\s+|sirf\\s+|only\\s+)?(${ONE})(?!\\s*(?:${NOT}|se|से))`, "giu"))].find(x => x.index! <= from + 8 && x.index! + x[1].length >= from); if (!m) return;
+  const m = [...text.matchAll(new RegExp(`(${ONE})\\s*${NOT}(?:\\s+(?:bhai|bhaiya|anna|yaar|sir|ji|boss|andi|bro|dost|akka|bas|भाई|जी|यार|सर|అన్నా|అండి|సార్))?\\s*[,.;-]?\\s*(?:balki\\s+|बल्कि\\s+|sirf\\s+|only\\s+)?(${ONE})(?!\\s*(?:${NOT}|se|से))`, "giu"))].find(x => x.index! <= from + 8 && x.index! + x[1].length >= from); if (!m) return;
   const at = m.index! + m[0].length - m[2].length; return sumOf(m[2]) >= 500 ? { text: m[2].trim(), at, len: m[2].trim().length } : undefined;
 }
+const SAID = /^[^\d.?!।\n]{0,14}?(?:\b(?:bol[aei]\w*|kah[aei]|soch[aei]|bataya|tha|the|thi|cheppa\w*|annanu|anna|anukunn?a\w*|undedi|was|before|earlier|said|initially|originally)\b|बोल|कहा|सोच|बताया|था|थे|थी|చెప్ప|అన్నా|అనుకు|ఉండేది)/iu;
+/** "Budget 30k bola tha, 24k hai": the amount is one from before, and another one follows in the same sentence. Nobody may call the old one agreed. */
+export function outdated(text: string, end: number, sum: number): string | undefined {
+  const rest = text.slice(end).match(/^[^.?!।\n]*(?:\.(?=\d)[^.?!।\n]*)*/)![0], said = rest.match(SAID); if (!said) return;
+  const more = rest.slice(said[0].length), next = [...more.matchAll(new RegExp(ONE, "giu"))].find(x => sumOf(x[0]) >= 500 && sumOf(x[0]) !== sum);
+  return next && !ASIDE.test(more.slice(0, next.index! + next[0].length + 14)) && !MONTHS.test(more) ? next[0].trim() : undefined;
+}
+/** Every amount of 500 or more, as it was typed. */
+export const sumTexts = (s: string) => [...s.matchAll(new RegExp(ONE, "giu"))].filter(x => sumOf(x[0]) >= 500).map(x => ({ text: x[0].trim(), at: x.index! + x[0].length - x[0].trimStart().length }));
+/** Every amount in a text, as a number. */
+export const sumsIn = (s: string) => [...s.matchAll(new RegExp(ONE, "giu"))].map(x => sumOf(x[0])).filter(n => n >= 100);
 const SOFT = /\b(?:not (?:yet |fully |really |too )?(?:sure|fixed|final|decided|certain)|unsure|undecided|shayad|pakka nahi+n?|tay nahi+n?|fix nahi+n?|fix (?:kaa?ledu|avvaledu)|bahusha|maybe|perhaps)\b|शायद|(?:तय|पक्का|फिक्स|फ़िक्स|फाइनल)\s+नहीं|బహుశా|(?:ఫిక్స్|ఖరారు|ఫైనల్|నిర్ణయించ\S*)\s*(?:కాలేదు|అవ్వలేదు|లేదు)|తెలియదు/iu;
 /** The client says in the same sentence that the amount is not sure. */
 export function unsureSum(text: string, from: number, to: number): boolean {

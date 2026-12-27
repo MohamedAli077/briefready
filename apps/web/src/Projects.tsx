@@ -21,7 +21,7 @@ import { projectName, looksLikeSentence } from "./names";
 type Stage = "open" | "ready" | "approved";
 type Filter = "all" | Stage;
 const stageOf = (p: Project): Stage => (p.signed ? "approved" : p.score >= 75 ? "ready" : "open");
-const TAB: Record<Filter, string> = { all: "All", open: "Waiting", ready: "Ready", approved: "Approved" };
+const TAB: Record<Filter, string> = { all: "All", open: "Waiting", ready: "Nearly ready", approved: "Approved" };
 
 interface View { p: Project; title: string; kind: string; who: string; bubbles: { text: string; at?: string; reply?: boolean }[]; reqs: Requirement[]; ask: Map<string, string>; last: string }
 
@@ -83,7 +83,7 @@ function Dialog({ label, onClose, children, side }: { label: string; onClose: ()
 function Row({ v, open, peek, answered, rename, save, remove }: { v: View; open: () => void; peek: () => void; answered: boolean; rename: () => void; save: () => void; remove: () => void }) {
   const st = stageOf(v.p), gaps = v.reqs.filter(r => r.status !== "Confirmed").length, done = v.reqs.length - gaps;
   const deal = bookOf(v.p.book), a = active(deal)?.agreement ?? agreementOf(v.reqs, "", "", "", deal.deal), price = a.total || a.price;
-  const tag = answered ? "New answers" : st === "approved" ? "Approved" : st === "ready" ? "Ready to approve" : `${gaps} still open`;
+  const tag = answered ? "New answers" : st === "approved" ? "Approved" : st === "ready" ? "Nearly ready" : `${gaps} still open`;
   return (<li className="crow" style={{ ["--h" as string]: clientColor(v.title) }}>
     <button className="crb" onClick={open} aria-label={`Open ${v.title}, ${tag}`}>
       <span className="crav" aria-hidden="true">{v.title[0]?.toUpperCase()}</span>
@@ -173,7 +173,7 @@ export default function Projects({ page, go, demo, guest, temporary, answered, e
       ]).map(x => (x[0] === "meera" && projects.some(p => p.id === DEMO_TAG + "meera" && p.signed) ? ["meera", "3", "See the approved version", "Meera said yes here. “Start the demo again” brings the question back."] : x)).filter(([who]) => !who || projects.some(p => p.id === DEMO_TAG + who)).map(([who, step, title, text]) => <li key={title}><button onClick={() => (who ? open(DEMO_TAG + who, step, step !== "4" && !projects.some(p => p.id === DEMO_TAG + who && p.signed)) : go("money"))}><b>{title}</b><span>{text}</span></button></li>)}</ul></section>}
       {page === "money" ? <><header className="dkh"><div><h1>Finances</h1><p>What your clients agreed to, what came in, and what is still to come.</p></div></header>
         {loading ? <p role="status" className="muted">Loading your projects…</p> : <><Failed on={load === "error"} retry={retry} some={projects.length > 0} /><Finances items={money} open={open} /></>}</> : <>
-      <header className="dkh"><div><h1>Clients</h1>{!loading && projects.length > 0 && <p>{counts.open ? `${counts.open} waiting for answers` : "Nothing is waiting for answers"}, {counts.ready} ready to approve, {counts.approved} approved</p>}</div>
+      <header className="dkh"><div><h1>Clients</h1>{!loading && projects.length > 0 && <p>{counts.open ? `${counts.open} waiting for answers` : "Nothing is waiting for answers"}, {counts.ready} nearly ready, {counts.approved} approved</p>}</div>
         {!demo && <button className="ib dark" onClick={() => setComposing(true)}>+ New review</button>}</header>
       <div className="dkbar"><div className="itabs" role="tablist">{(["all", "open", "ready", "approved"] as Filter[]).map(k => <button key={k} role="tab" aria-selected={f === k} className={f === k ? "on" : ""} onClick={() => setF(k)}>{TAB[k]} {!loading && <span>{counts[k]}</span>}</button>)}</div><input className="isearch" type="search" placeholder={load === "ready" ? `Search ${projects.length} project${projects.length === 1 ? "" : "s"}` : "Search projects"} disabled={loading} value={q} onChange={e => setQ(e.target.value)} aria-label="Search projects" /></div>
       {temporary && projects.length > 0 && <p className="gnote">This is a trial server, and a restart can clear accounts. Your projects also stay in this browser. <button className="link" onClick={exportAll}>Download a backup</button></p>}

@@ -3713,5 +3713,305 @@
 "batch 14",
 "Restaurant website with table booking. Dad says online payment too, but I am not sure.",
 "+booking 0payment"
+],
+[
+"third outside review",
+"A website for my cycle shop. Need a gallery but leave the cart out.",
+"+Gallery -cart"
+],
+[
+"third outside review",
+"Need a website with a blog.\nUpdate from my partner, please drop the blog after all.",
+"-Blog"
+],
+[
+"third outside review",
+"Build a website. No login needed.\nActually customers must log in now, please add login.",
+"+accounts"
+],
+[
+"third outside review",
+"Website for our hostel. Add online booking subject to approval from the warden.",
+"?booking"
+],
+[
+"third outside review",
+"Website for my cafe. Way too early to say if we need online payments.",
+"?payment"
+],
+[
+"third outside review",
+"Build a website, gallery now and a blog in phase two.",
+"+Gallery 0Blog"
+],
+[
+"third outside review",
+"Website with a contact form. I never asked for a gallery.",
+"+Contact form 0Gallery"
+],
+[
+"third outside review",
+"Need a site with a gallery. If we get volunteers, add a blog too.",
+"+Gallery ?Blog"
+],
+[
+"third outside review",
+"Website for our library. Budget between ₹31,000 and ₹39,000.",
+"?budget"
+],
+[
+"third outside review",
+"Website budget was ₹46,000.\nFinance cut it to ₹37,500 today.",
+"+37,500"
+],
+[
+"third outside review",
+"Website needed. Not ₹60k, I meant ₹16k. That's my budget.",
+"+16k"
+],
+[
+"third outside review",
+"Need a website. ₹12,500 advance out of the ₹50,000 total budget.",
+"+50,000"
+],
+[
+"third outside review",
+"Website for my gym. Photos and copy are on me. I own the domain and will handle hosting. Use navy and gold.",
+"+navy and gold"
+],
+[
+"third outside review",
+"Website needed. I can send pics by 12 July. Go live by 29 July please.",
+"day=29_July"
+],
+[
+"third outside review",
+"Need a 4 page website with a contact form. Budget ₹23,750. Ready by 17 May.",
+"+Contact form +23,750 day=17_May"
+],
+[
+"third outside review",
+"दर्जी की वेबसाइट बनानी है। गैलरी रखो लेकिन ब्लॉग बिल्कुल मत रखना।",
+"+Gallery -Blog"
+],
+[
+"third outside review",
+"वेबसाइट में लॉगिन डाल देना।\nअभी मालिक से बात हुई, लॉगिन हटा देना।",
+"-accounts"
+],
+[
+"third outside review",
+"वेबसाइट में ब्लॉग नहीं चाहिए।\nअब ब्लॉग भी जोड़ दो, लेखक मिल गया है।",
+"+Blog"
+],
+[
+"third outside review",
+"वेबसाइट पर बुकिंग सिर्फ मैडम की मंजूरी मिलने पर ही रखना।",
+"?booking"
+],
+[
+"third outside review",
+"वेबसाइट चाहिए। ऑनलाइन पेमेंट को लेकर अभी दुविधा है।",
+"?payment"
+],
+[
+"third outside review",
+"वेबसाइट पर गैलरी अभी लगा दो। लॉगिन अगले चरण में चाहिए।",
+"+Gallery 0accounts"
+],
+[
+"third outside review",
+"वेबसाइट में संपर्क फॉर्म चाहिए। गैलरी का नाम भी मत लेना।",
+"+Contact form -Gallery"
+],
+[
+"third outside review",
+"वेबसाइट में ब्लॉग चाहिए। अगर खर्च नहीं बढ़े तो लॉगिन भी लगा देना।",
+"+Blog ?accounts"
+],
+[
+"third outside review",
+"वेबसाइट का बजट २७ से ३३ हजार रुपये तक रहेगा।",
+"?budget"
+],
+[
+"third outside review",
+"वेबसाइट के लिए ४८ हजार बोले थे। अब ३६ हजार से ज्यादा नहीं दे पाऊँगा।",
+"+36"
+],
+[
+"third outside review",
+"वेबसाइट का बजट ७० नहीं, ४० हज़ार है भाई।",
+"+40"
+],
+[
+"third outside review",
+"वेबसाइट का कुल बजट ₹५४००० है। ₹१५००० पहले दे दूँगा।",
+"+54000"
+],
+[
+"third outside review",
+"वेबसाइट के लिए फोटो और टेक्स्ट मैं दूँगी। डोमेन और होस्टिंग भी मेरे जिम्मे हैं। रंग नीला और सफेद रखना।",
+"+blue"
+],
+[
+"third outside review",
+"वेबसाइट चाहिए। तस्वीरें ८ अगस्त को भेजूँगा। साइट २७ अगस्त तक चाहिए।",
+"day=27_August"
+],
+[
+"third outside review",
+"वेबसाइट में गैलरी चाहिए। बजट ₹२३५०० है और १६ अक्टूबर तक काम पूरा चाहिए।",
+"+Gallery +23500 day=16_October"
+],
+[
+"third outside review",
+"మా బేకరీకి వెబ్‌సైట్ కావాలి. గ్యాలరీ ఉంచండి కానీ బ్లాగ్ పెట్టొద్దు.",
+"+Gallery -Blog"
+],
+[
+"third outside review",
+"వెబ్‌సైట్‌లో లాగిన్ పెట్టండి.\nఇప్పుడే మాట్లాడాం, లాగిన్ తీసెయ్యండి.",
+"-accounts"
+],
+[
+"third outside review",
+"వెబ్‌సైట్‌కి బ్లాగ్ వద్దు.\nసరే ఇప్పుడు బ్లాగ్ కూడా జోడించండి.",
+"+Blog"
+],
+[
+"third outside review",
+"వెబ్‌సైట్‌లో బుకింగ్ మా సార్ ఓకే అంటేనే పెట్టాలి.",
+"?booking"
+],
+[
+"third outside review",
+"వెబ్‌సైట్ కావాలి. ఆన్‌లైన్ పేమెంట్ విషయంలో ఇంకా నిర్ణయం తీసుకోలేదు.",
+"?payment"
+],
+[
+"third outside review",
+"వెబ్‌సైట్‌లో గ్యాలరీ ఇప్పుడే పెట్టాలి. లాగిన్ రెండో దశలో చూద్దాం.",
+"+Gallery 0accounts"
+],
+[
+"third outside review",
+"వెబ్‌సైట్‌లో కాంటాక్ట్ ఫారం కావాలి. గ్యాలరీ మాత్రం వద్దే వద్దు.",
+"+Contact form -Gallery"
+],
+[
+"third outside review",
+"వెబ్‌సైట్‌లో బ్లాగ్ కావాలి. ఖర్చు పెరగకపోతే లాగిన్ కూడా పెట్టండి.",
+"+Blog ?accounts"
+],
+[
+"third outside review",
+"వెబ్‌సైట్ బడ్జెట్ 28 నుంచి 34 వేల వరకు అనుకుంటున్నాం.",
+"?budget"
+],
+[
+"third outside review",
+"వెబ్‌సైట్ బడ్జెట్ 42 వేలు చెప్పాను. ఇప్పుడు 31 వేలు మాత్రమే ఇవ్వగలను.",
+"+31"
+],
+[
+"third outside review",
+"వెబ్‌సైట్‌కి బడ్జెట్ 60 కాదు 45 వేలు అండి.",
+"+45"
+],
+[
+"third outside review",
+"వెబ్‌సైట్ మొత్తం బడ్జెట్ ₹48000. అడ్వాన్స్ ₹12000 ఇస్తాను.",
+"+48000"
+],
+[
+"third outside review",
+"వెబ్‌సైట్ కోసం ఫోటోలు, టెక్స్ట్ నేను ఇస్తాను. డొమైన్, హోస్టింగ్ నావే. నీలం తెలుపు రంగులు వాడండి.",
+"+blue"
+],
+[
+"third outside review",
+"వెబ్‌సైట్ కావాలి. ఆగస్టు 7న ఫోటోలు పంపుతాను. ఆగస్టు 24 లోపు సైట్ కావాలి.",
+"day=24_August"
+],
+[
+"third outside review",
+"వెబ్‌సైట్‌లో గ్యాలరీ కావాలి. బడ్జెట్ ₹26500. నవంబర్ 13 లోపు కావాలి.",
+"+Gallery +26500 day=13_November"
+],
+[
+"third outside review",
+"Tailor website bana do, gallery dalna blog bilkul nai chahiye.",
+"+Gallery -Blog"
+],
+[
+"third outside review",
+"Website lo login pettandi.\nAnna change undi login teeseyandi, migathavi same.",
+"-accounts"
+],
+[
+"third outside review",
+"Website pe blog mat lagao.\nAccha ab blog bhi daal do, team ready hai.",
+"+Blog"
+],
+[
+"third outside review",
+"Website ki booking option boss green signal isthe ne add chey.",
+"?booking"
+],
+[
+"third outside review",
+"Website chahiye yaar. Online payments ka abhi kuch pakka nahi hai.",
+"?payment"
+],
+[
+"third outside review",
+"Website lo gallery ippude kavali. Login next phase lo petdam.",
+"+Gallery 0accounts"
+],
+[
+"third outside review",
+"Website me contact form चाहिए, gallery వద్దు please.",
+"+Contact form -Gallery"
+],
+[
+"third outside review",
+"Website with blog kavali. Extra charge lekapothe login kuda pettu.",
+"+Blog ?accounts"
+],
+[
+"third outside review",
+"Website ka budget 24 se 29 hazaar tak socha hai.",
+"?budget"
+],
+[
+"third outside review",
+"Website ki 38k cheppanu kada, ippudu 26k final anna.",
+"+26k"
+],
+[
+"third outside review",
+"Website ka budget 65 nahi bhai 45 hazaar hai.",
+"+45"
+],
+[
+"third outside review",
+"Website total ₹51000 fix hai, advance ₹17000 dunga kal.",
+"+51000"
+],
+[
+"third outside review",
+"Website chahiye. Photos aur text main dunga, hosting aur domain bhi mera. Colours red and black.",
+"+red"
+],
+[
+"third outside review",
+"Website kavali. Photos 3 October ki istha. Launch by 21 October pls.",
+"day=21_October"
+],
+[
+"third outside review",
+"Website चाहिए with galery and contact form, budget 32k. 9 December tak ready chahiye.",
+"+Gallery +Contact form +32k day=9_December"
 ]
 ]

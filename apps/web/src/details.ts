@@ -1,3 +1,5 @@
+import { western } from "./lang";
+import { sumsIn } from "./sums";
 import type { Requirement } from "./types";
 
 /** Separates the original message from each client reply in the analysed text. */
@@ -39,8 +41,19 @@ export const sameValue = (a: Requirement, b: Requirement) => fullText(a) === ful
 
 const BUDGET = /\bbudget\b|बजट|బడ్జెట్/i, SUM = /[₹$€£]|\brs\.?|\binr\b|\b\d+(?:\.\d+)?\s?(?:k|lakhs?|lacs?|thousand|hazaa?r|velu)\b|\d[\d,]{2,}/i;
 const digits = (s: string) => (s.match(/\d[\d,.]*/g) ?? []).map(x => x.replace(/\D/g, "")).join("|");
+/** "Can stretch to ₹28,000", "28 hazaar tak de sakte hain": how far the client can go. "Free delivery above ₹500" is a rule of the shop. */
+const LIMIT = /\b(?:can|could|will|able to|willing to|happy to|ready to|prepared to|max(?:imum)?|at most|not more than|no more than|up ?to|limit(?:ed)?|ceiling|cap(?:ped)?|afford|stretch\w*|spend\w*|within|under|budget\w*|fund\w*)\b|\btak\b|\bvaraku\b|तक|बजट|వరకు|బడ్జెట్/iu;
+const OWN_COST = /\b(?:ads?|ad[- ]spend|advert\w*|hosting|domain|maintenance|deposit|advance|delivery|shipping|orders?|products?|customers?|coupons?|fee|per|each|monthly)\b/i;
+/** The same amount as the client's budget, in any words, or the client's limit in another amount. */
+function sameLimit(r: Requirement, all: Requirement[]): boolean {
+  if (r.weightKey || r.manual !== undefined || r.source === "user_added") return false;
+  const sums = sumsIn(western(r.text)); if (!sums.length) return false;
+  const known = all.filter(b => b.weightKey === "budget" && b !== r).flatMap(b => sumsIn(western(b.text)));
+  if (known.some(k => sums.includes(k)) && !OWN_COST.test(r.text)) return true;
+  return !["feature", "deliverable"].includes(r.category) && LIMIT.test(r.text) && !OWN_COST.test(r.text) && /\b(?:client|we|i|they|can|could|stretch|spend|afford|budget|max|maximum|limit)\b|तक|వరకు|\btak\b|\bvaraku\b/i.test(r.text) && known.length > 0 && sums.every(s => s >= 1000);
+}
 /** What the client can spend, under whatever name or category it was found (the AI sometimes finds it a second time). It is for the freelancer only: never a part of the work, and never on the client's page. */
-export const isBudget = (r: Requirement, all: Requirement[] = []): boolean => r.weightKey === "budget" || (!r.weightKey && !/\b(?:ads?|advert\w*|marketing|media|campaign)\b/i.test(r.text) && (/^(?:(?:the|my|our|clients?|client['’]s|total|overall|max|maximum|project|website|estimated|approximate|confirmed|agreed|stated|conflicting|two|not the)\s+)*(?:budget|बजट|బడ్జెట్)(?!\s*[- ]?(?:friendly|tracker|planner|calculator|app|page|tool|section|feature))/i.test(r.text)
+export const isBudget = (r: Requirement, all: Requirement[] = []): boolean => r.weightKey === "budget" || sameLimit(r, all) || (!r.weightKey && !/\b(?:ads?|advert\w*|marketing|media|campaign)\b/i.test(r.text) && (/^(?:(?:the|my|our|clients?|client['’]s|total|overall|max|maximum|project|website|estimated|approximate|confirmed|agreed|stated|conflicting|two|not the)\s+)*(?:budget|बजट|బడ్జెట్)(?!\s*[- ]?(?:friendly|tracker|planner|calculator|app|page|tool|section|feature))/i.test(r.text)
   || (BUDGET.test(r.text) && SUM.test(r.text))
   || (r.status === "Confirmed" && !["feature", "deliverable"].includes(r.category) && SUM.test(r.text) && /^[^\d]{0,40}[\d,.]+\s*(?:k|lakhs?|thousand|rupees|inr)?\W*$/i.test(r.text) && /\b(?:price|cost|amount|total|spend\w*|pay|money|limit)\b/i.test(r.text) && all.some(b => b.weightKey === "budget" && b.status === "Confirmed" && digits(b.text) === digits(r.text)))));
 /** The delivery date a second time, found as a point of its own. It has its own line, which also follows a change. */

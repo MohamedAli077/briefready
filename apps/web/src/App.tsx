@@ -754,11 +754,13 @@ export default function App() {
       if (!left) checkTries.current = 0; else { const wait = 20000 * ++checkTries.current; checkHold.current = checkTries.current > 2 ? Infinity : Date.now() + wait; if (checkTries.current <= 2) window.setTimeout(() => setCheckAgain(n => n + 1), wait + 50); }
       const byId = new Map(points.map(r => [r.id, r]));
       for (const v of vs) { const r = byId.get(v.id); if (r) seen.current.set(claimKey(r), v); }
-      const n = vs.filter(v => v.says !== "yes" || v.fits === false).length;
+      const looked = afterCheck(points, seen.current), n = looked.filter((r, i) => r !== points[i]).length;
       setCheckAgain(x => x + 1); // more than 60 points: the rest comes next
       setChecked(m => (m ?? 0) + n); if (n) setReqs(cur => afterCheck(cur, seen.current));
     });
   }, [started, busy, aiNote, reqs, tour, checkAgain]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** How many of the clear points had a second look. The rest are the goal, your own decisions and answers from a link. */
+  const clear = reqs.filter(r => r.status === "Confirmed").length, twice = reqs.filter(r => r.status === "Confirmed" && seen.current.has(claimKey(r))).length;
   /** After approval the agreement shows exactly what the client approved, even if the findings are edited later. */
   const agreed = signed?.reqs ?? reqs;
   const drifted = !!signed && (scopeOf(signed.reqs) !== scopeOf(reqs) || (!!signed.deal && termsOf(signed.deal) !== termsOf(book.deal)));
@@ -857,7 +859,7 @@ export default function App() {
             <span className="iav" aria-hidden="true">{(pname || "P")[0].toUpperCase()}</span>
             <div className="phn"><label className="vh" htmlFor="pname">Project name</label><input id="pname" value={pname} onChange={e => setPname(e.target.value)} title="Click to rename" />
               <small aria-live="polite">{home === "demo" ? "Demo, only in this browser" : isExample(pid) ? "Example, not saved with your projects" : home === "none" ? "Tour, not saved" : home === "device" ? <span className="savd">Saved on this device</span> : sync === "saving" ? "Saving…" : sync === "failed" ? "Not saved to your account yet" : <span className="savd">Saved</span>}
-                {lifeOf(book) ? <>. {lifeOf(book)!.label}</> : null}{signed ? <>. Approved {signed.at.replace(/,.*$/, "")}</> : null}{!lifeOf(book) && original ? <>. {state}</> : null}<span className="aist">{busy ? ". Reading with AI…" : aiNote.startsWith("off") ? ". AI is offline" : aiNote.startsWith("ok") ? (unchecked ? `. Read by AI. ${unchecked} not double-checked` : checked === null ? ". Read by AI" : checked ? `. Double check: ${checked} to ask` : ". Double-checked by AI") : ""}</span></small></div>
+                {lifeOf(book) ? <>. {lifeOf(book)!.label}</> : null}{signed ? <>. Approved {signed.at.replace(/,.*$/, "")}</> : null}{!lifeOf(book) && original ? <>. {state}</> : null}<span className="aist" title="The second look covers the clear points with a quote. Your goal, what you decided yourself and answers from a link are not part of it.">{busy ? ". Reading with AI…" : aiNote.startsWith("off") ? ". AI is offline" : aiNote.startsWith("ok") ? (unchecked ? `. Read by AI. ${unchecked} not double-checked` : checked === null ? ". Read by AI" : checked ? `. Double check: ${checked} to ask, ${twice} clear` : `. AI double-checked ${twice} of ${clear} clear points`) : ""}</span></small></div>
             <Ready value={score.value} reqs={reqs} pid={pid} open={() => setTab("limits")} />
             {home === "device" && !session ? <button className="rbtn" onClick={() => askSignIn("Sign in and this project is added to your account.", true)}>Sign in to back up</button>
               : home !== "account" && home !== "demo" && !isExample(pid) ? <button className="rbtn" onClick={keepOpenProject}>{session ? "Save to my account" : "Save a copy"}</button>

@@ -14,7 +14,7 @@
 .qbar{display:flex;gap:5px;margin-bottom:18px}.qbar i{flex:1;height:6px;border-radius:var(--r1);background:var(--line);transition:background var(--m3)}.qbar .ok{background:color-mix(in srgb,var(--accent) 45%,var(--line))}.qbar .on{background:var(--accent)}
 .qone h1{font-size:var(--t8);line-height:1.28;margin-bottom:20px}
 .qorig{margin:-12px 0 18px;color:var(--ink2);font-size:var(--t5)}
-.qopts{display:grid;gap:10px;margin:0 0 14px}.qopts.many{grid-template-columns:1fr 1fr}
+.qopts{display:grid;gap:10px;margin:0 0 14px}.qopts.many{grid-template-columns:1fr 1fr}@media(max-width:400px){:lang(te) .qopts.many{grid-template-columns:1fr}}
 .qp button,.lpick button{-webkit-tap-highlight-color:transparent}
 .qopts button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--white);color:var(--ink);border-radius:var(--r2);padding:14px 16px;min-height:56px;font:600 var(--t6)/1.35 var(--sans);cursor:pointer;overflow-wrap:anywhere;transition:background var(--m2),border-color var(--m2)}
 .qopts button:hover{border-color:var(--accent)}.qopts button[aria-pressed=true]{background:var(--pick);border-color:var(--accent);color:var(--pickink)}

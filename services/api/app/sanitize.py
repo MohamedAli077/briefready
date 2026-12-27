@@ -28,7 +28,9 @@ ADDRESS = re.compile(
 BUILDING = re.compile(
     # "Flat 7B, Indigo Residency, Jaipur": a door number and the name of a building.
     r"\b(?:flat|house|plot|door|h\.?\s?no|d\.?\s?no)\.?\s{0,3}(?:no\.?\s{0,3})?(?=[\w/-]{0,9}\d)[\w/-]{1,10},?\s[^\n.]{3,60}?(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society"
-    r"|residency|residences?|towers?|heights|enclave|villas?|complex|plaza|bhavan|nivas|gardens?)\b(?:,\s?[A-Z][a-z]{1,20}){0,2}",
+    r"|residency|residences?|towers?|heights|enclave|villas?|complex|plaza|bhavan|nivas|gardens?)\b(?:,\s?[A-Z][a-z]{1,20}){0,2}"
+    # "House 19 Lotus Enclave Pune": the city also follows without a comma.
+    r"(?:,?\s{1,2}(?:mumbai|delhi|new delhi|bengaluru|bangalore|hyderabad|secunderabad|chennai|kolkata|pune|ahmedabad|jaipur|surat|lucknow|kanpur|nagpur|indore|bhopal|patna|vadodara|noida|gurgaon|gurugram|ghaziabad|faridabad|thane|nashik|coimbatore|kochi|mysore|mysuru|vizag|visakhapatnam|vijayawada|guntur|tirupati|warangal|chandigarh|ranchi|raipur|agra|varanasi|udaipur|goa|madurai|mangalore|hubli|amritsar|ludhiana|dehradun|guwahati|bhubaneswar)\b)?(?:\s?-?\s?\d{6}\b)?",
     re.I,
 )
 # "Flat 402, Silver Fern, Pune": no word says it is a building, but a door number with two names after it is an address.

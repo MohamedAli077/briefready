@@ -39,6 +39,7 @@ const canSettle = (r: Requirement) => /[\u0900-\u0c7f]/.test(r.evidence ?? "") |
 const UNSETTLED = /\bnot (?:yet )?(?:been )?(?:fixed|decided|final\w*|set|known|sure|confirmed)\b|\bundecided\b|\bto be (?:decided|confirmed)\b/i;
 const PART_PAY = /\b(?:advance|deposit|upfront|instal\w*|before (?:the )?(?:work|start\w*|begin\w*)|monthly|per month|every month|maintenance)\b/i;
 
+const HUE = /\b(?:white|black|gold(?:en)?|silver|blue|navy|green|mint|red|maroon|pink|purple|violet|orange|yellow|brown|beige|cream|gr[ae]y|teal|turquoise|peach|lavender)\b/g;
 const EMPTY = /^(?:the|a|an|and|with|for|of|to|in|on|by|before|should|must|will|be|is|include[sd]?|including|have|has|add|added|need(?:s|ed)?|want(?:s|ed)?|required?|website|site|app|section|feature|system|client|please|me|my|our|we|i)$/;
 const core = (s: string) => [...new Set(s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [])].filter(w => !EMPTY.test(w)).sort();
 /** The AI point says what the warning is about. A long quote with another wish in it ("add a wishlist and reply 24/7") does not count. */
@@ -93,6 +94,8 @@ export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<strin
     if (a.weightKey === "deadline" && a.status !== "Missing") { const said = [a.evidence ?? "", a.text].find(s => HALFWAY.test(s)), half = said?.match(HALFWAY); if (half && !THEN_WORK.test(said!.slice(half.index! + half[0].length))) return { ...a, weightKey: undefined }; }
     // An advance or a monthly fee is money, but not the budget.
     if (a.weightKey === "budget" && a.status === "Confirmed" && PART_PAY.test(a.text) && !/\bbudget\b/i.test(a.text)) return { ...a, weightKey: undefined };
+    // Money and the delivery day are promises. What only the AI read, and no rule could confirm, is asked before it counts.
+    if ((a.weightKey === "budget" || a.weightKey === "deadline") && a.status === "Confirmed" && !rules.some(r => r.weightKey === a.weightKey && r.status === "Confirmed")) return { ...a, status: "Unclear" as const, doubt: true, why: `Only the AI read this as the ${a.weightKey === "budget" ? "budget" : "delivery date"}. Ask the client before you count on it.` };
     if (!a.weightKey || a.status === "Missing") return a;
     // A decision of another kind of project, or a quote that cannot settle this one: still a point, but not that decision.
     if (a.category === "objective" || !keys.has(a.weightKey) || !canSettle(a) && (a.status === "Confirmed" || a.weightKey === "content" || a.weightKey === "gateway") || (a.weightKey === "pages" && a.status === "Confirmed" && !saysPages(a))) return { ...a, weightKey: undefined };
@@ -108,6 +111,8 @@ export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<strin
     if (!a.weightKey && /\brounds?\b|\brevisions?\b/i.test(a.text) && kept.some(k => /^Revisions: /.test(k.text) && overlaps(a, k))) return false;
     // "3,000 words max each" is already in the word count.
     if (a.status === "Confirmed" && !a.weightKey && kept.some(k => /^(?:words|pieces|count)$/.test(k.weightKey ?? "") && overlaps(a, k) && covers(k.text, a.text))) return false;
+    // "Colours are blue and white" for "Colours: blue and white".
+    if (a.status === "Confirmed" && !a.weightKey && /\b(?:colou?rs?|theme|palette|design|background)\b/i.test(a.text) && kept.some(k => { const m = k.text.match(/^Colours: (.+)$/), have: string[] = m?.[1].toLowerCase().match(/[a-z]+/g) ?? [], said: string[] = a.text.toLowerCase().match(HUE) ?? []; return said.length > 0 && said.every(w => have.includes(w)); })) return false;
     // The budget or the day a second time, under another category. The first one has the key, the line and the rules for it.
     if (a.status === "Confirmed" && !a.weightKey && (keptKeys.has("budget") && isBudget(a, kept) && kept.some(k => k.weightKey === "budget" && overlaps(a, k)) || isDayAgain(a, kept))) return false;
     // The same point in other words ("Enable online payments" for "Online payments").

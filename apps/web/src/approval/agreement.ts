@@ -73,7 +73,7 @@ export function agreementOf(all0: Requirement[], from: string, who: string, proj
     limits: uniq(main.filter(r => r.category === "constraint").map(r => cap(fullText(r)))),
     excluded: uniq(ok.filter(isExcluded).map(r => cap(r.text.replace(/^Excluded:\s*/i, "")))),
     later: uniq(reqs.filter(isLater).map(r => cap(r.text.replace(LATER, "")))),
-    provides: uniq(ok.filter(r => provides(r) && !isExcluded(r)).map(r => r.text.replace(/^Client responsibility:\s*/i, "").replace(/^(?:will )?provides?\s+/i, ""))),
+    provides: uniq(ok.filter(r => provides(r) && !isExcluded(r)).map(r => r.text.replace(/^Client responsibility:\s*/i, "").replace(/^(?:will )?provides?\s+/i, "").replace(/^(?:(?:i|we)\s+)?(?:(?:will|can)\s+)?(?:handle|manage|arrange|take care of|pay for|buy)\s+(?:the\s+|my\s+|our\s+)?(?=(?:hosting|domain)\b)/i, "").replace(/^client (?:will )?(?:handles?|manages?|arranges?)\s+(?:the\s+)?(?=(?:hosting|domain)\b)/i, ""))),
     assumed: assumed.map(a => ({ label: a.label, text: a.text })),
     open: [...conflicts.map(r => ({ text: r.text, note: r.why })),
       ...vague.map(r => ({ text: r.text.replace(/^Vague wording:\s*/i, "").replace(/^Deadline wording:\s*/i, "Deadline "), note: "Meaning not agreed yet" })),

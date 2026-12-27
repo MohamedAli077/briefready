@@ -3,8 +3,9 @@
  * Replace `analyze` with an API call to the backend later; the UI only depends on the
  * `Analysis` shape in types.ts. Every Confirmed/Unclear item carries an exact quote.
  */
-import { corrected as newSum, notBut, sumOf, unsureSum } from "./sums";
-import { verdicts } from "./verdict";
+import { waiting } from "./gate";
+import { corrected as newSum, notBut, outdated, sumOf, sumTexts, unsureSum } from "./sums";
+import { NAMES as FEATURES, verdicts } from "./verdict";
 import { FRAMEWORK, VAGUE } from "./data";
 import type { Analysis, Category, Question, Requirement, Status } from "./types";
 import { HALF } from "./asks/options";
@@ -303,7 +304,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const feats: [RegExp, string][] = [
     [/(?<=\b(?:show|display|add|include|with|and|want|need)\s+(?:(?:some|our|my|the|customer|client|google|good)\s+){0,2})(?:reviews|testimonials)\b/i, "Reviews"],
     [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room)s?\b|\b(?:appointment|room|class|slot|ticket|seat) bookings?\b|\bbookings?\s+(?:must|should|has to|system|page|form|calendar|option|feature|aur|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|undali)\b|\bbooking\s+(?:sirf|only|hon[aie]|zaroor|must|tappaku\w*|pakka)\b|\bbooking\b(?=[^.?!\n]{0,50}\b(?:pettandi|pettu|cheyyandi|lagana|lagao|jodna)\b)/i, "Online booking"],
-    [/(?:make )?online payments?|pay online|payments?\b(?!\s+(?:(?:we|i)\s+(?:will|can|shall)|will be (?:done|made|paid|in)|(?:is |are )?in\s+(?:\d+|two|three|four|five)\s+(?:parts?|instal\w*|stages?|steps?)|terms|schedule|plan))/i, "Online payments"],
+    [/(?:make )?online payments?|pay online|payments?\b(?!\s+(?:(?:we|i)\s+(?:will|can|shall)|will be (?:done|made|paid|in)|(?:is |are )?in\s+(?:\d+|two|three|four|five)\s+(?:parts?|instal\w*|stages?|steps?)|terms|schedule|plan|(?:after|upon|on|before)\s+(?:the\s+)?(?:completion|handover|launch|finishing|project|work|final)\b))/i, "Online payments"],
     [/browse products?|products? dekh\w*|saman dekh\w*/i, "Product browsing"],
     [/mobile[- ]friendly|responsive/i, "Mobile-friendly layout"],
     [/\bco(?:n[taec]{2,5}|tac?)t form/i, "Contact form"],
@@ -600,10 +601,20 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
 
   // "I said ₹30,000. Now it is only ₹26,000": the later amount is the budget.
-  const first = reqs.find(r => r.weightKey === "budget" && r.start !== undefined && (r.status === "Confirmed" || /^(?:Conflicting budget|Old amount|Not the budget)/.test(r.text))), again = first && (newSum(text, first.end!) ?? notBut(text, first.start!));
+  const first = reqs.find(r => r.weightKey === "budget" && r.start !== undefined && (r.status === "Confirmed" || /^(?:Conflicting budget|Old amount|Not the budget)/.test(r.text)));
+  // The quote can be longer than the amount ("Budget 30k bola tha, ab 24k"), so what comes after is read from the amount on.
+  const told0 = first && /^Budget: /.test(first.text) ? first.evidence!.indexOf(first.text.slice(8).match(/\d[\d,]*(?:\.\d+)?/)?.[0] ?? "\0") : -1, past = first && (told0 !== undefined && (told0 as number) >= 0 ? first.start! + (told0 as number) + first.text.slice(8).replace(/^[^\d]*/, "").length : first.end!);
+  const again = first && (newSum(text, Math.min(past!, first.end!)) ?? notBut(text, first.start!));
   if (first && again && sumOf(again.text) !== sumOf(first.text)) {
     const was = text.slice(first.start, first.end).trim(); for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === "budget") reqs.splice(i, 1);
     add("constraint", "Budget: " + again.text, "Confirmed", { index: again.at, len: again.len }, `The client changed this. Earlier: ${was}.`, "budget");
+  }
+  else if (first && first.status === "Confirmed" && /^Budget: /.test(first.text)) { const other = outdated(text, Math.min(past!, first.end!), sumOf(first.text)); if (other) { first.status = "Unclear"; first.why = `The client names ${first.text.slice(8)} as an amount from before, and also ${other}. Ask which one counts.`; } }
+  // "Budget 30k bola tha 24k hai": when no rule could choose, the amounts are asked about. A budget the client typed never disappears.
+  if (!reqs.some(r => r.weightKey === "budget")) for (const s of text.matchAll(/[^.?!।\n]+(?:\.(?=\d)[^.?!।\n]*)*/g)) {
+    if (!/\bbudget\b(?!\s*[- ]?(?:friendly|app|tracker|planner|calculator))|बजट|బడ్జెట్/iu.test(s[0]) || THEIRS.test(s[0])) continue;
+    const both = sumTexts(s[0]).filter(b => !money.some(m => m.role === "trick" && m.at < s.index! + b.at + b.text.length && s.index! + b.at < m.end)); if (!both.length || /\b(?:ads?|advert\w*|marketing|boost\w*|hosting|media)\b|विज्ञापन|యాడ్/iu.test(s[0])) continue;
+    add("constraint", both.length > 1 ? "Conflicting budget amounts" : "Budget: " + both[0].text, "Unclear", { index: s.index! + both[0].at, len: both[both.length - 1].at + both[both.length - 1].text.length - both[0].at }, both.length > 1 ? `The client names ${both.map(b => b.text).join(" and ")}. Ask which one counts.` : "It is not clear if this amount is the budget. Ask.", "budget"); break;
   }
   // "Budget sumaru 30k, not sure": an amount, but no promise.
   for (const r of reqs) if (r.weightKey === "budget" && r.status === "Confirmed" && r.start !== undefined && unsureSum(text, r.start, r.end!)) { r.status = "Unclear"; r.why = "The amount is not firm yet. Ask for the most they can spend."; }
@@ -632,8 +643,23 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   for (const m of text.matchAll(/\b(?:add|include|want|need|put in|set up)\s+(?:(?:a|an|the|some|online|also|in)\s+){0,2}(?=(?:[a-z]+\s+)?(?:booking|contact form|gallery|blog|login)\b(?!\s+(?:posts?|articles?|details|id|credentials|pages? (?:design|copy))))/gi)) {
     const at = m.index! + m[0].length, hit = text.slice(at).match(/^(?:[a-z]+\s+)?(booking|contact form|gallery|blog|login)/i)!, label = { booking: "Online booking", "contact form": "Contact form", gallery: "Gallery", blog: "Blog", login: "User accounts" }[hit[1].toLowerCase()]!;
     if (reqs.some(r => r.text.toLowerCase().includes(hit[1].toLowerCase()) || r.text.toLowerCase().includes(label.toLowerCase()) || (r.start !== undefined && r.start <= at && r.end! > at && r.category !== "objective"))) continue;
+    // "Need booking.", "I want a gallery and a blog": there is nothing else in it.
+    const alone = /(?:^|[.?!\n,;]\s*|\b(?:and|also)\s+)(?:(?:i|we)\s+(?:also\s+)?)?(?:please\s+)?$/i.test(text.slice(0, m.index!)) && /^\s*(?:page|option|feature|section|please)?\s*(?:[.!,;\n]|$|and\s+(?:an?\s+|the\s+)?[a-z]+(?:\s+[a-z]+)?\s*(?:[.!,;\n]|$))/i.test(text.slice(at + hit[0].length));
+    if (alone && !waiting(text, [{ start: at, end: at + hit[0].length } as Requirement], [], () => {}).length) { add("feature", label, "Confirmed", { index: at, len: hit[0].length }, "The capability is explicitly requested. Implementation details may remain open.", label === "Online booking" ? "bookreq" : undefined); continue; }
     add("feature", label, "Unclear", { index: at, len: hit[0].length }, "The sentence around it is not a clear yes. Ask if the client wants this now.", label === "Online booking" ? "bookreq" : undefined); reqs[reqs.length - 1].doubt = true;
   }
+  // "Madam ki manzoori milne par hi": whatever rule found the wish, it waits for that yes.
+  for (const r of waiting(text, reqs.filter(r => r.status === "Confirmed" && r.category !== "objective" && !NOT_NOW.test(r.text) && (r.category === "feature" || r.weightKey === "pay" || r.weightKey === "bookreq")), FEATURES, (name, index, len) => { if (!reqs.some(r => r.category !== "objective" && r.text.toLowerCase().includes(name.toLowerCase()))) add("decision", "Only if: " + name, "Unclear", { index, len }, "The client ties this to somebody’s yes, or to something that has not happened yet. Ask before you include it."); })) { r.text = "Only if: " + r.text; r.status = "Unclear"; r.category = "decision"; r.weightKey = undefined; r.why = "The client ties this to somebody’s yes, or to something that has not happened yet. Ask before you include it."; }
+  // "Gallery now and a blog in phase two": the word next to the wish is about that wish.
+  for (const r of reqs) if (/^Later: /.test(r.text) && r.status === "Confirmed" && r.start !== undefined) {
+    const name = r.text.slice(7), re = FEATURES.find(x => x[0] === name)?.[1]; if (!re) continue;
+    const m = [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{M}])(?:${re.source})(?:\\s+(?:page|section|part))?\\s+(?:right\\s+)?(?:now|first|immediately|in\\s+(?:phase|version|stage)\\s+(?:1|one)|at\\s+launch)(?![a-z])`, "giu"))].pop();
+    if (m && !/\b(?:not|no)\s*$/i.test(text.slice(0, m.index!)) && !new RegExp(re.source, "iu").test(text.slice(m.index! + m[0].length))) Object.assign(r, { text: name, category: "feature", why: "The capability is explicitly requested. Implementation details may remain open.", start: m.index!, end: m.index! + m[0].length, evidence: m[0], ...(name === "Online payments" ? { weightKey: "pay" } : name === "Online booking" ? { weightKey: "bookreq" } : {}) });
+  }
+  // "Gallery now, blog later": the first half has no other word that asks for it.
+  for (const m of text.matchAll(/(?:^|[.?!\n,;]\s*)([a-z][a-z ]{2,24}?)\s+(?:now|first)\s*(?:,|;|and|but)\s*(?:the\s+|an?\s+)?[a-z ]{3,24}?\s+(?:later|in (?:phase|version|stage) (?:2|two)|next)\b/gi)) { const x = FEATURES.find(([, re]) => re.test(m[1])); if (x && !reqs.some(r => r.text.toLowerCase().includes(x[0].toLowerCase()))) { const i = m.index! + m[0].indexOf(m[1]); add("feature", x[0], "Confirmed", { index: i, len: m[1].length }, "The capability is explicitly requested. Implementation details may remain open.", x[0] === "Online payments" ? "pay" : x[0] === "Online booking" ? "bookreq" : undefined); } }
+  // "Leave the cart out": also for things the rules have no name for.
+  for (const m of text.matchAll(/\b(?:leave|keep)\s+(?:the\s+|our\s+|any\s+)?((?!it\b|that\b|them\b|this\b|me\b|us\b|you\b)[a-z]+(?:\s+[a-z]+)?)\s+out\b(?!\s+(?:of|for)\b)/gi)) if (!reqs.some(r => r.text.toLowerCase().includes(m[1].toLowerCase()) && r.category !== "objective") && !/\b(?:do\s?n['’]?t|not|never)\s+$/i.test(text.slice(0, m.index!))) add("feature", "Excluded: " + m[1].toLowerCase(), "Confirmed", { index: m.index!, len: m[0].length }, "The client says they do not want this. Keep it out of the scope.");
   // "Only if" is a question, not only a line for later.
   for (const r of reqs) if (r.status === "Unclear" && /^Only if:/.test(r.text)) r.doubt = true;
   // answers the client gave through the link

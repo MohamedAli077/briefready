@@ -69,7 +69,7 @@ export default function LinkPanel({ lang, setLang, link, stale, who, project, yo
       <div className="apb">
       {change && <button className="rbtn p" onClick={() => useNote(link.note ?? "")}>Read it as {who === "the client" ? "the client’s" : who + "’s"} reply</button>}
       <button className={"rbtn" + (change ? "" : " p")} disabled={busy} onClick={make}>{busy ? "Making the link…" : link ? "Make a new link" : "Make an approval link"}</button>
-      {!link && <small>Anyone with the link can read this agreement{yourName ? "" : ". Add your name on the card first, so they know who sent it"}.</small>}
+      {!link && <small>Anyone with the link can read this agreement and answer it, so send it only to your client. An approved page stays open for them{yourName ? "" : ". Add your name on the card first, so they know who sent it"}.</small>}
     </div></>}
     {err && <p className="ferr" role="alert">{err === OFF ? "Approval links are not switched on for this copy of BriefReady yet. Use the message below instead." : err}</p>}
   </section>);

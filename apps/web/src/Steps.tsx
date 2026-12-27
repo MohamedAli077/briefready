@@ -33,6 +33,6 @@ export function Reading({ busy, checking, points }: { busy: boolean; checking: b
   return (<section className="reading" aria-label="Reading the message" role="status"><ol>
     {line("done", `The built-in rules found ${points} point${points === 1 ? "" : "s"}`)}
     {line(busy ? "now" : "done", "The AI reads it too")}
-    {line(busy ? "next" : "now", "Each point is checked against the client’s words")}
+    {line(busy ? "next" : "now", "The AI looks at the clear points a second time")}
   </ol><p>You can start working. Your own changes stay.</p></section>);
 }
