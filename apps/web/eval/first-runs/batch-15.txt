@@ -1,0 +1,52 @@
+Bakery website please. Put in online booking once my mother okays it.|?booking
+Website for a yoga studio. The gallery needs our director's permission first.|?Gallery
+We want a site with a contact form. Blog, only with the principal's consent.|+contact ?Blog
+Site for my garage. Add login after the insurance people clear it.|?accounts
+Website bana do, chat option bhaiya ki permission ke baad hi.|?chat
+Dukaan ki site chahiye. Gallery daalna hai par pehle papa se puchh lu.|?Gallery
+Website chahiye. Booking tab chalu karna jab manager haan kare.|?booking
+Contact form lagao. Blog ka faisla meri partner karegi.|+contact ?Blog
+వెబ్‌సైట్ కావాలి. బుకింగ్ మా మేనేజర్ ఒప్పుకున్నాకే పెట్టండి.|?booking
+గ్యాలరీ పెట్టండి. బ్లాగ్ నాన్నగారి అనుమతి తర్వాత చూద్దాం.|+Gallery ?Blog
+साइट बनाओ। ब्लॉग सर की इजाज़त मिले तभी जोड़ना।|?Blog
+वेबसाइट में गैलरी चाहिए। लॉगिन के लिए कमेटी की मंज़ूरी बाकी है।|+Gallery ?accounts
+Website kavali. Payment online lo pettadaniki maa sir approval ravali.|?payment
+Site lo gallery pettandi, booking matram akka oppukunte.|+Gallery ?booking
+Need a website. We thought 45k, then settled on 38k.|budget=38000
+Website please. The budget went from ₹20,000 to ₹26,000.|budget=26000
+Budget for the site is 32k, not 35k as I wrote before.|budget=32000
+Website ka budget pehle 50k tha lekin ab 42k hai.|budget=42000
+Site chahiye. 28k bola tha maine, galti se. 18k hai.|budget=18000
+Website chahiye. Budget 40 hazaar nahi, 30 hazaar rakho.|budget=30000
+Website kavali. Budget 36k anukunnam, ippudu 31k avutundi.|budget=31000
+Website kavali. Budget 25 velu kadu, 22 velu.|budget=22000
+वेबसाइट चाहिए। बजट पहले 35 हज़ार था, अब 29 हज़ार है।|budget=29000
+వెబ్‌సైట్ కావాలి. బడ్జెట్ 40 వేలు కాదు, 33 వేలు.|budget=33000
+Website for a clinic. Budget 40k or maybe 45k, let me see.|budget?
+Website chahiye. Budget 20k ya 30k, abhi socha nahi.|budget?
+Need a site. Budget 35k, of which 5k is for the logo.|budget=35000
+Website chahiye. Budget 27k hai, domain ka 1k alag se.|budget=27000
+Site for a tailor. Gallery at launch, reviews in the second phase.|+Gallery 0reviews
+Website please. Start with a contact form, chat can come later.|+contact 0chat
+Website chahiye. Abhi sirf gallery, login agle mahine.|+Gallery 0accounts
+Website kavali. Mundu contact form, blog tarvatha.|+contact 0blog
+వెబ్‌సైట్ కావాలి. ఇప్పుడు గ్యాలరీ చాలు, బ్లాగ్ తర్వాత.|+Gallery 0blog
+वेबसाइट चाहिए। पहले बुकिंग, ब्लॉग बाद में।|+booking 0blog
+Website for a school. Leave out the blog, keep the gallery.|-blog +Gallery
+Website for a gym. Skip chat. Reviews stay.|-chat +reviews
+Website chahiye. Blog hatao, gallery rehne do.|-blog +Gallery
+Website kavali. Chat teeseyandi, contact form unchandi.|-chat +contact
+वेबसाइट चाहिए। लॉगिन हटा दो, गैलरी रहने दो।|-login +Gallery
+వెబ్‌సైట్ కావాలి. లాగిన్ తీసేయండి, బుకింగ్ ఉంచండి.|-login +booking
+Website for a cafe. Domain and hosting are my job. Colours green and white.|+hosting +green
+Website chahiye. Domain aur hosting hum lenge. Rang laal aur safed.|+hosting +red
+Website kavali. Domain, hosting memu chusukuntam. Rangulu pasupu, nalupu.|+hosting +yellow
+वेबसाइट चाहिए। होस्टिंग और डोमेन हमारे पास है। रंग हरा और सफ़ेद।|+hosting +green
+Website needed by 14 April. Draft by 2 April.|day=14_April
+Website chahiye 20 May tak. Photos 5 May ko dunga.|day=20_May
+Website kavali June 12 lopu. Content June 1 ki istanu.|day=12_June
+वेबसाइट 18 जुलाई तक चाहिए। फोटो 3 जुलाई को दूँगा।|day=18_July
+Site for a florist. Customers should be able to book online after they log in.|+booking +accounts
+Order placed hone par notification jaana chahiye. Website mein gallery bhi chahiye.|+Gallery
+Website for a temple. Visitors can upload photos after admin approval. Gallery is needed.|+Gallery
+Website chahiye. Payment kaam khatam hone ke baad dunga. Contact form lagana.|+contact 0payment
