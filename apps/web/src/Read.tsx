@@ -124,7 +124,7 @@ export default function ReadView({ full, originalLength, sep, chatSpans, who, re
         <button className="radd" onClick={() => { const id = "U" + Date.now().toString(36); change("Added a point", rs => [...rs, { id, category: "decision", text: "New point", status: "Missing", why: "Added by you.", source: "user_added", manual: "|new point " + id }]); setActive(id); setEdit(id); }}>Add a point</button>
         <div className="rbar">{questions > 0 ? <button className="btn primary" onClick={onAsk}>Next: ask {questions} question{questions === 1 ? "" : "s"}</button> : <button className="btn primary" onClick={onAgreement}>Next: get approval</button>}</div>
       </> : <>
-        <h2 className="rph">Already agreed</h2>
+        <h2 className="rph">Clear from the message</h2>
         <dl className="rpd"><div><dt>{price || !budget ? "Price" : "Client’s budget"}</dt><dd className={price || budget ? "" : "no"}>{price || budget || "Not settled"}</dd></div><div><dt>Ready by</dt><dd className={date ? "" : "no"}>{date || "Not settled"}</dd></div></dl>
         {clear.length ? clear.map(row) : <p className="rsub">Nothing is clear yet.</p>}
         <div className="rpf"><button className="rbtn" onClick={onAgreement}>See the full agreement</button></div>
