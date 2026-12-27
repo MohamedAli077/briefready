@@ -126,9 +126,11 @@ function nextOf(text: string, end: number): [number, number] | undefined {
   if (at >= text.length || /\n\s*\n/.test(text.slice(end, at + 1)) || text[at] === "\n") return;
   const [, b] = sentenceAt(text, at); return b > at ? [at, b] : undefined;
 }
+/** "Guests can cancel a booking": something the site has to do, not a feature the client drops. */
+const THEY_CAN = /\b(?:users?|customers?|guests?|patients?|visitors?|students?|parents?|members?|clients?|people|they|admin)\s+(?:can|could|may|should be able to|must be able to|are able to|to)\s+(?:also\s+)?(?:cancel|remove|delete|skip|drop)(?=\s+(?:a|an|the|their|his|her|online|\S+$)\s*)/gi;
 interface Seen { stance: Stance; index: number; len: number; /** Refused first, and wanted again in the same breath. */ back?: boolean }
 function stanceOf(text: string, i: number, len: number): Seen {
-  const [a, b] = sentenceAt(text, i), before = text.slice(a, i), after = text.slice(i + len, b);
+  const [a, b] = sentenceAt(text, i), before = text.slice(a, i).replace(THEY_CAN, " "), after = text.slice(i + len, b);
   // "Pages now, payments later": only the part around this word counts, unless the condition opens the sentence.
   const cutA = Math.max(before.lastIndexOf(","), before.lastIndexOf(";"), before.search(/\s(?:but|lekin|par|kaani)\s(?!.*\s(?:but|lekin|par|kaani)\s)/i)), cutB = after.search(/[,;]|\s(?:but|lekin|par|kaani)\s/i);
   const from = cutA >= 0 ? a + cutA + 1 : a, to = cutB >= 0 ? i + len + cutB : b, clause = text.slice(from, to), rest = text.slice(to, b), whole = text.slice(a, b), next = nextOf(text, b), then = next ? text.slice(...next) : "";

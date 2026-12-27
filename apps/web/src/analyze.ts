@@ -4,8 +4,10 @@
  * `Analysis` shape in types.ts. Every Confirmed/Unclear item carries an exact quote.
  */
 import { waiting, asksSomebody, cleared } from "./gate";
-import { corrected as newSum, moved, notBut, onlyNow, outdated, sumOf, sumTexts, unsureSum } from "./sums";
+import { alsoFine, takenAway, corrected as newSum, moved, notBut, onlyNow, outdated, sumOf, sumTexts, unsureSum } from "./sums";
 import { NAMES as FEATURES, verdicts } from "./verdict";
+import { decisions, MORE } from "./decided";
+import { aroundWork, dayOpen, MOVES, plainlyDue } from "./dayfor";
 import { FRAMEWORK, VAGUE } from "./data";
 import type { Analysis, Category, Question, Requirement, Status } from "./types";
 import { HALF } from "./asks/options";
@@ -34,10 +36,10 @@ function lineAt(t: string, i: number): [number, number] {
   let a = i, b = i; while (a > 0 && !/[.?!।\n]/.test(t[a - 1])) a--; while (b < t.length && !/[.?!।\n]/.test(t[b])) b++;
   while (a < b && /\s/.test(t[a])) a++; while (b > a && /\s/.test(t[b - 1])) b--; return [a, b];
 }
-const DUE_WORD = /\b(?:deadline|deliver\w*|finish\w*|complet\w*|ready|live|launch\w*|done|final|need|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+)\b/i;
+const DUE_WORD = /\b(?:deadline|hand ?over|deliver\w*|finish\w*|complet\w*|ready|live|launch\w*|done|final|need|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+)\b/i;
 const STEP = /\b(?:text|content|photos?|images?|material|details|menu)\s+(?:will|can)\s+(?:come|reach you|be (?:sent|shared|given))\b|\b(?:de|bhej|daal) (?:dunga|dungi|denge|doonga|doongi)\b|\b(?:bhejunga|bhejungi|bhejenge|pampist\w*|is(?:t|th)anu)\b|\b(?:send|show|share|give)\s+(?:me|us)\s+(?:\w+\s+){0,2}?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?|designs?)\b|\b(?:send|show|share)\s+(?:the |a )?(?:\w+\s+)?(?:screens?|wire ?frames?|drafts?|mock ?-?ups?|samples?|sketch(?:es)?|previews?)\s+(?:with|to)\s+(?:me|us)\b|\b(?:i['’]?m|we['’]?re|i am|we are)\s+(?:away|out|busy|travell?ing|on (?:leave|holiday))\b|\b(?:i|we)(?:\s+(?:will|can|shall|would|am|are)|'ll|’ll)\s+(?:\w+\s+)?(?:send|sending|share|sharing|give|provide|upload|pay|transfer|confirm|decide|tell|call|meet|visit|come|be (?:away|out|busy|travell?ing))\b|\b(?:first|initial|rough|sample|1st)\s+(?:\w+\s+)?(?:drafts?|designs?|versions?|samples?|mock ?-?ups?|looks?|concepts?|cuts?|previews?|screens?|wire ?frames?|layouts?|sketch(?:es)?|ideas?)\b|\b(?:until|till)\b[^.?!\n]*\b(?:only|just|collecting|deciding|planning|busy|away|closed|travell?ing|on leave|holiday)\b/i;
 /** "Your final payment is due by 5 September": when the freelancer is paid. The website itself takes no money here. */
-const PAY_YOU = /\b(?:(?:your|final|first|second|last|next|advance|balance|remaining|full|half|pending)\s+)payments?\b(?!\s+(?:gateway|page|option|method))|\bpayments?\s+(?:is|are|was|will be|gets?)\s+(?:due|pending|released|cleared|sent|transferred|done|made|paid|on|by|after|before)\b|\b(?:release|send|transfer|clear|make)\s+(?:you\s+)?(?:the|your)\s+payments?\b|\bpayments?\s+(?:clears?|comes?(?:\s+(?:in|through))?|goes through|reach\w*|arrives?|lands?|is (?:received|credited|settled|complete))\b|\b(?:after|once|when|until|upon|if)\s+(?:the |my |our |i make the )?payments?\s+(?:clears?|is|has|reaches|comes)\b|\b(?:bhej|de)\s?(?:do|dena|dijiye|na)?\b[^.?!\n]{0,20}\bpayments?\s+baad\b/i;
+const PAY_YOU = /\b(?:(?:your|final|first|second|last|next|advance|balance|remaining|full|half|pending)\s+)payments?\b(?!\s+(?:gateway|page|option|method))|(?:^|[.?!\n,;]\s*)(?:and\s+|the\s+)?payments?\s+(?:by|on|before|after|until)\s+(?:the\s+)?(?:\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)|\bpayments?\s+(?:is|are|was|will be|gets?)\s+(?:due|pending|released|cleared|sent|transferred|done|made|paid|on|by|after|before)\b|\b(?:release|send|transfer|clear|make)\s+(?:you\s+)?(?:the|your)\s+payments?\b|\bpayments?\s+(?:clears?|comes?(?:\s+(?:in|through))?|goes through|reach\w*|arrives?|lands?|is (?:received|credited|settled|complete))\b|\b(?:after|once|when|until|upon|if)\s+(?:the |my |our |i make the )?payments?\s+(?:clears?|is|has|reaches|comes)\b|\b(?:bhej|de)\s?(?:do|dena|dijiye|na)?\b[^.?!\n]{0,20}\bpayments?\s+baad\b/i;
 /** "I already sent ₹8,000 via UPI", "did you get my payment?", "send me your UPI ID": the client pays the freelancer. No wish for the website. */
 const WAY = "upi|g ?pay|google ?pay|phone ?pe|paytm|razorpay|bank|neft|imps", SENT_ = "bhej(?:[aei](?![a-z])|\\s?(?:diy\\w*|dunga|dungi|denge|chuk\\w*)|unga|ungi)|kar(?:unga|ungi)|kar\\s?(?:diy\\w*|dunga|dungi|denge|chuk\\w*)|de\\s?(?:diy\\w*|dunga|dungi|denge)|pampin?ch?\\w*|pampist\\w*|pamp(?:anu|amu|esa\\w*|uta\\w*|utha\\w*)|katt(?:anu|esa\\w*)|chellin?st\\w*|chellinch\\w*|ches(?:aa?(?![a-z])|esa\\w*|anu|thanu|tanu)|vesanu|भेज\\s*(?:दि|दी|दूं|दूँ|चुक)\\S*|भेज[ाीे](?![\\u0900-\\u097f])|कर\\s*(?:दि|दूं|दूँ|चुक)\\S*|कर(?:ूं|ूँ)ग\\S*|भेज(?:ूं|ूँ)\\S*|పంపించాను|పంపాను|చేశాను|(?:జమ)\\s*చే[శస]\\S*|పంపిస్తా\\S*|పంపుతా\\S*|పంపిం?చేశా\\S*|పంపేశా\\S*|చెల్లిస్తా\\S*|చెల్లించా\\S*|చెల్లించేశా\\S*|కడతా\\S*|కట్టా\\S*|చేస్తాను";
 const MY_PAY = new RegExp([
@@ -47,9 +49,11 @@ const MY_PAY = new RegExp([
   "(?:₹|\\brs\\b|\\d{3})[^.?!]{0,15}\\b(?:sent|transferred|deposited|credited)\\b", "\\bpayable\\b", "\\bpayments?\\s+(?:bhi\\s+)?ho\\s?(?:gay|chuk)\\w*", "\\b(?:sent|transferred|deposited)\\s+(?:you\\s+)?(?:₹|rs\\b|\\d{3})", "(?:जमा|జమ|\\bjama)\\s*(?:कर|kar|చే|ches)",
   // "Payment received via UPI", "UPI payment done, thank you"
   `^\\W*(?:(?:the|my|our|your|full|first|advance|final|balance|half|${WAY})\\s+){0,3}(?:payments?|amount|money|advance)\\s+(?:(?:is|has been|was)\\s+)?(?:just\\s+|already\\s+)?(?:received|sent|done|made|completed?|transferred|credited|successful)\\b`, "^\\W*(?:just\\s+)?received\\b[^.?!]{0,25}(?:₹|\\brs\\b|\\d{3}|\\bpayment\\b|\\badvance\\b|\\bmoney\\b)", "(?:यूपीआई|upi|पेमेंट|भुगतान)[^.?!।]{0,30}(?:कि(?:या|ए)|भेजे|चुका)\\s*(?:है|हैं|था|थे|दि\\S*)?", "^\\W*(?:just\\s+|already\\s+)?paid\\b",
+  // "Payment 20 August na istanu", "भुगतान 25 जून को करेंगे": the client says when they pay.
+  "(?<![\\p{L}\\p{M}])(?<!(?:online|ऑनलाइन|ఆన్‌లైన్|ఆన్లైన్)\\s)(?:payments?|भुगतान|पेमेंट|పేమెంట్|చెల్లింపు)\\s+(?:(?!online|ऑनलाइन|ఆన్)[^\\s.?!।,;]+\\s+){1,5}(?:(?:kar|de)\\s+)?(?:karenge|karunga|karungi|denge|dunga|dungi|istanu|isthanu|istam|istham|chestanu|chesthanu|chestam|chestham|(?:(?:कर|दे)\\s+)?(?:करेंगे|करूंगा|करूँगा|करूंगी|देंगे|दूंगा|दूँगा|दूंगी)|ఇస్తాను|ఇస్తాం|చేస్తాను|చేస్తాం)(?![\\p{L}\\p{M}])",
   "\\b(?:receipt|proof|screenshot|confirmation|copy|status)\\s+(?:of|for)\\s+(?:my|our|the|this)\\s+(?:\\w+\\s+){0,2}payment\\b", "\\bpayment\\s+(?:screenshot|receipt|proof|reference|ref|slip|done)\\b", "\\bpayments?\\s+(?:has|have|is|was)\\s+(?:just\\s+|already\\s+)?(?:been\\s+)?(?:sent|made|done|transferred|released)\\b", "\\b(?:receiv\\w*|got|get|check|confirm|acknowledge|see)\\b[^.?!]{0,25}\\b(?:my|our)\\s+(?:\\w+\\s+){0,2}payment\\b", "\\bmy\\s+(?:\\w+\\s+)?payment\\s+(?:went|has|is|was|did|got)\\b",
   `\\b(?:your|aapka|aapki|mee|आपका|మీ)\\s+(?:${WAY}|qr|account number)\\b`, `(?:\\b(?:${WAY}|payment)\\b|यूपीआई|पेमेंट|भुगतान|యూపీఐ|పేమెంట్)[^.?!।]{0,30}(?:${SENT_})`, `(?:${SENT_})[^.?!।]{0,20}\\b(?:${WAY})\\b`,
-].join("|"), "i");
+].join("|"), "iu");
 const FOR_SITE = /\b(?:(?:my|our)\s+clients?|make\s+(?:the\s+|online\s+)?payments?\s+(?:\w+\s+)?(?:easy|easier|simple|quick|fast|work|smooth)|customers?|users?|buyers?|guests?|visitors?|members?|students?|parents?|people|they|them|shoppers?|donors?|checkout|gateway|integrat\w*|add|accept\w*|enable|features?|options?|buttons?|pages?|system|payments?\s+(?:\w+\s+){0,2}should|possible|available|everyone|anyone|allow\w*|support\w*|^\W*(?:please\s+)?make\s+(?:the\s+|all\s+|online\s+)?payments|(?:on|in|into|through|via|from) (?:the|my|our|this) (?:web ?site|site|app|store|shop|portal))\b|ग्राहक|कस्टमर|लोग|यूज़र|यूजर|కస్టమర్|వినియోగదారు|ప్రజలు/i;
 export const ownPay = (line: string) => MY_PAY.test(noFiles(line)) && !FOR_SITE.test(line);
 /** The same for one place: "I need UPI payments, and I sent the advance" says both, and only the second part is about paying you. */
@@ -86,7 +90,7 @@ const dateless = (s: string) => s.replace(new RegExp(`\\b(?:by|before|until|till
 function unclearDay(t: string, at: number, len: number): boolean {
   const { part, line } = dayWords(t, at, len), about = dateless(part) ? part : line;
   if (THIRD.test(about)) return true;
-  const due = /\b(?:by|before|until|till|within|tak|se pehle|se pahle|lopu|kalla)\b|तक|से पहले|లోపు|కల్లా|నాటికి/i.test(about) || DUE_WORD.test(about) || /\b(?:date|instead|make it|change|move\w*|push\w*|postpone\w*|prepone\w*|extend\w*|website|site|app|project|work|logo|it|want|deliver\w*|ki)\b/i.test(about);
+  const due = /\b(?:by|before|until|till|within|tak|se pehle|se pahle|lopu|kalla)\b|तक|से पहले|లోపు|కల్లా|నాటికి/i.test(about) || DUE_WORD.test(about) || /\b(?:date|new one|instead|actually|sorry|rather|make it|change|make that|move\w*|push\w*|postpone\w*|prepone\w*|extend\w*|website|site|app|project|work|logo|it|want|deliver\w*|ki)\b/i.test(about);
   return !!dateless(about) && !due;
 }
 /** "Photos by 7 March, deliver by 22 March": the first day is for what the client sends. "The photographer delivers the photos by 7 March" is work. */
@@ -102,8 +106,12 @@ const NOT_SURE = /\b(?:pakk?a|paka|tay|fix(?:ed)?|final|confirm(?:ed)?|sure|deci
 /** Two days in one message, and only one of them has "by" and the work next to it: "Kiln day is 14 March, site should be up by 1 March". */
 const BY = /\b(?:by|before|until|till|deadline|chahiye|chaiye|kava+li|tak|se pehle|se pahle|lopu|kalla|lope)\b/i, WORK = /\b(?:site|website|app|page|store|launch\w*|deadline|deliver\w*|live|ready|hand ?over|finish\w*|complet\w*|project|logo|design\w*|videos?|it|need\w*|want\w*|by|before|until|chahiye|chaiye|kava+li|tak|pehle|lopu|kaam|pani|draft|demo|first|start\w*|review|photos?|content|or|maybe|instead|now|changed?)\b/i;
 const clauseAt = (t: string, i: number) => { const a = (t.slice(0, i).match(/[^.?!,;\n]*$/) ?? [""])[0], b = (t.slice(i).match(/^[^.?!,;\n]*/) ?? [""])[0]; return a.slice(-120) + b.slice(0, 80); };
-const onlyDue = (t: string, i: number, all: { index?: number }[]) => all.length === 2 && BY.test(clauseAt(t, i)) && WORK.test(clauseAt(t, i).replace(BY, " ")) && all.every(d => d.index === i || (!WORK.test(clauseAt(t, d.index!)) && /\p{L}{3,}/u.test(clauseAt(t, d.index!).replace(new RegExp(MONTHS, "gi"), " "))));
-const eventAt = (t: string, at: number, len: number) => { const tidy = (s: string) => s.replace(/\s+/g, " "), front = tidy(t.slice(Math.max(0, at - 200), at)), back = tidy(t.slice(at + len, at + len + 60)), said = front.split(/[.?!\n]/).pop()!.trimEnd(); return EVENT.test(front) || EVENT_NEXT.test(said) || HAPPENS.test(said) || (IS_ON.test(back) && !OURS.test(said) && /\p{L}{3,}/u.test(said.split(/[,;]|\b(?:and|but|aur|par|lekin|kani|mariyu)\b/i).pop()!)) || (OPENS.test(back) && !/\b(?:site|website|app|page|online store)\b/i.test(said)); };
+const onlyDue = (t: string, i: number, all: { index?: number }[]) => all.length === 2 && BY.test(clauseAt(t, i)) && WORK.test(clauseAt(t, i).replace(BY, " ")) && all.every(d => d.index === i || (!WORK.test(clauseAt(t, d.index!)) && !MOVES.test(clauseAt(t, d.index!)) && /\p{L}{3,}/u.test(clauseAt(t, d.index!).replace(new RegExp(MONTHS, "gi"), " "))));
+/** "Launch 14 June. Our fest is 30 June.": when one day is plainly for the work, a day with another subject is not. */
+const otherSubject = (t: string, i: number, all: { index?: number }[]) => { const own = clauseAt(t, i); return !plainlyDue(own) && !WORK.test(own) && !MOVES.test(own) && /\p{L}{3,}/u.test(own.replace(new RegExp(MONTHS, "gi"), " ")) && all.some(d => d.index !== i && plainlyDue(clauseAt(t, d.index!))); };
+/** "Site for the awards night on 9 May": the day belongs to the thing before it. */
+const FOR_IT = /\b(?:for|before|during|at|around)\s+(?:the|our|my|his|her|their|a|an)\s+((?:[\w'’-]+\s+){0,3}[\w'’-]+)\s+on$/i;
+const eventAt = (t: string, at: number, len: number) => { const tidy = (s: string) => s.replace(/\s+/g, " "), front = tidy(t.slice(Math.max(0, at - 200), at)), back = tidy(t.slice(at + len, at + len + 60)), said = front.split(/[.?!\n]/).pop()!.trimEnd(); if (/\bnew (?:one|date|day|deadline)\s+(?:is|will be|would be)\s*(?:on\s*)?$/i.test(said)) return false; const thing = FOR_IT.exec(/\bon\s*$/i.test(front) ? said : said + " " + (t.slice(at, at + len).match(/^\s*on\b/i)?.[0].trim() ?? ""))?.[1]; return (!!thing && !OURS.test(thing) && !plainlyDue(said.replace(FOR_IT, ""))) || EVENT.test(front) || EVENT_NEXT.test(said) || HAPPENS.test(said) || (IS_ON.test(back) && !OURS.test(said) && /\p{L}{3,}/u.test(said.split(/[,;]|\b(?:and|but|aur|par|lekin|kani|mariyu)\b/i).pop()!)) || (OPENS.test(back) && !/\b(?:site|website|app|page|online store)\b/i.test(said)); };
 /** The whole sentence around a date, with its question mark. */
 const around = (t: string, at: number, len: number) => { const [a, b] = lineAt(t, at + len - 1); return t.slice(a, b + 1); };
 /** "By March 10 I will send the photos": a date for one step, not the day the whole work has to be ready. */
@@ -114,6 +122,7 @@ function otherDay(t: string, at: number, len: number): boolean {
   parts.push([from, line.length]);
   const part = line.slice(...(parts.find(([x, y]) => here >= x && here <= y) ?? [0, line.length]));
   // Only the date stands between the commas: the rest of the sentence says what it is for.
+  const cut = parts.find(([x, y]) => here >= x && here <= y) ?? [0, line.length]; if (aroundWork(line.slice(cut[0], Math.max(cut[0], at - a)), line.slice(Math.min(line.length, at + len - a), cut[1]))) return true;
   const words = part.replace(new RegExp(`\\b(?:by|before|until|till|on|from|the|of|${MONTHS})\\b|[\\d.]+(?:st|nd|rd|th)?`, "gi"), " ").trim(), about = words ? part : line;
   const half = about.match(HALFWAY); if (half && !THEN_WORK.test(about.slice(half.index! + half[0].length))) return true;
   if (PAY_YOU.test(about) && !/\b(?:deliver\w*|launch\w*|live|ready|website|site|app)\b/i.test(about)) return true;
@@ -323,7 +332,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     [/\bco(?:n[taec]{2,5}|tac?)t form/i, "Contact form"],
     [/(?<!\b(?:to|in|into|from)\s+(?:your|my)\s)(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business)\s)\b(?:user )?(?:log ?in|sign[- ]?up|accounts?)\b(?!\s*(?:is|id|details?|password|:|=|-)\s*:?\s*\S*[@\d])/i, "User accounts"],
     [/admin (?:panel|dashboard)/i, "Admin dashboard"],
-    [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|love|aur|mariyu|forget|miss|use|put|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|in(?!\s*(?:[,.!?;]|$|if\b|unless\b|only\b|when\b))|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages|t(?:ee|i)se\w*)\b)|(?<=(?:^|[.\n:])\s*)g[ae]ll?[ae]ry(?=\s*[,:])|(?<=\b(?:forget|miss|add|include|want|need|keep)\s+the\s+)g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|to|pages))|(?<!\b(?:my|our|the|art|like an?|your)\s)\bg[ae]ll?[ae]ry(?=\s+(?:please|pls|plz|yes|and|first|too|as well|is (?:needed|required|important|a must)|ke saa?th|page and|page,)(?![a-z]))/i, "Gallery"],
+    [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|love|aur|mariyu|forget|miss|use|put|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|in(?!\s*(?:[,.!?;]|$|if\b|unless\b|only\b|when\b))|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages|t(?:ee|i)se\w*)\b)|(?<=(?:^|[.\n:])\s*)g[ae]ll?[ae]ry(?=\s*(?:[,:]|(?:plus|\+|&)\s))|(?<=\b(?:forget|miss|add|include|want|need|keep)\s+the\s+)g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|to|pages))|(?<!\b(?:my|our|the|art|like an?|your)\s)\bg[ae]ll?[ae]ry(?=\s+(?:please|pls|plz|yes|and|first|too|as well|needed|required|is (?:needed|required|important|a must)|ke saa?th|page and|page,)(?![a-z]))/i, "Gallery"],
     [/(?<!\b(?:articles?|posts?|captions?|content|writer)\s+(?:for|on|to)\s+(?:my|our|the|a)\s+(?:\w+\s+)?)\bblog\b(?!\s+(?:posts?|articles?))/i, "Blog"],
   ];
   const tongues = [...new Set([...text.matchAll(/\b(?:in|languages?:?|versions?:?|mein|both|and|,|aur)\s*(english|hindi|telugu|tamil|kannada|malayalam|marathi|bengali|gujarati|punjabi|urdu|arabic|french|spanish|german)\b/gi)].map(m => m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()))];
@@ -466,11 +475,12 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   let off = 0;
   for (const para of text.split("\n\n")) {
     const ds = [...para.matchAll(dateRe)].filter(d => !otherDay(para, d.index!, d[0].length) && !dayRefused(para, d.index!, d[0].length) && !forTheirs(para, d.index!, d[0].length) && !eventAt(para, d.index!, d[0].length));
+    ds.splice(0, ds.length, ...ds.filter(d => !otherSubject(para, d.index!, ds)));
     if (ds.some(d => onlyDue(para, d.index!, ds)) ) ds.splice(0, ds.length, ...ds.filter(d => onlyDue(para, d.index!, ds)));
     const distinct = new Set(ds.map(d => d[0].toLowerCase().replace(/\W+/g, "")));
     // "Needed by 3 May. Launch the site by 9 May.": both speak about the work.
     const both = ds.filter(d => BY.test(clauseAt(para, d.index!)) && /\b(?:site|website|app|page|store|logo|project|work)\b/i.test(clauseAt(para, d.index!)));
-    if (distinct.size > 1 && (both.length > 1 && new Set(both.map(d => dayMonth(d[0]))).size > 1 && !/instead|\bnow\b|chang|actually|sorry|not .{0,20}but|postpone|prepone|extend|push|→/i.test(para) || !/instead|\bnow\b|change|actually|sorry|not .{0,20}but|postpone|prepone|launch|event|demo|review/i.test(para)))
+    if (distinct.size > 1 && (both.length > 1 && new Set(both.map(d => dayMonth(d[0]))).size > 1 && !/instead|\bnow\b|chang|actually|sorry|not .{0,20}but|postpone|prepone|extend|push|→/i.test(para) || !/instead|\bnow\b|change|actually|sorry|not .{0,20}but|postpone|prepone|\bnew (?:one|date|deadline)\b|launch|event|demo|review/i.test(para)))
       add("date", "Two different dates in one message", "Unclear", { index: off + ds[0].index!, len: ds[0][0].length }, "The message gives " + ds.map(d => d[0]).join(" and ") + ". Ask which is the delivery date.");
     off += para.length + 2;
   }
@@ -485,6 +495,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const DATE = new RegExp(`(?:\\b(?:by|before|until|on))?(?<!\\s)\\s*(?:\\b(?:${MONTHS})\\b\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?![,.]?\\d)(?:,?\\s+\\d{4})?|(?<![\\d,.])\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTHS})\\b(?!\\s+be\\b)\\.?(?:,?\\s+\\d{4})?)`, "gi");
   // "The wedding is on 5 March" says when it happens, not when the work has to be ready.
   const days = [...text.matchAll(DATE)].map(m => ({ index: m.index!, len: m[0].length, event: eventAt(text, m.index! + (m[0].match(/^\s*(?:on\s+)?/i)?.[0].length ?? 0), m[0].replace(/^\s*(?:on\s+)?/i, "").length), other: otherDay(text, m.index!, m[0].length), no: dayRefused(text, m.index!, m[0].length) }));
+  { const free = days.filter(d => !d.event && !d.other && !d.no), open = dayOpen(text), ends = free.map(d => ({ index: d.index + d.len - 1 }));
+    free.forEach((d, i) => { if (otherSubject(text, ends[i].index, ends) || (open && !plainlyDue(clauseAt(text, ends[i].index)))) d.event = true; }); }
   // "Full album by 4 April": the client's own material. It is only the delivery day when nothing else can be.
   const theirs = (d: { index: number; len: number }) => { const line = around(text, d.index, d.len); return MATERIAL.test(line) && !DUE_WORD.test(line) && !/\b(?:web ?site|site|app|logo|store|shop|you|work|project|design)\b/i.test(line); };
   if (new Set(days.filter(d => !d.event && !d.other && !d.no).map(d => dayMonth(text.slice(d.index, d.index + d.len)))).size === 2) { const free = days.filter(d => !d.event && !d.other && !d.no), all = free.map(d => ({ index: d.index + d.len - 1 })); if (free.some((_, i) => onlyDue(text, all[i].index, all))) free.forEach((d, i) => { if (!onlyDue(text, all[i].index, all)) d.event = true; }); }
@@ -625,7 +637,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     const was = text.slice(first.start, first.end).trim(); for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === "budget") reqs.splice(i, 1);
     add("constraint", "Budget: " + again.text, "Confirmed", { index: again.at, len: again.len }, `The client changed this. Earlier: ${was}.`, "budget");
   }
-  else if (first && first.status === "Confirmed" && /^Budget: /.test(first.text)) { const other = outdated(text, Math.min(past!, first.end!), sumOf(first.text)); if (other) { first.status = "Unclear"; first.why = `The client names ${first.text.slice(8)} as an amount from before, and also ${other}. Ask which one counts.`; } }
+  else if (first && !again && first.status === "Confirmed" && takenAway(text, Math.min(past!, first.end!))) { first.status = "Unclear"; first.why = "The client took this amount back and did not name a new one. Ask what they can spend now."; }
+  else if (first && first.status === "Confirmed" && /^Budget: /.test(first.text)) { const other = outdated(text, Math.min(past!, first.end!), sumOf(first.text)), too = other ? undefined : alsoFine(text, Math.min(past!, first.end!), sumOf(first.text)); if (too) { first.status = "Unclear"; first.why = `The client names ${first.text.slice(8)}, and also ${too}. Ask which one counts.`; } if (other) { first.status = "Unclear"; first.why = `The client names ${first.text.slice(8)} as an amount from before, and also ${other}. Ask which one counts.`; } }
   // "Budget 30k bola tha 24k hai": when no rule could choose, the amounts are asked about. A budget the client typed never disappears.
   if (!reqs.some(r => r.weightKey === "budget")) for (const s of text.matchAll(/[^.?!।\n]+(?:\.(?=\d)[^.?!।\n]*)*/g)) {
     if (!/\bbudget\b(?!\s*[- ]?(?:friendly|app|tracker|planner|calculator))|बजट|బడ్జెట్/iu.test(s[0]) || THEIRS.test(s[0])) continue;
@@ -717,16 +730,26 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     const [x, y] = lineAt(text, m.index!), s = text.slice(x, y); if (THEIRS.test(s)) continue;
     if (!/\b(?:not (?:\w+ )?sure|unsure|undecided|no idea|back and forth|can['’]?t decide|don['’]?t know|haven['’]?t decided|in two minds|on the fence|torn)\b/i.test(s)) {
       if (cleared(s) && /\b(?:go ahead|include (?:it|one)|add (?:it|one)|put (?:it|one) in|build it|do it)\b/i.test(text.slice(m.index! + m[0].length, y)) && !/\b(?:not|no|never|don['’]?t|without|if|unless)\b/i.test(s)) { add("feature", name, "Confirmed", { index: x + s.length - s.trimStart().length, len: s.trim().length }, "The client says that this is approved, and asks for it.", name === "Online booking" ? "bookreq" : undefined); continue; }
-      if (!/\b(?:include|add|put|want|need|approved|wanted|should|must)\b/i.test(s) || /\b(?:not|no|never|don['’]?t|without)\b/i.test(s)) continue;
+      if (!/\b(?:include|add|put|want|need|approved|wanted|should|must)\b|\b(?:the|our|a)\s+[\w ]{0,12}(?:gallery|blog|form|booking)\s+(?:is|will|can)\b/i.test(s) || /\b(?:not|no|never|don['’]?t|without)\b/i.test(s)) continue;
     }
     add("feature", name, "Unclear", { index: m.index!, len: m[0].length }, "The client mentions this. Ask if it is part of the work.", name === "Online booking" ? "bookreq" : undefined); reqs[reqs.length - 1].doubt = true;
+  }
+  // "Login was cancelled yesterday", "the blog is still under discussion": naming a feature is not asking for it.
+  const settled = new Set<string>();
+  for (const d of decisions(text)) {
+    const t = d.label.toLowerCase(), same = (r: Requirement) => { const x = r.text.replace(NOT_NOW, "").toLowerCase(); return r.category !== "objective" && r.weightKey !== "gateway" && (x === t || (d.label === "User accounts" && /^(?:user accounts|login|customer accounts?)$/.test(x)) || (d.label === "Online payments" && /^(?:online )?payments?$/.test(x)) || (d.label === "Online booking" && /^(?:online )?(?:booking|appointments?)$/.test(x)) || (d.label === "Admin dashboard" && x === "admin panel") || (MORE.includes(d.label) && x.includes(t))); };
+    const mine = reqs.filter(same), at = { index: d.at, len: d.len }, key = d.label === "User accounts" ? "accounts" : d.label === "Online booking" ? "bookreq" : d.label === "Online payments" ? "pay" : undefined, drop = () => { for (let i = reqs.length - 1; i >= 0; i--) if (same(reqs[i])) reqs.splice(i, 1); };
+    if (d.is === "yes") { if (MORE.includes(d.label)) continue; settled.add(d.label); if (mine.length === 1 && mine[0].status === "Confirmed" && !NOT_NOW.test(mine[0].text)) continue; if (mine.some(r => /^Later:/.test(r.text))) continue; drop(); add("feature", d.label, "Confirmed", at, "The capability is explicitly requested. Implementation details may remain open.", key); }
+    else if (d.is === "no") { if (mine.length === 1 && /^(?:Excluded|Later):/.test(mine[0].text)) continue; drop(); add("feature", "Excluded: " + (d.label === "User accounts" ? "user accounts" : t), "Confirmed", at, "The client says this was turned down. Keep it out of the scope.", d.label === "User accounts" ? "accounts" : undefined); }
+    else if (d.is === "later") { if (mine.length === 1 && NOT_NOW.test(mine[0].text)) continue; drop(); add("decision", "Later: " + d.label, "Confirmed", at, "The client wants this later. It is not part of the current price."); }
+    else { if (mine.length === 1 && mine[0].status === "Unclear") { mine[0].doubt = true; continue; } if (mine.some(r => /^Later:/.test(r.text))) continue; drop(); add("feature", d.label, "Unclear", at, "This is not decided yet. Ask if the client wants it now.", key === "bookreq" ? key : undefined); reqs[reqs.length - 1].doubt = true; }
   }
   // "Only if" is a question, not only a line for later.
   for (const r of reqs) if (r.status === "Unclear" && /^Only if:/.test(r.text)) r.doubt = true;
   // answers the client gave through the link
   const unsure = new Set<string>();
   // "Maybe a gallery later" and "my cousin's site has a blog" mention a feature without asking for it.
-  for (const r of reqs) if (r.status === "Confirmed" && r.start !== undefined && (r.category === "feature" || r.weightKey === "pay" || r.weightKey === "bookreq") && !NOT_NOW.test(r.text) && onlyMentioned(text, r.start, r.end!)
+  for (const r of reqs) if (r.status === "Confirmed" && r.start !== undefined && (r.category === "feature" || r.weightKey === "pay" || r.weightKey === "bookreq") && !NOT_NOW.test(r.text) && !settled.has(r.text) && onlyMentioned(text, r.start, r.end!)
     || r.status === "Confirmed" && r.start !== undefined && r.weightKey === "budget" && THEIRS.test(text.slice(0, r.start).split(/[.?!।\n]/).pop()!)) {
     r.status = "Unclear"; r.doubt = true; r.why = "The client mentions this but does not clearly ask for it.";
   }

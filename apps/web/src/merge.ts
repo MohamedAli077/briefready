@@ -13,6 +13,8 @@ const held = (r: Requirement) => NOT_NOW.test(r.text) || /^Short answer:/.test(r
 
 /** Identifies an item across re-runs of the analysis, where ids are not stable. */
 export const signature = (r: Requirement) => (r.weightKey ?? "") + "|" + (r.evidence ?? r.text).trim().toLowerCase();
+/** Which feature the words are about, whatever the AI calls it: "Table reservation" from "table booking" is still the booking. */
+const about = (s: string) => NAMES.filter(([, re]) => re.test(s)).map(([n]) => n);
 const overlaps = (a: Requirement, b: Requirement) => a.start !== undefined && b.start !== undefined && a.start < b.end! && b.start < a.end!;
 
 /** "Add a blog section" is a feature. Only a number of pages, a list of them, or a short answer like "5" settles the page count. */
@@ -84,7 +86,7 @@ export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<strin
   // A wish the AI finds unclear ("a blog, but I am not sure") is a yes or no question for the client.
   const wish = (a: Requirement) => (a.status === "Unclear" && a.category === "feature" && !a.weightKey && a.evidence && !/^Vague wording|^Excluded/.test(a.text) ? { ...a, text: a.text.charAt(0).toUpperCase() + a.text.slice(1), doubt: true } : a);
   // What the rules ask about one feature stays a question, also when the AI is sure of it.
-  const asked = (a: Requirement) => { const names = NAMES.filter(([, re]) => re.test(a.text)); return a.status === "Confirmed" && a.category !== "objective" && names.length === 1 && !NOT_NOW.test(a.text) ? rules.find(r => r.status === "Unclear" && r.doubt && r.text.replace(NOT_NOW, "") === names[0][0] && (r.start === undefined || a.start === undefined || a.start <= r.end!)) : undefined; };
+  const asked = (a: Requirement) => { const said = about(a.evidence ?? ""), open = a.status === "Confirmed" && a.category !== "objective" && !NOT_NOW.test(a.text) && said.length === 1 && rules.find(r => r.status === "Unclear" && r.doubt && r.text.replace(NOT_NOW, "") === said[0] && overlaps(a, r)); if (open) return open; const names = NAMES.filter(([, re]) => re.test(a.text)); return a.status === "Confirmed" && a.category !== "objective" && names.length === 1 && !NOT_NOW.test(a.text) ? rules.find(r => r.status === "Unclear" && r.doubt && r.text.replace(NOT_NOW, "") === names[0][0] && (r.start === undefined || a.start === undefined || a.start <= r.end!)) : undefined; };
   const fromAi = ai.map(plainly).map(a => { const q = asked(a); return q ? { ...a, status: "Unclear" as const, doubt: true, why: q.why } : a; }).map(a => {
     // "The budget is not fixed" is a true sentence, and still an open point.
     if (a.status === "Confirmed" && (a.weightKey === "budget" || a.weightKey === "deadline" || /\b(?:budget|price|cost|deadline|date)\b/i.test(a.text)) && UNSETTLED.test(a.text)) a = { ...a, status: "Unclear" };
@@ -118,6 +120,8 @@ export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<strin
     // The same point in other words ("Enable online payments" for "Online payments").
     if (a.status === "Confirmed" && kept.some(k => k.category === a.category && overlaps(a, k) && covers(a.text, k.text))) return false;
     if (kept.some(k => held(k) && overlaps(a, k) && (/^Short/.test(k.text) || covers(k.text.replace(NOT_NOW, ""), a.text) || covers(a.text, k.text.replace(NOT_NOW, "")) || (a.evidence ?? "").length >= (k.evidence ?? "").length))) return false;
+    // The same refusal under another name. The client's own words decide, not the name the AI gave them.
+    if (a.status === "Confirmed" && a.category !== "objective" && !NOT_NOW.test(a.text)) { const said = about(a.evidence ?? ""); if (said.length && kept.some(k => NOT_NOW.test(k.text) && overlaps(a, k) && said.every(n => about(k.text).includes(n) || k.text.replace(NOT_NOW, "").toLowerCase() === n.toLowerCase()))) return false; }
     // The rules saw it left out or put off later in the chat, so an older mention does not bring it back.
     if (a.status === "Confirmed" && a.category !== "objective" && kept.some(k => NOT_NOW.test(k.text) && a.end !== undefined && k.start !== undefined && a.end <= k.start && !/,|\band\b/i.test(a.text) && covers(a.text, k.text.replace(NOT_NOW, "")))) return false;
     if (kept.some(k => CLASH.test(k.text) && !isConflict(a) && (covers(k.text.replace(CLASH, ""), a.text) || covers(a.text, k.text.replace(CLASH, "")) || (/payments/.test(k.text) && (a.weightKey === "gateway" || /\bpay/i.test(a.text)))))) return false;

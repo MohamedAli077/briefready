@@ -1,3 +1,4 @@
+import { aroundWork } from "./dayfor";
 import { amounts } from "./deal/money";
 import type { ChatMsg, Doubt, Span } from "./chat";
 import { iso } from "./deal/book";
@@ -46,7 +47,7 @@ const MONTH = ["January", "February", "March", "April", "May", "June", "July", "
 /** The delivery wording in a message that is not an exact date. The last one wins. */
 export function relative(raw: string, from?: string): When | undefined {
   const text = western(raw); let best: When | undefined;
-  const ok = (i: number, len: number) => { const a = Math.max(0, ...[...text.slice(0, i).matchAll(/[.?!\n।]/g)].map(m => m.index! + 1)), rest = text.slice(i + len).search(/[.?!\n।]/), s = text.slice(a, rest < 0 ? undefined : i + len + rest); return MARKS.test(s) && !NOT_WORK.test(s); };
+  const ok = (i: number, len: number) => { const a = Math.max(0, ...[...text.slice(0, i).matchAll(/[.?!\n।]/g)].map(m => m.index! + 1)), rest = text.slice(i + len).search(/[.?!\n।]/), s = text.slice(a, rest < 0 ? undefined : i + len + rest); const cut = (x: string) => x.split(/[,;]|\s(?:and|but|aur|par|kani|mariyu)\s/i); return MARKS.test(s) && !NOT_WORK.test(s) && !aroundWork(cut(text.slice(a, i)).pop()!, cut(text.slice(i + len, rest < 0 ? undefined : i + len + rest))[0]); };
   const take = (w: When) => { if (ok(w.index, w.len) && (!best || w.index >= best.index)) best = w; };
   const words = (i: number, len: number) => raw.slice(i, i + len).trim();
   for (const m of text.matchAll(/(?<![\d/.-])(\d{1,2})([/.-])(\d{1,2})\2(\d{4}|\d{2})(?![\d/-]|\.\d)/g)) {

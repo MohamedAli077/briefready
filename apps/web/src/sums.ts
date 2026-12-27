@@ -16,17 +16,26 @@ export function rangeIn(s: string): { text: string; at: number; low: number; hig
   return money && high > low && low * 20 >= high ? { text: m[0].trim(), at: m.index!, low, high } : undefined;
 }
 
-const CUE = /\b(?:typo|make (?:that|it)|correction|i mean(?:t)?|sorry|scratch that|actually|revised|reduced|now|ab|abhi|ippudu|ipudu|final|galti|tappu)\b|(?<![\p{L}\p{M}])(?:अब|अभी|गलती|माफ़|माफ|सॉरी|असल)(?![\p{L}\p{M}])|ఇప్పుడు|ఇప్పటికి|తప్పు|సారీ|క్షమించండి/iu;
+const CUE = /\b(?:(?:forget|ignore|strike|disregard) (?:that|it|this)|wait|(?:a|my) mistake|my bad|oops|rather(?! than)|instead(?! of)|go with|settle (?:for|at|on)|chh?odo|vadiley\w*|typo|make (?:that|it)|correction|i mean(?:t)?|sorry|scratch that|actually|revised|reduced|now|ab|abhi|ippudu|ipudu|final|galti|tappu)\b|(?<![\p{L}\p{M}])(?:छोड़ो|छोड़ो|छोड़िए|अब|अभी|गलती|माफ़|माफ|सॉरी|असल)(?![\p{L}\p{M}])|వదిలేయండి|వదిలేయ్|వదిలేద్దాం|ఇప్పుడు|ఇప్పటికి|తప్పు|సారీ|క్షమించండి/iu;
 const ASIDE = /\b(?:ads?|advert\w*|marketing|hosting|domain|advance|deposit|token|rent|salary|fees?|per|each|monthly|month|maintenance|cost|costs|paid|spent|photos?|logo|extra|discount|less|more|kam|zyada|takkuva|ekkuva)\b|विज्ञापन|होस्टिंग|डोमेन|एडवांस|महीन|किराया|कम|ज़्यादा|ज्यादा|ప్రకటన|యాడ్స్|హోస్టింగ్|డొమైన్|అడ్వాన్స్|నెల|అద్దె|తక్కువ|ఎక్కువ/iu;
-const SMALL = /\b(?:budget|website|site|app|it|is|the|my|our|your|a|an|only|just|all|in|total|that|to|be|its|it['’]s|we|i|have|can|do|sirf|bas|hi|hai|hain|ka|ki|ke|ho|gaya|matram|matrame|undi|ayindi|but|lekin|magar|par|kani|kaani|kar|karo|diya|de|dena|paunga|sakta|sakte|sakti|hoon|hun|cheppanu|anna|istha|istanu|ivvagalanu|please|pls|plz|yr|yaar|yar|bro|sir|ji|bhai|anna|max|maximum|final)\b|₹|बजट|वेबसाइट|सिर्फ़?|केवल|बस|ही|है|हो|गया|का|कुल|लेकिन|मगर|पर|कर|दिया|दे|पाऊँगा|पाऊंगा|सकता|सकते|सकती|हूँ|हूं|కానీ|కాని|ఇవ్వగలను|ఇస్తాను|మాత్రమే|మాత్రం|బడ్జెట్|వెబ్‌?సైట్|ఉంది|అయింది|మొత్తం|అంతే/giu;
+const SMALL = /\b(?:cap|at|under|within|stay|below|upto|up|go|with|keep|let|lets|say|more|than|spend|most|limit|must|got|made|rakh\w*|pettu|pettand\w*|us|ok|okay|so|arre|are|budget|website|site|app|it|is|the|my|our|your|a|an|only|just|all|in|total|that|to|be|its|it['’]s|we|i|have|can|do|sirf|bas|hi|hai|hain|ka|ki|ke|ho|gaya|matram|matrame|undi|ayindi|but|lekin|magar|par|kani|kaani|kar|karo|diya|de|dena|paunga|sakta|sakte|sakti|hoon|hun|cheppanu|anna|istha|istanu|ivvagalanu|please|pls|plz|yr|yaar|yar|bro|sir|ji|bhai|anna|max|maximum|final)\b|₹|रख\S*|పెట్టండి|పెట్టు|ఉంచండి|बजट|वेबसाइट|सिर्फ़?|केवल|बस|ही|है|हो|गया|का|कुल|लेकिन|मगर|पर|कर|दिया|दे|पाऊँगा|पाऊंगा|सकता|सकते|सकती|हूँ|हूं|కానీ|కాని|ఇవ్వగలను|ఇస్తాను|మాత్రమే|మాత్రం|బడ్జెట్|వెబ్‌?సైట్|ఉంది|అయింది|మొత్తం|అంతే/giu;
+/** "No, 24k", "nahi nahi, 24k rakho", "కాదు, 24 వేలు": the no is about the amount before it. */
+const NO_LEAD = /^\s*(?:(?:no|nope|nah|nahi+n?|nai|ka+du|kaadhu|नहीं|नही|కాదు)(?![\p{L}\p{M}])[\s,–-]*)+(?=\S)/iu;
+/** "Scratch that.": the amount before it no longer counts. */
+const GONE = /^\s*[,;–-]?\s*(?:(?:no|sorry|oh|ok|okay|actually|please|wait)[\s,]+)*(?:(?:scratch|forget|ignore|strike|disregard|cancel|drop)\s+(?:that|it|this|(?:that|the|my) (?:budget|amount|number|figure))|(?:chh?odo|छोड़ो|छोड़ो|వదిలేయండి|vadiley\w*)(?=\s*(?:[,.!]|$)))/iu;
+/** The client takes the amount back in the words right behind it. */
+export const takenAway = (text: string, end: number) => { const [own, next] = text.slice(end).split(/(?<!\d)[.?!।\n]+|[.?!।\n]+(?!\d)/); return GONE.test(own.replace(/^[^,;–-]{0,24}(?=[,;–-])/, "")) || GONE.test(next ?? ""); };
+/** "Budget 30k. My partner says 35k is also ok.": two amounts, and nobody chose. */
+export const alsoFine = (text: string, end: number, sum: number) => { const next = text.slice(end).split(/(?<!\d)[.?!।\n]+|[.?!।\n]+(?!\d)/).slice(0, 2).join(" "), x = sumTexts(next).find(y => sumOf(y.text) !== sum); return x && !ASIDE.test(next) && /^\s*(?:(?:is|would be|will be)\s+(?:also|even)|bhi|kuda|also|too)\s+(?:be\s+)?(?:ok|okay|fine|possible|works|chalega|theek|parledu)\b/i.test(next.slice(x.at + x.text.length)) ? x.text : undefined; };
 /** "Typo, make that ₹35k", "ఇప్పుడు ₹26000 మాత్రమే", "ab sirf 24k hai": a new amount for the same budget, said after the first one. */
 export function corrected(text: string, from: number): { text: string; at: number; len: number } | undefined {
-  let found: { text: string; at: number; len: number } | undefined;
+  let found: { text: string; at: number; len: number } | undefined, carry = false;
   for (const m of text.slice(from).matchAll(/[^.?!।\n]*(?:[.](?=\d)[^.?!।\n]*)*/g)) {
-    const parts = m[0].split(/(?<=[,;]\s)|(?<=\s)(?=(?:but|lekin|magar|par|kani|kaani|लेकिन|मगर|पर|కానీ|కాని)\s)/iu), s = parts.reverse().find(x => CUE.test(x) && /\d/.test(x)) ?? m[0], skip = m[0].lastIndexOf(s); if (!s.trim() || !CUE.test(s) || ASIDE.test(s) || MONTHS.test(s) || rangeIn(s) || /\?/.test(text[from + m.index! + m[0].length] ?? "")) continue;
+    const parts = m[0].split(/(?<=[,;]\s)|(?<=\s)(?=(?:but|lekin|magar|par|kani|kaani|लेकिन|मगर|पर|కానీ|కాని)\s)/iu), s = parts.reverse().find(x => CUE.test(x) && /\d/.test(x)) ?? m[0], skip = m[0].lastIndexOf(s), said = carry, no = m.index! > 0 && NO_LEAD.test(m[0]); if (!m[0].trim()) continue;
+    carry = !/\d/.test(m[0]) && (GONE.test(m[0]) || /^\s*(?:(?:no|nahi+n?|sorry|wait|oops|typo|correction|నో|కాదు|नहीं|ka+du)[\s,!]*)+$/iu.test(m[0])); if (!s.trim() || !(CUE.test(s) || said || no) || ASIDE.test(s) || MONTHS.test(s) || rangeIn(s) || /\?/.test(text[from + m.index! + m[0].length] ?? "")) continue;
     const sums = [...s.matchAll(new RegExp(ONE, "giu"))].filter(x => sumOf(x[0]) >= 500); if (sums.length !== 1) continue;
-    const rest = (s.slice(0, sums[0].index) + " " + s.slice(sums[0].index! + sums[0][0].length)).replace(new RegExp(CUE.source, "giu"), " ").replace(SMALL, " ").match(/[\p{L}\p{M}]{2,}/gu) ?? [];
-    if (rest.length > 1 || /\b(?:not|no|nahi|kadu)\b|नहीं|కాదు/iu.test(s)) continue;
+    const rest = (s.slice(0, sums[0].index).replace(NO_LEAD, " ") + " " + s.slice(sums[0].index! + sums[0][0].length)).replace(new RegExp(CUE.source, "giu"), " ").replace(SMALL, " ").match(/[\p{L}\p{M}]{2,}/gu) ?? [];
+    if (rest.length > 1 || /\b(?:not|no|nahi|kadu)\b|नहीं|కాదు/iu.test(s.replace(/\b(?:no|nahi+n?)\s+wait\b/i, "").replace(NO_LEAD, ""))) continue;
     found = { text: sums[0][0].trim(), at: from + m.index! + skip + sums[0].index! + sums[0][0].length - sums[0][0].trimStart().length, len: sums[0][0].trim().length };
   }
   return found;

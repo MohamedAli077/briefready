@@ -1,3 +1,4 @@
+import { aroundWork, dayOpen } from "./dayfor";
 import { pastList } from "./stance";
 import { VAGUE_NATIVE } from "./nativeWords";
 import type { Category, Status } from "./types";
@@ -114,7 +115,7 @@ export function nativeFinds(t: string): NativeFind[] {
     return DUE.test(own) ? "due" : OCCASION.test(own) ? "event" : "";
   };
   const days = all(`(?:\\d{1,2}\\s*${MONTH}${REST}|${MONTH}${END}\\s*\\d{1,2}(?!\\d))(?:,?\\s*\\d{4})?`), named = (m: RegExpMatchArray) => { const w = m[0].match(new RegExp(MONTH))![0]; return `${m[0].replace(/\d{4}/, "").match(/\d{1,2}/)![0]} ${monthOf(w) ?? w}${m[0].match(/\d{4}/) ? " " + m[0].match(/\d{4}/)![0] : ""}`; };
-  const ours = days.filter(m => !THEIR_DAY.test(part(m.index! + m[0].length - 1))), event = ours.filter(m => role(m) === "event").pop(), date = ours.filter(m => role(m) === "due").pop() ?? ours.filter(m => !role(m)).pop();
+  const open = dayOpen(t), aside = (m: RegExpMatchArray) => { const { front, back } = bit(m); return aroundWork(front, back); }, ours = days.filter(m => !THEIR_DAY.test(part(m.index! + m[0].length - 1)) && !aside(m)), event = ours.filter(m => role(m) === "event").pop(), date = ours.filter(m => role(m) === "due").pop() ?? (open ? undefined : ours.filter(m => !role(m)).pop());
   if (event) add("date", "Event date: " + named(event), "Confirmed", at(event), "This is the day of the event. Ask by when the work has to be ready.", "event");
   if (date) {
     const w = date[0].match(new RegExp(MONTH))![0], day = date[0].replace(/\d{4}/, "").match(/\d{1,2}/)![0], year = date[0].match(/\d{4}/)?.[0];

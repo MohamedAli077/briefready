@@ -107,6 +107,10 @@ const BAD_DAY = /^\s*(?:(?:is|was|will be|would be|seems|looks|sounds)\s+)?(?:(?
 const GIVEN_UP = /\b(?:can ?n['’]?t|can['’]?t|cannot|won['’]?t|will not|not able to|unable to)\b[^.?!\n]{0,24}\b(?:that|it|this)\b[^.?!\n]{0,14}\b(?:any ?more|now)\b|\bno longer (?:possible|works?|okay|valid)\b|\bnot possible (?:any ?more|now)\b|\b(?:cancelled|called off)\b|\bab (?:possible )?nahi (?:hoga|ho (?:payega|sakta))\b|\bippudu (?:kudaradu|avvadu)\b/i;
 const OTHERS = /\b(?:last|previous|old|earlier|first|former|other|another)\s+(?:\w+\s+)?(?:designer|developer|freelancer|agency|guy|person|company|team|vendor)\b|\b(?:pehle|purane|pichl[ea])\s+(?:wal[ea]|designer|developer)\b|\b(?:mundu|patha|paatha)\s+(?:designer|developer|freelancer)\b/i;
 
+/** "5 May is gone", "by 5 May. Scratch that date.", "woh date cancel": the day that was just named does not count any more. */
+const OFF = "(?:gone|off|dead|void|out|dropped|scrapped|cancel(?:l?ed)?|withdrawn|not valid|invalid|history)\\b";
+const DAY_GONE = new RegExp(`^\\s*(?:(?:deadline|date|target|plan)\\s+)?(?:is|was|has been|got)\\s+(?:now\\s+|all\\s+)?${OFF}|^\\s*[.;,!\\n–—-]+\\s*(?:(?:actually|sorry|no|wait|oops|and|but|now|ok(?:ay)?)\\s*,?\\s*)*(?:(?:scratch|forget|ignore|cancel|drop|skip|disregard|remove)\\s+(?:about\\s+)?(?:that|this|the)\\s+(?:date|day|deadline)\\b|(?:that|this)\\s+(?:date|day|deadline)\\s+(?:is|was|has been|got)\\s+(?:now\\s+)?${OFF}|(?:woh?|yeh?|aa|ee)\\s+(?:date|din|tareekh|tarikh|deadline|tedi)\\s+(?:ab\\s+|ippudu\\s+)?(?:cancel|radd|hata\\w*|chhod\\w*|chod\\w*|nahi+n?|vadd?h?u|vadiley\\w*)(?![a-z]))`, "i");
+
 /** Why this day is not the delivery date. Undefined when nothing speaks against it. */
 export function dayRefused(t: string, at: number, len: number): Refusal | undefined {
   if (t[at + len - 1] === "." && ends(t, at + len - 1)) len--;
@@ -119,7 +123,7 @@ export function dayRefused(t: string, at: number, len: number): Refusal | undefi
   // "Don't launch before 20 June": that day itself is fine.
   if (!asks && NOT_BEFORE.test(left)) return { kind: "open", label: "Earliest day", why: "The client does not want it before this day. Ask by when it has to be ready." };
   if (!asks && (NO_DAY.test(left) || NO_TO.test(left) || WONT.test(after) || /\bnot\s+(?:on\s+|by\s+|before\s+)?$/i.test(left) || NO_DAY_AFTER.test(after) || BAD_DAY.test(after))) return { kind: "no", label: "Date turned down", why: "The client says that it should not or cannot be this day. Ask by when the work has to be ready." };
-  if (GIVEN_UP.test(after)) return { kind: "old", label: "Date that no longer holds", why: "The client says that this day does not work any more. Ask for the new date." };
+  if (GIVEN_UP.test(after) || DAY_GONE.test(t.slice(at + len, at + len + 90))) return { kind: "old", label: "Date that no longer holds", why: "The client says that this day does not work any more. Ask for the new date." };
   if (OPEN.test(after) || (!asks && waits(t, at, len, NOT_DAY))) return { kind: "open", label: "Delivery date", why: "The client has not agreed to this day. Ask who has to say yes, and by when." };
   if (/\b(?:date|deadline|delivery|launch|plan)\s+(?:was|used to be|had been)\b/i.test(head) && !NOW.test(head) && !NOW.test(tail) && !TOLD.test(before)) return { kind: "old", label: "Old date", why: "This was the date before. Ask what the date is now." };
   const cond = asks ? undefined : condOf(t, at, len); if (cond) return { kind: "cond", label: "Delivery date", cond, why: `The client ties this to a condition: “${cond}”. Settle that before you promise the day.` };
