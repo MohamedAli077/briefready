@@ -35,8 +35,8 @@
 
 1. "On 89 made-up chats, an AI alone confirmed 9 of 63 points that should have stayed open. The automatic count found 0 for the full app, and reading by hand found 1."
 2. "With our rules and quote checks around the AI, wrong confirmed points were 16 instead of 47 in the first run. After more fixes, the same saved answers give 12. That last number is not on unseen data. The test does not show which safeguard did how much."
-3. "Every point BriefReady confirmed had a quote that is really in the chat: 263 of 263 in the first run, 266 of 266 in the recount."
-4. "We tested our own meaning check, and it did not improve the result yet. It would have asked the client 11 extra questions and it caught no mistake. We think we know why, and we publish it."
+3. "Every point BriefReady confirmed had a quote that is really in the chat: 263 of 263 in the first run, 266 of 266 in the first recount, and 268 of 268 in the latest one. That the quote is there does not prove that it means what the point says."
+4. "We tested our own meaning check, and it did not improve the result yet. It would have asked the client 11 extra questions and it caught no mistake. We think we know why, and we publish it. In the latest count of the same saved answers, the full app confirmed 115 right points and 12 wrong ones, and without the meaning check 117 and 12."
 5. "These are our own made-up chats. The next step is real chats, labelled by people."
 
 ## What not to say

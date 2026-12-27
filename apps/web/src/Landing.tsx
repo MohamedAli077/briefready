@@ -88,7 +88,7 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, dem
             <p>Four requirements the client never mentioned, presented as facts.</p></div>
           <div><h3>BriefReady keeps</h3>
             <ul>{["Clothing store website", "Online payments", "₹20,000 budget", "Which payment gateway?", "By what date?"].map((t, i) => <li key={t} className={i > 2 ? "open" : undefined} style={{ ["--i" as string]: i + 1 }}>{t}</li>)}</ul>
-            <p>Only what was said. Everything else becomes a question.</p></div>
+            <p>What the client said, with their words. Open points become questions.</p></div>
         </div>
         <div className="trio">
           <article><h3>EvidenceGuard</h3><p>A point the AI finds counts as clear only with an exact quote from the message. When the meaning looks uncertain, it is marked so you can ask the client.</p></article>

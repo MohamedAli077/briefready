@@ -2,8 +2,13 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-27
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **The day of an event is not the delivery day, in Hindi and Telugu too:** "शादी 3 मई को है" and "పెళ్లి మే 3న" are event days, and the app asks when the work has to be ready.
+- **Money can be noted without a payment plan.** It counts as received, stays after an approved change, and never changes what the client agreed to.
+- **"Put it back":** a wish that was turned down and then asked for again is in the plan. More missing yeses ("సరే అన్నాకే", "हाँ के बाद ही", "has not approved it yet") are questions.
+- The second AI check is heard when its doubt is about a missing yes, a condition, a number or "later", also for points our rules found.
+- Three more batches, 142 new messages, first run 119 right ([result](apps/web/eval/first-runs/README.md)). Batch 15 was counted again more strictly.
 - **A wish that waits for somebody's yes is a question:** "only if my partner agrees", "madam permission de tab", "అమ్మ ఒప్పుకుంటే". It is shown as "Only if", not as work. "My partner already said yes" is a normal wish.
-- **An old amount is not agreed any more:** "30k bola tha par 24k hai budget" and "it went from 40k to 34k" take the new one, or ask. A typed budget never disappears without a question.
+- **An old amount is not agreed any more:** "30k bola tha par 24k hai budget" and "it went from 40k to 34k" take the new one, or ask. The app looks for corrected amounts and asks when it is not sure.
 - **The client's limit stays private in more wordings.** A budget or a date that only the AI read is a question first.
 - The second AI check no longer reopens a point only because of its wording. The screen says how many clear points were double-checked.
 - An event day ("the gig is on 3 May") is kept apart from the delivery day.

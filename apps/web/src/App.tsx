@@ -1012,7 +1012,7 @@ function Loop({ id, type, replies, changes, onApply, onReset, score, from, note 
   const [r, setR] = useTyping("reply." + id);
   return (<div className="pane">
     {from !== null && <div className="ba"><span>Readiness</span><b>{from}%</b><i>→</i><b className="to">{score.value}%</b><em>{score.value >= from ? "+" : ""}{score.value - from} points</em></div>}
-    <p className="hint">Paste the client’s answer. Decisions it settles become clear, with the new quote. Earlier evidence is kept, and nothing is invented for the rest.</p>
+    <p className="hint">Paste the client’s answer. Decisions it settles become clear, with the new quote. Earlier evidence is kept. Check the new points before you send anything.</p>
     <label htmlFor="rep" className="vh">Client reply</label>
     <textarea id="rep" onKeyDown={e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); onApply(r); setR(""); } }} className="paste serif" rows={5} value={r} onChange={e => setR(e.target.value)} placeholder="Paste the client’s reply…" />
     <div className="row"><button className="btn primary" disabled={r.trim().length < 4} title={r.trim().length < 4 ? "Paste the client’s reply first" : undefined} onClick={() => { onApply(r); setR(""); }}>Apply reply</button>{REPLIES[type] && <button className="btn ghost" onClick={() => setR(REPLIES[type])}>Use sample reply</button>}<VoiceTools id="lv" note={note} onText={t => setR(x => (x ? x + "\n" : "") + t)} />{replies.length > 0 && <button className="btn ghost" onClick={onReset}>Remove all replies</button>}</div>

@@ -108,7 +108,7 @@ export function nativeFinds(t: string): NativeFind[] {
   const bit = (m: RegExpMatchArray) => { const i = at(m).index, j = m.index! + m[0].length, front = t.slice(0, i).split(/[,;.।!?\n]|\s(?:और|लेकिन|पर|मगर|కానీ|మరియు|and|but)\s/).pop() ?? ""; return { front, back: t.slice(j).split(/[,;.।!?\n]/)[0] }; };
   /** due: the work has to be ready. event: something else happens. "": only a day. */
   const role = (m: RegExpMatchArray) => {
-    const { front, back } = bit(m), own = front + m[0] + back, is = /^\s*(?:(?:को|से)\s*)?(?:है|हैं|होगी|होगा|होंगे|होनी|होना|हो रही|हो रहा|शुरू)/.test(back) || (/^\s*(?:తేదీ\S*\s*)?(?:న\s*)?(?:ఉంది|ఉన్నాయి|జరుగు\S*|అవుతుంది|మొదల\S*)/.test(back) || (/^\s*న?\s*$/.test(back) && /న\s*$/.test(m[0] + back)));
+    const { front, back } = bit(m), own = front + m[0] + back, is = /^\s*(?:(?:को|से)\s*)?(?:(?!(?:तक|पहले|चाहिए|तैयार|लाइव|चालू|साइट|वेबसाइट)(?=\s))\S+\s+){0,2}?(?:है|हैं|होगी|होगा|होंगे|होनी|होना|हो रही|हो रहा|शुरू)/.test(back) || (/^\s*(?:తేదీ\S*\s*)?(?:న\s*)?(?:(?!(?:లోపు|లోగా|నాటికి|కల్లా|కావాలి|రెడీ|లైవ్|సిద్ధం|సైట్|పూర్తి)(?=\s))\S+\s+){0,2}?(?:ఉంది|ఉన్నాయి|ఉంటుంది|జరుగు\S*|అవుతుంది|అవుతోంది|మొదల\S*|వస్తుంది)/.test(back) || (/^\s*న?\s*$/.test(back) && /న\s*$/.test(m[0] + back)));
     if (WORK.test(front) && !OCCASION.test(front)) return DUE.test(own) || is ? "due" : "";
     if (is && front.trim()) return "event";
     return DUE.test(own) ? "due" : OCCASION.test(own) ? "event" : "";

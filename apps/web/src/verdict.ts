@@ -13,7 +13,7 @@ const plain = (w: string) => w.toLowerCase().normalize("NFC").replace(/[\u200b-\
 type Kind = "F" | "WANT" | "NEG" | "REMOVE" | "KEEP" | "NOADD" | "WITHOUT" | "NEED" | "LATER" | "NOW" | "UNSURE" | "IF" | "PRON" | "FILL" | "IN" | "OF" | "BE" | "JOIN" | "HAVE" | "BACK" | "ENOUGH" | "?";
 // Written the way plain() leaves them. A star keeps the end open, because Telugu and Hindi add endings to words.
 const KINDS: [Kind, string][] = [
-  ["KEEP", "uncandi uncali uncu unchandi unchali ఉంచండి ఉంచాలి ఉంచు marcipok* maricipok* marcipodu మర్చిపోక* మరచిపోక* మరిచిపోక* మర్చిపోవద్దు tiseyak* tisiveyak* tiyak* tiyodu tiyavadu tolagincak* tolagincodu తీసేయకండి తీసేయకు* తీసెయ్యక* తీసివేయక* తీయక* తీయొద్దు తీయవద్దు తొలగించక* తొలగించవద్దు తొలగించొద్దు"],
+  ["KEEP", "undanivandi undaniyandi undanivu undaniyi undanivali ఉండనివ్వండి ఉండనివ్వు ఉండనీయండి ఉండనీ uncandi uncali uncu unchandi unchali ఉంచండి ఉంచాలి ఉంచు marcipok* maricipok* marcipodu మర్చిపోక* మరచిపోక* మరిచిపోక* మర్చిపోవద్దు tiseyak* tisiveyak* tiyak* tiyodu tiyavadu tolagincak* tolagincodu తీసేయకండి తీసేయకు* తీసెయ్యక* తీసివేయక* తీయక* తీయొద్దు తీయవద్దు తొలగించక* తొలగించవద్దు తొలగించొద్దు"],
   ["NOADD", "petak* petodu petavadu ceyak* ceyodu ceyavadu veyak* veyodu పెట్టక* పెట్టొద్దు పెట్టవద్దు చేయక* చెయ్యక* చేయొద్దు చెయ్యొద్దు చేయవద్దు వేయక* వేయొద్దు వేయవద్దు జోడించక* జోడించవద్దు చేర్చవద్దు చేర్చక*"],
   ["WITHOUT", "bina bagair vagair lekunda lekuna without बिना बगैर లేకుండా లేకుండ"],
   ["NEG", "vade vadde వద్దే katam khatam ख़त्म खत्म nahi nahin nai nhi nahi* mat vadu vadul* vadand* vadam* odu vodu ledu kadu nako नहीं नही मत ना न వద్దు వద్దం* వద్దు* ఒద్దు లేదు కాదు లేవు"],

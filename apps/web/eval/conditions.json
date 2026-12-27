@@ -5573,5 +5573,225 @@
 "batch 19",
 "Photos text memu pampistam. 6 pages website kavali.",
 "+Client +Page"
+],
+[
+"batch 20",
+"Need a website for our tennis club. The tournament begins 6 June, and the site has to be live by 25 May.",
+"day=25_May"
+],
+[
+"batch 20",
+"Website for my book. The book comes out on 11 October. No date for the site yet.",
+"0date"
+],
+[
+"batch 20",
+"Bookshop website. We might do a blog, my editor will let me know.",
+"?Blog"
+],
+[
+"batch 20",
+"Website for a caterer. Boss said yes to online booking this morning, so add it.",
+"+booking"
+],
+[
+"batch 20",
+"Website for a yoga teacher. I told you to leave out reviews, but I'd like them after all.",
+"+reviews"
+],
+[
+"batch 20",
+"Hostel website. Contact form, gallery, no login please.",
+"+contact +Gallery -accounts"
+],
+[
+"batch 20",
+"We can spend 42k, not a rupee more. Website for a clinic.",
+"budget=42000"
+],
+[
+"batch 20",
+"I first said 35k. Make it 38k. Website for a toy shop.",
+"budget=38000"
+],
+[
+"batch 20",
+"Website for a plumber, 3 pages, ready by the 9th of April.",
+"+Page day=9th_of_April."
+],
+[
+"batch 20",
+"The blog can wait until after we open. Website with a gallery.",
+"0Blog +Gallery"
+],
+[
+"batch 20",
+"Website for a school. Parents should log in to see marks.",
+"+accounts"
+],
+[
+"batch 20",
+"I am unsure whether customers need online payments. Website for a nursery.",
+"?payment"
+],
+[
+"batch 20",
+"क्लिनिक की वेबसाइट चाहिए। उद्घाटन 5 नवंबर को है और साइट 28 अक्टूबर तक चालू हो जानी चाहिए।",
+"day=28_October"
+],
+[
+"batch 20",
+"किताब का विमोचन 11 अक्टूबर को है। वेबसाइट की कोई तारीख तय नहीं।",
+"0date"
+],
+[
+"batch 20",
+"वेबसाइट में ब्लॉग चाहिए या नहीं, संपादक जी बताएंगे।",
+"?Blog"
+],
+[
+"batch 20",
+"बॉस ने बुकिंग के लिए मंजूरी दे दी है। बुकिंग जोड़ दो, वेबसाइट होटल की है।",
+"+booking"
+],
+[
+"batch 20",
+"रिव्यू हटा दो, गैलरी रहने दो। वेबसाइट बेकरी की।",
+"-reviews +Gallery"
+],
+[
+"batch 20",
+"42 हजार से एक रुपया ज्यादा नहीं दे सकता। वेबसाइट चाहिए।",
+"budget=42000"
+],
+[
+"batch 20",
+"पहले 35 हजार बोला था, 38 हजार कर दो। वेबसाइट चाहिए।",
+"budget=38000"
+],
+[
+"batch 20",
+"दादी मान जाएँ तो गैलरी डालेंगे। वेबसाइट परिवार की है।",
+"?Gallery"
+],
+[
+"batch 20",
+"वेबसाइट 3 पेज की, 9 अप्रैल से पहले।",
+"+Page day=9_April"
+],
+[
+"batch 20",
+"క్లినిక్ వెబ్‌సైట్ కావాలి. ప్రారంభోత్సవం నవంబర్ 5న, సైట్ అక్టోబర్ 28 కల్లా రెడీ అవ్వాలి.",
+"day=28_October"
+],
+[
+"batch 20",
+"పుస్తకం అక్టోబర్ 11న విడుదల అవుతుంది. వెబ్‌సైట్ తేదీ ఇంకా చెప్పలేదు.",
+"0date"
+],
+[
+"batch 20",
+"బ్లాగ్ కావాలో వద్దో ఎడిటర్ చెప్తారు. వెబ్‌సైట్ కావాలి.",
+"?Blog"
+],
+[
+"batch 20",
+"బుకింగ్‌కి బాస్ అనుమతి ఇచ్చారు. బుకింగ్ పెట్టండి, హోటల్ వెబ్‌సైట్.",
+"+booking"
+],
+[
+"batch 20",
+"రివ్యూలు తీసేయండి, గ్యాలరీ ఉండనివ్వండి. బేకరీ వెబ్‌సైట్.",
+"-reviews +Gallery"
+],
+[
+"batch 20",
+"42 వేల కంటే ఎక్కువ ఇవ్వలేను. వెబ్‌సైట్ కావాలి.",
+"budget=42000"
+],
+[
+"batch 20",
+"ముందు 35 వేలు అన్నాను, 38 వేలు చేయండి. వెబ్‌సైట్ కావాలి.",
+"budget=38000"
+],
+[
+"batch 20",
+"అమ్మమ్మ ఒప్పుకుంటే గ్యాలరీ పెడదాం. ఫ్యామిలీ వెబ్‌సైట్.",
+"?Gallery"
+],
+[
+"batch 20",
+"3 పేజీల వెబ్‌సైట్, ఏప్రిల్ 9 లోపు.",
+"+Page day=9_April"
+],
+[
+"batch 20",
+"Clinic ka udghatan 5 November ko hai aur website 28 October tak live chahiye.",
+"day=28_October"
+],
+[
+"batch 20",
+"Kitab 11 October ko release hogi. Website ki koi date fix nahi.",
+"0date"
+],
+[
+"batch 20",
+"Website me blog chahiye ya nahi, editor batayenge.",
+"?Blog"
+],
+[
+"batch 20",
+"Boss ne booking ke liye manzoori de di hai. Booking jod do, hotel ki website hai.",
+"+booking"
+],
+[
+"batch 20",
+"Reviews hata do, gallery rehne do. Bakery website.",
+"-reviews +Gallery"
+],
+[
+"batch 20",
+"42k se zyada nahi de sakta. Website chahiye.",
+"budget=42000"
+],
+[
+"batch 20",
+"Dadi maan jaye to gallery dalenge. Family website hai.",
+"?Gallery"
+],
+[
+"batch 20",
+"Clinic opening November 5 na, website October 28 kalla ready avvali.",
+"day=28_October"
+],
+[
+"batch 20",
+"Blog kavalo vaddo editor cheptaru. Website kavali.",
+"?Blog"
+],
+[
+"batch 20",
+"Booking ki boss permission icharu. Booking pettandi, hotel website.",
+"+booking"
+],
+[
+"batch 20",
+"Reviews teeseyandi, gallery undanivvandi. Bakery website.",
+"-reviews +Gallery"
+],
+[
+"batch 20",
+"42 velu kante ekkuva ivvalenu. Website kavali.",
+"budget=42000"
+],
+[
+"batch 20",
+"Mundu 35k annanu, 38k cheyandi. Website kavali.",
+"budget=38000"
+],
+[
+"batch 20",
+"Ammamma oppukunte gallery pedadam. Family website.",
+"?Gallery"
 ]
 ]

@@ -25,23 +25,26 @@
 | 12 | short, hard | 41 of 50 |
 | 13 | longer everyday messages, several decisions each | 24 of 38 |
 | 14 | longer everyday messages | 23 of 34 |
-| 15, after the third review: who decides, old and new amounts | short, hard | 37 of 52 |
+| 15, after the third review: who decides, old and new amounts | short, hard | 36 of 52 |
 | 16 | short, hard | 31 of 52 |
 | 17 | half of them everyday messages | 33 of 50 |
+| 18, after the fourth review: event days, missing yeses, wishes taken back | half of them everyday messages | 43 of 48 |
+| 19 | the same kinds, other words | 38 of 50 |
+| 20 | the same kinds, other words | 38 of 44 |
 
-**Batches 8 to 17 together: 348 of 476 right (73%). 46 of the 476 (10%) had a wrong yes or a wrong amount.** The last three alone: 101 of 154 right (66%), 14 with a wrong yes or amount, and only 1 of these in the very last batch. The three are aimed at the weakest places, so they are not an easier test. One batch is too small to call that a trend.
+**Batches 8 to 20 together: 466 of 618 right (75%). 49 of the 618 (8%) had a wrong yes, a wrong amount or a wrong day.** Batches 15 to 17: 100 of 154 (65%), 14 serious. The newest three, 18 to 20: 119 of 142 (84%), 3 serious. These three are about the kinds of mistakes the fourth review found, and the same assistant wrote the rules and the messages, so other wording may do worse. Batches 8 to 14 were counted with a slightly kinder rule, which is explained in the [first runs](../../apps/web/eval/first-runs/README.md).
 
  The other mistakes were a question too many or a wish that was missed. In a longer message everything has to be right, so one missed gallery makes the whole message count as wrong.
 
-For batches 15 to 17, the messages and the expected answers were committed before the first run, and every first output is kept, the right ones too: [eval/first-runs](../../apps/web/eval/first-runs/README.md). The failed outputs and the totals of batches 8 to 14 are in [first-runs-2026-12-27.md](../../apps/web/eval/first-runs-2026-12-27.md). Their successful outputs were not kept. For the first set and batches 1 to 7 we only wrote down the totals, so those rows are the team's own log and cannot be counted again. The groups of batches 1 and 3 in the file have two and three sentences more than the first run had.
+For batches 15 to 17, 19 and 20, the messages and the expected answers were committed before the first run. Batch 18 was run once and committed together with the code it ran on. For all six, every first output is kept, the right ones too: [eval/first-runs](../../apps/web/eval/first-runs/README.md). The failed outputs and the totals of batches 8 to 14 are in [first-runs-2026-12-27.md](../../apps/web/eval/first-runs-2026-12-27.md). Their successful outputs were not kept. For the first set and batches 1 to 7 we only wrote down the totals, so those rows are the team's own log and cannot be counted again. The groups of batches 1 and 3 in the file have two and three sentences more than the first run had.
 
-Some expected answers were changed after a run. Those of batch 15 to 17 are named in their file. Before that there were two. "Sumaru 30 velu" (around 30 thousand, batch 11) was expected to be a question, and is now an approximate budget, as it already was in English. It still counts as a mistake in the table. One "not now" about online payments from the second outside review now passes as "later", because the reviewer only asked that it is not agreed.
+Some expected answers were changed after a run. Those of batches 15 to 20 are named in their file. Before that there were two. "Sumaru 30 velu" (around 30 thousand, batch 11) was expected to be a question, and is now an approximate budget, as it already was in English. It still counts as a mistake in the table. One "not now" about online payments from the second outside review now passes as "later", because the reviewer only asked that it is not agreed.
 
 ## What changed because of it
 
 - A wish counts as agreed only when the sentence sounds like a wish and has no word that takes the certainty away. If not, the client is asked.
 - When a wish waits for somebody else ("if my partner agrees", "jab madam haan bole", "అమ్మ ఒప్పుకుంటే"), it is shown as "Only if" with a question, not as work. When that yes is already there, it is a normal wish.
-- When an old and a new amount are in one message, the last one counts, or the client is asked. A typed budget does not vanish without a word.
+- When an old and a new amount are in one message, the last one counts, or the client is asked. The app looks for corrected amounts and can ask about them. It can still miss one, so check the amount before you quote.
 - Hindi, Telugu and mixed typing are read with one grammar: what is wanted, refused, taken back, for later, tied to a condition or not sure. In the wordings it knows, the last word about each feature counts.
 - "18 se 22 hazaar" is a range and a question, not a budget of ₹18. "30k bola tha, ab 24k hai" is 24k. "50 nahi, 40 hazaar" is 40.
 - The AI alone cannot turn such a question back into a yes.
@@ -52,6 +55,6 @@ On two older sets the counts did not change: 94 right, 4 wrong, 2 missed on 72 c
 
 ## What it does not show
 
-The sentences and the answers are ours, made with an AI coding assistant. They are not real client messages, and native readers have not checked them. The file has 957 rows with 941 different messages, and all pass now. That only says that these messages are read right today. The fair numbers are the first runs above.
+The sentences and the answers are ours, made with an AI coding assistant. They are not real client messages, and native readers have not checked them. The file has 1,159 rows with 1,143 different messages, and all pass now. That only says that the parts we labelled are read as expected today. Other details in the same message are not checked, and a thing that must not be agreed also passes when it is not shown at all. The fair numbers are the first runs above.
 
 All sentences are in `apps/web/eval/conditions.json`, and `npm test` runs them. "Asked" passes only when the app has made a question for it, and a delivery day must be exactly the right day. "Not agreed" also passes when the thing is not shown at all.
