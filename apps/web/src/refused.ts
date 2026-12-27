@@ -16,7 +16,8 @@ let known: { t: string; at: number[] } = { t: "", at: [] };
 function around(t: string, at: number, len: number) {
   if (known.t !== t) known = { t, at: [...t.matchAll(END)].map(m => m.index!) };
   const a = (known.at.filter(i => i < at).pop() ?? -1) + 1, b = known.at.find(i => i >= at + len) ?? t.length;
-  const before = t.slice(a, at), after = t.slice(at + len, b), CUT = /[;]|,(?!\d)|\s(?:but|and|lekin|kaani|kani|magar|par|aur|mariyu|so)\s|\s(?:लेकिन|मगर|और|కానీ|మరియు)\s/gi;
+  // Nothing further away than this speaks about the amount.
+  const before = t.slice(Math.max(a, at - 600), at), after = t.slice(at + len, Math.min(b, at + len + 600)), CUT = /[;]|,(?!\d)|\s(?:but|and|lekin|kaani|kani|magar|par|aur|mariyu|so)\s|\s(?:लेकिन|मगर|और|కానీ|మరియు)\s/gi;
   const cuts = [...before.matchAll(CUT)], c = cuts[cuts.length - 1], d = after.search(new RegExp(CUT.source, "i"));
   return { before, after, next: t.slice(b), head: c ? before.slice(c.index! + c[0].length) : before, tail: d >= 0 ? after.slice(0, d) : after, asks: t[b] === "?" };
 }
