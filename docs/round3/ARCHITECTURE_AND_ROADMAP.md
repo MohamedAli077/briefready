@@ -28,7 +28,7 @@ flowchart LR
 - **Server:** FastAPI. It holds the AI keys, accounts, projects and links.
 - **Database:** one file on your computer, or PostgreSQL online.
 - **One yes for each version:** the database itself refuses a second one, also when two arrive together.
-- **One source for the agreement:** the card, the client's page, the message and the PDF come from the same data. The client's page is in three languages. The message and the PDF are in English. The client's budget is shown only to the freelancer, also when the client says it twice.
+- **One source for the agreement:** the card, the client's page, the message and the PDF come from the same data. The client's page is in three languages. The message and the PDF are in English. The client's budget is shown only to the freelancer, also when the client says it twice, as long as the app recognises the line as a budget. The freelancer should look at the client's view before sending.
 
 ## Next steps
 

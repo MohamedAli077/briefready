@@ -1,6 +1,6 @@
 # Testing report
 
-> **Test counts by date.** 25 December: 583 app tests and 111 server tests. 26 December: 1,421 and 218. 27 December, morning: 1,799 and 221. 27 December, later: 2,219 and 230. The rest of this page is the report of 25 December. Later results: [RELEASE_REPORT.md](RELEASE_REPORT.md), [MEANING_CHECK.md](MEANING_CHECK.md), [NEW_SENTENCES.md](NEW_SENTENCES.md).
+> **Test counts by date.** 25 December: 583 app tests and 111 server tests. 26 December: 1,421 and 218. 27 December, morning: 1,799 and 221. 27 December, afternoon: 2,219 and 230. 27 December, evening: 2,468 and 230. The rest of this page is the report of 25 December. Later results: [RELEASE_REPORT.md](RELEASE_REPORT.md), [MEANING_CHECK.md](MEANING_CHECK.md), [NEW_SENTENCES.md](NEW_SENTENCES.md).
 
 Run on 25 December 2026, on Windows 11, on the code in this folder: commit `9897d94` and the two corrections after it (extra days against a chosen date, and an old price on a changed request). Nothing here was tested on the live site.
 
@@ -41,7 +41,7 @@ The two tables cannot be compared line by line. The first runs cannot be counted
 Use the bold row when you tell people how good it is, and say that it is from the old counting. 20 chats is a small number.
 Money was the weakest part of the fresh run: it knew if a price was really agreed in only 1 of 3 cases. That is fixed and has its own tests now.
 
-Every mistake is listed in `apps/web/eval/chats/*.md`.
+Every mistake the scorer counted is listed in `apps/web/eval/chats/*.md`. Reading by hand found one more wrong yes that the scorer did not see.
 
 ## With the AI (run on 25 December 2026)
 

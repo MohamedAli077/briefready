@@ -2,7 +2,7 @@
 
 **An internal comparative evaluation using synthetic, previously reviewed conversations.** Run on 25 December 2026. It is not accuracy on real client chats.
 
-The short version for judges is [AI_EVALUATION_SUMMARY.md](AI_EVALUATION_SUMMARY.md). Every table, every mistake and every changed point is in [`eval/ai-comparison/RESULTS.md`](../../apps/web/eval/ai-comparison/RESULTS.md).
+The short version for judges is [AI_EVALUATION_SUMMARY.md](AI_EVALUATION_SUMMARY.md). Every table, every disagreement the scorer counted and every changed point is in [`eval/ai-comparison/RESULTS.md`](../../apps/web/eval/ai-comparison/RESULTS.md).
 
 ## 1. Objective and question
 
@@ -33,7 +33,7 @@ In Round 2 we promised to measure the meaning check. The question is: **does Bri
 |---|---|
 | App | commit `9897d94` with changes that were not committed. Fingerprint of the app's code: `b709ef35be49`. The runner refuses to go on if the code changes. Nothing was tuned during the run |
 | Reading | Gemini `gemini-flash-lite-latest`, which answered as `gemini-3.5-flash-lite`. Temperature 0, low thinking |
-| Meaning check | Groq `openai/gpt-oss-120b`, temperature 0. Another company's model than the one that read, as in the app |
+| Meaning check | Groq `openai/gpt-oss-120b`, temperature 0. Another company's model than the one that read. The live app prefers that too, but can use the same company for both when only one answers |
 | Scoring | method 2, `scripts/score2.ts`, not changed |
 | Labels and chats | sha256 `e637b4dd50aa` (80) and `af7f95fe9a40` (20), not changed |
 

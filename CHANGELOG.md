@@ -2,6 +2,12 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-27
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **A wish that waits for somebody's yes is a question:** "only if my partner agrees", "madam permission de tab", "అమ్మ ఒప్పుకుంటే". It is shown as "Only if", not as work. "My partner already said yes" is a normal wish.
+- **An old amount is not agreed any more:** "30k bola tha par 24k hai budget" and "it went from 40k to 34k" take the new one, or ask. A typed budget never disappears without a question.
+- **The client's limit stays private in more wordings.** A budget or a date that only the AI read is a question first.
+- The second AI check no longer reopens a point only because of its wording. The screen says how many clear points were double-checked.
+- An event day ("the gig is on 3 May") is kept apart from the delivery day.
+- Three more batches, 154 new messages, saved before their first run, with every first output ([result](apps/web/eval/first-runs/README.md)).
 - **Everything opens without an account.** The client list and the finances page now show the projects of this browser to guests. The sign-in page shows a demo login, and one click opens the demo.
 - **The client's budget stays with the freelancer.** A second mention of it ("my total budget is…") could reach the client's page and the work list. It is left out everywhere now.
 - **One grammar for Hindi, Telugu and mixed typing:** what is wanted, refused, taken back, for later, tied to a condition or not sure. Seven new batches, 322 messages, were run once before any fix ([result](docs/round3/NEW_SENTENCES.md)).

@@ -7,8 +7,8 @@
 - The step that hides names works by pattern. It can still hide a normal word, or miss a name. The rules read the full text either way.
 - When a client changes the budget, the date or the kind of work, the latest clear message counts. Unusual ways to say it can be missed.
 - Hindi and Telugu work for common phrases. Long sentences and local spellings are weaker. The wording was not checked by a native reader.
-- "No", "only if", "later" and "maybe" are read in common wordings of the three languages. When a sentence sounds unsure, the app asks. An unusual wording can still be read as a yes: in our last seven unseen batches, 32 of 322 messages had a wrong yes or a wrong amount ([details](NEW_SENTENCES.md)). It can also ask when the client was clear.
-- The language for the client is a suggestion, made from the words of the message. Check it before you send a link.
+- "No", "only if", "later" and "maybe" are read in common wordings of the three languages. When the app notices that a sentence is unsure, or that somebody else still has to agree, it asks. Not every such sentence is noticed: in our last ten unseen batches, 46 of 476 messages had a wrong yes or a wrong amount ([details](NEW_SENTENCES.md)). Some wishes are missed, and it can also ask when the client was clear.
+- The language for the client is a suggestion, made from the words of the message. Short or mixed typing can come out as English. Check it before you send a link. A few lines you type yourself stay as you wrote them.
 - The built-in rules work without the internet. The live AI adds points and checks the meaning, only while its free daily limit lasts. Neither understands everything.
 - Voice notes can be heard wrong, above all names and numbers.
 - **PDF or photo** reads the text in a PDF, a photo or a screenshot. A PDF with real text is read without AI. For a picture or a scan the AI is used, after a question first. Unclear handwriting can be read wrong, so compare the text with the original. It was tried with one made-up chat screenshot, not with real handwriting.
@@ -41,7 +41,8 @@
 
 **Privacy**
 - Hiding phone numbers, emails, addresses, passwords and cards works by pattern. Unusual forms can slip through, above all addresses, and a name inside a normal sentence often stays. A door number with a building and a city is hidden, other address forms may not be. Take out private details yourself.
-- A voice recording cannot be cleaned before the AI hears it. The app asks first.
+- A voice recording, a photo or a scan cannot be cleaned before the AI gets it. The app asks the first time for each kind and then remembers your answer.
+- The client's spending limit is kept off their page when the app recognises it. An unusual way to say it can slip through, so look at the client's view before you send it.
 - Dictation uses the browser. Chrome sends the sound to Google.
 - The live site runs Round 3 and keeps its data in a PostgreSQL database since 25 December 2026. Older versions of a project are kept by themselves, at most one an hour and the last ten, and a deleted project for 30 days, both under **Backups**. These copies are in the same database, so they do not help when the whole database is lost. For that there is **Download all**, and the database provider's free plan can go back up to 6 hours.
 
@@ -57,6 +58,7 @@
 **Running it**
 - The Docker image was never built here. Its steps were done by hand.
 - Not tested: Firefox, Safari, real phones, screen readers, many people at once.
-- The free plan sleeps. The first visit can take about a minute.
+- The free plan sleeps. The first visit can take about a minute, and can show a gateway error. Reload once.
 - Free AI limits are small: Groq allows 100 questions a day, and Google's bigger model only about 20. On 25 December 2026 that bigger model took about a minute per chat, so the app would switch to the backup after 15 seconds.
+- The limits on AI use count per internet address and for everybody together. People on one network can share a limit.
 - Free AI limits can run out. The app then uses its built-in rules and says so.

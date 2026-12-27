@@ -4,16 +4,16 @@
 
 ![The home page: a client's message is read, and its words become clear answers](docs/images/home.png)
 
-Live app: <https://briefready-yzpl.onrender.com> (free hosting, so the first visit can take about a minute)
+Live app: <https://briefready-yzpl.onrender.com> (free hosting that sleeps. If the first visit is slow or shows a gateway error, wait a minute and reload once)
 
-**For judges, no account needed:** open the live app and press **Judges: open the demo**. It has nine made-up clients and four things to try: ask what is missing, get a yes, catch extra work, follow the money. The demo stays in your browser and uses the built-in rules. To try the AI, paste a message on the home page instead. Your own projects, the client links and the finances page work without an account too. The sign-in page shows a demo login (`judge@briefready.demo`, `judge2026`). It opens the same demo and is not a real account.
+**For judges, no account needed:** open the live app and press **Judges: open the demo**. It has nine made-up clients and four things to try: ask what is missing, get a yes, catch extra work, follow the money. The demo stays in your browser and uses the built-in rules. To try the AI, paste a message on the home page instead. Your own projects, the client links and the finances page work without an account too. Only account backups and account settings need a sign-in. The sign-in page shows a demo login (`judge@briefready.demo`, `judge2026`). It opens the same demo and is not a real account.
 
 Freelancers paste a client's message, import a WhatsApp chat, or add a PDF, a photo or a voice note. BriefReady:
 
-1. **Reads the request** – marks the points it finds as clear, vague or missing, with the client's own words where there are any. It asks about many open decisions. Some conditions and later changes can be missed or read wrong, so read the draft before you send it.
+1. **Reads the request** – marks the points it finds as clear, vague or missing, with the client's own words where there are any. It asks about many open decisions, and when somebody else still has to say yes. Some conditions and later changes can be missed or read wrong, so read the draft before you send it.
 2. **Asks the client** – questions ranked by how much they affect price and time, sent as a link the client answers by tapping, in English, Hindi or Telugu.
 3. **Gets approval** – one agreement with your price, payments and date. The client says yes through a link. You can also send it as a message or a PDF, and note a yes that came another way.
-4. **Catches extra work** – tells a bug, a small change and new work apart, and turns new work into a priced change the client can approve.
+4. **Catches extra work** – suggests if a later request is a bug, a small change or new work. You check it, set the price and the date, and the client can approve it.
 5. **Hands it over** – the client accepts the finished work by link, all at once or item by item.
 
 <img src="docs/images/client-page.png" alt="What the client sees on a phone: the extra work, its price, the new date and one slider to say yes" width="260">
@@ -67,7 +67,7 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 
 | Where | Command | Result |
 |---|---|---|
-| `apps/web` | `npm test` | 2219 tests pass |
+| `apps/web` | `npm test` | 2468 tests pass |
 | `apps/web` | `npm run eval` | 43/43 cases, 6/6 change cases, 11/11 WhatsApp cases |
 | `apps/web` | `npm run eval:chats` | Made-up chats, rules only. First run on 20 unseen chats: 90% of clear points right, 78% found, with an older way of counting. [Details](docs/round3/TESTING_REPORT.md) |
 | `apps/web` | `npm run eval:compare` | Rules, AI, both, and the full app on 89 made-up chats, from saved answers of 25 December. [Short version](docs/round3/AI_EVALUATION_SUMMARY.md), [counted again on 27 December](apps/web/eval/ai-comparison/REPLAY-2026-12-27.md) |
@@ -76,7 +76,7 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 
 ## Notes
 
-- Sign-in is optional. Accounts, projects and approval links live in `services/api/data/briefready.db`; guests keep projects in the browser. To back up, run `python backup.py save my-backup.json` in `services/api`.
+- Sign-in is optional. On your own computer, accounts, projects and approval links live in a SQLite file, `services/api/data/briefready.db`. The live site uses PostgreSQL. Guests keep projects in the browser. To back up, run `python backup.py save my-backup.json` in `services/api`.
 - The live site sleeps when idle, so the first visit is slow. It keeps accounts, projects saved to them and client links in a PostgreSQL database. Your own copy on a free Render plan needs one too, or they are cleared when the service restarts: set `DATABASE_URL` ([how](docs/round3/DEPLOYMENT_CHECKLIST.md)), or add a disk and set `DATABASE_PATH` to a file on it. Guest projects stay in the visitor's own browser.
 - API keys live only in `services/api/.env`, which is never committed. Never share yours.
 
