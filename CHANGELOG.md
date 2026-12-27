@@ -2,7 +2,14 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-27
 Online since 2026-12-25, with a permanent PostgreSQL database.
-- **When a sentence is not a clear yes, the app asks.** "Unless", "once", "optional", "can wait", "tabhi", "socha tha", "anukunna" and many more next to a wish make it a question, in three languages and also for what the AI finds. Tested with 361 sentences, 7 batches of them unseen on their first run ([result](docs/round3/NEW_SENTENCES.md)).
+- **Everything opens without an account.** The client list and the finances page now show the projects of this browser to guests. The sign-in page shows a demo login, and one click opens the demo.
+- **The client's budget stays with the freelancer.** A second mention of it ("my total budget is…") could reach the client's page and the work list. It is left out everywhere now.
+- **One grammar for Hindi, Telugu and mixed typing:** what is wanted, refused, taken back, for later, tied to a condition or not sure. Seven new batches, 322 messages, were run once before any fix ([result](docs/round3/NEW_SENTENCES.md)).
+- "18 se 22 hazaar" is a range, "30k bola tha, ab 24k" is 24k, and "50 nahi, 40 hazaar" is 40, in all three languages. A budget of ₹0 in Hindi or Telugu digits is a question.
+- What the client already said is not asked again: photos, text, domain and hosting in one sentence, or "use blue and white".
+- The app says "Clear from message" and "of the brief clear" before the yes, not "Agreed" and "ready". Part payments after an extra say "50% of the original price".
+- More addresses are hidden ("Flat 402, Silver Fern, Pune"), and swapped amounts are noticed in both word orders.
+- **When a sentence is not a clear yes, the app asks.** "Unless", "once", "optional", "can wait", "tabhi", "socha tha", "anukunna" and many more next to a wish make it a question, in three languages and also for what the AI finds. See the [test](docs/round3/NEW_SENTENCES.md).
 - A wish that is taken back later ("ab hata do", "drop it now", "ippudu teeseyandi") is not in the agreement any more.
 - 31 February, a budget below zero, a budget of zero and a price range are questions. A day for photos no longer clashes with the delivery day.
 - Before the yes, the message, the link and the printed page speak of a plan or a proposal, not of an agreement.

@@ -70,7 +70,9 @@ export function nativeFinds(t: string): NativeFind[] {
   const add = (category: Category, text: string, status: Status, m: { index: number; len: number }, why: string, key?: string) => out.push({ category, text, status, ...m, why, key });
   const all = (re: string) => [...t.matchAll(new RegExp(re, "g"))];
   const at = (m: RegExpMatchArray) => { const lead = m[0].length - m[0].trimStart().length; return { index: m.index! + lead, len: m[0].trim().length }; };
-  const last = (re: string, skip?: RegExp) => { const ms = all(re).filter(m => !skip?.test(line(m.index! + m[0].length - 1))); return ms[ms.length - 1]; };
+  /** "12 मार्च तक चाहिए, 10 मार्च को मैं फोटो भेजूँगा": a part that says when it is due stands by itself. */
+  const part = (i: number) => { const own = ((t.slice(0, i).split(/[,;.।!?\n]/).pop() ?? "") + t.slice(i).split(/[,;.।!?\n]/)[0]); return /तक|से पहले|చాలి|కావాలి|లోపు|కల్లా|चाहिए/.test(own) ? own : line(i); };
+  const last = (re: string, skip?: RegExp) => { const ms = all(re).filter(m => !skip?.test(skip === THEIR_DAY ? part(m.index! + m[0].length - 1) : line(m.index! + m[0].length - 1))); return ms[ms.length - 1]; };
   const line = (i: number) => (t.slice(0, i).split(/[.।!?\n]/).pop() ?? "") + t.slice(i).split(/[.।!?\n]/)[0];
   // An amount for ads, hosting or an advance is not the budget. A day on which the client sends or pays something is not the delivery.
   const words = (...w: string[]) => new RegExp(w.map(flex).join("|"));

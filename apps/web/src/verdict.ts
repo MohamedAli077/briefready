@@ -13,10 +13,10 @@ const plain = (w: string) => w.toLowerCase().normalize("NFC").replace(/[\u200b-\
 type Kind = "F" | "WANT" | "NEG" | "REMOVE" | "KEEP" | "NOADD" | "WITHOUT" | "NEED" | "LATER" | "NOW" | "UNSURE" | "IF" | "PRON" | "FILL" | "IN" | "OF" | "BE" | "JOIN" | "HAVE" | "BACK" | "ENOUGH" | "?";
 // Written the way plain() leaves them. A star keeps the end open, because Telugu and Hindi add endings to words.
 const KINDS: [Kind, string][] = [
-  ["KEEP", "marcipok* maricipok* marcipodu మర్చిపోక* మరచిపోక* మరిచిపోక* మర్చిపోవద్దు tiseyak* tisiveyak* tiyak* tiyodu tiyavadu tolagincak* tolagincodu తీసేయకండి తీసేయకు* తీసెయ్యక* తీసివేయక* తీయక* తీయొద్దు తీయవద్దు తొలగించక* తొలగించవద్దు తొలగించొద్దు"],
+  ["KEEP", "uncandi uncali uncu unchandi unchali ఉంచండి ఉంచాలి ఉంచు marcipok* maricipok* marcipodu మర్చిపోక* మరచిపోక* మరిచిపోక* మర్చిపోవద్దు tiseyak* tisiveyak* tiyak* tiyodu tiyavadu tolagincak* tolagincodu తీసేయకండి తీసేయకు* తీసెయ్యక* తీసివేయక* తీయక* తీయొద్దు తీయవద్దు తొలగించక* తొలగించవద్దు తొలగించొద్దు"],
   ["NOADD", "petak* petodu petavadu ceyak* ceyodu ceyavadu veyak* veyodu పెట్టక* పెట్టొద్దు పెట్టవద్దు చేయక* చెయ్యక* చేయొద్దు చెయ్యొద్దు చేయవద్దు వేయక* వేయొద్దు వేయవద్దు జోడించక* జోడించవద్దు చేర్చవద్దు చేర్చక*"],
   ["WITHOUT", "bina bagair vagair lekunda lekuna without बिना बगैर లేకుండా లేకుండ"],
-  ["NEG", "nahi nahin nai nhi nahi* mat vadu vadul* vadand* vadam* odu vodu ledu kadu nako नहीं नही मत ना न వద్దు వద్దం* వద్దు* ఒద్దు లేదు కాదు లేవు"],
+  ["NEG", "katam khatam ख़त्म खत्म nahi nahin nai nhi nahi* mat vadu vadul* vadand* vadam* odu vodu ledu kadu nako नहीं नही मत ना न వద్దు వద్దం* వద్దు* ఒద్దు లేదు కాదు లేవు"],
   ["NOADD", "akarledu akaraledu avasaramledu anavasaram అక్కర్లేదు అక్కరలేదు అక్కర్లేద* అవసరంలేదు అనవసరం"],
   ["REMOVE", "hata* hatva* nikal* nikaal* cod codo codna codiye codenge codke codi mana manaa remove* drop cancel* delete skip scrap tisey* tises* tisei* tisi* tisay* tiyandi tiyali tesey* tolagi* marcipo* maricipo* vadile* vadili* bul bulna bulja buljao hatado radu मना हटा* हटव* निकाल* छोड़* छोड़* कैंसल कैंसिल* रद्द भूल* तीसे* रिमूव డిలీట్ తీసే* తీసెయ్* తీసివే* తీయండి తీయాలి తొలగి* తొలిగి* మర్చిపో* మరచిపో* మరిచిపో* వదిలే* వదిలి* క్యాన్సిల్ కాన్సిల్ రద్దు రిమూవ్"],
   ["ENOUGH", "calu kafi enough काफी काफ़ी చాలు"],
@@ -26,20 +26,20 @@ const KINDS: [Kind, string][] = [
   ["NOW", "ab अब abi abhi filhal filal ipudu ipatiki ipudiki ipatlo ipudala prastutam prastutaniki now currently अभी फिलहाल इस समय ఇప్పుడు ఇప్పటికి ఇప్పట్లో ఇప్పుడే ప్రస్తుతం ప్రస్తుతానికి ఇప్పుడప్పుడే"],
   ["UNSURE", "vada vadda kavala petala ceyala leda soca soci soco socna socte socta socunga socenge soc muskil masakat jamela kastam kasta meheng* mahang* bekar pucho puck* pucenge puckar dek* sayad maybe pata alocis* aloci* cudam cudali cusi cuda* cusk* anuku* teliyadu teliyatledu telidu telika* bahusa doubt dout confuse* confusion decide discuss optional fence पूछ* मुश्किल महंगा महंगी झंझट बेकार सोच* देखते देखेंगे देखेंग* देखूंगा देखना शायद पता तय वैकल्पिक मन विचार వద్దా కావాలా పెట్టాలా చేయాలా చెయ్యాలా ఉండాలా అడిగి అడగాలి కష్టం కష్ట* ఖరీదు adigi adagali ఆలోచ* చూద్దాం చూడాలి చూసి* చూస్తా* అనుకు* అనుకొ* తెలియదు తెలియట్లేదు తెలీదు బహుశా డౌట్ సందేహ* నిర్ణయ* ఖరారు చర్చ*"],
   ["IF", "agar yadi jab tabi tab if once when unless okavela अगर यदि जब तभी तब ఒకవేళ"],
-  ["WANT", "rahega rahegi rahenge untundi petadam ceyadam cahiye caiye cahie caie cahye ciye cahta cahte cahti kavali kavali* kaval* kavalsi* undali undal* pet* ceyandi ceyali ceyi cey cesey* veyandi veyali add include need laga* lagva* dal* jod* jodi* banao banana bana banado banva* rak* paka paki pake jarur jaruri dika* cupi* cupa* lena leni lene milna must karna kardo karvana unci unce petu cahunga cahungi रहेगा रहेगी रहेंगे चाहिए चाहिये चाहि* लगा* लगव* डाल* जोड़* जोड़* बनाओ बनाना बनान* बना बनव* रखना रखो रखें रखन* रखि* जरूर* दिखा* लेना लेनी पक्का पक्की ऐड साथ sat kavale ఉంటుంది పెట్టడ* చేయడ* పెట్టించ* కావాలి కావాల* కావలె కావలి ఉండాలి ఉండాల* పెట్టండి పెట్టు పెట్టాలి పెట్టాల* చేయండి చేయాలి చెయ్యండి చెయ్యాలి చేయి చేర్చండి చేర్చు చేర్చాలి జోడించండి జోడించు జోడించాలి యాడ్ వేయండి ఇవ్వండి చూపి* చూపా* తప్పకుండా"],
+  ["WANT", "important impartant mukyam mukhyam pradanam अहम महत्वपूर्ण ज़रूरी जरूरी ముఖ్యం ప్రధానం matters banega banegi banenge rahega rahegi rahenge untundi petadam ceyadam cahiye caiye cahie caie cahye ciye cahta cahte cahti kavali kavali* kaval* kavalsi* undali undal* pet* ceyandi ceyali ceyi cey cesey* veyandi veyali add include need laga* lagva* dal* jod* jodi* banao banana bana banado banva* rak* paka paki pake jarur jaruri dika* cupi* cupa* lena leni lene milna must karna kardo karvana unci unce petu cahunga cahungi रहेगा रहेगी रहेंगे चाहिए चाहिये चाहि* लगा* लगव* डाल* जोड़* जोड़* बनाओ बनाना बनान* बना बनव* रखना रखो रखें रखन* रखि* जरूर* दिखा* लेना लेनी पक्का पक्की ऐड साथ sat kavale ఉంటుంది పెట్టడ* చేయడ* పెట్టించ* కావాలి కావాల* కావలె కావలి ఉండాలి ఉండాల* పెట్టండి పెట్టు పెట్టాలి పెట్టాల* చేయండి చేయాలి చెయ్యండి చెయ్యాలి చేయి చేర్చండి చేర్చు చేర్చాలి జోడించండి జోడించు జోడించాలి యాడ్ వేయండి ఇవ్వండి చూపి* చూపా* తప్పకుండా"],
   ["PRON", "it that them this use usko ise isko vo voh ye yeh unko uska iska adi dani dani* dan* avi vatini idi उसे उसको इसे इसको वो वह ये यह उन्हें उसका इसका అది దాన్ని దానిని దాని అవి వాటిని ఇది దీన్ని"],
   ["IN", "mein me main pe par lo mida in on में पर पे లో మీద లోపల"],
   ["OF", "ka ki ke का की के యొక్క"],
   ["HAVE", "pas dagara vada pahle pehle already पास पहले దగ్గర దగ్గరే ముందే"],
   ["BE", "hai hain h ho hona honi hone hoga hogi unnadi undi unai है हैं हो होना होनी होने होगा होगी ఉంది ఉన్నాయి"],
   ["JOIN", "aur and or ya mariyu leda lekin magar but kani kaani par* और या लेकिन मगर पर मगर మరియు లేదా కానీ కాని"],
-  ["FILL", "ko to toh na bi bhi vala vali vale page option feature section idea bat baat plan part cij chiz bai bhai sir anna andi boss yar yaar please pls plz asalu asal matram matrame kuda gurinci sangati sangathi ani ni nu ki ku tha thi the था थी थे phir fir sirf bas cumma rehne rahne lo le leta leti do de dijiye dena dedo dijie kar karo kardo cey ji haan han hi vagera etc koi kuch ek ok aa dono donon rendu rendo anni sab mujhe muje hume hame humko naku maku hum main usme sab sirf bilkul ekdam ipka inka ika a an the i we my our want को तो भी वाला वाली वाले पेज फीचर ऑप्शन आइडिया बात प्लान चीज फिर सिर्फ बस रहने लो ले लेता लेती लेते लो दो दीजिए दें देना दे करो कर करना करें जी हाँ हां ही कोई कुछ एक दोनों दोनो सभी मुझे हमें मैं हम सब बिल्कुल हूं हूँ हैं जाओ जाइए ని ను కి కు పేజీ ఫీచర్ ఆప్షన్ ఐడియా సంగతి గురించి విషయం మాత్రం మాత్రమే అసలు కూడా ఇక ఇంక ఇంకా అండి సార్ అన్నా నాకు మాకు నేను మేము ఏమీ రెండూ రెండు అన్నీ అని ఒక అస్సలు అంతే"],
+  ["FILL", "evariki evvariki kisi kisiko किसी ఎవరికీ ఎవరికి chala cala bahut bahot sabse kafee बहुत सबसे చాలా అన్నింటికంటే annanu annanukada kada ceppanu bola boli bole kaha kahi बोला बोली कहा कही అన్నాను కదా చెప్పాను ko to toh na bi bhi vala vali vale page option feature section idea bat baat plan part cij chiz bai bhai sir anna andi boss yar yaar please pls plz asalu asal matram matrame kuda gurinci sangati sangathi ani ni nu ki ku tha thi the था थी थे phir fir sirf bas cumma rehne rahne lo le leta leti do de dijiye dena dedo dijie kar karo kardo cey ji haan han hi vagera etc koi kuch ek ok aa dono donon rendu rendo anni sab mujhe muje hume hame humko naku maku hum main usme sab sirf bilkul ekdam ipka inka ika a an the i we my our want को तो भी वाला वाली वाले पेज फीचर ऑप्शन आइडिया बात प्लान चीज फिर सिर्फ बस रहने लो ले लेता लेती लेते लो दो दीजिए दें देना दे करो कर करना करें जी हाँ हां ही कोई कुछ एक दोनों दोनो सभी मुझे हमें मैं हम सब बिल्कुल हूं हूँ हैं जाओ जाइए ని ను కి కు పేజీ ఫీచర్ ఆప్షన్ ఐడియా సంగతి గురించి విషయం మాత్రం మాత్రమే అసలు కూడా ఇక ఇంక ఇంకా అండి సార్ అన్నా నాకు మాకు నేను మేము ఏమీ రెండూ రెండు అన్నీ అని ఒక అస్సలు అంతే"],
 ];
 const EXACT = new Map<string, Kind>(), OPEN: [string, Kind][] = [];
 for (const [kind, words] of KINDS) for (const w of words.split(/\s+/)) { const p = plain(w.replace(/\*$/, "")); if (w.endsWith("*")) OPEN.push([p, kind]); else if (!EXACT.has(p)) EXACT.set(p, kind); }
 /** "vaste", "oppukunte", "ఒప్పుకుంటేనే": in Telugu the "if" is the end of the verb. */
 const IF_END = /(?:.{2}(?:aite|aithe|unte|iste|aste|oste|uste|kunte|inte|pote|cepte|nte|ste)(?:ne|matrame)?|(?:[తట]ే|[తట]ేనే))$/, NOT_IF = /^(?:ante|site|vebsite|website|అంటే|అయితే|vaste?r)$/;
-const kindOf = (w: string): Kind => { const p = plain(w); const e = EXACT.get(p); if (e) return e; let best: [string, Kind] | undefined; for (const o of OPEN) if (p.startsWith(o[0]) && (!best || o[0].length > best[0].length)) best = o; if (/.{3}(?:t?ledu|aledu)$|.{2}(?:ట్లేదు|లేదు)$/.test(p) && best?.[1] !== "UNSURE") return "NEG"; if (best) return best[1]; return IF_END.test(p) && !NOT_IF.test(p) && !/[ei]te$/.test(p.replace(/(?:aite|iste)$/, "")) ? "IF" : "?"; };
+const kindOf = (w: string): Kind => { const p = plain(w); const e = EXACT.get(p); if (e) return e; let best: [string, Kind] | undefined; for (const o of OPEN) if (p.startsWith(o[0]) && (!best || o[0].length > best[0].length)) best = o; if (/.{2}(?:ొద్దు|ొద్దండి|oddu)$/.test(p) && best?.[1] !== "NEG" && best?.[1] !== "KEEP") return "NOADD"; if (/.{3}(?:t?ledu|aledu)$|.{2}(?:ట్లేదు|లేదు)$/.test(p) && best?.[1] !== "UNSURE") return "NEG"; if (best) return best[1]; return IF_END.test(p) && !NOT_IF.test(p) && !/[ei]te$/.test(p.replace(/(?:aite|iste)$/, "")) ? "IF" : "?"; };
 
 /** The features, by name. The first name in the list is what the rules call it. */
 export const NAMES: [string, RegExp][] = [
@@ -54,22 +54,23 @@ export const NAMES: [string, RegExp][] = [
   ["Reviews", /reviews?|रिव्यू|రివ్యూ(?:లు|స్)?/iu],
   ["Notifications", /notifications?|नोटिफिकेशन|నోటిఫికేషన్(?:స్|లు)?/iu],
 ];
-interface Tok { /** "or" */ or?: boolean; kind: Kind; at: number; end: number; label?: string }
+interface Tok { /** The word as typed. */ w: string; /** "or" */ or?: boolean; kind: Kind; at: number; end: number; label?: string }
 const W = "[\\p{L}\\p{M}\\p{N}₹'’\\u200b-\\u200d]+", TOKENS = new RegExp(`${NAMES.map(([, r], i) => `(?<f${i}>(?<![\\p{L}\\p{M}\\p{N}])(?:${r.source})(?![a-z0-9]))`).join("|")}|(?<w>${W})|(?<c>[,;:–—-])`, "giu");
 /** Words that only Hindi or Telugu has. An English sentence is read by the English rules. */
-const INDIC = /[\u0900-\u0d7f]|\b(?:cha+h?iy?ey?|chaiye|kava+li|undali|hai|hain|na?hi+n?|vaddh?u|voddh?u|ledh?u|karo|karna|kar|dena|dijiye|bhi|mein|aur|lekin|agar|toh|pett(?:u|and\w*|al\w*)|chey\w*|chei\w*|kuda|kani|mariyu|gurinchi|bhai|abhi|baad|ippudu|rakh\w*|lagao|lagana|laga|hata\w*|nikal\w*|te+se\w*|t(?:ee|i)s(?:i|ey)\w*|bina|asalu|matram|avasaram|akkar\w*|adi|usko|dekh(?:te|enge|na)|soch\w*|chudd?h?am|alochi\w*|ke liye|wala|wali|yaar|ippatiki|tarvatha|taruvatha|marchipo\w*|vadile\w*)\b/iu;
+const INDIC = /[\u0900-\u0d7f]|\b(?:ayyi|avvali|karke|rahengi|rahenge|hongi|honge|unta+y?i|cha+h?iy?ey?|chaiye|kava+li|undali|hai|hain|na?hi+n?|vaddh?u|voddh?u|ledh?u|karo|karna|kar|dena|dijiye|bhi|mein|aur|lekin|agar|toh|pett(?:u|and\w*|al\w*)|chey\w*|chei\w*|kuda|kani|mariyu|gurinchi|bhai|abhi|baad|ippudu|rakh\w*|lagao|lagana|laga|hata\w*|nikal\w*|te+se\w*|t(?:ee|i)s(?:i|ey)\w*|bina|asalu|matram|avasaram|akkar\w*|adi|usko|dekh(?:te|enge|na)|soch\w*|chudd?h?am|alochi\w*|ke liye|wala|wali|yaar|ippatiki|tarvatha|taruvatha|marchipo\w*|vadile\w*)\b/iu;
 /** "Customers login kare toh …": how the site works, not whether it is wanted. */
-const PEOPLE = /\b(?:customers?|users?|visitors?|guests?|patients?|students?|parents?|members?|log|grahak)\b|ग्राहक|यूज़र|यूजर|कस्टमर|लोग|మెంబర్|కస్టమర్|యూజర్/iu;
+const PEOPLE = /बच्चे|छात्र|स्टूडेंट|मरीज़|मरीज|విద్యార్థ|స్టూడెంట్|పేషెంట్|పిల్లలు|\b(?:customers?|users?|visitors?|guests?|patients?|students?|parents?|members?|log|grahak)\b|ग्राहक|यूज़र|यूजर|कस्टमर|लोग|మెంబర్|కస్టమర్|యూజర్/iu;
 
 function tokens(s: string, from: number): Tok[] {
   const ts = [...s.matchAll(TOKENS)].map((m): Tok => {
-    const g = m.groups!, at = from + m.index!, end = at + m[0].length, f = NAMES.findIndex((_, i) => g["f" + i] !== undefined);
-    if (f >= 0) return { kind: "F", at, end, label: NAMES[f][0] };
-    return { kind: g.c ? "JOIN" : kindOf(m[0]), at, end, or: /^(?:ya|or|leda|या|లేదా|లేక)$/i.test(m[0]) };
+    const g = m.groups!, w = m[0].replace(/[\u200b-\u200d]/g, ""), at = from + m.index!, end = at + m[0].length, f = NAMES.findIndex((_, i) => g["f" + i] !== undefined);
+    if (f >= 0) return { w, kind: "F", at, end, label: NAMES[f][0] };
+    return { w, kind: g.c ? "JOIN" : kindOf(m[0]), at, end, or: /^(?:ya|or|leda|या|లేదా|లేక)$/i.test(m[0]) };
   });
   // "Haan bole toh", "मान जाएँ तो": after a verb this small word is an "if". After the thing itself it only leans on it.
   const is = (t: Tok | undefined, re: RegExp) => !!t && re.test(s.slice(t.at - from, t.end - from));
-  return ts.map((t, i) => (is(t, /^(?:r[ae]h?ne|रहने)$/i) && is(ts[i + 1], /^(?:do|de|den|dijiye|dena|दो|दे|दें|दीजिए|दीजिये|देना)$/i) ? { ...t, kind: "REMOVE" } : i > 0 && ts[i - 1].kind === "F" && /^(?:tho|తో)$/i.test(s.slice(t.at - from, t.end - from)) ? { ...t, kind: "WANT" } : i > 0 && /^(?:toh?|तो)$/i.test(s.slice(t.at - from, t.end - from)) && ["?", "BE", "PRON"].includes(ts[i - 1].kind) ? { ...t, kind: "IF" } : t));
+  // "Partner sare ante", "ok ante": if they agree.
+  return ts.map((t, i) => (i > 0 && /^(?:ante|anthe|అంటే)$/i.test(t.w) && /^(?:ok|okay|okey|sare|sari|avunu|haa?|yes|సరే|ఓకే|ఓకె|అవును)$/i.test(ts[i - 1].w) ? { ...t, kind: "IF" } : is(t, /^(?:r[ae]h?ne|रहने)$/i) && is(ts[i + 1], /^(?:do|de|den|dijiye|dena|दो|दे|दें|दीजिए|दीजिये|देना)$/i) ? { ...t, kind: "REMOVE" } : i > 0 && ts[i - 1].kind === "F" && /^(?:tho|తో)$/i.test(t.w) ? { ...t, kind: "WANT" } : i > 0 && /^(?:toh?|तो)$/i.test(s.slice(t.at - from, t.end - from)) && ["?", "BE", "PRON"].includes(ts[i - 1].kind) ? { ...t, kind: "IF" } : t));
 }
 /** What the words after a feature say about it. The second part is the last word that counted. */
 function after(ts: Tok[], i: number): { v?: Verdict; end: number; sure?: boolean } {
@@ -85,6 +86,10 @@ function after(ts: Tok[], i: number): { v?: Verdict; end: number; sure?: boolean
       // "… lagana hai, lekin charges dekh ke batata hu", "… or not": what follows takes the certainty away again.
       if (got && !part.some(x => signal(x.kind) && ["NEG", "REMOVE", "NOADD", "WANT"].includes(x.kind)) && part.some(x => x.kind === "UNSURE" || x.kind === "IF")) seen.push("UNSURE");
       if (got && part.length < 6 && part[0]?.kind === "NEG" && ts[j].or) seen.push("UNSURE");
+      // "Chat chahiye bola tha, wo cancel": the same thing again, as "that".
+      if (stop < 0 && got && part[0]?.kind === "PRON" && part.length < 5 && part.some(x => ["REMOVE", "NOADD", "NEG"].includes(x.kind)) && !part.some(x => ["KEEP", "IF", "UNSURE", "?"].includes(x.kind)) && !(part.some(x => x.kind === "NEG") && part.some(x => x.kind === "REMOVE"))) return { v: "no", end: part[part.length - 1].end, sure: true };
+      // "Pehle mana ki thi, ab kar do": now they want it.
+      if (stop < 0 && part[0]?.kind === "NOW" && part.length < 5 && got && /^(?:kar|karo|kardo|कर|करो|laga|lagao|लगा|लगाओ|daal|dal|डाल|rakh|rakho|रख|रखो|bana|banao|बना|बनाओ|jod|jodo|जोड़|pett\w*|పెట్ట.*|chey\w*|చేయ.*|చెయ్య.*)$/iu.test(part[1]?.w ?? "") && !part.some(x => ["NEG", "NOADD", "REMOVE", "?", "UNSURE", "IF"].includes(x.kind))) return { v: "yes", end: part[part.length - 1].end, sure: true };
       if (stop < 0 && part[0]?.kind === "NOW" && part.length < 5 && part.some(x => signal(x.kind)) && !part.some(x => x.kind === "?") && !seen.includes("LATER")) { seen.length = 0; unknown = 0; for (const x of part.slice(1)) { seen.push(x.kind); end = x.end; } }
       break;
     }
@@ -124,13 +129,17 @@ const ENGLISH = new Set("it that them this now later next phase maybe optional d
 /** A word that only the Hindi or Telugu lists know. */
 const indic = (s: string) => (s.match(/[a-z]{4,}/gi) ?? []).some(w => { const p = plain(w); return !ENGLISH.has(p) && p.length > 3 && !["?", "FILL", "IN", "OF", "BE", "JOIN", "HAVE", "PRON", "IF"].includes(kindOf(w)) && !/^(?:cancel|remove|confus|must|rak|pet|bak|dal|sam|laga?n)/.test(p); });
 /** "Blog: no. Gallery: yes": a list with an answer behind each name. */
-const TICK = /^\s*(?:[:=–—-]|\?)\s*(no|nope|nahi|nahin|vadd?h?u|नहीं|వద్దు|yes|yep|haan|ha|avunu|हाँ|हां|అవును|maybe|later|not sure|not now)(?![\p{L}\p{M}])/iu;
+const TICK = /^(?:\s*(?:[:=–—-]|\?)\s*|\s+(?=stays|remains|matters|is (?:the )?(?:main|most|very|important|key)))(stays|remains|matters(?: most)?(?! less| little)|is (?:the )?(?:main thing|main part|most important|very important|important|key)|no|nope|nahi|nahin|vadd?h?u|नहीं|వద్దు|yes|yep|haan|ha|avunu|हाँ|हां|అవును|maybe|later|not sure|not now)(?![\p{L}\p{M}])/iu;
 /** What the client decided about each feature, in the order it was said. Only the last word about each one is returned. */
 export function verdicts(text: string): Said[] {
   const last = new Map<string, Said>(); let near: string[] = [];
   for (const m of text.matchAll(/[^.?!।\n]+/g)) {
-    const s = m[0].slice(0, 600); if (!INDIC.test(s) && !indic(s)) { near = tokens(s, m.index!).filter(t => t.label).map(t => t.label!); if (near.length) for (const l of near) last.delete(l); continue; }
+    // "… aur kuch nahi": nothing else. That "no" is not about what was just named.
+    const s = m[0].slice(0, 600).replace(/(?<![\p{L}\p{M}])(?:customers?|users?|clients?|grahako?n?|logo?n?|ग्राहकों|कस्टमर्स?|यूज़र्स?|लोगों|కస్టమర్ల?|యూజర్ల?)\s*(?:ke\s+liye|ki|ko|ku|kosam|के\s+लिए|को|కి|కు|కోసం)(?![\p{L}\p{M}])/giu, x => " ".repeat(x.length)).replace(/\s(?:ke\s+(?:alawa|siva|sivay)|के\s+(?:अलावा|सिवा|सिवाय)|tappa|thappa|తప్ప)\s+(?:(?:aur|और)\s+)?(?:kuchh?|कुछ|inkemi|inkem|inka\s+emi|emi|ఇంకేమీ|ఇంకేం|ఏమీ)\s+(?:nahi\w*|नहीं|vadd?h?u|వద్దు|akkarledu|అక్కర్లేదు)(?:\s+(?:chahiye|चाहिए))?/giu, x => " chahiye".padEnd(x.length)).replace(/(?:(?:,\s*|\s)(?:aur|or|inka|और|ఇంకా)\s+(?:kuch|kuchh|em[iu]|कुछ|ఏమీ|ఏం)|(?:,\s*|\s)(?:inkemi|inkemee|ఇంకేమీ|ఇంకేం))\s+(?:nahi\w*|nahin|नहीं|vadd?h?u|వద్దు|akkarledu|అక్కర్లేదు)(?:\s+(?:chahiye|चाहिए))?/giu, x => " ".repeat(x.length)); if (!INDIC.test(s) && !indic(s)) { near = tokens(s, m.index!).filter(t => t.label).map(t => t.label!); if (near.length) for (const l of near) last.delete(l); continue; }
+    // "Contact form ke alawa kuch nahi chahiye": just the contact form.
     const ts = tokens(s, m.index!), fs = ts.map((t, i) => (t.kind === "F" ? i : -1)).filter(i => i >= 0);
+    // "Jisme gallery ho", "a site in which there is a gallery": wanted.
+    if (/\b(?:jisme|jismein|jisse|jis\s+me(?:in)?)\b|जिसमें|जिसमे|जिस\s+में/iu.test(s)) for (const i of fs) if (/^(?:ho|hona|हो)$/iu.test(ts[i + 1]?.w ?? "")) ts[i + 1].kind = "WANT";
     if (!fs.length) {
       // "Usko rehne do", "adi vaddu": about the thing just named. With two of them nobody can say which.
       const has = (k: Kind) => ts.some(t => t.kind === k), odd = ts.filter(t => t.kind === "?").length;
@@ -145,8 +154,18 @@ export function verdicts(text: string): Said[] {
       const a = after(ts, i), b = before(ts, i);
       const early = lead >= 0 && lead < i && lead < fs[0] && !ts.slice(lead, i).some(t => ["WANT", "NEG", "REMOVE", "NOADD", "ENOUGH"].includes(t.kind)) ? "if" as Verdict : undefined;
       // "Chat nahi, bas contact form": only this one.
-      const only = !a.v && i > 0 && /^(?:bas|sirf|only|keval|बस|सिर्फ़?|केवल)$/iu.test(text.slice(ts[i - 1].at, ts[i - 1].end)) && (!ts[i + 1] || ["JOIN", "FILL"].includes(ts[i + 1].kind));
-      const v = early ?? b ?? (only ? "yes" as Verdict : a.v); if ((!v || v === "if" || v === "unsure") && PEOPLE.test(s)) { last.delete(ts[i].label!); continue; } // how the site works: the other rules decide
+      let o = i - 1; while (o > 0 && (ts[o].kind === "JOIN" || ts[o].kind === "F")) o--;
+      const only = !a.v && i > 0 && /^(?:bas|sirf|only|keval|बस|सिर्फ़?|केवल)$/iu.test(ts[o]?.w ?? "") && (!ts[i + 1] || ["JOIN", "FILL"].includes(ts[i + 1].kind));
+      // "Students login karke notes dekhenge": they log in, so the site has a login.
+      const uses = ts[i].label === "User accounts" && PEOPLE.test(s) && /^\s*(?:karke|kar\s+ke|karenge|ayyi|ayi|avvali|avtaru|करके|कर\s+के|करेंगे|అయ్యి|అయి|అవ్వాలి|అవుతారు)(?![\p{L}\p{M}])/iu.test(text.slice(ts[i].end)) && !ts.some(t => ["NEG", "NOADD", "REMOVE", "IF", "LATER", "WITHOUT"].includes(t.kind));
+      if (uses) { last.set("User accounts", { label: "User accounts", verdict: "yes", at: ts[i].at, len: ts[i].end - ts[i].at, from: ts[i].at, sure: true }); continue; }
+      // Not a sentence of its own, but the wish goes on: "Gallery bhi", "booking chahiye aur doctors ki gallery", "gallery mein photos rahengi".
+      const calm = !ts.some(t => ["NEG", "NOADD", "REMOVE", "IF", "UNSURE", "LATER", "WITHOUT", "BACK"].includes(t.kind)), tail = ts.slice(i + 1), now = last.get(ts[i].label!)?.verdict;
+      const goes = !a.v && calm && !/\?/.test(text[m.index! + m[0].length] ?? "") && (now === undefined || now === "yes") && (
+        (i <= 1 && tail.length === 1 && /^(?:bhi|kuda|kooda|भी|కూడా)$/iu.test(tail[0].w) && /cha+h?iy?e|kava+li|undali|चाहिए|కావాలి|ఉండాలి|\bsite\b|website|वेबसाइट|వెబ్/iu.test(text.slice(0, m.index!)))
+        || (tail.every(t => t.kind === "FILL") && fs[0] < i && ts.slice(fs[0], i).some(t => t.kind === "WANT") && ts.slice(fs[0], i).some(t => t.kind === "JOIN"))
+        || (tail[0]?.kind === "IN" && /(?:rahengi|rahenge|hongi|honge|lagani|lagane|dalni|dalne|unta+y?i|vuntayi|undali|pettali|रहेंगी|रहेंगे|होंगी|होंगे|लगानी|लगाने|डालनी|डालने|ఉంటాయి|ఉండాలి|పెట్టాలి)\s*$/iu.test(s)));
+      const v = early ?? b ?? (only || goes ? "yes" as Verdict : a.v); if ((!v || v === "if" || (v === "unsure" && ts[i + 1]?.kind !== "UNSURE")) && PEOPLE.test(s)) { last.delete(ts[i].label!); continue; } // how the site works: the other rules decide
       if (!v) continue;
       const at = early ? ts[lead].at : ts[i].at; last.set(ts[i].label!, { label: ts[i].label!, verdict: v, at, len: Math.max(a.end, ts[i].end) - at, from: ts[i].at, sure: !early && !b && (only || a.sure) });
     }
@@ -154,7 +173,13 @@ export function verdicts(text: string): Said[] {
   }
   for (const [label, re] of NAMES) for (const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{M}])(?:${re.source})`, "giu"))) {
     const end = m.index! + m[0].length, a = text.slice(end, end + 24).match(TICK); if (!a || (last.get(label)?.at ?? -1) > m.index!) continue;
-    last.set(label, { label, verdict: /^(?:y|h|av|हा|అవ)/i.test(a[1]) ? "yes" : /maybe|sure/i.test(a[1]) ? "unsure" : /later|now/i.test(a[1]) ? "later" : "no", at: m.index!, len: m[0].length + a[0].length, from: m.index!, sure: true });
+    last.set(label, { label, verdict: /^(?:y|h|av|stay|remain|matter|is|हा|అవ)/i.test(a[1]) ? "yes" : /maybe|sure/i.test(a[1]) ? "unsure" : /later|now/i.test(a[1]) ? "later" : "no", at: m.index!, len: m[0].length + a[0].length, from: m.index!, sure: true });
+  }
+  // "Swap the blog for a gallery": one goes, the other comes.
+  const names = NAMES.map(([, re]) => `(${re.source})`).join("|");
+  for (const m of text.matchAll(new RegExp(`\\b(?:swap|replace|trade|switch)\\s+(?:out\\s+)?(?:the\\s+|our\\s+|that\\s+)?(?:${names})\\s+(?:section\\s+|page\\s+)?(?:for|with|to)\\s+(?:an?\\s+|the\\s+)?(?:photo\\s+)?(?:${names})`, "giu"))) {
+    const which = m.slice(1).map((g, i) => (g ? i : -1)).filter(i => i >= 0), [a, b] = [which.find(i => i < NAMES.length), which.find(i => i >= NAMES.length)]; if (a === undefined || b === undefined) continue;
+    const put = (i: number, verdict: Verdict) => last.set(NAMES[i][0], { label: NAMES[i][0], verdict, at: m.index!, len: m[0].length, from: m.index!, sure: true }); put(a, "no"); put(b - NAMES.length, "yes");
   }
   return [...last.values()];
 }

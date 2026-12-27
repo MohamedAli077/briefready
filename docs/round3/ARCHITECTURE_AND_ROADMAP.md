@@ -4,7 +4,7 @@
 flowchart LR
   F[Voice note, photo or scan] -- after asking --> V[AI turns it into text]
   V --> M
-  M[Client message or WhatsApp chat] --> H[Hide phone numbers, emails, passwords and most addresses]
+  M[Client message or WhatsApp chat] --> H[Hide phone numbers, emails, passwords and common address forms]
   M --> R[Built-in rules]
   H --> A[AI reader: Gemini, Groq as backup]
   A --> Q{Is the quote really in the message?}
@@ -23,11 +23,12 @@ flowchart LR
 
 - **Web app:** React and TypeScript. The rules run in the browser, so it works with no AI.
 - **Private details:** typed text is cleaned by pattern before it goes to an AI. A voice note, a photo or a scan cannot be cleaned first, so the app asks before it sends one. A PDF with real text is read without AI.
-- **Quote check:** the quote has to be in the message, and the numbers of the point have to be in the quote. Two amounts with swapped names are noticed when the names are budget, total, advance, deposit or balance.
+- **Quote check:** the quote has to be in the message, and the numbers of the point have to be in the quote. Two amounts with swapped names are noticed when the names are budget, total, advance, deposit or balance, with the name before or after the amount.
+- **Meaning check:** it looks at the clear points that have a quote, up to 60 at a time, while the free AI limit lasts. It prefers Groq when Gemini read the message, but can fall back to the same provider.
 - **Server:** FastAPI. It holds the AI keys, accounts, projects and links.
 - **Database:** one file on your computer, or PostgreSQL online.
 - **One yes for each version:** the database itself refuses a second one, also when two arrive together.
-- **One source for the agreement:** the card, the client's page, the message and the PDF come from the same data. The client's page is in three languages. The message and the PDF are in English. The client's budget is shown only to the freelancer.
+- **One source for the agreement:** the card, the client's page, the message and the PDF come from the same data. The client's page is in three languages. The message and the PDF are in English. The client's budget is shown only to the freelancer, also when the client says it twice.
 
 ## Next steps
 

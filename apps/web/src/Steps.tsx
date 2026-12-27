@@ -22,7 +22,7 @@ export function Ready({ value, reqs, pid, open }: { value: number; reqs: Require
     setMove({ by: value - old.value, why: all.length === 1 ? all[0].label : all.length ? `${all.length} points changed` : gone > 0 ? "A point was removed" : "The weights or the type changed" });
   }, [value, pid]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!move) return; const t = setTimeout(() => setMove(null), 5000); return () => clearTimeout(t); }, [move]);
-  return (<button className="chscore" onClick={open} title="How the score works"><span aria-hidden="true"><b>{shown}%</b> ready</span><span className="vh">{value}% ready</span>
+  return (<button className="chscore" onClick={open} title="How the score works"><span aria-hidden="true"><b>{shown}%</b> of the brief clear</span><span className="vh">{value}% of the brief is clear</span>
     {move && <small className={"chmove" + (move.by < 0 ? " down" : "")}><b>{move.by > 0 ? "+" : "−"}{Math.abs(move.by)}</b> {move.why}</small>}</button>);
 }
 

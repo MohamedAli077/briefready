@@ -1,5 +1,7 @@
 # Engineering audit
 
+> **A report of 25 December 2026, kept as it was.** Later changes are not in it: Round 3 went online on 25 December and was updated on 27 December. For today's state see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+
 25 December 2026, Windows 11. Checked on the code in this folder: commit `f0c5b1c` on branch `round-3`, plus the changes of this audit, which are in the commit after it. Both are only on this computer.
 
 Everything here was tried on one computer with **made-up** data. Nothing was tried on the live site, which at that time still ran the Round 2 version.

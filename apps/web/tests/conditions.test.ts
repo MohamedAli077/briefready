@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { analyze } from "../src/analyze";
+import { analyze, pointQuestions, questionsFor } from "../src/analyze";
 import { agreementOf } from "../src/approval/agreement";
 import { signoffText } from "../src/brief";
 import { say } from "../src/lang";
@@ -9,21 +9,23 @@ import { turnedDown } from "../src/refused";
 
 /**
  * Short messages with a condition, a wish taken back, a day that does not exist or an odd amount. eval/conditions.json has the message and
- * what is right: "+x" agreed, "?x" asked, "-x" left out, "0x" not agreed, "nodates" one clear delivery day.
+ * what is right: "+x" agreed, "?x" asked, "-x" left out, "0x" not agreed, "day=" exactly this delivery day.
  */
 const cases = JSON.parse(readFileSync("eval/conditions.json", "utf8")) as [string, string, string][];
-const NAMES: Record<string, RegExp> = { accounts: /user accounts|login|sign/i, booking: /booking/i, budget: /budget|amount/i, date: /date|deadline|day that/i };
-const read = (t: string) => { const { reqs } = analyze(t, t.length), a = agreementOf(reqs, "Ali", "Ram", "Site"); return { live: reqs.filter(r => r.status !== "Missing"), a }; };
+const NAMES: Record<string, RegExp> = { accounts: /user accounts|login|sign/i, booking: /booking/i, budget: /budget|amount/i, payment: /payment/i, date: /date|deadline|day that/i };
+const read = (t: string) => { const { reqs, projectType } = analyze(t, t.length), asks = [...questionsFor(reqs, projectType), ...pointQuestions(reqs, projectType)], a = agreementOf(reqs, "Ali", "Ram", "Site"); return { live: reqs.filter(r => r.status !== "Missing"), a, asks }; };
 describe("conditions, wishes taken back, days and amounts", () => {
   it.each(cases)("%s: %s", (_set, msg, want) => {
-    const { live, a } = read(msg);
-    for (const e of want.split(/ (?=[+\-?0]|nodates)/)) {
+    const { live, a, asks } = read(msg);
+    for (const e of (want === "budget" ? ["b"] : want.split(/ (?=[+\-?0]|day=)/))) {
       const shown = `${e} in\n${live.map(r => `${r.status[0]} ${r.text}`).join("\n")}`;
-      if (e === "nodates") { expect(live.some(r => /different dates/i.test(r.text)), shown).toBe(false); expect(a.date, shown).toBeTruthy(); continue; }
+      if (e === "b") { expect(live.some(r => /budget|amount/i.test(r.text)), shown).toBe(true); continue; }
+      if (e.startsWith("day=")) { expect(live.some(r => /different dates/i.test(r.text)), shown).toBe(false); expect(a.date, shown).toBe(e.slice(4).replace(/_/g, " ")); continue; }
       const k = e.slice(1), hit = live.filter(r => (NAMES[k] ?? new RegExp(k, "i")).test(r.text));
       const yes = hit.filter(r => r.status === "Confirmed" && !/^(?:Excluded|Later|Only if|Event|Date along)/.test(r.text));
       if (e[0] === "+") expect(yes.length, shown).toBeGreaterThan(0); else expect(yes.length, shown).toBe(0);
-      if (e[0] === "?") expect(hit.length, shown).toBeGreaterThan(0);
+      // A real question has to reach the freelancer, not only a line on the page.
+      if (e[0] === "?") { const open = hit.filter(r => r.status === "Unclear"); expect(open.length, shown).toBeGreaterThan(0); expect(open.some(r => asks.some(q => q.reqId === r.id || q.id === "X-" + r.id || (!!r.weightKey && q.id === "Q-" + r.weightKey))), "no question for " + shown).toBe(true); }
       if (e[0] === "-") expect(hit.some(r => /^Excluded/.test(r.text)), shown).toBe(true);
     }
   });

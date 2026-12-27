@@ -3,6 +3,9 @@ import Climb from "./visuals/Climb";
 import { CodeField, useMail } from "./Account";
 import { resetPassword, sendReset, serverUp, signIn, signUp } from "./cloud";
 
+/** A demo account that is no account: these two open the demo workspace in this browser. The server never sees them. */
+export const DEMO_LOGIN = { email: "judge@briefready.demo", password: "judge2026" };
+
 /** Full-page sign-in / create-account screen. App closes it when a session starts. */
 export default function Auth({ onClose, reason, demo }: { onClose: () => void; reason?: string; demo: () => void }) {
   const [mode, setMode] = useState<"in" | "up" | "forgot" | "code">("in"), mails = useMail(), code = useRef<HTMLInputElement>(null), [to, setTo] = useState("");
@@ -39,6 +42,7 @@ export default function Auth({ onClose, reason, demo }: { onClose: () => void; r
     setBad(b);
     if (b.email) return email.current!.focus();
     if (b.pw) return pw.current!.focus();
+    if (mode === "in" && mail.toLowerCase() === DEMO_LOGIN.email) { if (pass === DEMO_LOGIN.password) return demo(); setBad({ pw: `The demo password is ${DEMO_LOGIN.password}` }); return pw.current!.focus(); }
     if (mode === "forgot") { setBusy(true); const x = await sendReset(mail); setBusy(false); if (x) return setErr(x); setTo(mail); return setMode("code"); }
     setBusy(true);
     const r = mode === "in" ? await signIn(mail, pass) : await signUp(mail, pass);
@@ -69,8 +73,8 @@ export default function Auth({ onClose, reason, demo }: { onClose: () => void; r
         {err && <p className="err" role="alert">{err}</p>}
         <button className="btn primary wide" disabled={busy}>{busy ? "Please wait…" : mode === "in" ? "Sign in" : mode === "up" ? "Create account" : mode === "forgot" ? "Send me a code" : "Save and sign in"}</button>
         {mode === "code" || mode === "forgot" ? <p className="swap">{mode === "code" && <><button type="button" className="link" onClick={() => turn("forgot")}>Send another code</button> · </>}<button type="button" className="link" onClick={() => turn("in")}>Back to sign in</button></p> : <p className="swap">{mode === "in" ? "New to BriefReady? " : "Already have an account? "}<button type="button" className="link" onClick={swap}>{mode === "in" ? "Create an account" : "Sign in"}</button></p>}
-        {(mode === "in" || mode === "up") && <button type="button" className="dcard" onClick={demo}><b>Judges: open the demo</b><span>9 made-up clients, no account. AI and files are off in the demo.</span></button>}
-        <p className="fine center">{mode === "up" ? (mails ? "We send you a code to confirm your email. You can start right away." : "Keep your password safe. It cannot be reset yet.") : "No account needed to try the app. Sign in to keep your work in your account."}</p>
+        {(mode === "in" || mode === "up") && <button type="button" className="dcard" onClick={demo}><b>Judges: open the demo account</b><span>Email: {DEMO_LOGIN.email}</span><span>Password: {DEMO_LOGIN.password}</span><span>One click opens it, no typing. 9 made-up clients.</span></button>}
+        <p className="fine center">{mode === "up" ? (mails ? "We send you a code to confirm your email. You can start right away." : "Keep your password safe. It cannot be reset yet.") : "You do not need an account. Everything works without one: go back and choose Review a request."}</p>
       </form>}
     </section>
   </div>);

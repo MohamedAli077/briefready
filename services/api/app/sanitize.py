@@ -31,6 +31,12 @@ BUILDING = re.compile(
     r"|residency|residences?|towers?|heights|enclave|villas?|complex|plaza|bhavan|nivas|gardens?)\b(?:,\s?[A-Z][a-z]{1,20}){0,2}",
     re.I,
 )
+# "Flat 402, Silver Fern, Pune": no word says it is a building, but a door number with two names after it is an address.
+NAMED = re.compile(
+    r"\b(?:[Ff]lat|[Hh]ouse|[Pp]lot|[Dd]oor|FLAT|[HhDd]\.?\s?[Nn]o)\.?\s{0,3}(?:[Nn]o\.?\s{0,3})?(?=[\w/-]{0,9}\d)[\w/-]{1,10},\s?"
+    r"(?!(?:Budget|Price|Advance|Total|Need|Want|Deliver|Final|Please|Website|Logo|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b)"
+    r"[A-Z][A-Za-z']{1,20}(?:\s[A-Z][a-z]{1,20}){0,3}(?:,\s?(?!(?:Budget|Price|Advance|Total|Need|Want|Deliver|Please|Website)[a-z]*\b)[A-Z][a-z]{1,20}){1,2}"
+)
 PIN = re.compile(r"(?<!\d)\d{3}\s?\d{3}(?!\d)(?=\s*(?:$|[,.\n)]|\b(?:india|pin)\b))", re.I)
 GSTIN = re.compile(r"\b\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]\b")
 # What can open an account or move money. The browser hides these first; this is the second lock.
@@ -67,7 +73,7 @@ def _hide(text: str, put) -> str:
     """Goes through every rule. put(tag, match) says what takes the place of a private detail."""
     text = SECRET.sub(lambda m: put("[SECRET]", m), text)
     text = CARD.sub(lambda m: put("[CARD]", m) if luhn(m.group()) else m.group(), text)
-    for rule, tag in ((EMAIL, "[EMAIL]"), (GSTIN, "[GSTIN]"), (PHONE, "[PHONE]"), (ADDRESS, "[ADDRESS]"), (BUILDING, "[ADDRESS]"), (PIN, "[PIN]"), (NAME, "[NAME]")):
+    for rule, tag in ((EMAIL, "[EMAIL]"), (GSTIN, "[GSTIN]"), (PHONE, "[PHONE]"), (ADDRESS, "[ADDRESS]"), (BUILDING, "[ADDRESS]"), (NAMED, "[ADDRESS]"), (PIN, "[PIN]"), (NAME, "[NAME]")):
         text = rule.sub(lambda m, tag=tag: put(tag, m), text)
     return text
 

@@ -88,13 +88,18 @@ export const english = (s: string): string | undefined => (WORDS[s] ? s : BACK.g
 
 const ROMAN_HI = /\b(?:mujhe|humko|hume|humein|hamein|mera|meri|mere|apna|apni|apne|hamara|hamari|chahiye|chahie|chaiye|hai|hain|hoga|hogi|hona|honi|nahi|nahin|aur|lekin|karna|karo|kar|dunga|dungi|denge|bhai|bhaiya|tak|pehle|baad|kitna|kya|accha|thoda|jaldi|banana|banao|banani|liye|wala|wali)\b/g;
 const ROMAN_TE = /\b(?:naaku|naku|maaku|maku|naa|maa|kavali|kaavali|undali|vaddu|voddu|cheyyandi|cheyandi|cheyali|avvali|istanu|isthanu|istha|pampistanu|nenu|memu|kosam|lopu|varaku|andi|anna|ippudu|tarvata|taruvata|enta|entha|oka|velu|sare|ledu|undi|chestara)\b/g;
+const SURE_HI = /\b(?:mujhe|hume|hamein|mera|meri|apna|apni|hamara|hamari|chahiye|chahie|chaiye|hai|hain|hoga|hogi|nahi|nahin|mein|aur|lekin|karna|karo|kar|karke|dunga|dungi|denge|banana|banao|bana|banani|rakho|rakhna|lagao|lagana|laga|hatao|hata|dono|ke|ki|ka|ko|se|tak|bhi|abhi|baad|pehle|agar|warna|wala|wali|yaar|bhai|usko|isko|raha|rahi|dekhte|dekhenge|sochte|zaroori|zaroorat|zarurat|sirf|bas|hazaar|bola|bole|tha|thi|dena|dijiye|matlab|kuch|kya|kab|pakki|pakka)\b/g;
+const SURE_TE = /\b(?:naaku|naku|maaku|maku|kavali|kaavali|undali|vaddu|voddu|oddu|ledhu|ledu|avasaram|cheyyandi|cheyandi|cheyali|cheyyali|chey|pettandi|pettu|pettali|petti|teeseyandi|teesesey|teeseyyandi|matram|matrame|kuda|kooda|kani|kaani|mariyu|ippudu|tarvata|tarvatha|taruvata|taruvatha|varaku|lopu|nunchi|velu|asalu|akkarledu|chuddam|cheddam|undi|unte|istanu|isthanu|istha|nenu|memu|kosam|gurinchi|alochistunna|lo)\b/g;
 /** The language to offer first: the one the client writes in, also when they type it in English letters. */
 export function guessLang(text: string): Lang {
   const hi = (text.match(/[\u0900-\u097f]/g) ?? []).length, te = (text.match(/[\u0c00-\u0c7f]/g) ?? []).length;
   if (Math.max(hi, te) >= 6) return hi >= te ? "hi" : "te";
   // "Mujhe website chahiye": Hindi or Telugu in English letters. Three different words of it, so one "accha" in an English message is not enough.
   const n = (re: RegExp) => new Set((text.toLowerCase().match(re) ?? [])).size, h = n(ROMAN_HI), l = n(ROMAN_TE);
-  return Math.max(h, l) < 3 ? "en" : h >= l ? "hi" : "te";
+  if (Math.max(h, l) >= 3) return h >= l ? "hi" : "te";
+  // A short message has fewer of them. Two sure words that no English sentence uses are enough when they are a fair part of it.
+  const all = text.toLowerCase().match(/[a-z]+/g)?.length ?? 0, a = n(SURE_HI), b = n(SURE_TE);
+  return Math.max(a, b) >= 2 && Math.max(a, b) * 9 >= all && a !== b ? (a > b ? "hi" : "te") : "en";
 }
 /** Devanagari and Telugu digits as 0-9. The length never changes, so positions stay right. */
 export const western = (s: string) => s.replace(/[\u0966-\u096f\u0c66-\u0c6f]/g, c => String((c.charCodeAt(0) - (c.charCodeAt(0) < 0x0c00 ? 0x0966 : 0x0c66))));

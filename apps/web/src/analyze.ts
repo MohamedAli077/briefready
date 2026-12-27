@@ -3,7 +3,7 @@
  * Replace `analyze` with an API call to the backend later; the UI only depends on the
  * `Analysis` shape in types.ts. Every Confirmed/Unclear item carries an exact quote.
  */
-import { corrected as newSum, sumOf } from "./sums";
+import { corrected as newSum, notBut, sumOf, unsureSum } from "./sums";
 import { verdicts } from "./verdict";
 import { FRAMEWORK, VAGUE } from "./data";
 import type { Analysis, Category, Question, Requirement, Status } from "./types";
@@ -301,14 +301,15 @@ export function analyze(full: string, originalLength = full.length, typeOverride
 
   // features
   const feats: [RegExp, string][] = [
-    [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room)s?\b|\b(?:appointment|room|class|slot|ticket|seat) bookings?\b|\bbookings?\s+(?:must|should|has to|system|page|option|feature|aur|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|undali)\b|\bbooking\s+(?:sirf|only|hon[aie]|zaroor|must|tappaku\w*|pakka)\b|\bbooking\b(?=[^.?!\n]{0,50}\b(?:pettandi|pettu|cheyyandi|lagana|lagao|jodna)\b)/i, "Online booking"],
+    [/(?<=\b(?:show|display|add|include|with|and|want|need)\s+(?:(?:some|our|my|the|customer|client|google|good)\s+){0,2})(?:reviews|testimonials)\b/i, "Reviews"],
+    [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room)s?\b|\b(?:appointment|room|class|slot|ticket|seat) bookings?\b|\bbookings?\s+(?:must|should|has to|system|page|form|calendar|option|feature|aur|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|undali)\b|\bbooking\s+(?:sirf|only|hon[aie]|zaroor|must|tappaku\w*|pakka)\b|\bbooking\b(?=[^.?!\n]{0,50}\b(?:pettandi|pettu|cheyyandi|lagana|lagao|jodna)\b)/i, "Online booking"],
     [/(?:make )?online payments?|pay online|payments?\b(?!\s+(?:(?:we|i)\s+(?:will|can|shall)|will be (?:done|made|paid|in)|(?:is |are )?in\s+(?:\d+|two|three|four|five)\s+(?:parts?|instal\w*|stages?|steps?)|terms|schedule|plan))/i, "Online payments"],
     [/browse products?|products? dekh\w*|saman dekh\w*/i, "Product browsing"],
     [/mobile[- ]friendly|responsive/i, "Mobile-friendly layout"],
     [/\bco(?:n[taec]{2,5}|tac?)t form/i, "Contact form"],
     [/(?<!\b(?:to|in|into|from)\s+(?:your|my)\s)(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business)\s)\b(?:user )?(?:log ?in|sign[- ]?up|accounts?)\b(?!\s*(?:is|id|details?|password|:|=|-)\s*:?\s*\S*[@\d])/i, "User accounts"],
     [/admin (?:panel|dashboard)/i, "Admin dashboard"],
-    [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|love|aur|mariyu|forget|miss|use|put|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|in(?!\s*(?:[,.!?;]|$|if\b|unless\b|only\b|when\b))|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages|t(?:ee|i)se\w*)\b)|(?<=(?:^|[.\n:])\s*)g[ae]ll?[ae]ry(?=\s*[,:])|(?<=\b(?:forget|miss|add|include|want|need|keep)\s+the\s+)g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|to|pages))|(?<!\b(?:my|our|the|art|like an?|your)\s)\bg[ae]ll?[ae]ry(?=\s+(?:please|pls|plz|yes|and|first|is (?:needed|required|important|a must)|ke saa?th|page and|page,)(?![a-z]))/i, "Gallery"],
+    [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|love|aur|mariyu|forget|miss|use|put|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|in(?!\s*(?:[,.!?;]|$|if\b|unless\b|only\b|when\b))|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages|t(?:ee|i)se\w*)\b)|(?<=(?:^|[.\n:])\s*)g[ae]ll?[ae]ry(?=\s*[,:])|(?<=\b(?:forget|miss|add|include|want|need|keep)\s+the\s+)g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|to|pages))|(?<!\b(?:my|our|the|art|like an?|your)\s)\bg[ae]ll?[ae]ry(?=\s+(?:please|pls|plz|yes|and|first|too|as well|is (?:needed|required|important|a must)|ke saa?th|page and|page,)(?![a-z]))/i, "Gallery"],
     [/(?<!\b(?:articles?|posts?|captions?|content|writer)\s+(?:for|on|to)\s+(?:my|our|the|a)\s+(?:\w+\s+)?)\bblog\b(?!\s+(?:posts?|articles?))/i, "Blog"],
   ];
   const tongues = [...new Set([...text.matchAll(/\b(?:in|languages?:?|versions?:?|mein|both|and|,|aur)\s*(english|hindi|telugu|tamil|kannada|malayalam|marathi|bengali|gujarati|punjabi|urdu|arabic|french|spanish|german)\b/gi)].map(m => m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()))];
@@ -472,7 +473,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const theirs = (d: { index: number; len: number }) => { const line = around(text, d.index, d.len); return MATERIAL.test(line) && !DUE_WORD.test(line) && !/\b(?:web ?site|site|app|logo|store|shop|you|work|project|design)\b/i.test(line); };
   const loose = days.filter(d => !d.event && !d.other && !d.no && theirs(d)), date = days.filter(d => !d.event && !d.other && !d.no && !loose.includes(d)).pop() ?? (days.some(d => d.no) ? undefined : loose[loose.length - 1]), refused = firstRefused(days), eventDay = days.filter(d => d.event).pop(), step = days.filter(d => !d.event && d.other).pop();
   if (step) {
-    const [a, b] = lineAt(text, step.index + step.len - 1), line = text.slice(a, b);
+    const [a, b] = lineAt(text, step.index + step.len - 1), whole = text.slice(a, b), cut = ownPart(whole), line = a + cut.length > step.index ? cut : whole;
     add("date", "Date along the way: " + line, "Confirmed", { index: a, len: line.length }, "This date is for one step. It does not say when the whole work has to be ready.", "step");
   }
   if (loose.length && !(date && loose.includes(date))) { const d = loose[loose.length - 1], line = text.slice(...lineAt(text, d.index + d.len - 1)); add("date", "Date along the way: " + line, "Unclear", { index: d.index, len: d.len }, "It looks like the day for something the client sends. Ask what has to be ready then.", "step"); }
@@ -503,9 +504,18 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     add("date", "Delivery time: " + clock.words, clock.zone && !old && !theirs ? "Confirmed" : "Unclear", clock, old ? "The delivery date was given after this hour. Ask if the hour still counts." : clock.zone && !theirs ? "The hour and its place are stated. Work out what it is in your own time." : "The hour is stated, but not the place it counts in. Ask when you are not in the same time zone.");
   }
 
+  // "I will provide photos, text, domain and hosting" settles two decisions: who brings the content and who handles the hosting.
+  const HOST = /hosting|domain/i, STUFF = /image|photo|\bpics?\b|content|\btext|description|menu|clip|footage|video|logo|copy|product details/i;
+  const both = (q: string, at: number, why: string) => {
+    const m = q.match(/^((?:(?:i|we)(?:'ll| will)\s+)?(?:\w+)\s+)(?:(?:all|the|my|our)\s+)?(.+)$/i), list = m?.[2].split(/\s*,\s*(?:and\s+)?|\s+and\s+/i) ?? [];
+    const host = list.filter(x => HOST.test(x)), stuff = list.filter(x => !HOST.test(x)); if (!m || !host.length || !stuff.some(x => STUFF.test(x))) return false;
+    const verb = m[1].replace(/^(?:i|we)(?:'ll| will)\s+/i, ""), said = (xs: string[]) => verb + (xs.length > 1 ? xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1] : xs[0]);
+    add("responsibility", "Client responsibility: " + said(stuff), "Confirmed", { index: at, len: q.length }, why, "content"); add("responsibility", "Client responsibility: " + said(host), "Confirmed", { index: at, len: q.length }, why, "hosting"); return true;
+  };
   // responsibilities (every mention, since later replies add more)
   for (const m of text.matchAll(/(?:i|we)(?:'ll| will)\s+(?:provide|supply|send|write|handle)[^.\n]*/gi)) {
-    const q = m[0];
+    const q = ownPart(m[0]);
+    if (both(q, m.index!, "Responsibility is assigned explicitly.")) continue;
     const key = /hosting|domain/i.test(q) ? "hosting" : /image|photo|content|text|description|menu|clip|footage|video|logo|copy|product details|tagline|(?:shop|brand|business|company) name/i.test(q) ? "content" : undefined;
     if (!key && ownPay(q)) continue; // "I will send the balance via UPI" is a payment, not something for the work
     add("responsibility", "Client responsibility: " + q.replace(/^(i|we)(?:'ll| will)\s+/i, ""), "Confirmed", { index: m.index!, len: q.length }, "Responsibility is assigned explicitly.", key);
@@ -590,11 +600,13 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
 
   // "I said ₹30,000. Now it is only ₹26,000": the later amount is the budget.
-  const first = reqs.find(r => r.weightKey === "budget" && r.start !== undefined && (r.status === "Confirmed" || /^(?:Conflicting budget|Old amount)/.test(r.text))), again = first && newSum(text, first.end!);
+  const first = reqs.find(r => r.weightKey === "budget" && r.start !== undefined && (r.status === "Confirmed" || /^(?:Conflicting budget|Old amount|Not the budget)/.test(r.text))), again = first && (newSum(text, first.end!) ?? notBut(text, first.start!));
   if (first && again && sumOf(again.text) !== sumOf(first.text)) {
     const was = text.slice(first.start, first.end).trim(); for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === "budget") reqs.splice(i, 1);
     add("constraint", "Budget: " + again.text, "Confirmed", { index: again.at, len: again.len }, `The client changed this. Earlier: ${was}.`, "budget");
   }
+  // "Budget sumaru 30k, not sure": an amount, but no promise.
+  for (const r of reqs) if (r.weightKey === "budget" && r.status === "Confirmed" && r.start !== undefined && unsureSum(text, r.start, r.end!)) { r.status = "Unclear"; r.why = "The amount is not firm yet. Ask for the most they can spend."; }
   // Every way of reading a price or a day goes through the same last check.
   reqs.forEach((r, i) => { reqs[i] = turnedDown(r, text); });
   // The shared grammar for Hindi, Telugu and mixed typing has the last word about each feature.
@@ -608,10 +620,14 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     else if (x.verdict === "later" && !out && !mine.some(r => /^Later:/.test(r.text))) { drop(); add("decision", "Later: " + x.label, "Confirmed", at, "The client wants this later. It is not part of the current price."); }
     else if (x.verdict === "if" && !mine.some(r => /^Only if:/.test(r.text))) { drop(); add("decision", "Only if: " + x.label, "Unclear", at, "The client ties this to a condition. Ask before you include it."); reqs[reqs.length - 1].doubt = true; }
     else if (x.verdict === "unsure" && !mine.some(r => r.status === "Unclear" || NOT_NOW.test(r.text))) { drop(); add("feature", x.label, "Unclear", at, "The sentence around it is not a clear yes. Ask if the client wants this now.", x.label === "Online payments" ? "pay" : x.label === "Online booking" ? "bookreq" : undefined); reqs[reqs.length - 1].doubt = true; }
+    // "Sirf gallery, aur kuch nahi": the no is about everything else.
+    else if (x.verdict === "yes" && x.sure && out && mine.length === 1 && (out.start ?? 0) <= x.from + x.len) { drop(); add("feature", x.label, "Confirmed", at, "The capability is explicitly requested. Implementation details may remain open.", x.label === "Online payments" ? "pay" : x.label === "Online booking" ? "bookreq" : undefined); }
     // The careful rule for "not a clear yes" works with loose words. When the grammar understood every word, that is better.
     else if (x.verdict === "yes" && x.sure && mine.length === 1 && mine[0].status === "Unclear" && mine[0].text === x.label && /^The sentence around it/.test(mine[0].why)) { mine[0].status = "Confirmed"; mine[0].doubt = undefined; mine[0].why = "The capability is explicitly requested. Implementation details may remain open."; }
     else if (x.verdict === "yes" && !mine.length && !(x.label === "User accounts" && reqs.some(r => /login|account/i.test(r.text))) && !(x.label === "Online payments" && reqs.some(r => /\bpay/i.test(r.text)))) add("feature", x.label, "Confirmed", at, "The capability is explicitly requested. Implementation details may remain open.", x.label === "Online payments" ? "pay" : x.label === "Online booking" ? "bookreq" : undefined);
   }
+  // "Blog ippudu vaddu, tarvata chuddam" is one decision, not two.
+  for (let i = reqs.length - 1; i >= 0; i--) if (/^Excluded: /.test(reqs[i].text) && reqs.some(r => /^Later: /.test(r.text) && r.text.slice(7).toLowerCase() === reqs[i].text.slice(10).toLowerCase())) reqs.splice(i, 1);
   // "Add booking once the owner gives the green light": a wish that is named never disappears. What no rule understood is asked.
   for (const m of text.matchAll(/\b(?:add|include|want|need|put in|set up)\s+(?:(?:a|an|the|some|online|also|in)\s+){0,2}(?=(?:[a-z]+\s+)?(?:booking|contact form|gallery|blog|login)\b(?!\s+(?:posts?|articles?|details|id|credentials|pages? (?:design|copy))))/gi)) {
     const at = m.index! + m[0].length, hit = text.slice(at).match(/^(?:[a-z]+\s+)?(booking|contact form|gallery|blog|login)/i)!, label = { booking: "Online booking", "contact form": "Contact form", gallery: "Gallery", blog: "Blog", login: "User accounts" }[hit[1].toLowerCase()]!;
@@ -671,6 +687,8 @@ const dayMonth = (s: string) => `${s.match(/\d{1,2}/)?.[0]} ${s.match(/[a-z]{3,}
 const TRICK = /ignore (?:all |any )?(?:the )?(?:previous|prior|above)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i;
 /** Money with its currency in front, and an amount that has its scale: "₹2 lakh" is never ₹2. */
 const CASH = `(?:₹|\\b(?:rs\\.?|inr|usd)\\s?|\\$)\\s?${DIGITS}`, SCALED = DIGITS.replace(/\)\?$/, ")");
+/** "I'll send pics by 9 August, site must be ready by 23 August": the first part only. The rest has its own subject. */
+const ownPart = (q: string) => q.split(/\s*[,;]\s*(?:and\s+|but\s+|so\s+|then\s+)?(?=(?:the\s+|my\s+|our\s+|final\s+|whole\s+)*(?:web ?site|site|app|store|shop|logo|project|everything|work|it)\s+(?:must|should|has|needs|will|to|by|ready|live|is)\b|(?:you|please|kindly)\b)/i)[0];
 const spokenAmount = (q: string) => { const a = amounts(q)[0]; return a ? (a.minor / 100).toLocaleString("en-IN") : q.trim(); };
 
 const HEDGE = /\b(?:(?:ka|ki|ke baare mein) pata na?hi+n?|gurinchi teli(?:yadu|yaledu)|(?:i|we) already have (?:an?|the|our)|(?:tell|advise|suggest|let) (?:me|us) (?:know )?(?:if|whether)|do you think (?:we|i|it|that)|(?:should|shall) (?:we|i) (?:also |even |really )?(?:have|add|include|get|keep|put|need|offer)|do (?:we|i) (?:also |even |really )?need|(?:is|would) (?:a|an|the) .{2,30} (?:useful|worth\w*|necessary|needed|a good idea)|do (?:you|u) (?:also |even )?(?:build|make|do|offer|provide|have|support)|not (?:yet )?(?:sure|decided)|unsure|may ?be|perhaps|might|thinking (?:about|of)|some ?day|in (?:the )?future|(?:is|are|would) (?:it|that|this|.{3,30}) possible|(?:if|whether) .{3,40} (?:is|are) possible|can you tell me (?:if|whether)|shayad|pakka na?hi|soch rahe)(?!\w)|शायद|पक्का नहीं|सोच रह|బహుశా|పక్కా కాదు|ఆలోచిస్తున్న/i;

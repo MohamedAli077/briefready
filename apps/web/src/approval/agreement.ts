@@ -85,7 +85,7 @@ export function agreementOf(all0: Requirement[], from: string, who: string, proj
     date: clash(r => r.weightKey === "deadline" || /dates/i.test(r.text)) ? "" : oneDate(val("deadline", /^Delivery date:\s*/i)),
     added: deal.added.map(a => ({ title: a.title, amount: show(a.minor, cur) })),
     total: deal.added.length || baseTotal(deal.price).basis ? money(t.minor) : "",
-    pays: p.rows.map(r => ({ title: r.pay.title, amount: r.minor === undefined ? (r.pay.pct !== undefined ? r.pay.pct + "%" : "") : money(r.minor) + (r.pay.pct !== undefined ? ` (${r.pay.pct}%)` : ""), when: r.pay.when?.trim() ?? "", ...(r.pay.due ? { due: longDate(r.pay.due) } : {}) })),
+    pays: p.rows.map(r => ({ title: r.pay.title, amount: r.minor === undefined ? (r.pay.pct !== undefined ? r.pay.pct + "%" : "") : money(r.minor) + (r.pay.pct !== undefined ? ` (${r.pay.pct}%${deal.added.length ? " of the original price" : ""})` : ""), when: r.pay.when?.trim() ?? "", ...(r.pay.due ? { due: longDate(r.pay.due) } : {}) })),
     costs: deal.costs.map(c => ({ what: c.what, amount: c.minor === undefined ? "" : show(c.minor, c.cur), every: c.every, who: c.by, included: c.included, sure: c.sure })),
     terms: [...(deal.rounds ? [`Rounds of changes included: ${deal.rounds.n}`, ...(deal.rounds.means ? [`One round means: ${deal.rounds.means}`] : []), ...(deal.rounds.extra ? [`Each extra round: ${show(deal.rounds.extra, cur)}`] : [])] : []),
       ...(deal.support ? [`Support after delivery: ${deal.support}`] : []), ...(deal.handover ? [`Ownership and handover: ${deal.handover}`] : []), ...(deal.terms ? [cap(deal.terms)] : [])],

@@ -31,3 +31,10 @@ def test_amounts_under_the_wrong_names_stay_open():
     quote = "Budget 12000, advance 3000"
     for text, status in (("Budget 3000, advance 12000", "Unclear"), ("Budget 12000, advance 3000", "Confirmed")):
         assert validate(Item(category="constraint", text=text, status="Confirmed", quote=quote), quote).status == status
+
+
+def test_address_without_a_word_for_the_building():
+    assert redact("Send it to Flat 402, Silver Fern, Pune. Thanks")[0] == "Send it to [ADDRESS]. Thanks"
+    assert redact("We are at Flat No. 8, Palm Court, Delhi")[0] == "We are at [ADDRESS]"
+    for text in ("Flat 500, Budget Fixed, Monday", "Flat 500, final, by March", "Plot 3 pages, Gallery and Blog", "Flat 2000, Price Final, Pune"):
+        assert "[ADDRESS]" not in redact(text)[0], text

@@ -113,7 +113,7 @@ export default function AskPage({ token }: { token: string }) {
     <div className="qbar" role="progressbar" aria-valuemin={0} aria-valuemax={qs.length} aria-valuenow={at + 1} aria-label={t("Question {0} of {1}", at + 1, qs.length)}>{qs.map((x, i) => <i key={x.id} className={i === at ? "on" : filled(drafts[x.id]) ? "ok" : ""} />)}</div>
     <p className="clf">{t("Question {0} of {1}", at + 1, qs.length)}{loading ? ". " + t("Translating…") : ""}</p>
     <h1 ref={head} tabIndex={-1}>{line(q.text)}</h1>
-    {byAi(q.text) && <p className="qorig" lang="en">{q.text}</p>}
+    {byAi(q.text) ? <p className="qorig" lang="en">{q.text}</p> : lang !== "en" && <p className="qhint">{t("The English wording is the one that counts. You can switch to English at the top.")}</p>}
     {q.kind === "money" && <label className="qmoney"><span>₹</span><input inputMode="numeric" aria-label={t("Amount in rupees")} value={d.amount ? Number(d.amount).toLocaleString("en-IN") : ""} onChange={e => put(q, { amount: e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 9), picks: [], text: "" })} placeholder="25,000" /></label>}
     {q.kind === "date" && <><div className="qopts">{([["In 2 weeks", later(14, "day")], ["In 1 month", later(1, "month")], ["In 2 months", later(2, "month")]] as const).map(([l, v]) => <button key={l} aria-pressed={d.date === v} onClick={() => put(q, { date: v, text: "" })}>{t(l)}<small>{day(v, lang)}</small></button>)}</div>
       <label className="qdate">{t("Pick a date")}<input type="date" min={iso(new Date())} max={later(60, "month")} value={d.date} onChange={e => put(q, { date: e.target.value, text: "" })} /></label></>}

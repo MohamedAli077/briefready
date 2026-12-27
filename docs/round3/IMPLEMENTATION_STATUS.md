@@ -29,7 +29,7 @@ Last change: 27 December 2026. Submission window: 26 December 2026, 23:59 to 29 
 | 7 | Extra cost and new date need a yes | COMPLETED AND VERIFIED |
 | 8 | Numbered versions | COMPLETED AND VERIFIED |
 | 9 | Bug, change or extra work | COMPLETED AND VERIFIED |
-| 10 | Private data hidden, voice asks first, links can be cancelled | COMPLETED AND VERIFIED |
+| 10 | Private data hidden, voice asks first, links can be cancelled | WORKS, BUT NOT COMPLETE. Voice and links: verified. Hiding works by pattern, and unusual addresses and names can slip through |
 | 11 | Test on many chats | PARTIALLY IMPLEMENTED. Rules and AI, made-up chats. Real chats: REQUIRES REAL USER DATA |
 
 ## Second priority (P1)
@@ -39,7 +39,7 @@ Last change: 27 December 2026. Submission window: 26 December 2026, 23:59 to 29 
 | 12 | Late photos and logins move the date, with a yes | COMPLETED AND VERIFIED |
 | 13 | "Ok" and "haan" are not a yes to everything | COMPLETED AND VERIFIED |
 | 14 | Several people on the client's side | PARTIALLY IMPLEMENTED. One person has the final word. Separate rights for price, design and so on: DEFERRED, it would make a small tool heavy |
-| 15 | Later, only if, not | COMPLETED for common wordings. On sentences it had not seen, the rules were right in 57% to 88% of each batch ([how](NEW_SENTENCES.md)) |
+| 15 | Later, only if, not | COMPLETED for common wordings. On 14 batches of messages it had not seen, the rules were right in 57% to 88% of each batch, and in 77% of the last seven together ([how](NEW_SENTENCES.md)) |
 | 16, 17, 18 | Warnings before sending, ready or not, risky guesses | COMPLETED AND VERIFIED |
 | 19 | Rounds of changes counted | COMPLETED AND VERIFIED |
 | 20 | A yes to only a part | COMPLETED AND VERIFIED. Every line can be ticked on its own |
@@ -64,5 +64,5 @@ Last change: 27 December 2026. Submission window: 26 December 2026, 23:59 to 29 
 | Part | State |
 |---|---|
 | Forms for interviews, tests with clients, consent | REQUIRES REAL USER DATA. The forms are ready and **empty** |
-| Labels of the 100 test chats checked by people | REQUIRES REAL USER DATA |
+| Labels of the 100 test cases (89 chats and 11 later requests) checked by people | REQUIRES REAL USER DATA |
 | Test chats written by people | REQUIRES REAL USER DATA. The empty sheet and the check are ready in `apps/web/eval/human` |

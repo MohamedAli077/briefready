@@ -23,7 +23,7 @@ const STEPS = [
 const VAGUE = ["modern", "ASAP", "affordable", "jaldi chahiye", "simple", "premium", "user-friendly", "badhiya", "secure", "quickly", "like Amazon", "budget thoda kam"];
 const NUMS: [number, string, string][] = [[43, "", "test requests, all passing"], [0, "", "points without a real quote in those tests"], [3, "", "languages: English, Hindi, and Telugu, typed or spoken"], [9, "", "project types with their own checklist"]];
 
-interface Props { tour: () => void; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; whole: () => void; /** Nine made-up clients to look around in. */ demoSpace: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; /** Only for someone who is signed in. */ onClients?: () => void; theme: "light" | "dark"; toggleTheme: () => void }
+interface Props { tour: () => void; draft: string; setDraft: (s: string) => void; start: () => void; demo: () => void; whole: () => void; /** Nine made-up clients to look around in. */ demoSpace: () => void; me: string; setMe: (s: string) => void; exclude: string[]; setExclude: (s: string[]) => void; from: string; setFrom: (s: string) => void; note: (s: string) => void; account: React.ReactNode; onSignIn: () => void; /** Your projects, or those of this browser without an account. */ onClients?: () => void; theme: "light" | "dark"; toggleTheme: () => void }
 export default function Landing({ tour, draft, setDraft, start, demo, whole, demoSpace, me, setMe, exclude, setExclude, from, setFrom, note, account, onSignIn, onClients, theme, toggleTheme }: Props) {
   const [word, setWord] = useState("modern");
   const steps = useSeen<HTMLOListElement>(), versus = useSeen<HTMLDivElement>();
@@ -50,11 +50,11 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, dem
           <div className="hcta">
             <button className="btn primary big" onClick={() => go("try")}>Review a request</button>
             <button className="tourbtn" onClick={tour}><span className="disc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg></span><span>Take the tour<small>About 90 seconds, with a demo project</small></span></button>
-            <button className="dcard" onClick={demoSpace}><b>Judges: open the demo</b><span>9 made-up clients, no account. AI and files are off in the demo</span></button>
+            <button className="dcard" onClick={demoSpace}><b>Judges: open the demo</b><span>9 made-up clients, no account. every screen filled in. To try the AI, use Review a request</span></button>
           </div>
           <Reader />
         </div>
-        <p className="wrap fine">No account needed. Emails, phone numbers and most addresses are hidden before text reaches the AI. Leave out anything very private.</p>
+        <p className="wrap fine">No account needed. Emails, phone numbers and many addresses are hidden before text reaches the AI, but not every address is recognised. Take out private details before you paste.</p>
       </header>
 
       <section id="try" className="try">
@@ -91,7 +91,7 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, dem
             <p>Only what was said. Everything else becomes a question.</p></div>
         </div>
         <div className="trio">
-          <article><h3>EvidenceGuard</h3><p>Every point is tied to an exact quote from the message. When the meaning looks uncertain, it is marked so you can ask the client.</p></article>
+          <article><h3>EvidenceGuard</h3><p>A point the AI finds counts as clear only with an exact quote from the message. When the meaning looks uncertain, it is marked so you can ask the client.</p></article>
           <article><h3>ContextIQ</h3><p>A shop, a logo and an app need different decisions. Questions change with the kind of project.</p></article>
           <article><h3>ReadyLoop</h3><p>Paste the client’s reply and watch decisions settle, with the earlier evidence kept and a readiness score that shows what still blocks a quote.</p></article>
         </div>

@@ -31,7 +31,7 @@
 
 ## What the team can safely say
 
-1. "On 89 made-up chats, an AI alone confirmed 9 of 63 points that should have stayed open. The full app confirmed 1."
+1. "On 89 made-up chats, an AI alone confirmed 9 of 63 points that should have stayed open. The automatic count found 0 for the full app, and reading by hand found 1."
 2. "With our rules and quote checks around the AI, wrong confirmed points fell from 47 to 16 in the first run, and to 17 when the same answers were counted again on 27 December."
 3. "Every point BriefReady confirmed had a quote that is really in the chat: 263 of 263 in the first run, 266 of 266 in the recount."
 4. "We tested our own meaning check, and it did not improve the result yet. It would have asked the client 11 extra questions and it caught no mistake. We think we know why, and we publish it."

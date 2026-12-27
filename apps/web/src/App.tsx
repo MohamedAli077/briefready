@@ -383,7 +383,7 @@ export default function App() {
     const mine = session ? listProjects().find(x => x.id === id) ?? projects.find(x => x.id === id) : undefined;
     const here = mine ? undefined : listProjects(DEVICE).find(x => x.id === id);
     const p = isWork(id) ? listProjects(DEMO).find(x => x.id === id) : mine ?? here ?? listProjects(DRAFTS).find(x => x.id === id);
-    if (!p) { note(session ? "That project was not found." : "Sign in to open that project."); return false; }
+    if (!p) { note(session ? "That project was not found." : "That project is not in this browser. If it is in an account, sign in to open it."); return false; }
     const t = prepare(p.raw, p.me, p.exclude, p.from); if (t === null) return false;
     clearWork(); setTab(tabOf(step));
     setDraft(p.raw); setRaw(p.raw); setMe(p.me); setExclude(p.exclude); setFrom(p.from); setWeights(p.weights); setSigned(p.signed);
@@ -421,14 +421,14 @@ export default function App() {
   function reset() { clearWork(); setHome("none"); setChat(null); setMe(""); setExclude([]); setFrom(""); setPid(""); setSigned(undefined); setOriginal(""); setReplies([]); setReqs([]); setDraft(""); }
   /** Back to the project list. Saves that are still waiting carry on in the background. */
   function goHome(to: View = home === "demo" && started ? "demo" : "home", keepMessage = false) { if (to.startsWith("demo")) setDemoPs(openWorkspace()); if (tourPid.current) { deleteProject(tourPid.current, DRAFTS); tourPid.current = ""; } if (isExample(pid)) deleteProject(pid, DRAFTS); reset(); if (!keepMessage) setToast(null); if (session) setProjects(listProjects()); setDevice(listProjects(DEVICE)); setView(to); window.scrollTo(0, 0); }
-  function myProjects() { if (session) goHome(); else askSignIn("Sign in to see your projects."); }
+  function myProjects() { goHome(session ? "home" : "clients"); }
 
   // The address follows the screen, and the screen follows the address when the user goes Back or Forward.
   const here = started ? projectHash(pid, tab === "limits" ? "score" : String(stepOf(tab) + 1)) : view === "home" ? "" : "#" + view;
   const goTo = (hash: string) => {
     if (hash === "#signin") { if (!session) setAuthFor(""); return; }
     const r = parseRoute(hash);
-    if (!r) { const v = viewOf(hash), to = !session && (v === "clients" || v === "money") ? "home" : v; if (started || view !== to) goHome(to); }
+    if (!r) { const v = viewOf(hash), to = v; if (started || view !== to) goHome(to); }
     else if (started && r.id === pid) setTab(tabOf(r.step));
     else if (!openProject(r.id, r.step)) { history.replaceState(null, "", location.pathname + location.search); goHome("home", true); }
   };
@@ -835,14 +835,20 @@ export default function App() {
     restore={restoreCopy}
     exportAll={() => download("briefready-projects.json", exportProjects(), "application/json")}
     importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); if (r.demo && !r.restored.length) return note("That file holds demo projects. They are made up, so they are not added to your own."); r.restored.forEach(bringBack); setProjects(listProjects()); note(r.lost ? `${r.restored.length} restored, ${r.lost} not. This browser is full, or the list already has 200 projects. Delete some and try again.` : r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
+  // Without an account every page works too, with the projects of this browser.
+  if (!started && !session && !authDlg && (view === "clients" || view === "money")) return (<><Projects key="guest" page={page} go={goHome} guest={{ signIn: () => askSignIn(), home: () => goHome("home"), demo: () => goHome("demo") }} email="" verified answered={new Set()} projects={device} temporary={false} load="ready" retry={() => undefined} onTour={startTour} open={(id, step) => void openProject(id, step)} composer={composer} theme={theme} toggleTheme={toggleTheme}
+    device={[]} removeHere={removeHere} addDevice={async () => undefined} signOut={() => undefined} restore={async () => false}
+    remove={p => removeHere(p.id)} rename={(p, name) => { if (!saveProject({ ...p, name, updated: Date.now() }, DEVICE)) return note("This browser has no space left, so the name was not changed."); setDevice(listProjects(DEVICE)); note("Renamed"); }}
+    exportOne={p => download("briefready-project.json", exportProjects([p]), "application/json")} exportAll={() => download("briefready-projects.json", exportProjects(listProjects(DEVICE)), "application/json")}
+    importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); setDevice(listProjects(DEVICE)); note(r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.` : r.demo ? "That file holds demo projects. They are made up, so they are not added to your own." : r.lost ? "This browser has no space left, so nothing was restored." : "Everything in that backup is already here."); }} />{toastEl}{tourEl}</>);
   if (!started && authDlg) return <>{authDlg}{toastEl}</>; // nothing behind the sign-in page can take focus
-  if (!started) return (<><Landing tour={startTour} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} whole={openExample} demoSpace={() => goHome("demo")} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} onClients={session ? () => goHome() : undefined} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}{tourEl}</>);
+  if (!started) return (<><Landing tour={startTour} draft={draft} setDraft={setDraft} start={() => start()} demo={demo} whole={openExample} demoSpace={() => goHome("demo")} me={me} setMe={setMe} exclude={exclude} setExclude={setExclude} from={from} setFrom={setFrom} note={note} account={acct || null} onSignIn={() => askSignIn()} onClients={() => goHome(session ? "home" : "clients")} theme={theme} toggleTheme={toggleTheme} />{authDlg}{toastEl}{tourEl}</>);
 
   return (
     <div className="app enter">
       <main className="ws wsx" data-step={tab === "limits" ? undefined : stepOf(tab) + 1} style={authDlg ? { visibility: "hidden" } : undefined}>
         <Rail onTour={startTour} active={tab === "limits" ? "score" : "project"} theme={theme} toggleTheme={toggleTheme}
-          onHome={() => goHome()} onClients={session || home === "demo" ? () => goHome() : undefined} onMoney={home === "demo" ? () => goHome("demo-money") : session ? () => goHome("money") : undefined}
+          onHome={() => goHome()} onClients={() => (home === "demo" || session ? goHome() : goHome("clients"))} onMoney={() => goHome(home === "demo" ? "demo-money" : "money")}
           onNew={() => { goHome("home"); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }}
           onScore={() => setTab(tab === "limits" ? "review" : "limits")}
           account={session ? <Account email={session.user.email ?? ""} verified={!!session.user.verified} note={note} onProjects={myProjects} onSignOut={leaveAccount} compact /> : undefined} onSignIn={() => askSignIn()} />
@@ -889,7 +895,7 @@ export default function App() {
           {noJob && tab !== "limits" ? <section className="rpanel nojob" role="status"><h2 className="rph">This does not look like a project message</h2><p className="rsub">There is no work, price or feature in it, so there is nothing to ask or agree on yet. The message says: “{original.trim()}”</p>
             <div className="rbar"><button className="btn primary" onClick={() => { goHome("home"); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }}>Paste another message</button><button className="rbtn" onClick={() => { setAsJob(pid); recheck(); }}>It is about a project, read it anyway</button></div></section> :
           <div className="stepin" key={tab === "limits" ? "limits" : stepOf(tab)} data-dir={stepWay.current.dir}>
-          {tab === "review" && <Tabs label="Read" on={parts.read} pick={read => { setActive(null); setPart({ read }); }} items={[["open", "Still open", reqs.filter(r => r.status !== "Confirmed").length], ["agreed", "Agreed", reqs.filter(r => r.status === "Confirmed").length], ["message", "Message"], ["map", "Word map"]]} />}
+          {tab === "review" && <Tabs label="Read" on={parts.read} pick={read => { setActive(null); setPart({ read }); }} items={[["open", "Still open", reqs.filter(r => r.status !== "Confirmed").length], ["agreed", "Clear from message", reqs.filter(r => r.status === "Confirmed").length], ["message", "Message"], ["map", "Word map"]]} />}
           {tab === "review" && parts.read === "map" && <Threads full={full} originalLength={original.length} sep={SEP} spans={chat?.spans} who={clientWho} reqs={reqs} active={active} setActive={setActive} asked={inQuestions} ask={toggleQ} />}
           {tab === "review" && parts.read !== "map" && <ReadView view={parts.read} full={full} originalLength={original.length} sep={SEP} chatSpans={chat?.spans} who={clientWho} reqs={reqs} edit={editReqs} fixes={fixes} applyFixes={() => { stopAi(); editReqs("Corrected the saved findings", rs => applyCorrections(rs, fixes)); }} locked={!!signed} active={active} setActive={setActive} checks={checks} allQs={allQs} qGone={qGone} inQuestions={inQuestions} toggleQ={toggleQ} skipQ={skipQ} questions={qs.length} onAsk={() => { setPart({ ask: "pick" }); setTab("questions"); }} onAgreement={() => { setPart({ approve: "card" }); setTab("brief"); }} />}
           {stepOf(tab) === 1 && (<div className="pane flow">

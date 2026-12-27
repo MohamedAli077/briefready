@@ -1,6 +1,6 @@
 # Release report, Round 3
 
-Written on 26 December 2026, before the Round 3 window opened. These changes were made on a local copy and were not online at that time.
+Written on 26 December 2026, before the Round 3 window opened. These changes were made on a local copy and were not online at that time. They went online on 27 December. The numbers below are those of 26 December.
 
 ## Changed in this last correction round
 1. Money sent together with a file ("I sent my logo along with ₹8,500") is not read as the budget.

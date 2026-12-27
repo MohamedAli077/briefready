@@ -1,7 +1,7 @@
 /** Ranges and corrected amounts, read the same way in English, Hindi and Telugu. The text must already have 0-9 digits (see western). */
 const UNIT = "(?:k\\b|thousand|hazaa?r|hajaa?r|lakhs?|lacs?|velu?|veyyi|हज़ार|हजार|हज़ार|लाख|వేలు?|వేల|వెయ్యి|లక్షలు?|లక్ష)", CUR = "(?:₹|\\brs\\.?|\\binr)", RUP = "(?:rupees|rupaye|rupayalu|rs|रुपये|रुपए|रूपये|रु|రూపాయలు|రూపాయల|రూ)";
 const ONE = `(?:${CUR}\\s*)?(?<![\\d.,])\\d[\\d,]*(?:\\.\\d+)?(?:\\s*${UNIT})?(?:\\s*${RUP}\\.?)?`;
-const LINK = "(?:-|–|—|~|to|till|and|or|se|ya|aur|nunchi|nundi|nunci|leda|से|या|और|लेकर|నుంచి|నుండి|లేదా|మరియు|నుంచీ)";
+const LINK = "(?:-|–|—|~|(?:up\\s*)?to|till|and|or|se|ya|aur|nunchi|nundi|nunci|leda|से|या|और|लेकर|నుంచి|నుండి|లేదా|మరియు|నుంచీ)";
 const RANGE = new RegExp(`(${ONE})\\s*${LINK}\\s*(?:lekar\\s+|लेकर\\s+)?(${ONE})(\\s*(?:ke\\s+(?:beech|bich)|के\\s+बीच|(?:ki\\s+)?madhya\\S*|మధ్య\\S*|varaku|వరకు|lopu|తక్|तक))?`, "iu");
 const MONTHS = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|जनवरी|फरवरी|मार्च|अप्रैल|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर|జనవరి|ఫిబ్రవరి|మార్చి|ఏప్రిల్|జూన్|జులై|జూలై|ఆగస్టు|సెప్టెంబర్|అక్టోబర్|నవంబర్|డిసెంబర్/i;
 const MULT: [RegExp, number][] = [[/lakh|lac|लाख|లక్ష/i, 1e5], [/k\b|thousand|ha[zj]aa?r|vel|veyyi|हज़ार|हजार|हज़ार|వేల|వెయ్యి/i, 1e3]];
@@ -30,4 +30,21 @@ export function corrected(text: string, from: number): { text: string; at: numbe
     found = { text: sums[0][0].trim(), at: from + m.index! + skip + sums[0].index! + sums[0][0].length - sums[0][0].trimStart().length, len: sums[0][0].trim().length };
   }
   return found;
+}
+
+const NOT = "(?:nahi+n?|nai|kaadu|kadu|kaadhu|नहीं|नही|కాదు)";
+/** "50 nahi, 40 hazaar", "50 వేలు కాదు, 40 వేలు": the first is wrong, the second is the budget. */
+export function notBut(text: string, from: number): { text: string; at: number; len: number } | undefined {
+  const m = [...text.matchAll(new RegExp(`(${ONE})\\s*${NOT}\\s*[,.;-]?\\s*(?:balki\\s+|बल्कि\\s+|sirf\\s+|only\\s+)?(${ONE})(?!\\s*(?:${NOT}|se|से))`, "giu"))].find(x => x.index! <= from + 8 && x.index! + x[1].length >= from); if (!m) return;
+  const at = m.index! + m[0].length - m[2].length; return sumOf(m[2]) >= 500 ? { text: m[2].trim(), at, len: m[2].trim().length } : undefined;
+}
+const SOFT = /\b(?:not (?:yet |fully |really |too )?(?:sure|fixed|final|decided|certain)|unsure|undecided|shayad|pakka nahi+n?|tay nahi+n?|fix nahi+n?|fix (?:kaa?ledu|avvaledu)|bahusha|maybe|perhaps)\b|शायद|(?:तय|पक्का|फिक्स|फ़िक्स|फाइनल)\s+नहीं|బహుశా|(?:ఫిక్స్|ఖరారు|ఫైనల్|నిర్ణయించ\S*)\s*(?:కాలేదు|అవ్వలేదు|లేదు)|తెలియదు/iu;
+/** The client says in the same sentence that the amount is not sure. */
+export function unsureSum(text: string, from: number, to: number): boolean {
+  const a = Math.max(...[".", "?", "!", "।", "\n"].map(c => text.lastIndexOf(c, from - 1))) + 1, b = text.slice(to).search(/[.?!।\n](?!\d)/), s = text.slice(a, b < 0 ? text.length : to + b);
+  const soft = SOFT.exec(s); if (!soft || /^\s*(?:about|if|whether|on|of|which|how|who|when)\b/i.test(s.slice(soft.index + soft[0].length))) return false;
+  // "Budget 40k, the logo is not final" is about the logo.
+  const [x, y] = soft.index >= to - a ? [to - a, soft.index] : [soft.index + soft[0].length, from - a];
+  if ((s.slice(x, y).replace(new RegExp(ONE, "giu"), " ").replace(SMALL, " ").replace(/\b(?:am|i['’]m|abhi|ab|inka|yet|this|around|about|approx\w*|sumaru|lagbhag|kareeb|karib)\b|अभी|लगभग|करीब|ఇంకా|సుమారు|దాదాపు/giu, " ").match(/[\p{L}\p{M}]{2,}/gu) ?? []).length) return false;
+  return (s.match(new RegExp(ONE, "giu")) ?? []).filter(x => sumOf(x) >= 500).length === 1;
 }
