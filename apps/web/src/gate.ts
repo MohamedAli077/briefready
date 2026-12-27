@@ -29,7 +29,7 @@ const DONE = /\b(?:approval|permission|manzoori|clearance|ok|anumat[iy])\s+(?:\w
 /** "Order aane par notification", "after admin approval the post is shown": how the site works, not whether the client wants it. */
 const WORKS = /\b(?:orders?|clicks?|submit\w*|register\w*|log ?in|sign ?up|book\w*|scan|users?|customers?|visitors?|students?|patients?|guests?|members?|admin)\b[^.?!।\n]{0,25}?(?:\b\w+ne\s+(?:par|pe|ke)\b|\bapproval\b)|(?:ऑर्डर|क्लिक|ग्राहक|ग्राहकों|यूज़र|कस्टमर|एडमिन)[^.?!।\n]{0,25}?ने\s+(?:पर|के)|(?:కస్టమర్|యూజర్|ఆర్డర్|అడ్మిన్)/iu;
 /** "Chairman already cleared the gallery, go ahead": nothing is missing any more. */
-const GOT = /\b(?:we|i|they)\s+(?:already\s+)?(?:have|got|received)\s+(?:the\s+|full\s+|written\s+|all\s+)?(?:permission|approval|consent|clearance)\b/i;
+const GOT = /\b(?:we|i|they)\s+(?:already\s+)?(?:have|got|received)\s+(?:the\s+|full\s+|written\s+|all\s+)?(?:permission|approval|consent|clearance)\b|\b(?:is|are)\s+(?:totally |completely |already |all )?(?:fine|ok|okay|happy|good|on board)\s+with\b/i;
 export const cleared = (s: string) => (DONE.test(s) || (GOT.test(s) && !/\b(?:if|once|when|after|until|till|unless|before)\b/i.test(s))) && !DECIDER.test(s) && !TALK.test(s);
 /** A yes of somebody is missing. "After we open" is about time, not about a yes. */
 export const asksSomebody = (s: string) => !DONE.test(s) && !WORKS.test(s) && (DECIDER.test(s) || TALK.test(s) || (ANY_PERM.test(s) && !HAVE_PERM.test(s)) || YES_AFTER.test(s));

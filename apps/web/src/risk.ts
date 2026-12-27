@@ -53,7 +53,7 @@ export function risksOf({ reqs, type, deal, card, said, waits, boss, na, lines =
   }
   if (!deal.rounds && !reqs.some(r => r.status === "Confirmed" && /revision|rounds? of changes/i.test(r.text)))
     add({ id: "rounds", level: "medium", text: "No limit on changes", why: "Without a number of rounds, the client can keep asking for changes inside the same price.", act: "price" });
-  if (priced && p!.kind !== "free" && !deal.pays.length) add({ id: "plan", level: "medium", text: "No payment plan", why: "The agreement does not say when you get paid.", act: "price" });
+  if (priced && p!.kind !== "free" && !deal.pays.length) add({ id: "plan", level: "medium", text: "No payment plan", why: "The agreement does not say when you get paid. You can still note money that comes in after the yes.", act: "price" });
   for (const c of deal.costs) if (!c.included && !c.by) add({ id: "cost:" + c.id, level: "medium", text: `Nobody is named to pay for: ${c.what}`, why: c.every ? "This cost comes back, so it should be clear who pays it." : "The client may think it is part of your price.", act: "price" });
   if (card.provides.length && !waits.some(w => w.due)) add({ id: "waits", level: "medium", text: "No date for what the client must send", why: "If it comes late, your delivery date slips too.", quote: card.provides[0], act: "ask", ask: `By which date can you send me this: ${card.provides.map(x => x.replace(/[.\s]+$/, "")).join("; ").slice(0, 200)}?` });
   if (rest.length) add({ id: "rest", level: "low", text: `Smaller open points: ${rest.join(", ")}`, why: "The agreement lists what you assume for these. Ask if one of them matters here.", act: "ask" });

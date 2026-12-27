@@ -18,7 +18,7 @@ import { nativeFinds, nativeHints, nativeInjection } from "./native";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
-import { conditional, kept, NOT_NOW, stances, tiedIn, wantsPay } from "./stance";
+import { conditional, kept, NOT_NOW, SHAKY, stances, tiedIn, wantsPay } from "./stance";
 import { clockIn, relative } from "./when";
 import { watchoutsIn } from "./watchouts";
 import { CLASH, clashes, clashText, clashWhy, labelled } from "./people";
@@ -99,6 +99,10 @@ const OURS = /\b(?:site|website|app|page|store|launch\w*|dead ?line|deliver\w*|l
 const IS_ON = /^\s?(?:(?:ko|ki|na|nu|se)\s)?(?:hai|hain|hogi|hoga|honge|honi|undi|unnadi|jarug\w*|avutundi|avthundi)\b/i, HAPPENS = { test: (said: string) => { const m = /(?:^\s*|[,;]\s*|\b(?:and|but|because|as|since)\s+)((?:our|my|the|her|his|their)\s+[\w'’ ]{3,40}?)\s+(?:is|are|starts?|begins?|happens|takes place|falls|opens|closes|runs)(?:\s+on)?$/i.exec(said); return !!m && !OURS.test(m[1]); } };
 /** "Pakka nahi", "fix kaledu": not sure, which is not a no. */
 const NOT_SURE = /\b(?:pakk?a|paka|tay|fix(?:ed)?|final|confirm(?:ed)?|sure|decide\w*|clear)\s+(?:nahi+n?|nhi|nai|ka+(?:le|la)?du|avvaledu|not)\b|\bnot\s+(?:sure|decided|final|fixed|confirmed)\b|(?:पक्का|तय|फिक्स|फाइनल|कन्फर्म)\s+नहीं|(?:ఫిక్స్|ఖరారు|ఫైనల్)\s*(?:కాలేదు|అవ్వలేదు)/iu;
+/** Two days in one message, and only one of them has "by" and the work next to it: "Kiln day is 14 March, site should be up by 1 March". */
+const BY = /\b(?:by|before|until|till|deadline|chahiye|chaiye|kava+li|tak|se pehle|se pahle|lopu|kalla|lope)\b/i, WORK = /\b(?:site|website|app|page|store|launch\w*|deadline|deliver\w*|live|ready|hand ?over|finish\w*|complet\w*|project|logo|design\w*|videos?|it|need\w*|want\w*|by|before|until|chahiye|chaiye|kava+li|tak|pehle|lopu|kaam|pani|draft|demo|first|start\w*|review|photos?|content|or|maybe|instead|now|changed?)\b/i;
+const clauseAt = (t: string, i: number) => { const a = (t.slice(0, i).match(/[^.?!,;\n]*$/) ?? [""])[0], b = (t.slice(i).match(/^[^.?!,;\n]*/) ?? [""])[0]; return a.slice(-120) + b.slice(0, 80); };
+const onlyDue = (t: string, i: number, all: { index?: number }[]) => all.length === 2 && BY.test(clauseAt(t, i)) && WORK.test(clauseAt(t, i).replace(BY, " ")) && all.every(d => d.index === i || (!WORK.test(clauseAt(t, d.index!)) && /\p{L}{3,}/u.test(clauseAt(t, d.index!).replace(new RegExp(MONTHS, "gi"), " "))));
 const eventAt = (t: string, at: number, len: number) => { const tidy = (s: string) => s.replace(/\s+/g, " "), front = tidy(t.slice(Math.max(0, at - 200), at)), back = tidy(t.slice(at + len, at + len + 60)), said = front.split(/[.?!\n]/).pop()!.trimEnd(); return EVENT.test(front) || EVENT_NEXT.test(said) || HAPPENS.test(said) || (IS_ON.test(back) && !OURS.test(said) && /\p{L}{3,}/u.test(said.split(/[,;]|\b(?:and|but|aur|par|lekin|kani|mariyu)\b/i).pop()!)) || (OPENS.test(back) && !/\b(?:site|website|app|page|online store)\b/i.test(said)); };
 /** The whole sentence around a date, with its question mark. */
 const around = (t: string, at: number, len: number) => { const [a, b] = lineAt(t, at + len - 1); return t.slice(a, b + 1); };
@@ -462,8 +466,11 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   let off = 0;
   for (const para of text.split("\n\n")) {
     const ds = [...para.matchAll(dateRe)].filter(d => !otherDay(para, d.index!, d[0].length) && !dayRefused(para, d.index!, d[0].length) && !forTheirs(para, d.index!, d[0].length) && !eventAt(para, d.index!, d[0].length));
+    if (ds.some(d => onlyDue(para, d.index!, ds)) ) ds.splice(0, ds.length, ...ds.filter(d => onlyDue(para, d.index!, ds)));
     const distinct = new Set(ds.map(d => d[0].toLowerCase().replace(/\W+/g, "")));
-    if (distinct.size > 1 && !/instead|\bnow\b|change|actually|sorry|not .{0,20}but|postpone|prepone|launch|event|demo|review/i.test(para))
+    // "Needed by 3 May. Launch the site by 9 May.": both speak about the work.
+    const both = ds.filter(d => BY.test(clauseAt(para, d.index!)) && /\b(?:site|website|app|page|store|logo|project|work)\b/i.test(clauseAt(para, d.index!)));
+    if (distinct.size > 1 && (both.length > 1 && new Set(both.map(d => dayMonth(d[0]))).size > 1 && !/instead|\bnow\b|chang|actually|sorry|not .{0,20}but|postpone|prepone|extend|push|→/i.test(para) || !/instead|\bnow\b|change|actually|sorry|not .{0,20}but|postpone|prepone|launch|event|demo|review/i.test(para)))
       add("date", "Two different dates in one message", "Unclear", { index: off + ds[0].index!, len: ds[0][0].length }, "The message gives " + ds.map(d => d[0]).join(" and ") + ". Ask which is the delivery date.");
     off += para.length + 2;
   }
@@ -480,6 +487,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const days = [...text.matchAll(DATE)].map(m => ({ index: m.index!, len: m[0].length, event: eventAt(text, m.index! + (m[0].match(/^\s*(?:on\s+)?/i)?.[0].length ?? 0), m[0].replace(/^\s*(?:on\s+)?/i, "").length), other: otherDay(text, m.index!, m[0].length), no: dayRefused(text, m.index!, m[0].length) }));
   // "Full album by 4 April": the client's own material. It is only the delivery day when nothing else can be.
   const theirs = (d: { index: number; len: number }) => { const line = around(text, d.index, d.len); return MATERIAL.test(line) && !DUE_WORD.test(line) && !/\b(?:web ?site|site|app|logo|store|shop|you|work|project|design)\b/i.test(line); };
+  if (new Set(days.filter(d => !d.event && !d.other && !d.no).map(d => dayMonth(text.slice(d.index, d.index + d.len)))).size === 2) { const free = days.filter(d => !d.event && !d.other && !d.no), all = free.map(d => ({ index: d.index + d.len - 1 })); if (free.some((_, i) => onlyDue(text, all[i].index, all))) free.forEach((d, i) => { if (!onlyDue(text, all[i].index, all)) d.event = true; }); }
   const loose = days.filter(d => !d.event && !d.other && !d.no && theirs(d)), date = days.filter(d => !d.event && !d.other && !d.no && !loose.includes(d)).pop() ?? (days.some(d => d.no) ? undefined : loose[loose.length - 1]), refused = firstRefused(days), eventDay = days.filter(d => d.event).pop(), step = days.filter(d => !d.event && d.other).pop();
   if (step) {
     const [a, b] = lineAt(text, step.index + step.len - 1), whole = text.slice(a, b), cut = ownPart(whole), line = a + cut.length > step.index ? cut : whole;
@@ -640,7 +648,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (x.verdict === "no" && !(out && mine.length === 1)) { drop(); add("feature", "Excluded: " + name, "Confirmed", at, "The client says they do not want this. Keep it out of the scope.", x.label === "User accounts" ? "accounts" : undefined); }
     else if (x.verdict === "later" && !out && !mine.some(r => /^Later:/.test(r.text))) { drop(); add("decision", "Later: " + x.label, "Confirmed", at, "The client wants this later. It is not part of the current price."); }
     else if (x.verdict === "if" && !mine.some(r => /^Only if:/.test(r.text))) { drop(); add("decision", "Only if: " + x.label, "Unclear", at, "The client ties this to a condition. Ask before you include it."); reqs[reqs.length - 1].doubt = true; }
-    else if (x.verdict === "unsure" && (!mine.some(r => r.status === "Unclear" || NOT_NOW.test(r.text)) || (out && mine.length === 1 && out.start! < x.at + x.len && x.at < out.end! && NOT_SURE.test(text.slice(x.at, x.at + x.len))))) { drop(); add("feature", x.label, "Unclear", at, "The sentence around it is not a clear yes. Ask if the client wants this now.", x.label === "Online payments" ? "pay" : x.label === "Online booking" ? "bookreq" : undefined); reqs[reqs.length - 1].doubt = true; }
+    else if (x.verdict === "unsure" && (!mine.some(r => r.status === "Unclear" || NOT_NOW.test(r.text)) || (out && mine.length === 1 && ((out.start! < x.at + x.len && x.at < out.end! && NOT_SURE.test(text.slice(x.at, x.at + x.len))) || (out.end! <= x.from && /(?:^|[^\p{L}\p{M}])(?:par|lekin|magar|ab|kani|kaani|ippudu|but|now|पर|लेकिन|मगर|अब|కానీ|ఇప్పుడు)[^\p{L}\p{M}]/iu.test(text.slice(out.end!, x.from))))))) { drop(); add("feature", x.label, "Unclear", at, "The sentence around it is not a clear yes. Ask if the client wants this now.", x.label === "Online payments" ? "pay" : x.label === "Online booking" ? "bookreq" : undefined); reqs[reqs.length - 1].doubt = true; }
     // "Sirf gallery, aur kuch nahi": the no is about everything else.
     else if (x.verdict === "yes" && x.sure && out && mine.length === 1 && (out.start ?? 0) <= x.from + x.len) { drop(); add("feature", x.label, "Confirmed", at, "The capability is explicitly requested. Implementation details may remain open.", x.label === "Online payments" ? "pay" : x.label === "Online booking" ? "bookreq" : undefined); }
     // The careful rule for "not a clear yes" works with loose words. When the grammar understood every word, that is better.
@@ -681,12 +689,31 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   if (books && !reqs.some(r => /booking|appointment|reserv/i.test(r.text) && r.category !== "objective") && !conditional(text, books.index, books[0].length) && !/\b(?:not|never|no)\b/i.test(books[0])) add("feature", "Online booking", "Confirmed", { index: books.index, len: books[0].length }, "Requested. How it works (reservation or ordering) is still open.", "bookreq");
   // "Leave the cart out": also for things the rules have no name for.
   for (const m of text.matchAll(/\b(?:leave|keep)\s+(?:the\s+|our\s+|any\s+)?((?!it\b|that\b|them\b|this\b|me\b|us\b|you\b)[a-z]+(?:\s+[a-z]+)?)\s+out\b(?!\s+(?:of|for)\b)/gi)) if (!reqs.some(r => r.text.toLowerCase().includes(m[1].toLowerCase()) && r.category !== "objective") && !/\b(?:do\s?n['’]?t|not|never)\s+$/i.test(text.slice(0, m.index!))) add("feature", "Excluded: " + m[1].toLowerCase(), "Confirmed", { index: m.index!, len: m[0].length }, "The client says they do not want this. Keep it out of the scope.");
+  // "Our treasurer has not approved online payments yet": not a no. The yes is missing.
+  for (const r of reqs) if (/^Excluded: /.test(r.text) && r.status === "Confirmed" && r.start !== undefined && /\b(?:has|have|had|is|are|was|did)(?:\s+not|n['’]?t)\s+(?:yet\s+|been\s+|really\s+)*(?:approved?|agreed?|cleared?|confirmed?|decided?|okayed|signed off)\b/i.test(text.slice(...lineAt(text, r.start)))) {
+    const what = r.text.slice(10), f = FEATURES.find(([n]) => n.toLowerCase() === what.toLowerCase())?.[0] ?? what[0].toUpperCase() + what.slice(1);
+    Object.assign(r, { text: "Only if: " + f, category: "decision", status: "Unclear", doubt: true, weightKey: undefined, why: "The client ties this to somebody’s yes. Ask before you include it." });
+  }
+  // "With a WhatsApp button", "minus the chat": small parts that the list of features does not know.
+  for (const [re, name, sure] of [["whats\\s?app\\s+(?:chat\\s+)?(?:button|link|icon)", "WhatsApp button", true], ["(?:live\\s+)?chat(?!\\s*(?:gpt|bot))", "Chat", false]] as [string, string, boolean][]) {
+    const key = name.split(" ")[0].toLowerCase(); if (reqs.some(r => r.category !== "objective" && r.text.toLowerCase().includes(key))) continue;
+    const no = new RegExp(`\\b(?:without|minus|except(?: for)?|sans)\\s+(?:(?:the|a|any)\\s+)?(${re})\\b\\s*(?=[.,;!\\n]|$|and\\b|but\\b)`, "i").exec(text), yes = sure ? new RegExp(`\\b(?:with|add|include|want|need|and|plus|have)\\s+(?:(?:the|a|an|our|my)\\s+)?(${re})\\b`, "i").exec(text) : null, m = no ?? yes; if (!m) continue;
+    const s = text.slice(...lineAt(text, m.index)); if (THEIRS.test(s)) continue;
+    if (no) add("feature", "Excluded: " + (sure ? name : name.toLowerCase()), "Confirmed", { index: m.index, len: m[0].trimEnd().length }, "The client says they do not want this. Keep it out of the scope.");
+    else { const open = SHAKY.test(s.replace(/^\s*(?:can|could|will|would) you\b/i, "")) || /\b(?:not|no|never|don['’]?t|without)\b/i.test(s) || waiting(text, [{ start: m.index, end: m.index + m[0].length } as Requirement], [], () => {}).length > 0; add("feature", name, open ? "Unclear" : "Confirmed", { index: m.index + m[0].length - m[1].length, len: m[1].length }, open ? "The sentence around it is not a clear yes. Ask if the client wants this now." : "The capability is explicitly requested. Implementation details may remain open."); if (open) reqs[reqs.length - 1].doubt = true; }
+  }
+  // "Skip the blog. On second thought keep the blog": said again by name.
+  for (const r of reqs) if (/^Excluded: /.test(r.text) && r.end !== undefined) {
+    const f = FEATURES.find(([n]) => n.toLowerCase() === r.text.slice(10).toLowerCase()); if (!f) continue;
+    const m = new RegExp(`\\b(?:on second thoughts?|changed my mind|actually|after all|wait)\\b[^.?!\\n]{0,24}?\\b(?:keep|add|include|want|put|have)\\s+(?:(?:the|a|an|that)\\s+)?(?:${f[1].source})`, "i").exec(text.slice(r.end)); if (!m || /\b(?:not|never|don['’]?t|no)\b/i.test(m[0])) continue;
+    Object.assign(r, { text: f[0], end: r.end + m.index + m[0].length, evidence: text.slice(r.start, r.end + m.index + m[0].length), why: "The client turned this down first, and then asked for it again." });
+  }
   // "Our doctor already approved the gallery, so include it": a thing the client names never disappears without a word.
   for (const [name, re] of FEATURES) {
     const m = text.match(new RegExp(`(?<![\\p{L}\\p{M}])(?:${re.source})(?![\\p{L}\\p{M}])`, "iu")); if (!m || name === "Online payments" || name === "User accounts") continue;
     const key = name.toLowerCase().split(" ").pop()!; if (reqs.some(r => r.text.toLowerCase().includes(key) || r.text.toLowerCase().includes(m[0].toLowerCase()) || (r.start !== undefined && r.category !== "objective" && r.start <= m.index! && r.end! >= m.index! + m[0].length))) continue;
     const [x, y] = lineAt(text, m.index!), s = text.slice(x, y); if (THEIRS.test(s)) continue;
-    if (!/\b(?:not (?:\w+ )?sure|unsure|undecided|no idea|can['’]?t decide|don['’]?t know|haven['’]?t decided|in two minds|on the fence|torn)\b/i.test(s)) {
+    if (!/\b(?:not (?:\w+ )?sure|unsure|undecided|no idea|back and forth|can['’]?t decide|don['’]?t know|haven['’]?t decided|in two minds|on the fence|torn)\b/i.test(s)) {
       if (cleared(s) && /\b(?:go ahead|include (?:it|one)|add (?:it|one)|put (?:it|one) in|build it|do it)\b/i.test(text.slice(m.index! + m[0].length, y)) && !/\b(?:not|no|never|don['’]?t|without|if|unless)\b/i.test(s)) { add("feature", name, "Confirmed", { index: x + s.length - s.trimStart().length, len: s.trim().length }, "The client says that this is approved, and asks for it.", name === "Online booking" ? "bookreq" : undefined); continue; }
       if (!/\b(?:include|add|put|want|need|approved|wanted|should|must)\b/i.test(s) || /\b(?:not|no|never|don['’]?t|without)\b/i.test(s)) continue;
     }
