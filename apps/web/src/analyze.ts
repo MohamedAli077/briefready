@@ -4,7 +4,7 @@
  * `Analysis` shape in types.ts. Every Confirmed/Unclear item carries an exact quote.
  */
 import { waiting } from "./gate";
-import { corrected as newSum, moved, notBut, outdated, sumOf, sumTexts, unsureSum } from "./sums";
+import { corrected as newSum, moved, notBut, onlyNow, outdated, sumOf, sumTexts, unsureSum } from "./sums";
 import { NAMES as FEATURES, verdicts } from "./verdict";
 import { FRAMEWORK, VAGUE } from "./data";
 import type { Analysis, Category, Question, Requirement, Status } from "./types";
@@ -91,6 +91,10 @@ function unclearDay(t: string, at: number, len: number): boolean {
 }
 /** "Photos by 7 March, deliver by 22 March": the first day is for what the client sends. "The photographer delivers the photos by 7 March" is work. */
 const forTheirs = (t: string, at: number, len: number) => { const { part } = dayWords(t, at, len); return MATERIAL.test(part) && !DUE_WORD.test(part) && !/\b(?:web ?site|site|app|logo(?!\s+(?:files?|images?))|store|shop|(?<!(?:reach|send|give) )you|project|design|edit\w*|albums?)\b/i.test(part); };
+/** "The wedding is on 5 March", "Opening 2 November", "Dukaan 20 August ko khulegi": the day something happens, not the day the work is due. */
+const EVENT = /\b(?:show|event|wedding|function|festival|exams?|party|ceremony|season|birthday|anniversary|inauguration|opening|exhibition|fair|expo|mela|shaadi|shadi|pelli|we open|visit|meeting|trip|inspection|(?<!\b(?:site|store|app|page)\s)opens)\b[^.?!,\n]{0,25}\b(?:is|on|starts?)\s+(?:on\s+)?$/i;
+const EVENT_NEXT = /(?<!\b(?:site|website|store|app|page|before|by|for|the)\s)\b(?:(?:shop|grand|store)\s+)?(?:opening|inauguration|exhibition|expo|mela|shaadi|shadi|pelli|wedding|exams?|festival)\s*(?:day|date)?\s*:?\s*$/i, OPENS = /^\s*(?:ko|ki|na|nunchi|se)?\s*(?:khul(?:egi|ega|enge|ti|ne wali)\w*|terus\w*|open (?:hogi|hoga|avutundi|avthundi|chestam)|shaadi|pelli|exam)\b/i;
+const eventAt = (t: string, at: number, len: number) => { const front = t.slice(0, at), back = t.slice(at + len), said = front.split(/[.?!\n]/).pop()!; return EVENT.test(front) || EVENT_NEXT.test(said) || (OPENS.test(back) && !/\b(?:site|website|app|page|online store)\b/i.test(said)); };
 /** The whole sentence around a date, with its question mark. */
 const around = (t: string, at: number, len: number) => { const [a, b] = lineAt(t, at + len - 1); return t.slice(a, b + 1); };
 /** "By March 10 I will send the photos": a date for one step, not the day the whole work has to be ready. */
@@ -452,7 +456,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const dateRe = new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\.?|(?:${MONTHS})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?)\\b`, "gi");
   let off = 0;
   for (const para of text.split("\n\n")) {
-    const ds = [...para.matchAll(dateRe)].filter(d => !otherDay(para, d.index!, d[0].length) && !dayRefused(para, d.index!, d[0].length) && !forTheirs(para, d.index!, d[0].length) && !/\b(?:show|wedding|function|festival|exams?|party|ceremony|birthday|anniversary|inauguration|opening|we open|visit|meeting|trip|inspection|(?<!\b(?:site|store|app|page)\s)opens)\b[^.?!,\n]{0,25}\b(?:is|on|starts?)\s+(?:on\s+)?$/i.test(para.slice(0, d.index)));
+    const ds = [...para.matchAll(dateRe)].filter(d => !otherDay(para, d.index!, d[0].length) && !dayRefused(para, d.index!, d[0].length) && !forTheirs(para, d.index!, d[0].length) && !eventAt(para, d.index!, d[0].length));
     const distinct = new Set(ds.map(d => d[0].toLowerCase().replace(/\W+/g, "")));
     if (distinct.size > 1 && !/instead|\bnow\b|change|actually|sorry|not .{0,20}but|postpone|prepone|launch|event|demo|review/i.test(para))
       add("date", "Two different dates in one message", "Unclear", { index: off + ds[0].index!, len: ds[0][0].length }, "The message gives " + ds.map(d => d[0]).join(" and ") + ". Ask which is the delivery date.");
@@ -460,8 +464,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
   // Two messages that each give a different last date, with no word that says the plan changed.
   const DUE = /\b(?:deadline|deliver\w*|finish\w*|complete\w*|ready|live|launch(?:ed)?|done|need(?:ed)? (?:it|this))\b[^.?!\n]{0,40}\b(?:by|before|on|is)\b/i, MOVED = /instead|\bnow\b|chang|actually|sorry|not .{0,20}but|postpone|prepone|extend|push(?:ed)?|earlier|new date|more time|\bok(?:ay)?\b|→/i;
-  const EVENT = /\b(?:show|event|wedding|function|festival|exams?|party|ceremony|season|birthday|anniversary|inauguration|opening|we open|visit|meeting|trip|inspection|(?<!\b(?:site|store|app|page)\s)opens)\b[^.?!,\n]{0,25}\b(?:is|on|starts?)\s+(?:on\s+)?$/i;
-  const due = paras(text).flatMap(p => { const d = [...p.text.matchAll(dateRe)].find(x => !EVENT.test(p.text.slice(0, x.index)) && !otherDay(p.text, x.index!, x[0].length) && !dayRefused(p.text, x.index!, x[0].length)); return d && DUE.test(p.text) ? [{ at: p.start + d.index!, said: d[0], moved: MOVED.test(p.text), key: dayMonth(d[0]) }] : []; });
+  const due = paras(text).flatMap(p => { const d = [...p.text.matchAll(dateRe)].find(x => !eventAt(p.text, x.index!, x[0].length) && !otherDay(p.text, x.index!, x[0].length) && !dayRefused(p.text, x.index!, x[0].length)); return d && DUE.test(p.text) ? [{ at: p.start + d.index!, said: d[0], moved: MOVED.test(p.text), key: dayMonth(d[0]) }] : []; });
   const lastDue = due[due.length - 1], other = due.find(d => d.key !== lastDue?.key);
   const datesClash = !!lastDue && !!other && !lastDue.moved;
   if (datesClash) add("date", "Two different dates", "Unclear", { index: other!.at, len: other!.said.length }, `One message says ${other!.said} and a later one says ${lastDue.said}, without saying that the plan changed. Ask which date is right.`, "deadline");
@@ -469,7 +472,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // dates
   const DATE = new RegExp(`(?:\\b(?:by|before|until|on))?\\s*(?:\\b(?:${MONTHS})\\b\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?![,.]?\\d)(?:,?\\s+\\d{4})?|(?<![\\d,.])\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTHS})\\b(?!\\s+be\\b)\\.?(?:,?\\s+\\d{4})?)`, "gi");
   // "The wedding is on 5 March" says when it happens, not when the work has to be ready.
-  const days = [...text.matchAll(DATE)].map(m => ({ index: m.index!, len: m[0].length, event: EVENT.test(text.slice(0, m.index! + (m[0].match(/^\s*(?:on\s+)?/i)?.[0].length ?? 0))), other: otherDay(text, m.index!, m[0].length), no: dayRefused(text, m.index!, m[0].length) }));
+  const days = [...text.matchAll(DATE)].map(m => ({ index: m.index!, len: m[0].length, event: eventAt(text, m.index! + (m[0].match(/^\s*(?:on\s+)?/i)?.[0].length ?? 0), m[0].replace(/^\s*(?:on\s+)?/i, "").length), other: otherDay(text, m.index!, m[0].length), no: dayRefused(text, m.index!, m[0].length) }));
   // "Full album by 4 April": the client's own material. It is only the delivery day when nothing else can be.
   const theirs = (d: { index: number; len: number }) => { const line = around(text, d.index, d.len); return MATERIAL.test(line) && !DUE_WORD.test(line) && !/\b(?:web ?site|site|app|logo|store|shop|you|work|project|design)\b/i.test(line); };
   const loose = days.filter(d => !d.event && !d.other && !d.no && theirs(d)), date = days.filter(d => !d.event && !d.other && !d.no && !loose.includes(d)).pop() ?? (days.some(d => d.no) ? undefined : loose[loose.length - 1]), refused = firstRefused(days), eventDay = days.filter(d => d.event).pop(), step = days.filter(d => !d.event && d.other).pop();
@@ -586,7 +589,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // "I have hosting and a domain already", "White and gold colours": said in passing, but settled.
   for (const f of plainFinds(text, type)) {
     const same = reqs.filter(r => r.weightKey === f.key);
-    if (f.key !== "design" && same.some(r => r.status === "Confirmed" && ((r.start ?? 0) >= f.index || f.status === "Unclear"))) continue;
+    if (f.key !== "design" && !/^(?:Domain|Hosting): .+\. (?:Domain|Hosting): /.test(f.text) && same.some(r => r.status === "Confirmed" && ((r.start ?? 0) >= f.index || f.status === "Unclear"))) continue;
     // Colours stand beside a vague word like "modern", which is still worth asking about.
     if (f.key !== "design") for (const r of same) reqs.splice(reqs.indexOf(r), 1);
     else for (const r of same.filter(r => r.text.startsWith("Colours: "))) reqs.splice(reqs.indexOf(r), 1);
@@ -601,10 +604,10 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
 
   // "I said ₹30,000. Now it is only ₹26,000": the later amount is the budget.
-  const first = reqs.find(r => r.weightKey === "budget" && r.start !== undefined && (r.status === "Confirmed" || /^(?:Conflicting budget|Old amount|Not the budget)/.test(r.text)));
+  const first = reqs.find(r => r.weightKey === "budget" && r.start !== undefined && (r.status === "Confirmed" || /^(?:Conflicting budget|Old amount|Not the budget|Budget: )/.test(r.text)));
   // The quote can be longer than the amount ("Budget 30k bola tha, ab 24k"), so what comes after is read from the amount on.
   const told0 = first && /^Budget: /.test(first.text) ? first.evidence!.indexOf(first.text.slice(8).match(/\d[\d,]*(?:\.\d+)?/)?.[0] ?? "\0") : -1, past = first && (told0 !== undefined && (told0 as number) >= 0 ? first.start! + (told0 as number) + first.text.slice(8).replace(/^[^\d]*/, "").length : first.end!);
-  const again = first && (moved(text) ?? newSum(text, Math.min(past!, first.end!)) ?? notBut(text, first.start!));
+  const again = first && (moved(text) ?? newSum(text, Math.min(past!, first.end!)) ?? onlyNow(text, Math.min(past!, first.end!)) ?? notBut(text, first.start!));
   if (first && again && sumOf(again.text) !== sumOf(first.text)) {
     const was = text.slice(first.start, first.end).trim(); for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === "budget") reqs.splice(i, 1);
     add("constraint", "Budget: " + again.text, "Confirmed", { index: again.at, len: again.len }, `The client changed this. Earlier: ${was}.`, "budget");
@@ -657,12 +660,19 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (m && !/\b(?:not|no)\s*$/i.test(text.slice(0, m.index!)) && !new RegExp(re.source, "iu").test(text.slice(m.index! + m[0].length))) Object.assign(r, { text: name, category: "feature", why: "The capability is explicitly requested. Implementation details may remain open.", start: m.index!, end: m.index! + m[0].length, evidence: m[0], ...(name === "Online payments" ? { weightKey: "pay" } : name === "Online booking" ? { weightKey: "bookreq" } : {}) });
   }
   // "Gallery now, blog later": the first half has no other word that asks for it.
-  for (const m of text.matchAll(/(?:^|[.?!\n,;]\s*)([a-z][a-z ]{2,24}?)\s+(?:now|first|at (?:the )?launch|at the start|from (?:the start|day one)|initially)\s*(?:,|;|and|but)\s*(?:the\s+|an?\s+)?[a-z ]{3,24}?\s+(?:later|in (?:the )?(?:phase|version|stage|second|next) (?:2|two|phase|version|stage)|next)\b/gi)) { const x = FEATURES.find(([, re]) => re.test(m[1])); if (x && !reqs.some(r => r.text.toLowerCase().includes(x[0].toLowerCase()))) { const i = m.index! + m[0].indexOf(m[1]); add("feature", x[0], "Confirmed", { index: i, len: m[1].length }, "The capability is explicitly requested. Implementation details may remain open.", x[0] === "Online payments" ? "pay" : x[0] === "Online booking" ? "bookreq" : undefined); } }
+  for (const m of text.matchAll(/(?:^|[.?!\n,;]\s*)([a-z][a-z ]{2,24}?)\s+(?:now|first|at (?:the )?launch|at the start|from (?:the start|day one)|initially)\s*(?:,|;|and|but)\s*(?:the\s+|an?\s+)?[a-z ]{3,24}?\s+(?:later|in (?:the )?(?:phase|version|stage|second|next) (?:2|two|phase|version|stage)|next|after we (?:open|launch|start))\b/gi)) { const x = FEATURES.find(([, re]) => re.test(m[1])); if (x && !reqs.some(r => r.text.toLowerCase().includes(x[0].toLowerCase()))) { const i = m.index! + m[0].indexOf(m[1]); add("feature", x[0], "Confirmed", { index: i, len: m[1].length }, "The capability is explicitly requested. Implementation details may remain open.", x[0] === "Online payments" ? "pay" : x[0] === "Online booking" ? "bookreq" : undefined); } }
   // "Customers should be able to book online": the wish stands in the verb.
   const books = /\b(?:customers?|people|guests?|patients?|clients?|visitors?|students?|parents?|members?|users?|they)\s+(?:should|must|can|need to|want to|to)\s+(?:be able to\s+)?(?:book|reserve)\s+(?:online|on the (?:site|website)|(?:a |an |their )?(?:tables?|rooms?|slots?|appointments?|class\w*|seats?|visits?))\b/i.exec(text);
   if (books && !reqs.some(r => /booking|appointment|reserv/i.test(r.text) && r.category !== "objective") && !conditional(text, books.index, books[0].length) && !/\b(?:not|never|no)\b/i.test(books[0])) add("feature", "Online booking", "Confirmed", { index: books.index, len: books[0].length }, "Requested. How it works (reservation or ordering) is still open.", "bookreq");
   // "Leave the cart out": also for things the rules have no name for.
   for (const m of text.matchAll(/\b(?:leave|keep)\s+(?:the\s+|our\s+|any\s+)?((?!it\b|that\b|them\b|this\b|me\b|us\b|you\b)[a-z]+(?:\s+[a-z]+)?)\s+out\b(?!\s+(?:of|for)\b)/gi)) if (!reqs.some(r => r.text.toLowerCase().includes(m[1].toLowerCase()) && r.category !== "objective") && !/\b(?:do\s?n['’]?t|not|never)\s+$/i.test(text.slice(0, m.index!))) add("feature", "Excluded: " + m[1].toLowerCase(), "Confirmed", { index: m.index!, len: m[0].length }, "The client says they do not want this. Keep it out of the scope.");
+  // "Our doctor already approved the gallery, so include it": a thing the client names never disappears without a word.
+  for (const [name, re] of FEATURES) {
+    const m = text.match(new RegExp(`(?<![\\p{L}\\p{M}])(?:${re.source})(?![\\p{L}\\p{M}])`, "iu")); if (!m || name === "Online payments" || name === "User accounts") continue;
+    const key = name.toLowerCase().split(" ").pop()!; if (reqs.some(r => r.text.toLowerCase().includes(key) || r.text.toLowerCase().includes(m[0].toLowerCase()) || (r.start !== undefined && r.category !== "objective" && r.start <= m.index! && r.end! >= m.index! + m[0].length))) continue;
+    const [x, y] = lineAt(text, m.index!), s = text.slice(x, y); if (THEIRS.test(s) || !/\b(?:include|add|put|want|need|approved|wanted|should|must)\b/i.test(s) || /\b(?:not|no|never|don['’]?t|without)\b/i.test(s)) continue;
+    add("feature", name, "Unclear", { index: m.index!, len: m[0].length }, "The client mentions this. Ask if it is part of the work.", name === "Online booking" ? "bookreq" : undefined); reqs[reqs.length - 1].doubt = true;
+  }
   // "Only if" is a question, not only a line for later.
   for (const r of reqs) if (r.status === "Unclear" && /^Only if:/.test(r.text)) r.doubt = true;
   // answers the client gave through the link

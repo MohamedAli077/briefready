@@ -33,6 +33,13 @@ export function corrected(text: string, from: number): { text: string; at: numbe
 }
 
 const NOT = "(?:nahi+n?|nai|kaadu|kadu|kaadhu|नहीं|नही|కాదు)";
+/** "28k annanu kani 24k matrame undi", "30k socha tha, par 24k hi ho payega": after the old amount comes the only one that is there. */
+export function onlyNow(text: string, end: number): { text: string; at: number; len: number } | undefined {
+  const rest = text.slice(end).match(/^[^.?!।\n]*(?:\.(?=\d)[^.?!।\n]*)*/)![0], said = rest.match(SAID); if (!said) return;
+  const more = rest.slice(said[0].length), m = more.match(new RegExp(`^[^\\d]{0,14}?(?:\\b(?:par|lekin|magar|kani|kaani|but)\\b|लेकिन|मगर|पर|కానీ|కాని)\\s+(?:\\p{L}+\\s+)?(${ONE})\\s*(?:hi|matram|matrame|only|tak hi|ही|మాత్రమే|మాత్రం)(?![\\p{L}\\p{M}])`, "iu"));
+  if (!m || sumOf(m[1]) < 500 || ASIDE.test(more) || /\?/.test(text[end + rest.length] ?? "")) return;
+  return { text: m[1].trim(), at: end + said[0].length + m[0].indexOf(m[1]), len: m[1].trim().length };
+}
 /** "The budget went from ₹20,000 to ₹26,000", "raised from 20k to 26k": the second one counts. */
 export function moved(text: string): { text: string; at: number; len: number; was: string } | undefined {
   const m = [...text.matchAll(new RegExp(`\\bbudget\\b[^.?!\\n]{0,24}?\\b(?:went|gone|moved|changed?|raised?|increased?|reduced?|cut|dropped|revised|came down|up|down)\\s+(?:up\\s+|down\\s+)?from\\s+(${ONE})\\s+to\\s+(${ONE})`, "giu"))].pop();
@@ -54,13 +61,13 @@ export function outdated(text: string, end: number, sum: number): string | undef
 export const sumTexts = (s: string) => [...s.matchAll(new RegExp(ONE, "giu"))].filter(x => sumOf(x[0]) >= 500).map(x => ({ text: x[0].trim(), at: x.index! + x[0].length - x[0].trimStart().length }));
 /** Every amount in a text, as a number. */
 export const sumsIn = (s: string) => [...s.matchAll(new RegExp(ONE, "giu"))].map(x => sumOf(x[0])).filter(n => n >= 100);
-const SOFT = /\b(?:not (?:yet |fully |really |too )?(?:sure|fixed|final|decided|certain)|unsure|undecided|shayad|pakka nahi+n?|tay nahi+n?|fix nahi+n?|fix (?:kaa?ledu|avvaledu)|bahusha|maybe|perhaps)\b|शायद|(?:तय|पक्का|फिक्स|फ़िक्स|फाइनल)\s+नहीं|బహుశా|(?:ఫిక్స్|ఖరారు|ఫైనల్|నిర్ణయించ\S*)\s*(?:కాలేదు|అవ్వలేదు|లేదు)|తెలియదు/iu;
+const SOFT = /\b(?:(?:is |bit |quite )?(?:flexible|negotiable)|undochu|undavach+u|anukoledhu|anukoledu|ho sakt[aei]|not (?:yet |fully |really |too )?(?:sure|fixed|final|decided|certain)|unsure|undecided|shayad|pakka nahi+n?|tay nahi+n?|fix nahi+n?|fix (?:kaa?ledu|avvaledu)|bahusha|maybe|perhaps)\b|ఉండొచ్చు|ఉండవచ్చు|అనుకోలేదు|हो सकत[ाी]|शायद|(?:तय|पक्का|फिक्स|फ़िक्स|फाइनल)\s+नहीं|బహుశా|(?:ఫిక్స్|ఖరారు|ఫైనల్|నిర్ణయించ\S*)\s*(?:కాలేదు|అవ్వలేదు|లేదు)|తెలియదు/iu;
 /** The client says in the same sentence that the amount is not sure. */
 export function unsureSum(text: string, from: number, to: number): boolean {
   const a = Math.max(...[".", "?", "!", "।", "\n"].map(c => text.lastIndexOf(c, from - 1))) + 1, b = text.slice(to).search(/[.?!।\n](?!\d)/), s = text.slice(a, b < 0 ? text.length : to + b);
   const soft = SOFT.exec(s); if (!soft || /^\s*(?:about|if|whether|on|of|which|how|who|when)\b/i.test(s.slice(soft.index + soft[0].length))) return false;
   // "Budget 40k, the logo is not final" is about the logo.
   const [x, y] = soft.index >= to - a ? [to - a, soft.index] : [soft.index + soft[0].length, from - a];
-  if ((s.slice(x, y).replace(new RegExp(ONE, "giu"), " ").replace(SMALL, " ").replace(/\b(?:am|i['’]m|abhi|ab|inka|yet|this|around|about|approx\w*|sumaru|lagbhag|kareeb|karib)\b|अभी|लगभग|करीब|ఇంకా|సుమారు|దాదాపు/giu, " ").match(/[\p{L}\p{M}]{2,}/gu) ?? []).length) return false;
+  if ((s.slice(x, y).replace(new RegExp(ONE, "giu"), " ").replace(SMALL, " ").replace(/\b(?:am|i['’]m|abhi|ab|inka|yet|this|around|about|somewhere|near|roughly|approx\w*|sumaru|lagbhag|kareeb|karib)\b|अभी|लगभग|करीब|ఇంకా|సుమారు|దాదాపు/giu, " ").match(/[\p{L}\p{M}]{2,}/gu) ?? []).length) return false;
   return (s.match(new RegExp(ONE, "giu")) ?? []).filter(x => sumOf(x) >= 500).length === 1;
 }

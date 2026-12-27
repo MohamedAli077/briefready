@@ -1,0 +1,50 @@
+Hello, I run a small pottery studio. I'd like a site with a gallery and a contact form, budget 30k, by 12 June.|+Gallery +contact budget=30000 day=12_June
+We are a dental clinic. Patients should book appointments online. No blog. We can spend up to 55k.|+booking -blog budget=55000
+A site for our choir. The committee must sign off on online payments before you build them.|?payment
+Photography portfolio. Gallery of course. My agent will tell me if we need a blog.|+Gallery ?Blog
+Tea shop website. Drop the login idea. Keep the gallery and add reviews.|-login +Gallery +reviews
+Furniture shop site. Chat would be great but only once my son joins the business.|?chat
+Pet shop website. First version with a gallery, second version with booking.|+Gallery 0booking
+Website for a tuition centre. Budget was 40k. After talking to my wife it is 34k.|budget=34000
+Website for a car wash. We can pay 18k. Not a rupee more.|budget=18000
+Website for a bookshop. I thought about a blog but no.|-blog
+Website for a museum. Please add a gallery. The curator will send pictures.|+Gallery
+Website for a trust. We have permission to show photos in the gallery, so add one.|+Gallery
+Bhai mere cafe ki website bana do. Gallery aur contact form chahiye. Budget 25k, 10 July tak.|+Gallery +contact budget=25000 day=10_July
+Clinic ki website chahiye, appointment booking zaroori. Blog nahi chahiye. 40k tak de sakta hu.|+booking -blog budget=40000
+Coaching ki site. Online payment tabhi lagana jab trust wale maan jaye.|?payment
+Studio ki website. Gallery pakka. Blog ke liye didi se puchna hai.|+Gallery ?Blog
+Chai ki dukaan ki website. Login ka idea chhod do. Gallery rakhna, reviews bhi.|-login +Gallery +reviews
+Furniture ki site. Chat accha rahega par beta business join kare tab.|?chat
+Pet shop ki website. Pehle gallery, phir baad mein booking.|+Gallery 0booking
+Tuition ki website. Budget 40k tha, ghar pe baat karke 34k hua hai.|budget=34000
+Car wash ki website. 18k de sakta hu, usse zyada nahi.|budget=18000
+Kitab ki dukaan ki website. Blog socha tha par nahi chahiye.|-blog
+Museum ki website. Gallery chahiye. Photos curator bhejenge.|+Gallery
+Hostel ki website chahiye. Warden sahab ne haan kar di hai, booking laga do.|+booking
+Anna maa cafe ki website cheyyi. Gallery, contact form kavali. Budget 25k, July 10 lopu.|+Gallery +contact budget=25000 day=10_July
+Clinic website kavali, appointment booking tappanisari. Blog vaddu. 40k varaku ivvagalam.|+booking -blog budget=40000
+Coaching site. Online payment trust vaallu oppukunte ne pettali.|?payment
+Studio website. Gallery kachitanga. Blog gurinchi akka ni adagali.|+Gallery ?Blog
+Tea shop website. Login idea vadileyandi. Gallery unchandi, reviews kuda.|-login +Gallery +reviews
+Pet shop website. Mundu gallery pettandi, tarvatha booking.|+Gallery 0booking
+Tuition website. Budget 40k undedi, inti lo matladaka 34k ayyindi.|budget=34000
+Car wash website. 18k ivvagalanu, anthakante ekkuva kadu.|budget=18000
+Pustakala shop website. Blog anukunna kani vaddu.|-blog
+मेरे कैफ़े की वेबसाइट बना दो। गैलरी और कॉन्टैक्ट फॉर्म चाहिए। बजट 25 हज़ार, 10 जुलाई तक।|+Gallery +contact budget=25000 day=10_July
+क्लिनिक की वेबसाइट चाहिए, अपॉइंटमेंट बुकिंग ज़रूरी है। ब्लॉग नहीं चाहिए।|+booking -blog
+कोचिंग की साइट। ऑनलाइन पेमेंट तभी लगाना जब ट्रस्ट वाले मान जाएँ।|?payment
+स्टूडियो की वेबसाइट। गैलरी पक्की। ब्लॉग के लिए दीदी से पूछना है।|+Gallery ?Blog
+चाय की दुकान की वेबसाइट। लॉगिन छोड़ दो। गैलरी रखना।|-login +Gallery
+ट्यूशन की वेबसाइट। बजट 40 हज़ार था, अब 34 हज़ार हो गया है।|budget=34000
+మా కేఫ్ వెబ్‌సైట్ చేయండి. గ్యాలరీ, కాంటాక్ట్ ఫారం కావాలి. బడ్జెట్ 25 వేలు, జూలై 10 లోపు.|+Gallery +contact budget=25000 day=10_July
+క్లినిక్ వెబ్‌సైట్ కావాలి, అపాయింట్‌మెంట్ బుకింగ్ ముఖ్యం. బ్లాగ్ వద్దు.|+booking -blog
+కోచింగ్ సైట్. ఆన్‌లైన్ పేమెంట్ ట్రస్ట్ వాళ్ళు ఒప్పుకుంటేనే పెట్టాలి.|?payment
+స్టూడియో వెబ్‌సైట్. గ్యాలరీ పక్కా. బ్లాగ్ గురించి అక్కని అడగాలి.|+Gallery ?Blog
+టీ షాప్ వెబ్‌సైట్. లాగిన్ వదిలేయండి. గ్యాలరీ ఉంచండి.|-login +Gallery
+ట్యూషన్ వెబ్‌సైట్. బడ్జెట్ 40 వేలు ఉండేది, ఇప్పుడు 34 వేలు అయింది.|budget=34000
+Website banani hai. Colours neela aur safed. Hosting aap kar dena, domain mere paas hai.|+blue +hosting
+Website kavali. Colours neelam, tella. Domain hosting anni meere chudandi.|+blue +hosting
+Site for a farm. We own the domain, please arrange hosting. Earthy green and brown.|+hosting +green
+Website for a band. The gig is on 3 May, the site should be live by 25 April.|day=25_April
+Restaurant website 15 August tak ready ho. Menu 1 August ko bhej dunga.|day=15_August

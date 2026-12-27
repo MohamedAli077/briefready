@@ -27,8 +27,8 @@ describe("a wish that waits for somebody's yes", () => {
 });
 
 describe("an old amount is never the agreed one", () => {
-  it.each([["Budget 30k bola tha, ab 24k", "24k"], ["Website. Budget 30k bola tha, ab 24k hai.", "24k"], ["30k bola tha, ab 24k", "24k"], ["Website ka budget 65 nahi bhai 45 hazaar hai.", "45 hazaar"], ["Our budget was 30k earlier, now 24k", "24k"], ["బడ్జెట్ 30 వేలు అన్నాను, ఇప్పుడు 24 వేలు", "24 వేలు"], ["Budget 30k. 10k advance dunga.", "30k"]])("%s", (t, want) => { const b = read(t).live.filter(r => r.weightKey === "budget"); expect(b.map(r => [r.status, r.text])).toEqual([["Confirmed", "Budget: " + want]]); });
-  it.each(["Website. Budget 30k bola tha 24k hai", "Bhai budget 30k socha tha, par 24k hi ho payega"])("two amounts and no clear choice: %s", t => { const b = read(t).live.filter(r => r.weightKey === "budget"); expect(b.length).toBe(1); expect(b[0].status).toBe("Unclear"); });
+  it.each([["Budget 30k bola tha, ab 24k", "24k"], ["Website. Budget 30k bola tha, ab 24k hai.", "24k"], ["30k bola tha, ab 24k", "24k"], ["Website ka budget 65 nahi bhai 45 hazaar hai.", "45 hazaar"], ["Our budget was 30k earlier, now 24k", "24k"], ["బడ్జెట్ 30 వేలు అన్నాను, ఇప్పుడు 24 వేలు", "24 వేలు"], ["Budget 30k. 10k advance dunga.", "30k"], ["Bhai budget 30k socha tha, par 24k hi ho payega", "24k"]])("%s", (t, want) => { const b = read(t).live.filter(r => r.weightKey === "budget"); expect(b.map(r => [r.status, r.text])).toEqual([["Confirmed", "Budget: " + want]]); });
+  it.each(["Website. Budget 30k bola tha 24k hai"])("two amounts and no clear choice: %s", t => { const b = read(t).live.filter(r => r.weightKey === "budget"); expect(b.length).toBe(1); expect(b[0].status).toBe("Unclear"); });
 });
 
 describe("the client's limit in other words", () => {

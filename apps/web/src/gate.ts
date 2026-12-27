@@ -18,9 +18,13 @@ const E1 = "(?<![\\p{L}\\p{M}])", E2 = "(?![\\p{L}\\p{M}])";
 const DECIDER = new RegExp(`${E1}(?:once|after|when|until|till|if|unless|as soon as)${E2}[^.?!।\\n]{0,30}${E1}${WHO}${E2}[^.?!।\\n]{0,20}${E1}${DECIDE}${E2}|${E1}(?:jab|tab|tabhi|agar|pehle|ka|ki|जब|तब|तभी|अगर|पहले|का|की|matram|kosam|gurinchi|మాత్రం|గురించి)${E2}[^.?!।\\n]{0,40}${E1}${WHO}${E2}[^.?!।\\n]{0,24}${E1}${DECIDE}${E2}|${E1}(?:fais+la|फैसला|फ़ैसला|nirnayam|నిర్ణయం)${E2}`, "iu");
 /** "Approval ravali", "मंज़ूरी बाकी है": the word itself, unless it is already there or nobody asks for it. */
 const ANY_PERM = new RegExp(`${E1}(?:${PERM}|${PERM_HI})${E2}|${PERM_TE}`, "iu"), HAVE_PERM = /\b(?:mil\s+ga[yi]\w*|mil\s+chuk\w*|already|got|have|has|given|received|vach+indi|vachesindi|no|not|without any|don['’]?t|nahi\w*)\b|मिल\s+(?:गई|गयी|चुकी)|नहीं|వచ్చింది|వచ్చేసింది|అక్కర్లేదు|అవసరం లేదు/iu;
+/** "Whether we get a gallery is up to my sister", "patni se baat karni hai", "partner tho matladali": still to be settled with somebody. */
+const TALK = new RegExp(`${E1}(?:whether|up to (?:my|our|the|him|her|them))${E2}|${E1}(?:convince|persuade|ask|check with|discuss (?:it |this )?with|talk to|speak (?:to|with)|run (?:it|this) (?:by|past)|on hold until|waiting (?:for|on))\\s+(?:my|our|the)\\s+(?:\\w+\\s+)?${WHO}${E2}|${E1}${WHO}\\s+(?:se|tho|to|ni|ko|से|को|తో|ని)\\s+(?:\\S+\\s+){0,2}?(?:baat|discuss|matlad\\w*|matlaad\\w*|charch\\w*|puch\\w*|pooch\\w*|adag\\w*|బాత|మాట్లాడ\\S*|చర్చ\\S*|అడగ\\S*|बात|चर्चा|पूछ\\S*)${E2}`, "iu");
+/** "Sir ne approval de diya", "the doctor has already approved it": that yes is there. */
+const DONE = /\b(?:approval|permission|manzoori|clearance|ok|anumat[iy])\s+(?:\w+\s+)?(?:de\s+d\w+|mil\s+(?:ga|chuk)\w*|aa\s+ga\w*|came|is (?:there|given|done)|vach+indi|ichar\w*|ich+aru)\b|\b(?:already|has|have)\s+(?:been\s+)?(?:approved|agreed|cleared|confirmed|okayed)\b|(?:मंज़ूरी|मंजूरी|मंज़ूरी|अनुमति|परमिशन)\s+(?:दे दी|मिल (?:गई|गयी|चुकी))|(?:అనుమతి|పర్మిషన్)\s+(?:వచ్చింది|ఇచ్చారు|వచ్చేసింది)/iu;
 /** "Order aane par notification", "after admin approval the post is shown": how the site works, not whether the client wants it. */
 const WORKS = /\b(?:orders?|clicks?|submit\w*|register\w*|log ?in|sign ?up|book\w*|scan|users?|customers?|visitors?|students?|patients?|guests?|members?|admin)\b[^.?!।\n]{0,25}?(?:\b\w+ne\s+(?:par|pe|ke)\b|\bapproval\b)|(?:ऑर्डर|क्लिक|ग्राहक|ग्राहकों|यूज़र|कस्टमर|एडमिन)[^.?!।\n]{0,25}?ने\s+(?:पर|के)|(?:కస్టమర్|యూజర్|ఆర్డర్|అడ్మిన్)/iu;
-export const gated = (s: string) => (GATE.test(s) || DECIDER.test(s) || (ANY_PERM.test(s) && !HAVE_PERM.test(s))) && !WORKS.test(s);
+export const gated = (s: string) => !DONE.test(s) && (GATE.test(s) || DECIDER.test(s) || TALK.test(s) || (ANY_PERM.test(s) && !HAVE_PERM.test(s))) && !WORKS.test(s);
 
 interface Part { a: number; b: number }
 /** The parts of the text that hold one thought each. `s` counts the sentences. */
@@ -37,7 +41,7 @@ function parts(text: string): (Part & { s: number })[] {
 const OWN_JOB = /\b(?:photos?|pics?|images?|content|text|logo|videos?|payments?|pay|balance|invoice|advance|bhej\w*|pampi\w*|send|share)\b|फोटो|फ़ोटो|भेज|पेमेंट|भुगतान|दूँगा|दूंगा|ఫోటో|పంపి|పేమెంట్|చెల్లి/iu;
 /** Which wishes stand under such a condition. A condition with no wish of its own belongs to the one before it, or else to the one behind it. */
 export function waiting(text: string, wishes: Requirement[], names: [string, RegExp][], add: (name: string, at: number, len: number) => void): Requirement[] {
-  if (!GATE.test(text) && !DECIDER.test(text) && !ANY_PERM.test(text)) return [];
+  if (!GATE.test(text) && !DECIDER.test(text) && !TALK.test(text) && !ANY_PERM.test(text)) return [];
   const ps = parts(text), inside = (p: Part) => wishes.filter(r => r.start !== undefined && r.start < p.b && p.a < r.end!), out = new Set<Requirement>();
   ps.forEach((p, i) => {
     if (!gated(text.slice(p.a, p.b))) return;
