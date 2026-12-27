@@ -302,13 +302,13 @@ export default function App() {
   }
   /** Deletes a project that is only in this browser, and stops the links its client may still have. */
   function removeHere(id: string) {
-    const p = listProjects(DEVICE).find(x => x.id === id); if (!p || !confirm(`Delete “${p.name}”? This cannot be undone. Links you sent for it stop working.`)) return;
+    const p = listProjects(DEVICE).find(x => x.id === id); if (!p || !confirm(`Delete “${p.name}”? This cannot be undone. Links the client has not answered stop working. What they already approved stays open for them.`)) return;
     if (id === pid) goHome();
     endLinks(p); deleteProject(id, DEVICE); setDevice(listProjects(DEVICE)); note("Project deleted");
   }
   /** Deletes a project from the account. Edits that never arrived there are sent first, so the copy under Backups has them. */
   async function removeAccount(p: Project) {
-    if (!confirm(`Delete “${p.name}”? You can bring it back for 30 days under Backups. Links you sent for it stop working.`)) return;
+    if (!confirm(`Delete “${p.name}”? You can bring it back for 30 days under Backups. Links the client has not answered stop working. What they already approved stays open for them.`)) return;
     const who = uid.current; if (id0() === p.id) goHome();
     const sent1 = await sendNow(p.id); if (uid.current !== who) return;
     if (!sent1 && !confirm("The newest changes in this project could not be sent to your account, so they will not be under Backups. Delete it anyway?")) return note("The project was kept.");

@@ -19,6 +19,7 @@
 
 **Agreements**
 - An approval link shows that somebody with the link said yes and typed a name. It does not prove who they are. It is a clear record, not a digital signature and not legal advice.
+- An agreement the client approved stays open on their link, also after the freelancer deletes the project, so the client keeps what they agreed to. Only deleting the account removes it. Without an account it cannot be removed.
 - "Approved on a call" or "in a message" is written down by the freelancer. BriefReady says so and does not check it.
 - Payments are typed in by hand. BriefReady never sees a bank account.
 - **Finances** adds up what you noted. "Approved extra work" is what the client said yes to, and the received part stands next to it.
