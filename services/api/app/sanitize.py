@@ -21,9 +21,13 @@ NAME = re.compile(
     re.I,
 )
 ADDRESS = re.compile(
-    r"\b\d{1,5}[-/ ,]{0,5}(?:[A-Za-z0-9.-]{1,40}\s{1,5}){0,4}(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society)\b[^\n.]{0,40}"
+    r"\b\d{1,5}[-/ ,]{0,5}(?:[A-Za-z0-9.-]{1,40}\s{1,5}){0,4}(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society)\b[^\n.]{0,40}",
+    re.I,
+)
+# Runs after the street rule, so it can only hide more.
+BUILDING = re.compile(
     # "Flat 7B, Indigo Residency, Jaipur": a door number and the name of a building.
-    r"|\b(?:flat|house|plot|door|h\.?\s?no|d\.?\s?no)\.?\s{0,3}(?:no\.?\s{0,3})?(?=[\w/-]{0,9}\d)[\w/-]{1,10},?\s[^\n.]{3,60}?(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society"
+    r"\b(?:flat|house|plot|door|h\.?\s?no|d\.?\s?no)\.?\s{0,3}(?:no\.?\s{0,3})?(?=[\w/-]{0,9}\d)[\w/-]{1,10},?\s[^\n.]{3,60}?(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society"
     r"|residency|residences?|towers?|heights|enclave|villas?|complex|plaza|bhavan|nivas|gardens?)\b(?:,\s?[A-Z][a-z]{1,20}){0,2}",
     re.I,
 )
@@ -63,7 +67,7 @@ def _hide(text: str, put) -> str:
     """Goes through every rule. put(tag, match) says what takes the place of a private detail."""
     text = SECRET.sub(lambda m: put("[SECRET]", m), text)
     text = CARD.sub(lambda m: put("[CARD]", m) if luhn(m.group()) else m.group(), text)
-    for rule, tag in ((EMAIL, "[EMAIL]"), (GSTIN, "[GSTIN]"), (PHONE, "[PHONE]"), (ADDRESS, "[ADDRESS]"), (PIN, "[PIN]"), (NAME, "[NAME]")):
+    for rule, tag in ((EMAIL, "[EMAIL]"), (GSTIN, "[GSTIN]"), (PHONE, "[PHONE]"), (ADDRESS, "[ADDRESS]"), (BUILDING, "[ADDRESS]"), (PIN, "[PIN]"), (NAME, "[NAME]")):
         text = rule.sub(lambda m, tag=tag: put(tag, m), text)
     return text
 

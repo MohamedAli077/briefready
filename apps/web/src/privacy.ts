@@ -11,6 +11,8 @@ const RULES: [string, RegExp, boolean, ((m: string) => boolean)?][] = [
   ["Aadhaar number", /(?<!\d)(?:aadhaa?r\D{0,12})\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)/gi, true], ["PAN", /\b[A-Z]{5}\d{4}[A-Z]\b/g, true],
   ["email", /[\w.+-]{1,64}@[\w-]+\.[\w.-]*\w/g, false], ["UPI ID", /\b[\w.-]{3,64}@(?:ok\w+|ybl|ibl|axl|paytm|upi|apl|sbi|icici|hdfc\w*)\b/gi, false],
   ["phone number", /(?<![\d,.₹$-])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d|,\d)|(?<![\d,.])\+\d{1,3}(?:[\s-]?\d){8,12}(?!\d)/g, false],
+  ["address", /\b(?:flat|house|plot|door|h\.?\s?no|d\.?\s?no)\.?\s*(?:no\.?\s*)?(?=[\w/-]{0,9}\d)[\w/-]{1,10},?\s[^\n.]{5,80}?(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society|\d{6})\b/gi, false],
+  // The name of a building. After the street rule, so it can only hide more.
   ["address", /\b(?:flat|house|plot|door|h\.?\s?no|d\.?\s?no)\.?\s*(?:no\.?\s*)?(?=[\w/-]{0,9}\d)[\w/-]{1,10},?\s[^\n.]{5,80}?(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society|residency|residences?|towers?|heights|enclave|villas?|complex|plaza|bhavan|nivas|garden(?:s)?|\d{6})\b(?:,\s?[A-Z][a-z]+){0,2}/gi, false],
 ];
 export function secrets(text: string): Secret[] {

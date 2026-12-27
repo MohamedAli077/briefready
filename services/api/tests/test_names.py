@@ -17,6 +17,9 @@ def test_a_flat_and_its_building_are_hidden():
     from app.sanitize import redact
 
     assert redact("Send it to Flat 7B, Indigo Residency, Jaipur. Thanks")[0] == "Send it to [ADDRESS]. Thanks"
+    # A street keeps hiding what is said after it, also when a flat number stands in front.
+    for text in ("Flat 12, MG Road near Shiva temple, Banjara Hills", "Flat 402, Green Residency, 12 MG Road near Shiva temple"):
+        assert not any(w in redact(text)[0] for w in ("Shiva", "Banjara", "Green", "MG"))
     for text in ("Flat design, modern look, dark towers in the picture", "House tour page and a garden photo"):
         assert redact(text)[0] == text
 

@@ -40,6 +40,7 @@ describe("conditions, wishes taken back, days and amounts", () => {
   });
   it("hides a flat and building, and keeps ordinary words", () => {
     expect(mask("I live at Flat 7B, Indigo Residency, Jaipur. Need a site.")).toBe("I live at [address hidden]. Need a site.");
+    expect(mask("Flat 402, Green Residency, KPHB colony. Need a site.")).toBe("[address hidden]. Need a site.");
     for (const s of ["Plot size filter for a colony website", "House tour page, 5 pages and a garden photo", "Flat design, modern look, dark towers in the picture"]) expect(mask(s)).toBe(s);
   });
   it("a plan is not called an agreement before the yes, in any language", () => {
