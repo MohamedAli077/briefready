@@ -1,7 +1,8 @@
 import { CLASH } from "./people";
 import { covers } from "./change";
-import { fullText, HALFWAY, THEN_WORK, isConflict, pageNames, sameValue, toNumber } from "./details";
+import { fullText, HALFWAY, THEN_WORK, isBudget, isConflict, isDayAgain, pageNames, sameValue, toNumber } from "./details";
 import { NOT_NOW } from "./stance";
+import { NAMES } from "./verdict";
 import { answeredBy, counted, givenBack, leftOut } from "./tidy";
 import { UNSEEN, WATCH } from "./watchouts";
 import type { Requirement, Status } from "./types";
@@ -81,7 +82,9 @@ export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<strin
   const vague = rules.filter(r => r.weightKey && r.weightKey !== "design" && r.status === "Unclear");
   // A wish the AI finds unclear ("a blog, but I am not sure") is a yes or no question for the client.
   const wish = (a: Requirement) => (a.status === "Unclear" && a.category === "feature" && !a.weightKey && a.evidence && !/^Vague wording|^Excluded/.test(a.text) ? { ...a, text: a.text.charAt(0).toUpperCase() + a.text.slice(1), doubt: true } : a);
-  const fromAi = ai.map(plainly).map(a => {
+  // What the rules ask about one feature stays a question, also when the AI is sure of it.
+  const asked = (a: Requirement) => { const names = NAMES.filter(([, re]) => re.test(a.text)); return a.status === "Confirmed" && a.category !== "objective" && names.length === 1 && !NOT_NOW.test(a.text) ? rules.find(r => r.status === "Unclear" && r.doubt && r.text.replace(NOT_NOW, "") === names[0][0] && (r.start === undefined || a.start === undefined || a.start <= r.end!)) : undefined; };
+  const fromAi = ai.map(plainly).map(a => { const q = asked(a); return q ? { ...a, status: "Unclear" as const, doubt: true, why: q.why } : a; }).map(a => {
     // "The budget is not fixed" is a true sentence, and still an open point.
     if (a.status === "Confirmed" && (a.weightKey === "budget" || a.weightKey === "deadline" || /\b(?:budget|price|cost|deadline|date)\b/i.test(a.text)) && UNSETTLED.test(a.text)) a = { ...a, status: "Unclear" };
     // Five pages asked, seven names given: the AI may not pick one of them.
@@ -105,6 +108,8 @@ export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<strin
     if (!a.weightKey && /\brounds?\b|\brevisions?\b/i.test(a.text) && kept.some(k => /^Revisions: /.test(k.text) && overlaps(a, k))) return false;
     // "3,000 words max each" is already in the word count.
     if (a.status === "Confirmed" && !a.weightKey && kept.some(k => /^(?:words|pieces|count)$/.test(k.weightKey ?? "") && overlaps(a, k) && covers(k.text, a.text))) return false;
+    // The budget or the day a second time, under another category. The first one has the key, the line and the rules for it.
+    if (a.status === "Confirmed" && !a.weightKey && (keptKeys.has("budget") && isBudget(a, kept) && kept.some(k => k.weightKey === "budget" && overlaps(a, k)) || isDayAgain(a, kept))) return false;
     // The same point in other words ("Enable online payments" for "Online payments").
     if (a.status === "Confirmed" && kept.some(k => k.category === a.category && overlaps(a, k) && covers(a.text, k.text))) return false;
     if (kept.some(k => held(k) && overlaps(a, k) && (/^Short/.test(k.text) || covers(k.text.replace(NOT_NOW, ""), a.text) || covers(a.text, k.text.replace(NOT_NOW, "")) || (a.evidence ?? "").length >= (k.evidence ?? "").length))) return false;

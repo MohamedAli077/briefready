@@ -1,7 +1,7 @@
 import { agreementOf, costText, isExcluded, isLater, payText, type Agreement } from "./approval/agreement";
 import { assumptionsFrom, type Assumption, type Edits } from "./assume";
 import { METHOD, type Deal, type Method } from "./deal/book";
-import { fullText, thing } from "./details";
+import { fullText, isBudget, isDayAgain, thing } from "./details";
 import type { Question, Requirement } from "./types";
 export { assumptionsFrom, type Assumption };
 const TBC = "To be confirmed";
@@ -14,14 +14,14 @@ export interface BriefMore { deal?: Deal; edits?: Edits; /** What the client app
 export function buildBrief(reqs: Requirement[], type: string, approvedAt?: string, more: BriefMore = {}): string {
   const ok = reqs.filter(r => r.status === "Confirmed"), a = more.agreement ?? agreementOf(reqs, "", "", "", more.deal, more.edits);
   const obj = ok.find(r => r.category === "objective")?.text.replace(/^Project objective:\s*/i, "") ?? TBC;
-  const feats = ok.filter(r => (r.category === "feature" || r.category === "deliverable") && !isExcluded(r) && !isLater(r));
+  const feats = ok.filter(r => (r.category === "feature" || r.category === "deliverable") && !isExcluded(r) && !isLater(r) && !isBudget(r, reqs) && !isDayAgain(r, reqs));
   // What is already listed as an assumption is not listed again as open.
   const guessed = new Set(a.assumed.map(x => x.label.toLowerCase()));
   const open = reqs.filter(r => r.status !== "Confirmed" && !isLater(r) && !(r.status === "Missing" && guessed.has(r.text.toLowerCase()))), list = (xs: string[]) => xs.map(x => "- " + x);
   const extra = (title: string, xs: string[]) => (xs.length ? [title, ...list(xs), ``] : []);
   const said = new Set([...feats.map(f => fullText(f)), ...["pages", "design", "hosting", "content", "acceptance"].map(k => ok.find(r => r.weightKey === k)).filter(Boolean).map(r => fullText(r!))]);
   // Anything the agreement confirms that has no place of its own above. Nothing agreed may be missing here.
-  const others = ok.filter(r => r.category !== "objective" && !["budget", "deadline"].includes(r.weightKey ?? "") && !isExcluded(r) && !isLater(r) && r.category !== "constraint" && !said.has(fullText(r)));
+  const others = ok.filter(r => r.category !== "objective" && !["budget", "deadline"].includes(r.weightKey ?? "") && !isBudget(r, reqs) && !isDayAgain(r, reqs) && !isExcluded(r) && !isLater(r) && r.category !== "constraint" && !said.has(fullText(r)));
   const L = [
     approvedAt ? `STATUS: APPROVED by the client on ${approvedAt}.${more.n ? ` Version ${more.n}.` : ""}${more.method ? ` ${METHOD[more.method]}${more.by ? ", name given: " + more.by : ""}.` : ""}` : `STATUS: DRAFT. Not approved by the client. Send for sign-off before work starts.`,
     approvedAt ? `PROJECT BRIEF` : `PROJECT BRIEF (draft, pending client clarification)`, ...(approvedAt && a.rebuilt ? [] : [`Project type: ${a.kind ?? type}`]), ``,
@@ -41,7 +41,7 @@ export function buildBrief(reqs: Requirement[], type: string, approvedAt?: strin
 /** What the freelancer hands over. How work is judged, who approves it, who fills in the products, a goal nobody can promise, and what the client does ("I will handle it"), are not things to deliver. */
 const NOT_WORK = /: “(?:I|we)(?:’ll|'ll| will| shall| can| approve)\b/i;
 export const checklistFrom = (reqs: Requirement[]) =>
-  reqs.filter(r => r.status === "Confirmed" && ["deliverable", "feature", "objective", "decision"].includes(r.category) && !isExcluded(r) && !isLater(r) && !["acceptance", "approval", "products", "goal"].includes(r.weightKey ?? "") && !NOT_WORK.test(r.text)).map(r => ({ id: r.id, text: fullText(r).replace(/^Project objective:\s*/i, "Deliver: ") }));
+  reqs.filter(r => r.status === "Confirmed" && ["deliverable", "feature", "objective", "decision"].includes(r.category) && !isExcluded(r) && !isLater(r) && !isBudget(r, reqs) && !isDayAgain(r, reqs) && !["deadline", "acceptance", "approval", "products", "goal"].includes(r.weightKey ?? "") && !NOT_WORK.test(r.text)).map(r => ({ id: r.id, text: fullText(r).replace(/^Project objective:\s*/i, "Deliver: ") }));
 export const questionsText = (qs: Question[]) => qs.map(q => `P${q.priority}. ${q.text}`).join("\n");
 
 /** What is easy to forget while working through the list: limits, things left out, and things for later. */

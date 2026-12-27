@@ -1,6 +1,6 @@
 import { agreementOf, isExcluded, type Agreement } from "../approval/agreement";
 import { covers, name, type Change } from "../change";
-import { SEP } from "../details";
+import { isBudget, SEP } from "../details";
 import type { Requirement } from "../types";
 import type { Edits } from "../assume";
 import { active, addVersion, longDate, moneyOf, paySum, say2 as say, totalOf, type Book, type Deal, type Method, type Order } from "./book";
@@ -93,7 +93,9 @@ export function propose(b: Book, asked: Finding[], msg: string, typed: Draft, wh
   const oldDay = dayOf(was.date), newDay1 = dayOf(newDate), follows = (p: Deal["pays"][number]) => (oldDay && newDay1 && oldDay !== newDay1 && p.due === oldDay && p.state === "unpaid" && /\b(?:deliver\w*|completion|handover)\b/i.test(p.when ?? "") ? { ...p, due: newDay1 } : p);
   const deal: Deal = { ...old, ...(old.price || !cost ? {} : { cur }), added: cost ? [...old.added, { id, title, minor: cost }] : old.added, pays: plan.pays.map(follows) };
   const next = agreementOf(reqs, who.from, who.who, who.project, deal, edits), t0 = totalOf(old), t1 = totalOf(deal);
-  const changed = fs.filter(f => f.kind === "changed" && !(f.signed && LINK({ weightKey: v.reqs.find(r => r.text === f.signed)?.weightKey } as Requirement)));
+  // A new budget is for the freelancer. The client decides on the price.
+  const seen = fs.filter(f => !isBudget({ text: f.label } as Requirement) && !isBudget({ text: f.signed ?? "" } as Requirement));
+  const changed = seen.filter(f => f.kind === "changed" && !(f.signed && LINK({ weightKey: v.reqs.find(r => r.text === f.signed)?.weightKey } as Requirement)));
   next.n = v.n + 1; if (who.kind) next.kind = who.kind;
   const s0 = paySum(old), s1 = paySum(deal), cut = s1.rows.filter((r, i) => s0.rows[i] && s0.rows[i].minor !== r.minor);
   // Nobody promises money back here. It only says that this still has to be settled.
@@ -102,7 +104,7 @@ export function propose(b: Book, asked: Finding[], msg: string, typed: Draft, wh
   const noSum = (c: string) => !!old.price?.kind && t1.minor === undefined && partsOf(c).some(p => WHOLE.test(p) && !!limitOf(p)); // a limit for the whole price, and there is no whole price yet
   const tie = (f: Finding) => (f.cond && (!counted(f.cond) || noSum(f.cond)) ? ` (${f.cond})` : "");
   for (const f of fs) if (tie(f)) next.open.push({ text: name(f as Change), note: `The client's condition: “${f.cond}”. Not confirmed yet.` });
-  next.change = { from: v.n, to: v.n + 1, added: fs.filter(f => ["new", "over", "maintenance", "settled"].includes(f.kind)).map(f => name(f as Change) + tie(f)), removed: fs.filter(f => f.kind === "removed").map(f => (f.signed ?? f.label) + tie(f)),
+  next.change = { from: v.n, to: v.n + 1, added: seen.filter(f => ["new", "over", "maintenance", "settled"].includes(f.kind)).map(f => name(f as Change) + tie(f)), removed: seen.filter(f => f.kind === "removed").map(f => (f.signed ?? f.label) + tie(f)),
     modified: changed.map(f => ({ was: f.signed && !f.label.startsWith("Redo: ") ? f.signed : "", now: f.label.replace(/^Change of decision: /, "") })),
     cost: cost ? show(Math.abs(cost), cur) : "", less: cost < 0, oldTotal: t0.minor === undefined ? "" : show(t0.minor, cur), newTotal: t1.minor === undefined ? "" : show(t1.minor, cur),
     ...(cut.length ? { pays: cut.map(r => ({ title: r.pay.title, was: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor!, cur), now: show(r.minor!, cur), by: show(s0.rows.find(x => x.pay.id === r.pay.id)!.minor! - r.minor!, cur) })) } : {}),

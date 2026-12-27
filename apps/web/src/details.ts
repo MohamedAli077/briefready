@@ -37,6 +37,15 @@ export function dateKey(s: string): string | undefined {
 /** True when two findings about one decision say the same thing. */
 export const sameValue = (a: Requirement, b: Requirement) => fullText(a) === fullText(b) || (a.weightKey === "deadline" && !!dateKey(a.text) && dateKey(a.text) === dateKey(b.text));
 
+const BUDGET = /\bbudget\b|बजट|బడ్జెట్/i, SUM = /[₹$€£]|\brs\.?|\binr\b|\b\d+(?:\.\d+)?\s?(?:k|lakhs?|lacs?|thousand|hazaa?r|velu)\b|\d[\d,]{2,}/i;
+const digits = (s: string) => (s.match(/\d[\d,.]*/g) ?? []).map(x => x.replace(/\D/g, "")).join("|");
+/** What the client can spend, under whatever name or category it was found (the AI sometimes finds it a second time). It is for the freelancer only: never a part of the work, and never on the client's page. */
+export const isBudget = (r: Requirement, all: Requirement[] = []): boolean => r.weightKey === "budget" || (!r.weightKey && !/\b(?:ads?|advert\w*|marketing|media|campaign)\b/i.test(r.text) && (/^(?:(?:the|my|our|clients?|client['’]s|total|overall|max|maximum|project|website|estimated|approximate|confirmed|agreed|stated|conflicting|two|not the)\s+)*(?:budget|बजट|బడ్జెట్)(?!\s*[- ]?(?:friendly|tracker|planner|calculator|app|page|tool|section|feature))/i.test(r.text)
+  || (BUDGET.test(r.text) && SUM.test(r.text))
+  || (r.status === "Confirmed" && !["feature", "deliverable"].includes(r.category) && SUM.test(r.text) && /^[^\d]{0,40}[\d,.]+\s*(?:k|lakhs?|thousand|rupees|inr)?\W*$/i.test(r.text) && /\b(?:price|cost|amount|total|spend\w*|pay|money|limit)\b/i.test(r.text) && all.some(b => b.weightKey === "budget" && b.status === "Confirmed" && digits(b.text) === digits(r.text)))));
+/** The delivery date a second time, found as a point of its own. It has its own line, which also follows a change. */
+export const isDayAgain = (r: Requirement, all: Requirement[]): boolean => !r.weightKey && /^(?:the\s+)?(?:(?:final|project|website)\s+)?(?:delivery(?: date)?|deadline|due(?: date)?|ready|complet\w+|deliver|launch(?: date)?)\b/i.test(r.text) && !!dateKey(r.text) && all.some(b => b.weightKey === "deadline" && b.status === "Confirmed" && dateKey(b.text) === dateKey(r.text));
+
 export const isConflict = (r: Requirement) => r.status === "Unclear" && /^(?:Conflicting|Possible conflict|Two different|Page count does not match)/i.test(r.text);
 /** The last item. Array.at is missing on some older phones. */
 export const last = <T,>(xs: T[]): T | undefined => xs[xs.length - 1];

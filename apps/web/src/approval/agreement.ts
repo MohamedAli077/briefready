@@ -1,5 +1,5 @@
 import { assumptionsFrom, type Edits } from "../assume";
-import { fullText, isConflict } from "../details";
+import { fullText, isBudget, isConflict, isDayAgain } from "../details";
 import { dateIn, known, type Lang } from "../lang";
 import { baseTotal, longDate, moneyOf, NO_DEAL, paySum, priced, priceText, totalOf, type Deal } from "../deal/book";
 import { show } from "../deal/money";
@@ -51,7 +51,9 @@ const LATER = /^(?:Later|Only if):\s*/;
 export const isLater = (r: Requirement) => LATER.test(r.text);
 export const isExcluded = (r: Requirement) => /^Excluded:/i.test(r.text);
 
-export function agreementOf(reqs: Requirement[], from: string, who: string, project: string, deal: Deal = NO_DEAL, edits: Edits = {}): Agreement {
+export function agreementOf(all0: Requirement[], from: string, who: string, project: string, deal: Deal = NO_DEAL, edits: Edits = {}): Agreement {
+  // The budget may be here twice, under other names. Only its own line stays, and with a price there is nothing left to ask about it.
+  const reqs = all0.filter(r => !(isBudget(r, all0) && (r.weightKey !== "budget" || r.status !== "Confirmed") && (r.status === "Confirmed" || priced(deal.price))) && !isDayAgain(r, all0));
   const ok = reqs.filter(r => r.status === "Confirmed");
   const val = (k: string, strip: RegExp) => ok.find(r => r.weightKey === k)?.text.replace(strip, "").trim() ?? "";
   const provides = (r: Requirement) => (r.weightKey === "content" && !/^Content:/.test(r.text)) || r.category === "responsibility";

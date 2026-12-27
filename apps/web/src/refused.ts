@@ -3,6 +3,7 @@
  * "₹30,000 is too high" and "do not launch on 11 May" say a number clearly, and still mean the opposite of an agreement.
  * The same check is used for the built-in rules and for the answers of the AI. It only looks at the words around the number.
  */
+import { rangeIn, sumOf } from "./sums";
 import { doubted, NOT_NOW, tied } from "./stance";
 import { tiedIn } from "./stance";
 export interface Refusal { label: string; why: string; cond?: string; kind: "no" | "old" | "open" | "theirs" | "cond" | "part" }
@@ -136,8 +137,12 @@ function noSuchDay(s: string): { text: string; why: string } | undefined {
   const bad = w ? !isDay(+(w[1] ?? w[4]), MON.indexOf((w[2] ?? w[3]).slice(0, 3).toLowerCase()) + 1, y(w[5])) : n ? !isDay(+n[1], +n[2], y(n[3])) && !isDay(+n[2], +n[1], y(n[3])) : false;
   return bad ? { text: `Day that does not exist: ${(w ?? n)![0]}`, why: "This day is not in the calendar. Ask the client which day they mean." } : undefined;
 }
+const num0 = (s: string) => +(s.match(/\d[\d,]*(?:\.\d+)?/)?.[0].replace(/,/g, "") ?? NaN);
 /** "₹-5000" and "₹20,000-25,000": neither is one clear amount. */
 function oddAmount(r: Point, t: string): { text: string; why: string } | undefined {
+  const [x, y] = [Math.max(0, r.start! - 60), Math.min(t.length, r.end! + 40)], lead = t.slice(x, r.start!).split(/[.?!।\n]/).pop()!, piece = lead + t.slice(r.start!, r.end!) + t.slice(r.end!, y).split(/[.?!।\n]/)[0], wide = rangeIn(piece);
+  // "18 se 22 hazaar": both ends share the unit, so the first number alone is never the budget.
+  if (wide && !/range/i.test(r.text) && [wide.low, wide.high].some(n => n === sumOf(r.text) || String(num0(r.text)) === String(n).replace(/0+$/, "") || num0(r.text) * 1000 === n)) return { text: `Budget range: ${wide.text}`, why: "The client gives a range, not one amount." };
   const from = Math.max(0, r.start! - 6), s = t.slice(from, r.start! + r.evidence!.length + 24), minus = s.match(/(?:₹|\brs\.?|\binr|\bis)\s*[-−]\s?(\d[\d,]*)|:\s[-−](\d[\d,]*)|\bminus\s+(\d[\d,]*)/i);
   if (minus && r.text.replace(/\D/g, "").startsWith((minus[1] ?? minus[2] ?? minus[3]).replace(/\D/g, ""))) return { text: `Amount that is not clear: ${minus[0].replace(/^:\s/, "").trim()}`, why: "A budget cannot be less than zero. Ask the client for the amount." };
   if (/^\D*0+(?:\.0+)?\D*$/.test(r.evidence!) && /\d/.test(r.evidence!)) return { text: `Amount that is not clear: ${r.evidence!.trim()}`, why: "A budget of zero is no budget. Ask the client for the amount." };
@@ -150,7 +155,12 @@ function oddAmount(r: Point, t: string): { text: string; why: string } | undefin
   return undefined;
 }
 /** A clear budget or delivery date that the client's own sentence speaks against becomes a question. Everything else stays as it is. */
-export function turnedDown<T extends Point>(r: T, t: string): T {
+export function turnedDown<T extends Point>(r0: T, t: string): T {
+  // "₹०" and "₹0" are the same quote: the numbers are read from the text with plain digits.
+  const plain = r0.start !== undefined && r0.end !== undefined && r0.evidence ? t.slice(r0.start, r0.end) : undefined, r = plain && plain.length === r0.evidence!.length ? { ...r0, evidence: plain } : r0, out = judged(r, t);
+  return out === r ? r0 : { ...out, evidence: r0.evidence };
+}
+function judged<T extends Point>(r: T, t: string): T {
   if (r.status !== "Confirmed" || r.start === undefined || !r.evidence) return r;
   // The same for what the AI finds: a wish with a condition is asked, not agreed.
   if ((r.category === "feature" || r.weightKey === "pay" || r.weightKey === "bookreq") && !NOT_NOW.test(r.text) && tied(t, r.start, r.evidence.length)) return { ...r, text: "Only if: " + r.text, status: "Unclear", doubt: true, why: "The client ties this to a condition. Ask before you include it." };

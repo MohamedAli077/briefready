@@ -3,6 +3,8 @@
  * Replace `analyze` with an API call to the backend later; the UI only depends on the
  * `Analysis` shape in types.ts. Every Confirmed/Unclear item carries an exact quote.
  */
+import { corrected as newSum, sumOf } from "./sums";
+import { verdicts } from "./verdict";
 import { FRAMEWORK, VAGUE } from "./data";
 import type { Analysis, Category, Question, Requirement, Status } from "./types";
 import { HALF } from "./asks/options";
@@ -306,7 +308,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     [/\bco(?:n[taec]{2,5}|tac?)t form/i, "Contact form"],
     [/(?<!\b(?:to|in|into|from)\s+(?:your|my)\s)(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business)\s)\b(?:user )?(?:log ?in|sign[- ]?up|accounts?)\b(?!\s*(?:is|id|details?|password|:|=|-)\s*:?\s*\S*[@\d])/i, "User accounts"],
     [/admin (?:panel|dashboard)/i, "Admin dashboard"],
-    [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|love|aur|mariyu|forget|miss|use|put|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|in(?!\s*(?:[,.!?;]|$|if\b|unless\b|only\b|when\b))|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages|t(?:ee|i)se\w*)\b)|(?<=(?:^|[.\n:])\s*)g[ae]ll?[ae]ry(?=\s*,)|(?<=\b(?:forget|miss|add|include|want|need|keep)\s+the\s+)g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|to|pages))|(?<!\b(?:my|our|the|art|like an?|your)\s)\bg[ae]ll?[ae]ry(?=\s+(?:please|pls|plz|yes|and|first|is (?:needed|required|important|a must)|ke saa?th|page and|page,)(?![a-z]))/i, "Gallery"],
+    [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|love|aur|mariyu|forget|miss|use|put|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|in(?!\s*(?:[,.!?;]|$|if\b|unless\b|only\b|when\b))|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages|t(?:ee|i)se\w*)\b)|(?<=(?:^|[.\n:])\s*)g[ae]ll?[ae]ry(?=\s*[,:])|(?<=\b(?:forget|miss|add|include|want|need|keep)\s+the\s+)g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|to|pages))|(?<!\b(?:my|our|the|art|like an?|your)\s)\bg[ae]ll?[ae]ry(?=\s+(?:please|pls|plz|yes|and|first|is (?:needed|required|important|a must)|ke saa?th|page and|page,)(?![a-z]))/i, "Gallery"],
     [/(?<!\b(?:articles?|posts?|captions?|content|writer)\s+(?:for|on|to)\s+(?:my|our|the|a)\s+(?:\w+\s+)?)\bblog\b(?!\s+(?:posts?|articles?))/i, "Blog"],
   ];
   const tongues = [...new Set([...text.matchAll(/\b(?:in|languages?:?|versions?:?|mein|both|and|,|aur)\s*(english|hindi|telugu|tamil|kannada|malayalam|marathi|bengali|gujarati|punjabi|urdu|arabic|french|spanish|german)\b/gi)].map(m => m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()))];
@@ -587,8 +589,37 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (wish.split(/\s+/).length > 1) add("decision", "Only if: " + wish, "Unclear", { index: s.index! + from1 + lead, len: wish.length }, "The client ties this to a condition. Ask before you include it.");
   }
 
+  // "I said ₹30,000. Now it is only ₹26,000": the later amount is the budget.
+  const first = reqs.find(r => r.weightKey === "budget" && r.start !== undefined && (r.status === "Confirmed" || /^(?:Conflicting budget|Old amount)/.test(r.text))), again = first && newSum(text, first.end!);
+  if (first && again && sumOf(again.text) !== sumOf(first.text)) {
+    const was = text.slice(first.start, first.end).trim(); for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === "budget") reqs.splice(i, 1);
+    add("constraint", "Budget: " + again.text, "Confirmed", { index: again.at, len: again.len }, `The client changed this. Earlier: ${was}.`, "budget");
+  }
   // Every way of reading a price or a day goes through the same last check.
   reqs.forEach((r, i) => { reqs[i] = turnedDown(r, text); });
+  // The shared grammar for Hindi, Telugu and mixed typing has the last word about each feature.
+  for (const x of verdicts(text)) {
+    const same = (r: Requirement) => { const t = r.text.replace(NOT_NOW, "").toLowerCase(); return r.category !== "objective" && (t === x.label.toLowerCase() || (x.label === "User accounts" && (t === "login" || r.weightKey === "accounts" && /login|account/.test(t))) || (x.label === "Online payments" && /^(?:online )?payments?$/.test(t)) || (x.label === "Online booking" && /^(?:online )?booking$/.test(t)) || (x.label === "Admin dashboard" && t === "admin panel")); };
+    const mine = reqs.filter(same), out = mine.find(r => /^Excluded:/i.test(r.text)), at = { index: x.at, len: x.len }, name = x.label === "User accounts" ? "user accounts" : x.label.toLowerCase();
+    if (x.label === "Online payments" && (!mine.length || x.verdict === "unsure") && !/online|gateway|ऑनलाइन|ఆన్/i.test(text.slice(x.from, x.from + 24))) continue;
+    const drop = () => { for (let i = reqs.length - 1; i >= 0; i--) if (same(reqs[i])) reqs.splice(i, 1); };
+    // An answer the client gave through the link, or a clash between two people, is settled elsewhere.
+    if (x.verdict === "no" && !(out && mine.length === 1)) { drop(); add("feature", "Excluded: " + name, "Confirmed", at, "The client says they do not want this. Keep it out of the scope.", x.label === "User accounts" ? "accounts" : undefined); }
+    else if (x.verdict === "later" && !out && !mine.some(r => /^Later:/.test(r.text))) { drop(); add("decision", "Later: " + x.label, "Confirmed", at, "The client wants this later. It is not part of the current price."); }
+    else if (x.verdict === "if" && !mine.some(r => /^Only if:/.test(r.text))) { drop(); add("decision", "Only if: " + x.label, "Unclear", at, "The client ties this to a condition. Ask before you include it."); reqs[reqs.length - 1].doubt = true; }
+    else if (x.verdict === "unsure" && !mine.some(r => r.status === "Unclear" || NOT_NOW.test(r.text))) { drop(); add("feature", x.label, "Unclear", at, "The sentence around it is not a clear yes. Ask if the client wants this now.", x.label === "Online payments" ? "pay" : x.label === "Online booking" ? "bookreq" : undefined); reqs[reqs.length - 1].doubt = true; }
+    // The careful rule for "not a clear yes" works with loose words. When the grammar understood every word, that is better.
+    else if (x.verdict === "yes" && x.sure && mine.length === 1 && mine[0].status === "Unclear" && mine[0].text === x.label && /^The sentence around it/.test(mine[0].why)) { mine[0].status = "Confirmed"; mine[0].doubt = undefined; mine[0].why = "The capability is explicitly requested. Implementation details may remain open."; }
+    else if (x.verdict === "yes" && !mine.length && !(x.label === "User accounts" && reqs.some(r => /login|account/i.test(r.text))) && !(x.label === "Online payments" && reqs.some(r => /\bpay/i.test(r.text)))) add("feature", x.label, "Confirmed", at, "The capability is explicitly requested. Implementation details may remain open.", x.label === "Online payments" ? "pay" : x.label === "Online booking" ? "bookreq" : undefined);
+  }
+  // "Add booking once the owner gives the green light": a wish that is named never disappears. What no rule understood is asked.
+  for (const m of text.matchAll(/\b(?:add|include|want|need|put in|set up)\s+(?:(?:a|an|the|some|online|also|in)\s+){0,2}(?=(?:[a-z]+\s+)?(?:booking|contact form|gallery|blog|login)\b(?!\s+(?:posts?|articles?|details|id|credentials|pages? (?:design|copy))))/gi)) {
+    const at = m.index! + m[0].length, hit = text.slice(at).match(/^(?:[a-z]+\s+)?(booking|contact form|gallery|blog|login)/i)!, label = { booking: "Online booking", "contact form": "Contact form", gallery: "Gallery", blog: "Blog", login: "User accounts" }[hit[1].toLowerCase()]!;
+    if (reqs.some(r => r.text.toLowerCase().includes(hit[1].toLowerCase()) || r.text.toLowerCase().includes(label.toLowerCase()) || (r.start !== undefined && r.start <= at && r.end! > at && r.category !== "objective"))) continue;
+    add("feature", label, "Unclear", { index: at, len: hit[0].length }, "The sentence around it is not a clear yes. Ask if the client wants this now.", label === "Online booking" ? "bookreq" : undefined); reqs[reqs.length - 1].doubt = true;
+  }
+  // "Only if" is a question, not only a line for later.
+  for (const r of reqs) if (r.status === "Unclear" && /^Only if:/.test(r.text)) r.doubt = true;
   // answers the client gave through the link
   const unsure = new Set<string>();
   // "Maybe a gallery later" and "my cousin's site has a blog" mention a feature without asking for it.
