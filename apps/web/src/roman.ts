@@ -6,7 +6,7 @@ import type { NativeFind } from "./native";
  * In both languages the verb comes after the thing, so the first verb after a word decides whether it is wanted.
  */
 const WISH = "chah?iy?ey?|chaiy?e|daal(?:o|na|do|iye)?|dal(?:o|na)?\\s?do|dalna|lagao|lagana|laga\\s?(?:do|dena|dijiye|dijiyega)|rakh(?:o|na|do|iye|enge)|dikh(?:ana|ao|na|ni|ne|e)|hon[aie]|jod(?:o|na|do)?|banao|banana|banani|bana\\s?(?:do|dena|dijiye)|banwan[ai]|add\\s+kar\\w*|karo|kar\\s?(?:do|dena|dijiye)|aaye|aana|aani|mile|kaa?vali|kaa?vaali|kaa?valsindhe|pett(?:andi|ali|u)|petta(?:ndi|li)|undaa?li|cheyy?(?:andi|ali|aali)|chey(?:andi|ali)|chupinch\\w*|raa?vaa?li|ivvandi|add\\s+chey\\w*";
-const NOT = "na?hi+n?|nai|mat|na\\s+(?:ho|dalna|lagana)|hata\\s?(?:o|do|dena|na)|nikaa?l\\s?(?:o|do|dena|na)|va?ddh?u|vo?ddu|avasaram\\s+le(?:du|dhu)|akkar\\s?le\\w*|le(?:du|kunda)|th?ee?se(?:y+andi|yali|ddam)|th?iseyandi";
+const NOT = "t(?:ee|i)se(?:si|sey\\w*)|na?hi+n?|nai|mat|na\\s+(?:ho|dalna|lagana)|hata\\s?(?:o|do|dena|na)|nikaa?l\\s?(?:o|do|dena|na)|va?ddh?u|vo?ddu|avasaram\\s+le(?:du|dhu)|akkar\\s?le\\w*|le(?:du|kunda)|th?ee?se(?:y+andi|yali|ddam)|th?iseyandi";
 /** After these the word is something else: a thing that exists, or that the client sends. */
 const OTHER = "hai|hain|tha|thi|undi|unnayi|unnai|bhej\\w*|de\\s?(?:dunga|dungi|denge)|dunga|dungi|denge|pampi\\w*|pampu\\w*|ista\\w*|istha\\w*|likh\\w*|ray\\w*";
 const VERB = new RegExp(`\\b(?:(${NOT})|(${WISH})|(${OTHER}))\\b`, "i");

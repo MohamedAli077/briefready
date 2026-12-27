@@ -6,13 +6,15 @@
 
 Live app: <https://briefready-yzpl.onrender.com> (free hosting, so the first visit can take about a minute)
 
+**For judges, no account needed:** open the live app and press **Judges: open the demo**. It has nine made-up clients and four things to try: ask what is missing, get a yes, catch extra work, follow the money. The demo stays in your browser and uses the built-in rules. To try the AI, paste a message on the home page instead.
+
 Freelancers paste a client's message, import a WhatsApp chat, or add a PDF, a photo or a voice note. BriefReady:
 
-1. **Reads the request** – marks every point as clear, vague or missing, quoting the client's own words.
+1. **Reads the request** – marks the points it finds as clear, vague or missing, with the client's own words where there are any. What is not settled becomes a question. Read the draft before you send it.
 2. **Asks the client** – questions ranked by how much they affect price and time, sent as a link the client answers by tapping, in English, Hindi or Telugu.
-3. **Gets approval** – one agreement with your price, payments and date. The client says yes by link, WhatsApp, Gmail or PDF.
+3. **Gets approval** – one agreement with your price, payments and date. The client says yes through a link. You can also send it as a message or a PDF, and note a yes that came another way.
 4. **Catches extra work** – tells a bug, a small change and new work apart, and turns new work into a priced change the client can approve.
-5. **Hands it over** – the client accepts the finished work by link, item by item.
+5. **Hands it over** – the client accepts the finished work by link, all at once or item by item.
 
 <img src="docs/images/client-page.png" alt="What the client sees on a phone: the extra work, its price, the new date and one slider to say yes" width="260">
 
@@ -65,12 +67,12 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 
 | Where | Command | Result |
 |---|---|---|
-| `apps/web` | `npm test` | 1434 tests pass |
+| `apps/web` | `npm test` | 1799 tests pass |
 | `apps/web` | `npm run eval` | 43/43 cases, 6/6 change cases, 11/11 WhatsApp cases |
 | `apps/web` | `npm run eval:chats` | Made-up chats, rules only. First run on 20 unseen chats: 90% of clear points right, 78% found, with an older way of counting. [Details](docs/round3/TESTING_REPORT.md) |
-| `apps/web` | `npm run eval:compare` | Rules, AI, both, and the full app on 89 made-up chats, from saved answers. [Short version](docs/round3/AI_EVALUATION_SUMMARY.md) |
+| `apps/web` | `npm run eval:compare` | Rules, AI, both, and the full app on 89 made-up chats, from saved answers of 25 December. [Short version](docs/round3/AI_EVALUATION_SUMMARY.md), [counted again on 27 December](apps/web/eval/ai-comparison/REPLAY-2026-12-27.md) |
 | `apps/web` | `npm run eval:cases -- file.csv` | Checks test chats written by people. [How](apps/web/eval/human/README.md) |
-| `services/api` | `.venv\Scripts\python -m pytest` | 219 tests pass |
+| `services/api` | `.venv\Scripts\python -m pytest` | 221 tests pass |
 
 ## Notes
 
@@ -78,6 +80,6 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 - The live site sleeps when idle, so the first visit is slow. It keeps accounts, projects saved to them and client links in a PostgreSQL database. Your own copy on a free Render plan needs one too, or they are cleared when the service restarts: set `DATABASE_URL` ([how](docs/round3/DEPLOYMENT_CHECKLIST.md)), or add a disk and set `DATABASE_PATH` to a file on it. Guest projects stay in the visitor's own browser.
 - API keys live only in `services/api/.env`, which is never committed. Never share yours.
 
-Built by team FusionFive, with Claude Code as an AI coding assistant.
+Built by team FusionFive, with Claude Code as an AI coding assistant. ChatGPT was used for extra reviews and test ideas. The app itself uses Google Gemini and, on Groq, OpenAI's open model gpt-oss-120b.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).

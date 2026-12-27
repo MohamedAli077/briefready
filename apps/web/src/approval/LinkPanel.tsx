@@ -54,7 +54,7 @@ export default function LinkPanel({ lang, setLang, link, stale, who, project, yo
   const [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const make = async () => { setBusy(true); setErr(await create()); setBusy(false); };
   const url = link && linkUrl(link.token);
-  const text = say(lang, "Hi{0}, here is everything we agreed for {1}. Please check it and say yes here: {2}", who === "the client" ? "" : " " + who, project, url ?? "");
+  const text = say(lang, "Hi{0}, here is the full plan for {1}. Please check it and say yes here: {2}", who === "the client" ? "" : " " + who, project, url ?? "");
   const change = link?.status === "change" && !stale, some = link?.status === "partial" && !stale;
   const live = link && link.status === "pending" && !stale;
   return (<section className="apl" aria-label="Approval link">

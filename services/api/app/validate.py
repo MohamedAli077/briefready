@@ -15,6 +15,15 @@ def _nums(s: str) -> set[str]:
     return {n.replace(",", "") for n in NUM.findall(s)} | {WORDS[w] for w in re.findall(r"[a-z]+", s.lower()) if w in WORDS}
 
 
+ROLE = re.compile(r"\b(budget|total|advance|deposit|balance)\b\D{0,12}?(\d[\d,]*(?:\.\d+)?)", re.I)
+
+
+def _swapped(claim: str, quote: str) -> bool:
+    """"Budget 3000, advance 12000" for "Budget 12000, advance 3000": the numbers are all there, under each other's names."""
+    said, real = ({r.lower(): n.replace(",", "") for r, n in ROLE.findall(s)} for s in (claim, quote))
+    return any(r in real and real[r] != n and n in real.values() for r, n in said.items())
+
+
 def validate(item: Item, original: str) -> ValidatedItem:
     v = ValidatedItem(**item.model_dump())
     if item.status == "Missing" or not item.quote:
@@ -32,6 +41,8 @@ def validate(item: Item, original: str) -> ValidatedItem:
         problems = []
         if not {n.replace(",", "") for n in NUM.findall(item.text)} <= _nums(item.quote):
             problems.append("A number in the claim is not in the quote.")
+        if _swapped(item.text, item.quote):
+            problems.append("The amounts are under the wrong names.")
         if NEG.search(item.quote) and not NEG.search(item.text) and not item.text.lower().startswith("excluded"):
             problems.append("The quote is negated but the claim is not.")
         # "Design a simple logo" states the goal clearly. The vague word in it is a separate open point.

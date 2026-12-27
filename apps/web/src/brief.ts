@@ -50,7 +50,7 @@ export const reminders = (a: Agreement): string[] => [...(a.limits ?? []), ...(a
 /** The same agreement as a message, for clients who would rather answer in the chat. */
 export function signoffText(a: Agreement): string {
   const part = (title: string, xs: string[], sign: string) => (xs.length ? [title, ...xs.map(x => `${sign} ${x}`), ""] : []);
-  const L = [a.who && a.who !== "the client" ? `Hi ${a.who}! Here is what we agreed for ${a.project || "the project"}:` : `Hi! Here is what we agreed for ${a.project || "the project"}:`,
+  const L = [a.who && a.who !== "the client" ? `Hi ${a.who}! Here is the plan for ${a.project || "the project"}. Please check it:` : `Hi! Here is the plan for ${a.project || "the project"}. Please check it:`,
     ...a.confirmed.map(x => `✓ ${x}`), ...(a.limits ?? []).map(x => `✓ ${x}`), ...a.provides.map(x => `✓ You provide: ${thing(x)}`), "",
     ...(a.price ? [`Price: ${a.price}${a.total ? `, ${a.total} in total` : ""}`] : ["Price: to be agreed"]), ...(a.date ? [`Ready by: ${a.date}`] : ["Delivery date: to be agreed"]), "",
     ...part("Payments:", (a.pays ?? []).map(payText), "•"), ...part("Other costs:", (a.costs ?? []).map(costText), "•"), ...part("Also:", a.terms ?? [], "•"),

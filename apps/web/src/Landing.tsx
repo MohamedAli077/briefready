@@ -50,11 +50,11 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, dem
           <div className="hcta">
             <button className="btn primary big" onClick={() => go("try")}>Review a request</button>
             <button className="tourbtn" onClick={tour}><span className="disc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg></span><span>Take the tour<small>About 90 seconds, with a demo project</small></span></button>
-            <button className="dcard" onClick={demoSpace}><b>Judges: see the complete app</b><span>Demo with 9 made-up clients, no account</span></button>
+            <button className="dcard" onClick={demoSpace}><b>Judges: open the demo</b><span>9 made-up clients, no account. AI and files are off in the demo</span></button>
           </div>
           <Reader />
         </div>
-        <p className="wrap fine">No account needed. Emails, phone numbers and addresses are hidden before any text reaches the AI.</p>
+        <p className="wrap fine">No account needed. Emails, phone numbers and most addresses are hidden before text reaches the AI. Leave out anything very private.</p>
       </header>
 
       <section id="try" className="try">

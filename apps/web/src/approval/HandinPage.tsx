@@ -38,7 +38,7 @@ export default function HandinPage({ token, a, p, set, t, L, pick, lang, hints }
         {err && <p className="ferr" id="herr" role="alert">{t(err)}</p>}
         <div className="clb"><button className="btn primary" disabled={busy} onClick={() => void send(!each)}>{t(busy ? "Sending…" : each ? "Send my answer" : "I accept all of this work")}</button>
           {each && <button className="btn ghost" disabled={busy} onClick={() => { setEach(false); setErr(""); }}>{t("Back")}</button>}</div>
-        {!each && <div className="clmore"><button className="link" onClick={() => { setEach(true); setErr(""); }}>{t("Something is missing or needs a change")}</button></div>}
+        {!each && <div className="clmore"><button className="link" onClick={() => { setEach(true); setErr(""); }}>{t("Check it item by item, or ask for a change")}</button></div>}
       </div>}
   </article><p className="clfoot">{t("Made with BriefReady")}</p></main>);
 }

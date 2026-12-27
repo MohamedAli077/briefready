@@ -2,6 +2,12 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-27
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **When a sentence is not a clear yes, the app asks.** "Unless", "once", "optional", "can wait", "tabhi", "socha tha", "anukunna" and many more next to a wish make it a question, in three languages and also for what the AI finds. Tested with 361 sentences, 7 batches of them unseen on their first run ([result](docs/round3/NEW_SENTENCES.md)).
+- A wish that is taken back later ("ab hata do", "drop it now", "ippudu teeseyandi") is not in the agreement any more.
+- 31 February, a budget below zero, a budget of zero and a price range are questions. A day for photos no longer clashes with the delivery day.
+- Before the yes, the message, the link and the printed page speak of a plan or a proposal, not of an agreement.
+- The client's page always says that the English wording counts. "Extra" and "Deliver" are translated.
+- More addresses are hidden, and the text about it promises less. Swapped amounts from the AI are noticed.
 - **The second AI check knows what a point is used for:** ad money or a friend's price can no longer stand as the budget without a question. Tested on 30 new chats, old check against new ([result](docs/round3/MEANING_CHECK.md)).
 - Wages, rent, a yearly budget and what somebody else pays are not the budget. "Payment salon mein hi lenge" is a no to online payment. "iPhone later, Android now" means Android.
 - **Found by using the whole app by hand:** the agreement shows when the work counts as finished in the client's own words, a feature the client turned down is listed under "Not included" also when the AI finds it, a video asked for on the side no longer turns a logo project into a video project, and a payment on delivery moves together with the delivery date.
@@ -11,7 +17,7 @@ Online since 2026-12-25, with a permanent PostgreSQL database.
 - On a phone the menu shows names under the icons. "Print or save as PDF" says what the button does.
 - **More WhatsApp spellings:** "nhi", "nakko", "vaddhu", "oddu", "chaiye" and "kavalii" are read like "nahi", "vaddu", "chahiye" and "kavali". "40k bola tha, 35k mein ho jayega kya?" is a question about the price, not an agreed budget, also in Hindi and Telugu letters.
 - **Fewer wrong promises:** a day for the client's own photos is not confirmed as the delivery day, money sent with a file is not the budget, a monthly price that includes ads is read as the whole price, and an existing hosting login is not a website feature.
-- A fixed release check with ten chats from an independent reviewer (`apps/web/eval/release`). See `docs/round3/RELEASE_REPORT.md`.
+- A fixed release check with ten chats written with ChatGPT (`apps/web/eval/release`). See `docs/round3/RELEASE_REPORT.md`.
 - **Sentences are read part by part:** "₹45,000 mein site chahiye photos bhej di hain" keeps the budget, and "keep the blue theme but change the price" keeps the colour. Colour names are read in Hindi and Telugu too.
 - More ways to say that money was sent, or will be sent, are not read as the budget. "Should I send your payment by UPI?" is not a website feature.
 - Ads paid out of the freelancer's fee are shown as a question, not as a separate cost.

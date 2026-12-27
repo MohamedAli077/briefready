@@ -34,7 +34,7 @@ The first 43 test sentences were written before the fix, and 28 of them failed. 
 | Fixed release set, `eval/release/fixed-set.json` | 16 of 27 failed before the corrections, 0 of 27 after |
 | Demo in Chrome | questions, approval, extra work, part payments, finished work (a part, then all of it), and the name kept apart |
 
-The fixed release set holds ten chats written by an independent reviewer (ChatGPT) and 17 single messages. The expected answers were written before the code was changed. One of them was a mistake of ours and was corrected, also before the code was changed: "₹38,000 for the whole site" is a total. These cases are **regression tests now**. They say that known mistakes stay fixed. They do not measure how often the app is right on new chats.
+The fixed release set holds ten chats written with ChatGPT, as an extra reviewer, and 17 single messages. The expected answers were written before the code was changed. One of them was a mistake of ours and was corrected, also before the code was changed: "₹38,000 for the whole site" is a total. These cases are **regression tests now**. They say that known mistakes stay fixed. They do not measure how often the app is right on new chats.
 
 ## Left as it is, on purpose
 - When one message gives a day for the photos and a day for the launch, the app can also ask which day is the delivery day. It asks too much here, but confirms nothing wrong.

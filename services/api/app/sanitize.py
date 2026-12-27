@@ -21,7 +21,10 @@ NAME = re.compile(
     re.I,
 )
 ADDRESS = re.compile(
-    r"\b\d{1,5}[-/ ,]{0,5}(?:[A-Za-z0-9.-]{1,40}\s{1,5}){0,4}(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society)\b[^\n.]{0,40}",
+    r"\b\d{1,5}[-/ ,]{0,5}(?:[A-Za-z0-9.-]{1,40}\s{1,5}){0,4}(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society)\b[^\n.]{0,40}"
+    # "Flat 7B, Indigo Residency, Jaipur": a door number and the name of a building.
+    r"|\b(?:flat|house|plot|door|h\.?\s?no|d\.?\s?no)\.?\s{0,3}(?:no\.?\s{0,3})?(?=[\w/-]{0,9}\d)[\w/-]{1,10},?\s[^\n.]{3,60}?(?:road|rd|street|st|nagar|colony|layout|lane|marg|sector|block|apartments?|society"
+    r"|residency|residences?|towers?|heights|enclave|villas?|complex|plaza|bhavan|nivas|gardens?)\b(?:,\s?[A-Z][a-z]{1,20}){0,2}",
     re.I,
 )
 PIN = re.compile(r"(?<!\d)\d{3}\s?\d{3}(?!\d)(?=\s*(?:$|[,.\n)]|\b(?:india|pin)\b))", re.I)

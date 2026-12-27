@@ -45,7 +45,7 @@ export default function Approve({ reqs, who, project, kind, yourName, setYourNam
       <Added a={a} say={say} />
       {a.budget && <p className="abudget">{who === "the client" ? "The client" : Who}’s budget: {a.budget}. {signedAt || a.price ? `${Who} does not see this line.` : "A budget is not a price, so your price is asked for below."}</p>}
       <button className="link wordslink" onClick={onProof}>See the client’s words behind each line</button>
-      <h3 className="asec ok">Confirmed by {who} <b>{n}</b></h3>
+      <h3 className="asec ok">{signedAt ? `Confirmed by ${who}` : `From what ${who} said`} <b>{n}</b></h3>
       <ul className="alines">
         <Agreed a={a} say={say} provides={t => <>{who === "the client" ? "Client" : Who} provides: {thing(t)}</>} />
         {n === 0 && <li className="as"><span>Nothing is confirmed yet. Ask the client first, in step 2.</span></li>}

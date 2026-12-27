@@ -3,6 +3,7 @@
  * "₹30,000 is too high" and "do not launch on 11 May" say a number clearly, and still mean the opposite of an agreement.
  * The same check is used for the built-in rules and for the answers of the AI. It only looks at the words around the number.
  */
+import { doubted, NOT_NOW, tied } from "./stance";
 import { tiedIn } from "./stance";
 export interface Refusal { label: string; why: string; cond?: string; kind: "no" | "old" | "open" | "theirs" | "cond" | "part" }
 /** A sentence ends at a mark, or at a full stop with a space after it. "₹1.5 lakh" goes on. */
@@ -123,12 +124,40 @@ const DAY = /\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|feb|mar|apr|may|jun|ju
 /** Of several numbers that are not agreed, the one that is waited for says more than the one it replaces. */
 export const firstRefused = <T extends { no?: Refusal }>(xs: T[]): T | undefined => { const back = [...xs].reverse(); return back.find(x => x.no && (x.no.kind === "cond" || x.no.kind === "open")) ?? back.find(x => x.no); };
 /** The points this file makes. */
-const TURNED = /^(?:Price turned down|Not the budget|Old amount|Somebody else’s date|Date not agreed|Date turned down|Date that no longer holds|Old date|Earliest day|Deposit only|First part only): /;
+const TURNED = /^(?:Day that does not exist|Amount that is not clear|Price turned down|Not the budget|Old amount|Somebody else’s date|Date not agreed|Date turned down|Date that no longer holds|Old date|Earliest day|Deposit only|First part only): /;
 export const isTurned = (r: { text: string; why: string }) => TURNED.test(r.text) || /^The client (?:has not agreed to this|ties this to a condition: )/.test(r.why);
-type Point = { text: string; status: string; why: string; weightKey?: string; start?: number; end?: number; evidence?: string };
+type Point = { text: string; status: string; why: string; category?: string; doubt?: boolean; weightKey?: string; start?: number; end?: number; evidence?: string };
+const MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], LONGEST = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const isDay = (d: number, m: number, y?: number) => d >= 1 && m >= 1 && m <= 12 && d <= LONGEST[m - 1] && !(d === 29 && m === 2 && y !== undefined && new Date(Date.UTC(y, 1, 29)).getUTCMonth() !== 1);
+/** "31 February 2027", "31/06/2027": a day that is not in the calendar. */
+function noSuchDay(s: string): { text: string; why: string } | undefined {
+  const w = s.match(new RegExp(`(?:\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MON.join("|")})[a-z]*|\\b(${MON.join("|")})[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\d))\\b\\.?(?:,?\\s+(\\d{4}))?`, "i")), n = s.match(/(?<!\d)(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})(?!\d)/);
+  const y = (x?: string) => (x === undefined ? undefined : +x < 100 ? 2000 + +x : +x);
+  const bad = w ? !isDay(+(w[1] ?? w[4]), MON.indexOf((w[2] ?? w[3]).slice(0, 3).toLowerCase()) + 1, y(w[5])) : n ? !isDay(+n[1], +n[2], y(n[3])) && !isDay(+n[2], +n[1], y(n[3])) : false;
+  return bad ? { text: `Day that does not exist: ${(w ?? n)![0]}`, why: "This day is not in the calendar. Ask the client which day they mean." } : undefined;
+}
+/** "₹-5000" and "₹20,000-25,000": neither is one clear amount. */
+function oddAmount(r: Point, t: string): { text: string; why: string } | undefined {
+  const from = Math.max(0, r.start! - 6), s = t.slice(from, r.start! + r.evidence!.length + 24), minus = s.match(/(?:₹|\brs\.?|\binr|\bis)\s*[-−]\s?(\d[\d,]*)|:\s[-−](\d[\d,]*)|\bminus\s+(\d[\d,]*)/i);
+  if (minus && r.text.replace(/\D/g, "").startsWith((minus[1] ?? minus[2] ?? minus[3]).replace(/\D/g, ""))) return { text: `Amount that is not clear: ${minus[0].replace(/^:\s/, "").trim()}`, why: "A budget cannot be less than zero. Ask the client for the amount." };
+  if (/^\D*0+(?:\.0+)?\D*$/.test(r.evidence!) && /\d/.test(r.evidence!)) return { text: `Amount that is not clear: ${r.evidence!.trim()}`, why: "A budget of zero is no budget. Ask the client for the amount." };
+  // "₹15k" and nothing else: nobody has said what the amount is for.
+  if (/^[^\p{L}\p{M}\p{N}]*(?:rs\.?|inr)?\s*\d[\d,.]*\s*(?:k|lakhs?|hazaa?r|thousand|velu)?[^\p{L}\p{M}\p{N}]*$/iu.test(t)) return { text: `Amount that is not clear: ${t.trim()}`, why: "The message is only a number. Ask the client what it is for." };
+  const or = s.match(/(?:₹\s?|\brs\.?\s?)?(\d[\d,]{3,}|\d+\s?k)\s+(?:or|ya|leda)\s+(?:₹\s?|rs\.?\s?)?(\d[\d,]{3,}|\d+\s?k)\b/i);
+  if (or && [or[1], or[2]].some(x => r.text.includes(x))) return { text: `Two amounts: ${or[0].trim()}`, why: "The client names two amounts. Ask which one is the budget." };
+  const two = s.match(/(?:₹\s?|\brs\.?\s?)?(\d[\d,]*)\s?(k|lakh|hazaa?r|thousand|velu)?\s*(?:-|–|to|se)\s*(?:₹\s?|rs\.?\s?)?(\d{1,2},\d{2},\d{3}|\d{1,3},\d{3}|\d{4,7}|\d{1,3}(?=\s?(?:k|lakh|hazaa?r|thousand|velu)\b))\s?(k|lakh|hazaa?r|thousand|velu)?\b/i);
+  if (two && !/range/i.test(r.text)) { const a = +two[1].replace(/,/g, ""), b = +two[3].replace(/,/g, ""); if (b > a && (two[4] || a >= 1000) && r.text.replace(/\D/g, "").match(new RegExp(`^(?:${a}|${b})`))) return { text: `Budget range: ${two[0].trim()}`, why: "The client gives a range, not one amount." }; }
+  return undefined;
+}
 /** A clear budget or delivery date that the client's own sentence speaks against becomes a question. Everything else stays as it is. */
 export function turnedDown<T extends Point>(r: T, t: string): T {
-  if (r.status !== "Confirmed" || r.start === undefined || !r.evidence || (r.weightKey !== "budget" && r.weightKey !== "deadline")) return r;
+  if (r.status !== "Confirmed" || r.start === undefined || !r.evidence) return r;
+  // The same for what the AI finds: a wish with a condition is asked, not agreed.
+  if ((r.category === "feature" || r.weightKey === "pay" || r.weightKey === "bookreq") && !NOT_NOW.test(r.text) && tied(t, r.start, r.evidence.length)) return { ...r, text: "Only if: " + r.text, status: "Unclear", doubt: true, why: "The client ties this to a condition. Ask before you include it." };
+  if ((r.category === "feature" || r.weightKey === "bookreq") && !NOT_NOW.test(r.text) && doubted(t, r.start, r.evidence.length, r.text)) return { ...r, status: "Unclear", doubt: true, why: "The sentence around it is not a clear yes. Ask if the client wants this now." };
+  const odd = r.weightKey === "deadline" ? noSuchDay(r.text) ?? noSuchDay(r.evidence) : r.weightKey === "budget" ? oddAmount(r, t) : undefined;
+  if (odd) return { ...r, ...odd, status: "Unclear" };
+  if ((r.weightKey !== "budget" && r.weightKey !== "deadline")) return r;
   const money = r.weightKey === "budget", all = [...r.evidence.matchAll(new RegExp((money ? SUM : DAY).source, "gi"))];
   // "Not 50,000, it is 40,000": the number the point names is the one that is looked at.
   const m = all.find(x => r.text.includes(x[0].trim().replace(/[,.\s]+$/, ""))) ?? all[all.length - 1]; if (!m) return r;

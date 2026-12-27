@@ -83,9 +83,11 @@ const dateless = (s: string) => s.replace(new RegExp(`\\b(?:by|before|until|till
 function unclearDay(t: string, at: number, len: number): boolean {
   const { part, line } = dayWords(t, at, len), about = dateless(part) ? part : line;
   if (THIRD.test(about)) return true;
-  const due = /\b(?:by|before|until|till|within|tak|lopu|kalla)\b|तक|से पहले|లోపు|కల్లా|నాటికి/i.test(about) || DUE_WORD.test(about) || /\b(?:date|instead|make it|change|move\w*|push\w*|postpone\w*|prepone\w*|extend\w*|website|site|app|project|work|logo|it|want|deliver\w*|ki)\b/i.test(about);
+  const due = /\b(?:by|before|until|till|within|tak|se pehle|se pahle|lopu|kalla)\b|तक|से पहले|లోపు|కల్లా|నాటికి/i.test(about) || DUE_WORD.test(about) || /\b(?:date|instead|make it|change|move\w*|push\w*|postpone\w*|prepone\w*|extend\w*|website|site|app|project|work|logo|it|want|deliver\w*|ki)\b/i.test(about);
   return !!dateless(about) && !due;
 }
+/** "Photos by 7 March, deliver by 22 March": the first day is for what the client sends. "The photographer delivers the photos by 7 March" is work. */
+const forTheirs = (t: string, at: number, len: number) => { const { part } = dayWords(t, at, len); return MATERIAL.test(part) && !DUE_WORD.test(part) && !/\b(?:web ?site|site|app|logo(?!\s+(?:files?|images?))|store|shop|(?<!(?:reach|send|give) )you|project|design|edit\w*|albums?)\b/i.test(part); };
 /** The whole sentence around a date, with its question mark. */
 const around = (t: string, at: number, len: number) => { const [a, b] = lineAt(t, at + len - 1); return t.slice(a, b + 1); };
 /** "By March 10 I will send the photos": a date for one step, not the day the whole work has to be ready. */
@@ -297,14 +299,14 @@ export function analyze(full: string, originalLength = full.length, typeOverride
 
   // features
   const feats: [RegExp, string][] = [
-    [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room)s?\b|\b(?:appointment|room|class|slot|ticket|seat) bookings?\b|\bbookings?\s+(?:must|should|has to|system|page|option|feature|aur|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|undali)\b/i, "Online booking"],
+    [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room)s?\b|\b(?:appointment|room|class|slot|ticket|seat) bookings?\b|\bbookings?\s+(?:must|should|has to|system|page|option|feature|aur|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|undali)\b|\bbooking\s+(?:sirf|only|hon[aie]|zaroor|must|tappaku\w*|pakka)\b|\bbooking\b(?=[^.?!\n]{0,50}\b(?:pettandi|pettu|cheyyandi|lagana|lagao|jodna)\b)/i, "Online booking"],
     [/(?:make )?online payments?|pay online|payments?\b(?!\s+(?:(?:we|i)\s+(?:will|can|shall)|will be (?:done|made|paid|in)|(?:is |are )?in\s+(?:\d+|two|three|four|five)\s+(?:parts?|instal\w*|stages?|steps?)|terms|schedule|plan))/i, "Online payments"],
     [/browse products?|products? dekh\w*|saman dekh\w*/i, "Product browsing"],
     [/mobile[- ]friendly|responsive/i, "Mobile-friendly layout"],
-    [/contact form/i, "Contact form"],
+    [/\bco(?:n[taec]{2,5}|tac?)t form/i, "Contact form"],
     [/(?<!\b(?:to|in|into|from)\s+(?:your|my)\s)(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business)\s)\b(?:user )?(?:log ?in|sign[- ]?up|accounts?)\b(?!\s*(?:is|id|details?|password|:|=|-)\s*:?\s*\S*[@\d])/i, "User accounts"],
     [/admin (?:panel|dashboard)/i, "Admin dashboard"],
-    [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?gallery\b(?!\s+(?:owner|business|in|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages?)\b)/i, "Gallery"],
+    [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|love|aur|mariyu|forget|miss|use|put|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|in(?!\s*(?:[,.!?;]|$|if\b|unless\b|only\b|when\b))|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages|t(?:ee|i)se\w*)\b)|(?<=(?:^|[.\n:])\s*)g[ae]ll?[ae]ry(?=\s*,)|(?<=\b(?:forget|miss|add|include|want|need|keep)\s+the\s+)g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|to|pages))|(?<!\b(?:my|our|the|art|like an?|your)\s)\bg[ae]ll?[ae]ry(?=\s+(?:please|pls|plz|yes|and|first|is (?:needed|required|important|a must)|ke saa?th|page and|page,)(?![a-z]))/i, "Gallery"],
     [/(?<!\b(?:articles?|posts?|captions?|content|writer)\s+(?:for|on|to)\s+(?:my|our|the|a)\s+(?:\w+\s+)?)\bblog\b(?!\s+(?:posts?|articles?))/i, "Blog"],
   ];
   const tongues = [...new Set([...text.matchAll(/\b(?:in|languages?:?|versions?:?|mein|both|and|,|aur)\s*(english|hindi|telugu|tamil|kannada|malayalam|marathi|bengali|gujarati|punjabi|urdu|arabic|french|spanish|german)\b/gi)].map(m => m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()))];
@@ -446,7 +448,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const dateRe = new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\.?|(?:${MONTHS})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?)\\b`, "gi");
   let off = 0;
   for (const para of text.split("\n\n")) {
-    const ds = [...para.matchAll(dateRe)].filter(d => !otherDay(para, d.index!, d[0].length) && !dayRefused(para, d.index!, d[0].length) && !/\b(?:show|wedding|function|festival|exams?|party|ceremony|birthday|anniversary|inauguration|opening|we open|visit|meeting|trip|inspection|(?<!\b(?:site|store|app|page)\s)opens)\b[^.?!,\n]{0,25}\b(?:is|on|starts?)\s+(?:on\s+)?$/i.test(para.slice(0, d.index)));
+    const ds = [...para.matchAll(dateRe)].filter(d => !otherDay(para, d.index!, d[0].length) && !dayRefused(para, d.index!, d[0].length) && !forTheirs(para, d.index!, d[0].length) && !/\b(?:show|wedding|function|festival|exams?|party|ceremony|birthday|anniversary|inauguration|opening|we open|visit|meeting|trip|inspection|(?<!\b(?:site|store|app|page)\s)opens)\b[^.?!,\n]{0,25}\b(?:is|on|starts?)\s+(?:on\s+)?$/i.test(para.slice(0, d.index)));
     const distinct = new Set(ds.map(d => d[0].toLowerCase().replace(/\W+/g, "")));
     if (distinct.size > 1 && !/instead|\bnow\b|change|actually|sorry|not .{0,20}but|postpone|prepone|launch|event|demo|review/i.test(para))
       add("date", "Two different dates in one message", "Unclear", { index: off + ds[0].index!, len: ds[0][0].length }, "The message gives " + ds.map(d => d[0]).join(" and ") + ". Ask which is the delivery date.");
@@ -461,7 +463,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   if (datesClash) add("date", "Two different dates", "Unclear", { index: other!.at, len: other!.said.length }, `One message says ${other!.said} and a later one says ${lastDue.said}, without saying that the plan changed. Ask which date is right.`, "deadline");
 
   // dates
-  const DATE = new RegExp(`(?:\\b(?:by|before|until|on))?\\s*(?:\\b(?:${MONTHS})\\b\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?![,.]?\\d)(?:,?\\s+\\d{4})?|(?<![\\d,.])\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\b(?!\\s+be\\b)\\.?(?:,?\\s+\\d{4})?)`, "gi");
+  const DATE = new RegExp(`(?:\\b(?:by|before|until|on))?\\s*(?:\\b(?:${MONTHS})\\b\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?![,.]?\\d)(?:,?\\s+\\d{4})?|(?<![\\d,.])\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTHS})\\b(?!\\s+be\\b)\\.?(?:,?\\s+\\d{4})?)`, "gi");
   // "The wedding is on 5 March" says when it happens, not when the work has to be ready.
   const days = [...text.matchAll(DATE)].map(m => ({ index: m.index!, len: m[0].length, event: EVENT.test(text.slice(0, m.index! + (m[0].match(/^\s*(?:on\s+)?/i)?.[0].length ?? 0))), other: otherDay(text, m.index!, m[0].length), no: dayRefused(text, m.index!, m[0].length) }));
   // "Full album by 4 April": the client's own material. It is only the delivery day when nothing else can be.
@@ -595,6 +597,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     r.status = "Unclear"; r.doubt = true; r.why = "The client mentions this but does not clearly ask for it.";
   }
   for (const d of from.doubts ?? []) { if (reqs.some(r => r.start !== undefined && r.start > d.start && r.status === "Confirmed" && d.about.some(k => k === r.weightKey))) continue; add("decision", `Short answer: “${d.said}” to “${d.question}”`, "Unclear", { index: d.start, len: d.end - d.start }, d.why); reqs[reqs.length - 1].doubt = true; }
+  // "By 10 March or 20 March": as long as the days clash, neither of them is the agreed one.
+  if (reqs.some(r => r.text === "Two different dates in one message")) for (const r of reqs) if (r.weightKey === "deadline" && r.status === "Confirmed") { r.status = "Unclear"; r.why = "The message gives more than one day. Ask which one is the delivery date."; }
   for (const w of watchoutsIn(text)) { add("decision", "To settle: " + w.label.toLowerCase(), "Unclear", w, w.why); reqs[reqs.length - 1].doubt = true; }
   // Two people on the client's side want different things: neither side is agreed until somebody decides.
   const who = from.who ?? labelled(text);
@@ -638,7 +642,7 @@ const TRICK = /ignore (?:all |any )?(?:the )?(?:previous|prior|above)|mark (?:ev
 const CASH = `(?:₹|\\b(?:rs\\.?|inr|usd)\\s?|\\$)\\s?${DIGITS}`, SCALED = DIGITS.replace(/\)\?$/, ")");
 const spokenAmount = (q: string) => { const a = amounts(q)[0]; return a ? (a.minor / 100).toLocaleString("en-IN") : q.trim(); };
 
-const HEDGE = /\b(?:(?:i|we) already have (?:an?|the|our)|(?:tell|advise|suggest|let) (?:me|us) (?:know )?(?:if|whether)|do you think (?:we|i|it|that)|(?:should|shall) (?:we|i) (?:also |even |really )?(?:have|add|include|get|keep|put|need|offer)|do (?:we|i) (?:also |even |really )?need|(?:is|would) (?:a|an|the) .{2,30} (?:useful|worth\w*|necessary|needed|a good idea)|do (?:you|u) (?:also |even )?(?:build|make|do|offer|provide|have|support)|not (?:yet )?(?:sure|decided)|unsure|may ?be|perhaps|might|thinking (?:about|of)|some ?day|in (?:the )?future|(?:is|are|would) (?:it|that|this|.{3,30}) possible|(?:if|whether) .{3,40} (?:is|are) possible|can you tell me (?:if|whether)|shayad|pakka na?hi|soch rahe)(?!\w)|शायद|पक्का नहीं|सोच रह|బహుశా|పక్కా కాదు|ఆలోచిస్తున్న/i;
+const HEDGE = /\b(?:(?:ka|ki|ke baare mein) pata na?hi+n?|gurinchi teli(?:yadu|yaledu)|(?:i|we) already have (?:an?|the|our)|(?:tell|advise|suggest|let) (?:me|us) (?:know )?(?:if|whether)|do you think (?:we|i|it|that)|(?:should|shall) (?:we|i) (?:also |even |really )?(?:have|add|include|get|keep|put|need|offer)|do (?:we|i) (?:also |even |really )?need|(?:is|would) (?:a|an|the) .{2,30} (?:useful|worth\w*|necessary|needed|a good idea)|do (?:you|u) (?:also |even )?(?:build|make|do|offer|provide|have|support)|not (?:yet )?(?:sure|decided)|unsure|may ?be|perhaps|might|thinking (?:about|of)|some ?day|in (?:the )?future|(?:is|are|would) (?:it|that|this|.{3,30}) possible|(?:if|whether) .{3,40} (?:is|are) possible|can you tell me (?:if|whether)|shayad|pakka na?hi|soch rahe)(?!\w)|शायद|पक्का नहीं|सोच रह|బహుశా|పక్కా కాదు|ఆలోచిస్తున్న/i;
 const THEIRS = /\b(?:cousin|friend|brother|sister|uncle|neighbou?r|competitor|rival|dost|bhai)(?:['’]?s|s['’]|\s+(?:ka|ki|ke))\s+(?:\w+\s+){0,2}(?:site|website|app|shop|store|page)|\bold (?:site|website|app)\b|(?:दोस्त|भाई|पड़ोसी) (?:की|का|के) (?:साइट|वेबसाइट|ऐप)|(?:స్నేహితుడి|స్నేహితురాలి|ఫ్రెండ్) (?:సైట్|వెబ్‌?సైట్|యాప్)/i;
 const RIVAL = /\b(?:cousin|friend|brother|sister|uncle|neighbou?r|competitors?|rivals?|another (?:shop|store|company|business|agency|site|website)|other (?:shops?|stores?|companies|sites?|websites?))\b/i;
 const HAS = "(?:also |already |even |both |all )?(?:have|has|had|got|offers?|uses?|shows?|puts?|runs?)\\b";
@@ -659,7 +663,7 @@ function onlyMentioned(text: string, start: number, end: number): boolean {
   const i = cuts.findIndex((c, n) => at >= c && at < (cuts[n + 1] ?? Infinity)), clause = sentence.slice(cuts[i], cuts[i + 1]), after = sentence.slice(cuts[i + 1] ?? sentence.length);
   if (HEDGE.test(clause)) return true;
   // "…, but I am not sure we need that" and "…, पक्का नहीं" speak about what came just before.
-  if (/^[,;\s]*(?:(?:but|lekin|par|लेकिन|కానీ)\s+)?(?:(?:i|we)(?:['’]?m| am|['’]?re| are)?\s+)?(?:not (?:yet )?(?:sure|decided)|unsure|pakka na?hi|पक्का नहीं|పక్కా కాదు)/i.test(after)) return true;
+  if (/^[,;\s]*(?:(?:but|lekin|par|लेकिन|కానీ)\s+)?(?:(?:i|we)(?:['’]?m| am|['’]?re| are)?\s+)?(?:not (?:yet )?(?:sure|decided)|unsure|(?:(?:ka|ke baare mein|ki)\s+)?pata na?hi|pakka na?hi|पक्का नहीं|పక్కా కాదు)/i.test(after)) return true;
   if (theirsAlone(text, from, sentence, at)) return true;
   return THEIRS.test(sentence.slice(0, at)) && !/\b(?:like|similar|same as|jaisa|jaisi)\b|जैस|లాగ|లాంటి|\b(?:i|we) (?:also )?(?:need|want)\b/i.test(sentence.slice(0, at));
 }

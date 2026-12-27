@@ -2,12 +2,14 @@
 
 ```mermaid
 flowchart LR
-  M[Client message, WhatsApp chat or voice note] --> H[Hide phone numbers, emails, passwords]
+  F[Voice note, photo or scan] -- after asking --> V[AI turns it into text]
+  V --> M
+  M[Client message or WhatsApp chat] --> H[Hide phone numbers, emails, passwords and most addresses]
   M --> R[Built-in rules]
-  H --> A[AI: Gemini, then Groq]
+  H --> A[AI reader: Gemini, Groq as backup]
   A --> Q{Is the quote really in the message?}
-  Q -- no --> X[Left out]
-  Q -- yes --> C[Meaning check: does the quote say this?]
+  Q -- no --> X[Not clear, so it is a question]
+  Q -- yes --> C[Meaning check, Groq first: does the quote say this?]
   R --> P[Points: clear, vague, missing]
   C --> P
   P --> K[Questions link, in English, Hindi or Telugu]
@@ -20,17 +22,19 @@ flowchart LR
 ```
 
 - **Web app:** React and TypeScript. The rules run in the browser, so it works with no AI.
+- **Private details:** typed text is cleaned by pattern before it goes to an AI. A voice note, a photo or a scan cannot be cleaned first, so the app asks before it sends one. A PDF with real text is read without AI.
+- **Quote check:** the quote has to be in the message, and the numbers of the point have to be in the quote. Two amounts with swapped names are noticed when the names are budget, total, advance, deposit or balance.
 - **Server:** FastAPI. It holds the AI keys, accounts, projects and links.
 - **Database:** one file on your computer, or PostgreSQL online.
 - **One yes for each version:** the database itself refuses a second one, also when two arrive together.
-- **One source for the agreement:** the card, the client's page, the message, the PDF and every saved version come from the same data.
+- **One source for the agreement:** the card, the client's page, the message and the PDF come from the same data. The client's page is in three languages. The message and the PDF are in English. The client's budget is shown only to the freelancer.
 
 ## Next steps
 
 | When | What | How we will know it works |
 |---|---|---|
-| First week | Permanent database, 5 freelancers try it | No link is lost for 7 days |
+| First week | The database is online since 25 December. Watch it, restore a test backup, and let 5 freelancers try the app | No link is lost for 7 days |
 | First month | 30 real chats, with permission, labelled by two people | Publish the result, good or bad |
 | First month | Native readers check all Hindi and Telugu lines | Every line has a name next to it |
 | Second month | Reads pictures inside a chat export, separate say in price and design | Tried on 10 real projects |
-| Third month | Tamil, Kannada, Marathi and Bengali | Same test set in each language |
+| Third month | One more language as a pilot, once Hindi and Telugu are checked by native readers | It passes the same tests, also for "only if" and "not now" |

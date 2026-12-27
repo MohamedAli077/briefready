@@ -39,7 +39,7 @@
 | You sent this work back | आपने यह काम वापस भेजा | మీరు ఈ పనిని తిరిగి పంపారు |  |
 | This is only about the finished work. It does not change the agreement, and it does not say that anything was paid. | यह सिर्फ़ तैयार काम के बारे में है। इससे समझौता नहीं बदलता, और इसका मतलब यह नहीं कि पैसे दिए जा चुके हैं। | ఇది పూర్తయిన పని గురించి మాత్రమే. దీనితో ఒప్పందం మారదు, డబ్బు చెల్లించినట్లు కూడా కాదు. |  |
 | I accept all of this work | मुझे यह पूरा काम मंज़ूर है | ఈ పని మొత్తం నాకు సరే |  |
-| Something is missing or needs a change | कुछ कम है या बदलाव चाहिए | ఏదో లేదు లేదా మార్పు కావాలి |  |
+| Check it item by item, or ask for a change | एक-एक करके देखें, या बदलाव माँगें | ఒక్కొక్కటిగా చూడండి, లేదా మార్పు అడగండి |  |
 | Hi{0}, the work for {1} is ready. Please check it here: {2} | नमस्ते{0}, {1} का काम तैयार है। कृपया यहाँ देखें: {2} | నమస్తే{0}, {1} పని సిద్ధంగా ఉంది. దయచేసి ఇక్కడ చూడండి: {2} |  |
 | You mentioned a picture or a link. Can you send it again and write what I should copy from it: the layout, the colours, the text or a feature? | आपने किसी तस्वीर या लिंक की बात की। क्या आप उसे फिर से भेजकर लिख सकते हैं कि उसमें से क्या लेना है: लेआउट, रंग, टेक्स्ट या कोई फ़ीचर? | మీరు ఒక ఫోటో లేదా లింక్ గురించి చెప్పారు. దాన్ని మళ్లీ పంపి, అందులో నుంచి ఏది తీసుకోవాలో రాస్తారా: లేఅవుట్, రంగులు, టెక్స్ట్ లేదా ఏదైనా ఫీచర్? |  |
 | You wrote “{0}”. In which city or time zone is that? | आपने “{0}” लिखा। यह किस शहर या टाइम ज़ोन का समय है? | మీరు “{0}” అని రాశారు. అది ఏ నగరం లేదా టైమ్ జోన్ సమయం? |  |
@@ -70,7 +70,7 @@
 | You said yes on {0} | आपने {0} को हाँ कहा | మీరు {0} న అవును అన్నారు |  |
 | Your change request was sent | आपका बदलाव भेज दिया गया | మీ మార్పు పంపించాం |  |
 | {0} will update the agreement and send you a new link. | {0} समझौता बदलकर आपको नया लिंक भेजेंगे। | {0} ఒప్పందాన్ని మార్చి మీకు కొత్త లింక్ పంపుతారు. |  |
-| Hi{0}, here is everything we agreed for {1}. Please check it and say yes here: {2} | नमस्ते{0}, {1} के लिए हमने जो तय किया वह सब यहाँ है। देखकर यहाँ हाँ कहें: {2} | నమస్తే{0}, {1} కోసం మనం అనుకున్నవన్నీ ఇక్కడ ఉన్నాయి. చూసి ఇక్కడ అవును చెప్పండి: {2} |  |
+| Hi{0}, here is the full plan for {1}. Please check it and say yes here: {2} | नमस्ते{0}, {1} की पूरी योजना यहाँ है। देखकर यहाँ हाँ कहें: {2} | నమస్తే{0}, {1} పూర్తి ప్లాన్ ఇక్కడ ఉంది. చూసి ఇక్కడ అవును చెప్పండి: {2} |  |
 | What is your expected delivery date? | आपको यह किस तारीख तक चाहिए? | ఇది మీకు ఏ తేదీకి కావాలి? |  |
 | Which payment gateway or methods should be supported? | ग्राहक किन तरीकों से पेमेंट करेंगे? | కస్టమర్లు ఏ పద్ధతుల్లో చెల్లించాలి? |  |
 | Who will add and update products and stock? | प्रोडक्ट और स्टॉक कौन डालेगा और बदलेगा? | ప్రోడక్ట్‌లు, స్టాక్ ఎవరు పెట్టి మారుస్తారు? |  |

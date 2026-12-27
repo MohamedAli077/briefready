@@ -1,10 +1,12 @@
 # AI evaluation: the short version
 
+*Run on 25 December 2026. The same saved answers, counted again with the app of 27 December, give 17 wrong points instead of 16, and 110 right ones instead of 112 ([recount](../../apps/web/eval/ai-comparison/REPLAY-2026-12-27.md)). The numbers below are from the first run.*
+
 **What we tested.** The same chats, read four ways: our rules alone, an AI alone, both together, and the full app with the meaning check.
 
 **Why.** An AI that sounds sure can put a wrong promise into an agreement. We wanted to know if BriefReady stops that, and what it costs.
 
-**How many.** 89 made-up chats (72 + 17) in English, Hindi and Telugu. Our own labels. Every chat was answered, no question failed.
+**How many.** 89 made-up chats (72 + 17) in English, Hindi and Telugu. Our own labels. Both AIs answered for all 89 chats. The 11 later requests in our set of 100 were not part of this.
 
 **Which AI.** Google Gemini 3.5 Flash-Lite read the chats. OpenAI's open model gpt-oss-120b, on Groq, checked the meaning. All inside the free plans.
 
@@ -30,8 +32,8 @@
 ## What the team can safely say
 
 1. "On 89 made-up chats, an AI alone confirmed 9 of 63 points that should have stayed open. The full app confirmed 1."
-2. "With our rules and quote checks around the AI, wrong confirmed points fell from 47 to 16."
-3. "Every point BriefReady confirmed had a quote that is really in the chat: 263 of 263."
+2. "With our rules and quote checks around the AI, wrong confirmed points fell from 47 to 16 in the first run, and to 17 when the same answers were counted again on 27 December."
+3. "Every point BriefReady confirmed had a quote that is really in the chat: 263 of 263 in the first run, 266 of 266 in the recount."
 4. "We tested our own meaning check, and it did not improve the result yet. It would have asked the client 11 extra questions and it caught no mistake. We think we know why, and we publish it."
 5. "These are our own made-up chats. The next step is real chats, labelled by people."
 

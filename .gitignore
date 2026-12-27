@@ -23,6 +23,7 @@ apps/web/eval/chats/real*
 # Saved AI answers hold the words of the chat. Only those of the made-up chats are shared.
 apps/web/eval/ai-comparison/*
 !apps/web/eval/ai-comparison/RESULTS.md
+!apps/web/eval/ai-comparison/REPLAY-2026-12-27.md
 !apps/web/eval/ai-comparison/results.json
 !apps/web/eval/ai-comparison/synthetic.answers.json
 !apps/web/eval/ai-comparison/synthetic.flash.answers.json

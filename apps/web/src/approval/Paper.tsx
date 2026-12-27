@@ -25,6 +25,6 @@ export default function Paper({ a, at, by, how, n }: { a: Agreement; at?: string
     <footer><div><b>{from}</b><span>Prepared by</span></div><div><b>{at ? by || Who : " "}</b><span>{at ? `${METHOD[how ?? (by ? "link" : "old")].replace(/\bby you\b/, "by " + from)}, ${at}` : "Waiting for a yes"}</span></div></footer>
     {a.rebuilt && <p className="papernote">This approval is from before BriefReady kept an exact copy. The points are the ones that were approved. The names, the price and the date may not be what the client’s page showed then.</p>}
     {a.lang && a.lang !== "en" && <p className="papernote">The approval page opened in {a.lang === "hi" ? "Hindi" : "Telugu"} first. This is the English wording, which is the one that counts.</p>}
-    <p className="papernote">{a.assumed.length > 0 ? `“You” on this page means ${who}. ` : ""}This is a record of what two people agreed. It is not legal advice.</p>
+    <p className="papernote">{a.assumed.length > 0 ? `“You” on this page means ${who}. ` : ""}{at ? "This is a record of what two people agreed." : `This is a proposal. Nothing is agreed until ${who} says yes.`} It is not legal advice.</p>
   </article>);
 }

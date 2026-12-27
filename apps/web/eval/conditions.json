@@ -1,0 +1,1807 @@
+[
+[
+"first set",
+"Build a website. Include a blog unless our editor quits.",
+"?Blog"
+],
+[
+"first set",
+"Website for my gym. Add online booking unless the trainer says no.",
+"?booking"
+],
+[
+"first set",
+"Need a site. Put a gallery in, unless it costs extra.",
+"?Gallery"
+],
+[
+"first set",
+"Need a site with a gallery. Add login if my partner likes the idea.",
+"+Gallery ?accounts"
+],
+[
+"first set",
+"Website mein login sirf tab lagana agar free ho.",
+"?accounts"
+],
+[
+"first set",
+"Website banao. Gallery tabhi dalna jab photos aa jaye.",
+"?Gallery"
+],
+[
+"first set",
+"Website chahiye. Blog tab hi rakhna jab main bolu.",
+"?Blog"
+],
+[
+"first set",
+"Website lo login nenu cheptene pettu.",
+"?accounts"
+],
+[
+"first set",
+"Website kavali. Blog free ayithe ne pettandi.",
+"?Blog"
+],
+[
+"first set",
+"Website kavali. Gallery kharchu thakkuva ayithe matrame pettandi.",
+"?Gallery"
+],
+[
+"first set",
+"वेबसाइट में लॉगिन तभी लगाना जब मैं कहूँ।",
+"?accounts"
+],
+[
+"first set",
+"वेबसाइट चाहिए। गैलरी सिर्फ तब रखना जब फोटो मिल जाएँ।",
+"?Gallery"
+],
+[
+"first set",
+"వెబ్‌సైట్‌లో లాగిన్ నేను చెబితేనే పెట్టండి.",
+"?accounts"
+],
+[
+"first set",
+"వెబ్‌సైట్ కావాలి. బ్లాగ్ ఉచితం అయితేనే పెట్టండి.",
+"?Blog"
+],
+[
+"first set",
+"Website चाहिए. Login only अगर free है.",
+"?accounts"
+],
+[
+"first set",
+"Website కావాలి. Blog only if free.",
+"?Blog"
+],
+[
+"first set",
+"Website for my shop. Customers should login only if they want to track orders.",
+"+accounts"
+],
+[
+"first set",
+"Website for my hotel. Guests can book a table online unless we are closed.",
+"+booking"
+],
+[
+"first set",
+"Website with login. Show the gallery only when a user is signed in.",
+"+accounts"
+],
+[
+"first set",
+"Website chahiye. Pehle login bola tha, ab hata do.",
+"-accounts"
+],
+[
+"first set",
+"Website chahiye. Pehle blog bola tha, ab nahi chahiye.",
+"-Blog"
+],
+[
+"first set",
+"Website chahiye login ke saath. Login rehne do ab.",
+"-accounts"
+],
+[
+"first set",
+"Need a website. I asked for a gallery before, drop it now.",
+"-Gallery"
+],
+[
+"first set",
+"Need a website. Earlier I said blog, forget that.",
+"-Blog"
+],
+[
+"first set",
+"Website kavali. Mundu login adiganu, ippudu teeseyandi.",
+"-accounts"
+],
+[
+"first set",
+"Website kavali. Mundu blog annanu, ippudu avasaram ledu.",
+"-Blog"
+],
+[
+"first set",
+"वेबसाइट चाहिए। पहले लॉगिन बोला था, अब हटा दो।",
+"-accounts"
+],
+[
+"first set",
+"వెబ్‌సైట్ కావాలి. ముందు బ్లాగ్ అన్నాను, ఇప్పుడు తీసేయండి.",
+"-Blog"
+],
+[
+"first set",
+"Website కావాలి, पहले login बोला था, अब मत लगाना।",
+"-accounts"
+],
+[
+"first set",
+"Need a website with login. The old logo was blue, remove it from the header.",
+"+accounts"
+],
+[
+"first set",
+"Need a website with a gallery and login. Remove the login.",
+"+Gallery -accounts"
+],
+[
+"first set",
+"Website chahiye. Pehle login nahi bola tha, ab login chahiye.",
+"+accounts"
+],
+[
+"first set",
+"Build a website. Delivery by 31 February 2027.",
+"?date"
+],
+[
+"first set",
+"Need a website by 31 April 2027.",
+"?date"
+],
+[
+"first set",
+"Need a website by 29 February 2028.",
+"+29 February 2028"
+],
+[
+"first set",
+"Website chahiye 30 February tak.",
+"?date"
+],
+[
+"first set",
+"वेबसाइट 31 अप्रैल 2027 तक चाहिए।",
+"?date"
+],
+[
+"first set",
+"Need a website by 31/06/2027.",
+"?date"
+],
+[
+"first set",
+"Need a website by 30 April 2027.",
+"+30 April 2027"
+],
+[
+"first set",
+"Build a website. Budget ₹-5000.",
+"?budget"
+],
+[
+"first set",
+"Website. Budget - ₹25,000.",
+"+25,000"
+],
+[
+"first set",
+"Website budget: -20000 rupees",
+"?budget"
+],
+[
+"first set",
+"Website. Budget ₹20,000-25,000.",
+"?20,000"
+],
+[
+"first set",
+"Website. Photos by 7 March, deliver by 22 March.",
+"+22 March nodates"
+],
+[
+"first set",
+"Website kavali. Photos 4 June ki ista. Delivery by 18 June.",
+"+18 June nodates"
+],
+[
+"first set",
+"Need a website. I will share the logo by 3 May. Website should be ready by 20 May.",
+"+20 May nodates"
+],
+[
+"first set",
+"Website बनाओ. Photos by 6 July. Delivery 25 July కి కావాలి.",
+"+25 July nodates"
+],
+[
+"first set",
+"Need a website by 5 May. Actually no, need it by 9 June.",
+"+9 June nodates"
+],
+[
+"first set",
+"Need a website. Use a gallery instead of a blog.",
+"+Gallery -Blog"
+],
+[
+"first set",
+"Website चाहिए, login వద్దు, gallery please.",
+"+Gallery -accounts"
+],
+[
+"first set",
+"Website with galery and contct form.",
+"+Gallery +Contact form"
+],
+[
+"first set",
+"Website with a photo galary and a blog page.",
+"+Gallery +Blog"
+],
+[
+"first set",
+"Website for our art gallery in Pune.",
+"0Gallery"
+],
+[
+"first set",
+"Website. A login and gallery please.",
+"+Gallery +accounts"
+],
+[
+"batch 1",
+"We want a bakery site. Include a contact form unless Instagram messages are enough.",
+"?Contact form"
+],
+[
+"batch 1",
+"Shop website with a gallery. Payments only if my bank approves.",
+"+Gallery ?payment"
+],
+[
+"batch 1",
+"Make a site for my school. If our principal wants it, add a blog.",
+"?Blog"
+],
+[
+"batch 1",
+"Portfolio site please. A blog would be added only once I hire a writer.",
+"?Blog"
+],
+[
+"batch 1",
+"Website for salon. Add login if possible.",
+"?accounts"
+],
+[
+"batch 1",
+"Website for salon with a blog. My sister wants pink.",
+"+Blog"
+],
+[
+"batch 1",
+"Hotel ki site banao. Booking tabhi chahiye jab staff ready ho.",
+"?booking"
+],
+[
+"batch 1",
+"Site banani hai, gallery bhi. Login tab hi dena jab budget bache.",
+"?accounts"
+],
+[
+"batch 1",
+"Restaurant website. Online payment sirf tab jab GST number aa jaye.",
+"?payment"
+],
+[
+"batch 1",
+"Clinic site kavali. Booking doctor oppukunte ne pettandi.",
+"?booking"
+],
+[
+"batch 1",
+"Clinic site kavali. Blog time unte ne cheyyandi.",
+"?Blog"
+],
+[
+"batch 1",
+"दुकान की वेबसाइट चाहिए। ब्लॉग तभी जोड़ना जब समय मिले।",
+"?Blog"
+],
+[
+"batch 1",
+"మా షాప్ వెబ్‌సైట్ కావాలి. గ్యాలరీ ఫోటోలు వస్తేనే పెట్టండి.",
+"?Gallery"
+],
+[
+"batch 1",
+"Members can cancel a class online if they want. Website with login.",
+"+accounts"
+],
+[
+"batch 1",
+"Website for gym with login. Only when a member pays, unlock the videos.",
+"+accounts"
+],
+[
+"batch 1",
+"Website with a blog. If the server is down, show a message.",
+"+Blog"
+],
+[
+"batch 1",
+"Website chahiye, blog bhi. Pehle payment gateway bola tha, ab rehne do.",
+"+Blog -payment"
+],
+[
+"batch 1",
+"Site chahiye. Pehle booking socha tha, ab cancel karo.",
+"-booking"
+],
+[
+"batch 1",
+"Site kavali, gallery kavali. Mundu login cheppanu, ippudu vaddu.",
+"+Gallery -accounts"
+],
+[
+"batch 1",
+"वेबसाइट चाहिए, गैलरी भी। पहले ब्लॉग कहा था, अब नहीं चाहिए।",
+"+Gallery -Blog"
+],
+[
+"batch 1",
+"Website with login and blog. Forget the blog.",
+"+accounts -Blog"
+],
+[
+"batch 1",
+"Website with contact form. Old site had login, remove that.",
+"+Contact form -accounts"
+],
+[
+"batch 1",
+"Pehle blog nahi chahiye tha, ab chahiye. Website banao.",
+"+Blog"
+],
+[
+"batch 1",
+"Site by 30 February.",
+"?date"
+],
+[
+"batch 1",
+"Launch on 31 June 2027 please, it is a website.",
+"?date"
+],
+[
+"batch 1",
+"Website by 31 November 2027.",
+"?date"
+],
+[
+"batch 1",
+"Website by 31 December 2027.",
+"+31 December 2027"
+],
+[
+"batch 1",
+"Website by February 29, 2028.",
+"+29"
+],
+[
+"batch 1",
+"Website by 12/31/2027.",
+"+2027"
+],
+[
+"batch 1",
+"Logo by 28 Feb 2027, budget 4000.",
+"+28 Feb +4000"
+],
+[
+"batch 1",
+"Website budget ₹30,000 - 40,000.",
+"?30,000"
+],
+[
+"batch 1",
+"Website, budget 30k to 40k.",
+"?30k"
+],
+[
+"batch 1",
+"Website ka budget 20-25 hazaar.",
+"?budget"
+],
+[
+"batch 1",
+"Website, budget: 25,000, 5 pages.",
+"+25,000"
+],
+[
+"batch 1",
+"Website. Budget:- 25,000",
+"+25,000"
+],
+[
+"batch 1",
+"Website, budget is ₹18,000 - including hosting.",
+"+18,000"
+],
+[
+"batch 1",
+"Website. Text will come by 2 April, launch by 20 April.",
+"+20 April nodates"
+],
+[
+"batch 1",
+"Website. I will give logo and photos on 3 March. Need everything live by 30 March.",
+"+30 March nodates"
+],
+[
+"batch 1",
+"Website by 10 March or 20 March.",
+"?date"
+],
+[
+"batch 1",
+"Wedding film. Photographer gives clips by 4 May, final video by 25 May.",
+"+25 May nodates"
+],
+[
+"batch 1",
+"Website. Blog hatao, gallery lagao.",
+"+Gallery -Blog"
+],
+[
+"batch 1",
+"Site with gallary, blog and conatct form.",
+"+Gallery +Blog +Contact form"
+],
+[
+"batch 1",
+"Website for my gallery in Hyderabad.",
+"0Gallery"
+],
+[
+"batch 1",
+"Website. No gallery please.",
+"0Gallery"
+],
+[
+"batch 1",
+"Website. Replace the blog with a gallery.",
+"+Gallery -Blog"
+],
+[
+"batch 1",
+"Website, login chahiye. Agar user login kare toh orders dikhe.",
+"+accounts"
+],
+[
+"batch 1",
+"Website with login unless you think it is too much.",
+"?accounts"
+],
+[
+"batch 1",
+"Website banao. Customer login tabhi kare jab order kare.",
+"+accounts"
+],
+[
+"batch 1",
+"Website with a blog. Don't forget the contact form.",
+"+Blog +Contact form"
+],
+[
+"batch 1",
+"Website. Replace the blog with a new blog.",
+"+Blog"
+],
+[
+"batch 2",
+"Need a site for my cafe. Provided my father agrees, add online payments.",
+"0payment"
+],
+[
+"batch 2",
+"Website for tuition centre. Login is fine as long as it doesn't raise the price.",
+"0accounts"
+],
+[
+"batch 2",
+"Site for my shop. Blog depends on whether my cousin can write.",
+"0Blog"
+],
+[
+"batch 2",
+"Website please. Gallery, subject to photographer's permission.",
+"0Gallery"
+],
+[
+"batch 2",
+"I want a website with a gallery and contact form. If you have time, a blog as well.",
+"+Gallery +Contact form 0Blog"
+],
+[
+"batch 2",
+"Website with login. On second thought, no login.",
+"0accounts"
+],
+[
+"batch 2",
+"Website with blog. Scrap that, no blog.",
+"0Blog"
+],
+[
+"batch 2",
+"We said gallery last week but the boss said no to it. Website only.",
+"0Gallery"
+],
+[
+"batch 2",
+"Website with a contact form. Users who forget their password should get an email. Login needed.",
+"+Contact form +accounts"
+],
+[
+"batch 2",
+"If a customer books late, charge extra. Need online booking on the website.",
+"+booking"
+],
+[
+"batch 2",
+"Website chahiye, agar budget mein aaye toh blog bhi.",
+"0Blog"
+],
+[
+"batch 2",
+"Website chahiye. Papa haan bole to hi login lagana.",
+"0accounts"
+],
+[
+"batch 2",
+"Website chahiye. Gallery wala idea chhod do.",
+"0Gallery"
+],
+[
+"batch 2",
+"Website chahiye, contact form zaroor. Blog ki zarurat nahi ab.",
+"+Contact form 0Blog"
+],
+[
+"batch 2",
+"Site banao. Booking sirf paid members ke liye.",
+"+booking"
+],
+[
+"batch 2",
+"Website kavali. Maa nanna sare ante login pettandi.",
+"0accounts"
+],
+[
+"batch 2",
+"Website kavali. Gallery vaddu anukuntunnam, contact form kavali.",
+"0Gallery +Contact form"
+],
+[
+"batch 2",
+"Website kavali, blog kuda. Login gurinchi tarvata matladadam.",
+"+Blog 0accounts"
+],
+[
+"batch 2",
+"वेबसाइट चाहिए। अगर बजट में आए तो ब्लॉग भी।",
+"0Blog"
+],
+[
+"batch 2",
+"वेबसाइट चाहिए। गैलरी वाला आइडिया छोड़ दो।",
+"0Gallery"
+],
+[
+"batch 2",
+"वेबसाइट चाहिए, लॉगिन और गैलरी के साथ।",
+"+accounts +Gallery"
+],
+[
+"batch 2",
+"వెబ్‌సైట్ కావాలి. బడ్జెట్ సరిపోతే బ్లాగ్ పెట్టండి.",
+"0Blog"
+],
+[
+"batch 2",
+"వెబ్‌సైట్ కావాలి. గ్యాలరీ ఇక వద్దు.",
+"0Gallery"
+],
+[
+"batch 2",
+"వెబ్‌సైట్, లాగిన్, గ్యాలరీ కావాలి.",
+"+accounts +Gallery"
+],
+[
+"batch 2",
+"Website by 32 March 2027.",
+"?date"
+],
+[
+"batch 2",
+"Website by 45/03/2027.",
+"0date"
+],
+[
+"batch 2",
+"Website by 30 June 2027, photos will reach you 2 June.",
+"+30 June nodates"
+],
+[
+"batch 2",
+"Website, logo files on 5 May, go live 20 May.",
+"+20 May nodates"
+],
+[
+"batch 2",
+"Website. Budget between 20,000 and 30,000.",
+"?budget"
+],
+[
+"batch 2",
+"Website. Budget is not 40,000, it is 35,000.",
+"+35,000"
+],
+[
+"batch 2",
+"Website. My rent is 20,000 and my budget is 30,000.",
+"+30,000"
+],
+[
+"batch 2",
+"Website. I paid 12,000 to the last guy. Budget 18,000.",
+"+18,000"
+],
+[
+"batch 2",
+"Website budget minus 5000.",
+"0budget"
+],
+[
+"batch 2",
+"Website. Budget 25,000 max including hosting.",
+"+25,000"
+],
+[
+"batch 2",
+"Website budget 1.5 lakh.",
+"+1.5 lakh"
+],
+[
+"batch 2",
+"Website. Add galary and login.",
+"+Gallery +accounts"
+],
+[
+"batch 2",
+"Website. Login instead of contact form.",
+"+accounts 0Contact form"
+],
+[
+"batch 2",
+"Website with gallery rather than a blog.",
+"+Gallery 0Blog"
+],
+[
+"batch 2",
+"Website. No need for a blog, a gallery will do.",
+"+Gallery 0Blog"
+],
+[
+"batch 2",
+"Website with everything except login.",
+"0accounts"
+],
+[
+"batch 3",
+"Website for my gym. Add a blog provided the trainer is willing.",
+"0Blog"
+],
+[
+"batch 3",
+"Website for my gym with a gallery. If money is left, add login.",
+"+Gallery 0accounts"
+],
+[
+"batch 3",
+"Website with all pages except the blog.",
+"0Blog"
+],
+[
+"batch 3",
+"Website with gallery and login. All pages except home need a header.",
+"+Gallery +accounts"
+],
+[
+"batch 3",
+"Portfolio website. Contact form yes, blog no.",
+"+Contact form 0Blog"
+],
+[
+"batch 3",
+"Website for hostel. Parents must be able to log in. Add a gallery if my warden is happy with it.",
+"+accounts 0Gallery"
+],
+[
+"batch 3",
+"If the customer pays online, send a receipt. Website with online payments.",
+"+Online payment"
+],
+[
+"batch 3",
+"Website, 5 pages, blog included. Show a message if there is no time slot left.",
+"+Blog"
+],
+[
+"batch 3",
+"Website chahiye. Client haan kare to payment gateway lagana.",
+"0payment"
+],
+[
+"batch 3",
+"Website chahiye. Login rehne do, blog chahiye.",
+"+Blog 0accounts"
+],
+[
+"batch 3",
+"Website chahiye gallery ke saath. Blog ka pata nahi.",
+"+Gallery 0Blog"
+],
+[
+"batch 3",
+"Website kavali. Time dorikite blog pettandi.",
+"0Blog"
+],
+[
+"batch 3",
+"Website kavali, gallery teesesi contact form pettandi.",
+"0Gallery +Contact form"
+],
+[
+"batch 3",
+"वेबसाइट चाहिए, गैलरी चाहिए। लॉगिन रहने दो।",
+"+Gallery 0accounts"
+],
+[
+"batch 3",
+"वेबसाइट चाहिए। मालिक हाँ बोले तो ब्लॉग लगाना।",
+"0Blog"
+],
+[
+"batch 3",
+"వెబ్‌సైట్ కావాలి, బ్లాగ్ కావాలి. లాగిన్ అక్కర్లేదు.",
+"+Blog 0accounts"
+],
+[
+"batch 3",
+"వెబ్‌సైట్ కావాలి. మా నాన్న ఒప్పుకుంటే గ్యాలరీ పెట్టండి.",
+"0Gallery"
+],
+[
+"batch 3",
+"Website by 29 Feb 2028, budget 20,000.",
+"+29 +20,000"
+],
+[
+"batch 3",
+"Website by 0 March 2027.",
+"0date"
+],
+[
+"batch 3",
+"Website budget ₹12,000/-",
+"+12,000"
+],
+[
+"batch 3",
+"Website budget Rs. -8000",
+"0budget"
+],
+[
+"batch 3",
+"Website budget 10-12k.",
+"?budget"
+],
+[
+"batch 3",
+"Website, menu and photos on 3 July, website ready 30 July.",
+"+30 July nodates"
+],
+[
+"batch 3",
+"Website delivery 5 Aug, or maybe 12 Aug.",
+"0date"
+],
+[
+"batch 3",
+"Website with a galery page and a cotact form.",
+"+Gallery"
+],
+[
+"batch 3",
+"Website where users can log in and upload photos.",
+"+accounts"
+],
+[
+"batch 3",
+"Website; my wife wants a blog, I also want it.",
+"+Blog"
+],
+[
+"batch 3",
+"Website. Do we need login? You tell me.",
+"0accounts"
+],
+[
+"batch 3",
+"Website, blog, gallery, login. Remove blog later if it is slow.",
+"+Gallery +accounts"
+],
+[
+"batch 3",
+"Website with no login but with a gallery.",
+"+Gallery 0accounts"
+],
+[
+"batch 3",
+"Website with a gallery page.",
+"+Gallery"
+],
+[
+"batch 3",
+"Website. Customer login aithe orders chupinchandi, blog kuda kavali.",
+"+Blog"
+],
+[
+"batch 3",
+"వెబ్‌సైట్ కావాలి. కస్టమర్ లాగిన్ అయితే ఆర్డర్లు చూపించండి.",
+"+accounts"
+],
+[
+"batch 4",
+"Need a website for my dental clinic. Put in online booking once our receptionist is trained.",
+"0booking"
+],
+[
+"batch 4",
+"Website for our NGO with a gallery. Donations by card only if the trust allows it.",
+"+Gallery 0payment"
+],
+[
+"batch 4",
+"Website for our bakery. We might drop the blog, let's see.",
+"0Blog"
+],
+[
+"batch 4",
+"Please build a site. The blog can wait.",
+"0Blog"
+],
+[
+"batch 4",
+"A site with login, please. Hmm, my brother says login is a bad idea, so leave it.",
+"0accounts"
+],
+[
+"batch 4",
+"Site for a yoga teacher. Contact form is a must. Gallery is a maybe.",
+"+Contact form 0Gallery"
+],
+[
+"batch 4",
+"Website: blog, gallery, contact form. Cross out the blog.",
+"+Gallery +Contact form 0Blog"
+],
+[
+"batch 4",
+"I need online booking, and customers can cancel if they are sick.",
+"+booking"
+],
+[
+"batch 4",
+"Website chahiye. Blog tab daalna jab main content bhej doon.",
+"0Blog"
+],
+[
+"batch 4",
+"Website chahiye. Login ka socha tha par ab mood nahi hai.",
+"0accounts"
+],
+[
+"batch 4",
+"Website chahiye aur gallery bhi. Login agar zyada kaam ho to rehne dena.",
+"+Gallery 0accounts"
+],
+[
+"batch 4",
+"Website banani hai. Booking hona hi chahiye, blog optional hai.",
+"+booking 0Blog"
+],
+[
+"batch 4",
+"Website kavali. Login pettali anukunna kani vaddu.",
+"0accounts"
+],
+[
+"batch 4",
+"Website kavali. Gallery kavali, blog time unte chuddam.",
+"+Gallery 0Blog"
+],
+[
+"batch 4",
+"Website kavali. Budget 30 velu datakudadu.",
+"+30"
+],
+[
+"batch 4",
+"वेबसाइट चाहिए। लॉगिन बाद में सोचेंगे, गैलरी अभी चाहिए।",
+"+Gallery 0accounts"
+],
+[
+"batch 4",
+"वेबसाइट चाहिए। ब्लॉग सोचा था लेकिन अब ज़रूरत नहीं।",
+"0Blog"
+],
+[
+"batch 4",
+"वेबसाइट चाहिए। पैसे बचे तो गैलरी बनाना।",
+"0Gallery"
+],
+[
+"batch 4",
+"వెబ్‌సైట్ కావాలి. బ్లాగ్ అనుకున్నాను కానీ ఇప్పుడు వద్దు.",
+"0Blog"
+],
+[
+"batch 4",
+"వెబ్‌సైట్ కావాలి. లాగిన్ తర్వాత చూద్దాం, గ్యాలరీ ఇప్పుడే కావాలి.",
+"+Gallery 0accounts"
+],
+[
+"batch 4",
+"Website by 31 September 2027.",
+"0date"
+],
+[
+"batch 4",
+"Website, the menu photos will come on 4 April and I need it live on 24 April.",
+"+24 April nodates"
+],
+[
+"batch 4",
+"Website by the 15th of June 2027, budget ₹28,500.",
+"+15 +28,500"
+],
+[
+"batch 4",
+"Website. Budget: 15,000 to 18,000 rupees.",
+"?budget"
+],
+[
+"batch 4",
+"Website. Last year I spent 60,000 on ads. For this I can pay 22,000.",
+"+22,000"
+],
+[
+"batch 4",
+"Website. My landlord wants 25,000 this month. Budget for the site 19,000.",
+"+19,000"
+],
+[
+"batch 4",
+"Website, budget 20,000 but not a rupee more.",
+"+20,000"
+],
+[
+"batch 4",
+"Website. Please do not forget the gallery.",
+"+Gallery"
+],
+[
+"batch 4",
+"Website, without a blog, with login.",
+"+accounts 0Blog"
+],
+[
+"batch 4",
+"Website with login or without, whichever is cheaper.",
+"0accounts"
+],
+[
+"batch 5",
+"Website for my pet shop. Online payments would be great down the line.",
+"0payment"
+],
+[
+"batch 5",
+"Website for my pet shop. A blog isn't a must.",
+"0Blog"
+],
+[
+"batch 5",
+"Website for my school. Parents asked for a login, I'm not convinced.",
+"0accounts"
+],
+[
+"batch 5",
+"Website for a florist. Gallery yes, contact form yes, blog hmm.",
+"+Gallery +Contact form 0Blog"
+],
+[
+"batch 5",
+"Website with a blog. My partner is against the blog though.",
+"0Blog"
+],
+[
+"batch 5",
+"Could you add login? Only once we have 100 members. Need a website.",
+"0accounts"
+],
+[
+"batch 5",
+"Website with online booking and login, both are required from day one.",
+"+booking +accounts"
+],
+[
+"batch 5",
+"We want a site with a gallery, and please make the contact form big.",
+"+Gallery +Contact form"
+],
+[
+"batch 5",
+"A website with login. When a student logs in, show the marks.",
+"+accounts"
+],
+[
+"batch 5",
+"Website. Leave room for a blog, we will fill it next year.",
+"0Blog"
+],
+[
+"batch 5",
+"Website chahiye. Blog abhi rehne dete hain.",
+"0Blog"
+],
+[
+"batch 5",
+"Website chahiye. Gallery pakka chahiye, login pe baad mein baat karenge.",
+"+Gallery 0accounts"
+],
+[
+"batch 5",
+"Website chahiye. Booking ka system mat banana.",
+"0booking"
+],
+[
+"batch 5",
+"Website chahiye contact form aur blog ke saath.",
+"+Contact form +Blog"
+],
+[
+"batch 5",
+"Website chahiye. Login zaruri nahi.",
+"0accounts"
+],
+[
+"batch 5",
+"Website kavali. Blog kavali ani anukuntunna kani confirm kadu.",
+"0Blog"
+],
+[
+"batch 5",
+"Website kavali contact form tho, login akkarledu.",
+"+Contact form 0accounts"
+],
+[
+"batch 5",
+"Website kavali. Booking tappakunda undali.",
+"+booking"
+],
+[
+"batch 5",
+"Website kavali. Gallery inka decide cheyaledu.",
+"0Gallery"
+],
+[
+"batch 5",
+"वेबसाइट चाहिए। लॉगिन पक्का चाहिए, ब्लॉग शायद।",
+"+accounts 0Blog"
+],
+[
+"batch 5",
+"वेबसाइट चाहिए। गैलरी की जगह ब्लॉग रखो।",
+"+Blog 0Gallery"
+],
+[
+"batch 5",
+"वेबसाइट चाहिए। बुकिंग ज़रूर चाहिए।",
+"+booking"
+],
+[
+"batch 5",
+"వెబ్‌సైట్ కావాలి. గ్యాలరీ తప్పకుండా కావాలి.",
+"+Gallery"
+],
+[
+"batch 5",
+"వెబ్‌సైట్ కావాలి. బ్లాగ్ ఇంకా నిర్ణయించలేదు.",
+"0Blog"
+],
+[
+"batch 5",
+"వెబ్‌సైట్ కావాలి. లాగిన్ బదులు గ్యాలరీ పెట్టండి.",
+"+Gallery 0accounts"
+],
+[
+"batch 5",
+"Website by 12th of August 2027, budget 33,000.",
+"+12 +33,000"
+],
+[
+"batch 5",
+"Website. Budget 20,000 or 25,000, not sure.",
+"0budget"
+],
+[
+"batch 5",
+"Website by 7 July, though 14 July is also okay.",
+"0date"
+],
+[
+"batch 5",
+"Website. Logo design was 5,000 last time. Budget now is 24,000.",
+"+24,000"
+],
+[
+"batch 5",
+"Website budget: twenty thousand rupees.",
+"0Blog"
+],
+[
+"batch 6",
+"Website for a law firm. We were going to have a blog but nobody has time for it.",
+"0Blog"
+],
+[
+"batch 6",
+"Website for a law firm. Appointment booking is essential.",
+"+booking"
+],
+[
+"batch 6",
+"Website for a law firm with a contact form. Client login could come with version 2.",
+"+Contact form 0accounts"
+],
+[
+"batch 6",
+"Website for my band. Gallery and blog. Blog only gets built if we win the contest.",
+"+Gallery 0Blog"
+],
+[
+"batch 6",
+"Website for my band. I hate blogs. A gallery is needed.",
+"0Blog +Gallery"
+],
+[
+"batch 6",
+"Website for a cafe. Online ordering no, table booking yes.",
+"+booking"
+],
+[
+"batch 6",
+"Website for a cafe. Payment gateway? Too expensive for us.",
+"0payment"
+],
+[
+"batch 6",
+"I would love a gallery on the website, and also a login for staff.",
+"+Gallery +accounts"
+],
+[
+"batch 6",
+"The website needs login. Members who forget their password should reset it by email.",
+"+accounts"
+],
+[
+"batch 6",
+"Website with online payments. The payment must not fail on slow internet.",
+"+payment"
+],
+[
+"batch 6",
+"Website with a gallery. I am not good with computers, so keep it easy.",
+"+Gallery"
+],
+[
+"batch 6",
+"Website with a contact form. It should not be longer than 4 fields.",
+"+Contact form"
+],
+[
+"batch 6",
+"Website chahiye. Gallery daal dena, blog se kya fayda.",
+"+Gallery 0Blog"
+],
+[
+"batch 6",
+"Website chahiye. Payment gateway pe abhi soch raha hoon.",
+"0payment"
+],
+[
+"batch 6",
+"Website chahiye login ke saath. Password bhoolna nahi chahiye kisi ko.",
+"+accounts"
+],
+[
+"batch 6",
+"Website chahiye. Contact form bhi daal do bhai.",
+"+Contact form"
+],
+[
+"batch 6",
+"Website chahiye. Blog na bhi ho to chalega.",
+"0Blog"
+],
+[
+"batch 6",
+"Website kavali. Contact form kuda pettandi.",
+"+Contact form"
+],
+[
+"batch 6",
+"Website kavali. Login avasarama ani alochistunna.",
+"0accounts"
+],
+[
+"batch 6",
+"Website kavali. Blog lekunda cheyyandi, gallery tho.",
+"0Blog +Gallery"
+],
+[
+"batch 6",
+"Website kavali. Online payment pettandi, customers adugutunnaru.",
+"+payment"
+],
+[
+"batch 6",
+"वेबसाइट चाहिए। ब्लॉग न भी हो तो चलेगा।",
+"0Blog"
+],
+[
+"batch 6",
+"वेबसाइट चाहिए। गैलरी ज़रूर लगाना।",
+"+Gallery"
+],
+[
+"batch 6",
+"वेबसाइट चाहिए। लॉगिन के बारे में सोच रहा हूँ।",
+"0accounts"
+],
+[
+"batch 6",
+"వెబ్‌సైట్ కావాలి. బ్లాగ్ లేకుండా చేయండి.",
+"0Blog"
+],
+[
+"batch 6",
+"వెబ్‌సైట్ కావాలి. లాగిన్ గురించి ఆలోచిస్తున్నాను.",
+"0accounts"
+],
+[
+"batch 6",
+"వెబ్‌సైట్ కావాలి, కాంటాక్ట్ ఫారం కూడా పెట్టండి.",
+"+Contact form"
+],
+[
+"batch 6",
+"Website due 30 February 2028, budget 21,000.",
+"0date +21,000"
+],
+[
+"batch 6",
+"Website. Budget is 18k, not more, please.",
+"+18k"
+],
+[
+"batch 6",
+"Website. Budget ₹0 for now, will tell later.",
+"0budget"
+],
+[
+"batch 7",
+"Website for my travel agency with a blog and a contact form.",
+"+Blog +Contact form"
+],
+[
+"batch 7",
+"Website for my travel agency. The login idea came from my nephew, I doubt it.",
+"0accounts"
+],
+[
+"batch 7",
+"Website for my travel agency. Let's do a gallery first and a blog in summer.",
+"+Gallery 0Blog"
+],
+[
+"batch 7",
+"Website for my travel agency. Customers should book tours online and pay online.",
+"+payment"
+],
+[
+"batch 7",
+"Website for a tailor. Blog? Nah.",
+"0Blog"
+],
+[
+"batch 7",
+"Website for a tailor. Gallery, contact form, nothing else.",
+"+Gallery +Contact form"
+],
+[
+"batch 7",
+"Website for a tailor. My old site had a blog, it was useless.",
+"0Blog"
+],
+[
+"batch 7",
+"Website for a tailor. Add a login page and an admin panel.",
+"+accounts"
+],
+[
+"batch 7",
+"Website for a tailor. Only if you give a discount will I take the gallery.",
+"0Gallery"
+],
+[
+"batch 7",
+"Website for a tailor. Contact form should have name, phone and message.",
+"+Contact form"
+],
+[
+"batch 7",
+"Website for a tailor. Assume no login unless I tell you.",
+"0accounts"
+],
+[
+"batch 7",
+"Website chahiye tailor shop ka. Gallery zaroor honi chahiye.",
+"+Gallery"
+],
+[
+"batch 7",
+"Website chahiye. Blog likhne wala koi nahi hai hamare paas.",
+"0Blog"
+],
+[
+"batch 7",
+"Website chahiye. Login aur payment dono chahiye.",
+"+accounts +payment"
+],
+[
+"batch 7",
+"Website chahiye. Contact form mein sirf naam aur number ho.",
+"+Contact form"
+],
+[
+"batch 7",
+"Website chahiye. Booking wali cheez next month dekhte hain.",
+"0booking"
+],
+[
+"batch 7",
+"Website chahiye. Online payment chahiye, cash bhi chalega.",
+"+payment"
+],
+[
+"batch 7",
+"Website kavali maa tailor shop ki. Gallery kavali, blog ravadu.",
+"+Gallery"
+],
+[
+"batch 7",
+"Website kavali. Login unte baguntundi kani budget ledu.",
+"0accounts"
+],
+[
+"batch 7",
+"Website kavali. Contact form lo peru, number undali.",
+"+Contact form"
+],
+[
+"batch 7",
+"Website kavali. Blog gurinchi meeru em antaru?",
+"0Blog"
+],
+[
+"batch 7",
+"वेबसाइट चाहिए। लॉगिन और पेमेंट दोनों चाहिए।",
+"+accounts +payment"
+],
+[
+"batch 7",
+"वेबसाइट चाहिए। ब्लॉग लिखने वाला कोई नहीं है।",
+"0Blog"
+],
+[
+"batch 7",
+"वेबसाइट चाहिए। बुकिंग अगले महीने देखेंगे।",
+"0booking"
+],
+[
+"batch 7",
+"వెబ్‌సైట్ కావాలి. లాగిన్, పేమెంట్ రెండూ కావాలి.",
+"+accounts +payment"
+],
+[
+"batch 7",
+"వెబ్‌సైట్ కావాలి. బ్లాగ్ గురించి మీరేమంటారు?",
+"0Blog"
+],
+[
+"batch 7",
+"Website by 25 April 2027. Trial version by 5 April.",
+"+25 April nodates"
+],
+[
+"batch 7",
+"Website by 31 Nov, budget 26,000.",
+"0date +26,000"
+],
+[
+"batch 7",
+"Website. Budget was 50,000, my wife cut it to 35,000.",
+"+35,000"
+],
+[
+"batch 7",
+"Website. I can spend around 20 to 25 thousand.",
+"?budget"
+],
+[
+"outside review",
+"Build a website, no blog please.",
+"0Blog"
+],
+[
+"outside review",
+"Build a website. Add login only if the board signs off.",
+"?accounts"
+],
+[
+"outside review",
+"Need a website. Use a gallery instead of a blog.",
+"+Gallery 0Blog"
+],
+[
+"outside review",
+"Make a website. Add a cart unless the supplier objects.",
+"0cart"
+],
+[
+"outside review",
+"Website needed. Rent is ₹18,700 per month.",
+"0budget"
+],
+[
+"outside review",
+"Website needed. My salary is ₹52,000. Website budget ₹17,500.",
+"+17,500"
+],
+[
+"outside review",
+"Need a website. My friend paid ₹32,000 for hers.",
+"0budget"
+],
+[
+"outside review",
+"Build a website. ₹6,500 advance, total budget ₹26,000.",
+"+26,000"
+],
+[
+"outside review",
+"Website. Photos by 7 March, deliver by 22 March.",
+"+22 nodates"
+],
+[
+"outside review",
+"Website. First draft by 3 May. Final delivery by 19 May.",
+"+19 nodates"
+],
+[
+"outside review",
+"Website needed. Our shop opens on 17 April.",
+"0Delivery"
+],
+[
+"outside review",
+"Website budget ₹25,000.\nCorrection: budget ₹19,000.",
+"+19,000"
+],
+[
+"outside review",
+"Build a website with login.\nActually, remove login.",
+"0accounts"
+],
+[
+"outside review",
+"Build a website. Delivery by 31 February 2027.",
+"?date"
+],
+[
+"outside review",
+"Make a website. Budget ₹0.",
+"0budget"
+],
+[
+"outside review",
+"Website with galery and contct form.",
+"+Gallery +Contact form"
+],
+[
+"outside review",
+"Website banao, login nahi chahiye, gallery chahiye.",
+"+Gallery 0accounts"
+],
+[
+"outside review",
+"Website chahiye. Blog baad mein karenge.",
+"0Blog"
+],
+[
+"outside review",
+"Website ka budget 22 hazaar hai.",
+"+22 hazaar"
+],
+[
+"outside review",
+"Website bana do. Ads ke liye ₹9000 rakhe hain.",
+"0budget"
+],
+[
+"outside review",
+"Website mein cart tabhi lagana jab main bolu.",
+"0cart"
+],
+[
+"outside review",
+"Website chahiye. Pehle login bola tha, ab hata do.",
+"0accounts"
+],
+[
+"outside review",
+"Website kavali, login vaddu, gallery kavali.",
+"+Gallery 0accounts"
+],
+[
+"outside review",
+"Website kavali. Blog tarvata chuddam.",
+"0Blog"
+],
+[
+"outside review",
+"Website budget 18 velu.",
+"+18 velu"
+],
+[
+"outside review",
+"Website kavali. Rent ki ₹14500 istanu.",
+"0budget"
+],
+[
+"outside review",
+"Website lo cart ok ante matrame pettandi.",
+"0cart"
+],
+[
+"outside review",
+"Website kavali. Photos 4 June ki ista. Delivery by 18 June.",
+"+18 nodates"
+],
+[
+"outside review",
+"वेबसाइट चाहिए। लॉगिन नहीं चाहिए।",
+"0accounts"
+],
+[
+"outside review",
+"वेबसाइट में गैलरी चाहिए, ब्लॉग बाद में।",
+"+Gallery 0Blog"
+],
+[
+"outside review",
+"वेबसाइट का बजट २५ हज़ार है।",
+"+25 thousand"
+],
+[
+"outside review",
+"वेबसाइट चाहिए। किराया ₹१६००० है।",
+"0budget"
+],
+[
+"outside review",
+"वेबसाइट में कार्ट तभी जोड़ना जब मैं कहूँ।",
+"0cart"
+],
+[
+"outside review",
+"वेबसाइट १२ मार्च तक चाहिए।",
+"+12"
+],
+[
+"outside review",
+"వెబ్‌సైట్ కావాలి. లాగిన్ వద్దు.",
+"0accounts"
+],
+[
+"outside review",
+"వెబ్‌సైట్‌లో గ్యాలరీ కావాలి. బ్లాగ్ తర్వాత.",
+"+Gallery 0Blog"
+],
+[
+"outside review",
+"వెబ్‌సైట్ బడ్జెట్ 24 వేలు.",
+"+24 thousand"
+],
+[
+"outside review",
+"వెబ్‌సైట్ కావాలి. అద్దె ₹17000.",
+"0budget"
+],
+[
+"outside review",
+"వెబ్‌సైట్‌లో కార్ట్ నేను చెబితేనే పెట్టండి.",
+"0cart"
+],
+[
+"outside review",
+"వెబ్‌సైట్ మార్చి 15 లోపు కావాలి.",
+"+15"
+],
+[
+"outside review",
+"Website चाहिए, login వద్దు, gallery please.",
+"+Gallery 0accounts"
+],
+[
+"outside review",
+"Website కావాలి. Budget ₹28k.\nनहीं, अब बजट ₹21k है।",
+"+21 thousand"
+],
+[
+"outside review",
+"Website बनाओ. Photos by 6 July. Delivery 25 July కి కావాలి.",
+"+25 nodates"
+],
+[
+"outside review",
+"Website kavali, blog अभी नहीं.",
+"0Blog"
+],
+[
+"outside review",
+"No.",
+"0website"
+],
+[
+"outside review",
+"వద్దు",
+"0website"
+],
+[
+"outside review",
+"haan",
+"0website"
+],
+[
+"outside review",
+"₹15k",
+"0budget"
+],
+[
+"outside review",
+"Build a website. Include a blog unless our editor quits.",
+"?Blog"
+],
+[
+"outside review",
+"Build a website. We can discuss login after launch.",
+"0accounts"
+],
+[
+"outside review",
+"Website needed. Our ad budget is ₹47,000.",
+"0budget"
+],
+[
+"outside review",
+"Build a website. My monthly rent budget is ₹17,000.",
+"0budget"
+],
+[
+"outside review",
+"Website required. A ₹5000 advance is all I can send now.",
+"0budget"
+],
+[
+"outside review",
+"Make a website. Deadline 29 February 2027.",
+"?date"
+],
+[
+"outside review",
+"Build a website. Budget ₹-5000.",
+"0budget"
+],
+[
+"outside review",
+"Make a website. I changed my mind about login. Leave it out.",
+"0accounts"
+],
+[
+"outside review",
+"Website mein login sirf tab lagana agar free ho.",
+"?accounts"
+],
+[
+"outside review",
+"Website lo login nenu cheptene pettu.",
+"?accounts"
+],
+[
+"outside review",
+"वेबसाइट में लॉगिन तभी लगाना जब मैं कहूँ।",
+"?accounts"
+],
+[
+"outside review",
+"వెబ్‌సైట్‌లో లాగిన్ నేను చెబితేనే పెట్టండి.",
+"?accounts"
+],
+[
+"outside review",
+"Website चाहिए. Login only अगर free है.",
+"?accounts"
+],
+[
+"outside review",
+"Website కావాలి, पहले login बोला था, अब मत लगाना।",
+"0accounts"
+],
+[
+"outside review",
+"Website with a blog and login please.",
+"+Blog +accounts"
+],
+[
+"outside review",
+"Website. Please add a login instead of a gallery.",
+"+accounts 0Gallery"
+]
+]

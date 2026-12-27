@@ -23,7 +23,7 @@ export default function AskPanel({ link, count, stale, who, yourName, setYourNam
       <p>{live ? "The answers come into this project by themselves." : link?.status === "done" ? (again ? "You took these answers out of the project." : "The score, the brief and the agreement are already updated.")
         : link?.gone ? "The server no longer knows the last link, so the client cannot open it. Make a new one."
         : link?.status === "pending" ? "You changed the questions after making the last link. Make a new one so the client sees them."
-        : `${Who} opens one link and taps the answers. No account, no typing, and nothing for you to copy back.`}</p></div>
+        : `${Who} opens one link, taps the answers or types their own, and signs with their name. No account, and nothing for you to copy back.`}</p></div>
     {live && isDemoLink(link!.token) ? <DemoLink token={link!.token} url={url} cancel={withdraw} /> : live ? <>
       <div className="apu"><input readOnly value={url} aria-label="Answer link" onFocus={e => e.target.select()} /><button className={"rbtn cpy" + (ok ? " done" : "")} onClick={async () => note((await put(url)) ? "Link copied" : "Select the link and copy it.")}><span>Copy link</span>{ok && <span className="cpok"><i className="tk" aria-hidden="true" />Copied</span>}</button></div>
       <div className="apb"><a className="rbtn p" href={"https://wa.me/?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a><a className="rbtn" href={url} target="_blank" rel="noopener noreferrer">See what the client sees</a><CancelLink token={link.token} cancel={withdraw} /></div>

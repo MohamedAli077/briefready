@@ -38,7 +38,10 @@ describe("analysis", () => {
   });
   it("gives each question an impact", () => {
     const a = analyze("I need a website.");
-    expect(questionsFor(a.reqs, a.projectType).every(q => q.impact)).toBe(true);
+    const qs = questionsFor(a.reqs, a.projectType);
+    expect(qs.length).toBeGreaterThan(3);
+    expect(qs.every(q => q.impact)).toBe(true);
+    expect(qs.map(q => q.priority)).toEqual([...qs.map(q => q.priority)].sort((x, y) => x - y));
   });
   it("evidence check fails an invented quote", () => {
     const r = { id: "R1", category: "constraint" as const, text: "Budget: ₹90,000", status: "Confirmed" as const, evidence: "budget is ₹90,000", start: 0, end: 17, why: "", source: "original_request" as const };

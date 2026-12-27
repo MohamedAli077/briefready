@@ -92,7 +92,7 @@ export const WORDS: Record<string, [hi: string, te: string]> = {
   "Hi{0}, thanks for your message! Before I send the quote, could you confirm a few things?": ["नमस्ते{0}, आपके मैसेज के लिए धन्यवाद! कीमत बताने से पहले, क्या आप कुछ बातें बता सकते हैं?", "నమస్తే{0}, మీ మెసేజ్‌కు ధన్యవాదాలు! ధర చెప్పే ముందు, కొన్ని విషయాలు చెప్పగలరా?"],
   "Thanks!": ["धन्यवाद!", "ధన్యవాదాలు!"],
   "Hi{0}, thanks for your message! Before I send the quote, please tap your answers here. It takes two minutes: {1}": ["नमस्ते{0}, आपके मैसेज के लिए धन्यवाद! कीमत बताने से पहले, यहाँ टैप करके जवाब दे दें। दो मिनट लगेंगे: {1}", "నమస్తే{0}, మీ మెసేజ్‌కు ధన్యవాదాలు! ధర చెప్పే ముందు, ఇక్కడ నొక్కి సమాధానాలు ఇవ్వండి. రెండు నిమిషాలు పడుతుంది: {1}"],
-  "Hi{0}, here is everything we agreed for {1}. Please check it and say yes here: {2}": ["नमस्ते{0}, {1} के लिए हमने जो तय किया वह सब यहाँ है। देखकर यहाँ हाँ कहें: {2}", "నమస్తే{0}, {1} కోసం మనం అనుకున్నవన్నీ ఇక్కడ ఉన్నాయి. చూసి ఇక్కడ అవును చెప్పండి: {2}"],
+  "Hi{0}, here is the full plan for {1}. Please check it and say yes here: {2}": ["नमस्ते{0}, {1} की पूरी योजना यहाँ है। देखकर यहाँ हाँ कहें: {2}", "నమస్తే{0}, {1} పూర్తి ప్లాన్ ఇక్కడ ఉంది. చూసి ఇక్కడ అవును చెప్పండి: {2}"],
 
   // ── Questions ──
   "What is your maximum budget?": ["आपका ज़्यादा से ज़्यादा बजट कितना है?", "మీ గరిష్ఠ బడ్జెట్ ఎంత?"],
@@ -271,6 +271,9 @@ export const WORDS: Record<string, [hi: string, te: string]> = {
   "Changed": ["बदला गया", "మార్చారు"],
   "Removed": ["हटाया गया", "తీసేశారు"],
   "Before:": ["पहले:", "ముందు:"],
+  "Extra: {0}": ["अतिरिक्त: {0}", "అదనం: {0}"],
+  "Deliver: {0}": ["देना है: {0}", "ఇవ్వాల్సింది: {0}"],
+  "The English wording is the one that counts. You can switch to English at the top.": ["अंग्रेज़ी वाली बात ही मानी जाएगी। ऊपर से अंग्रेज़ी चुन सकते हैं।", "ఇంగ్లీష్ మాటలే లెక్కలోకి వస్తాయి. పైన ఇంగ్లీష్ ఎంచుకోవచ్చు."],
   "Extra cost": ["अतिरिक्त खर्च", "అదనపు ఖర్చు"],
   "Price goes down by": ["कीमत इतनी कम होगी", "ధర ఇంత తగ్గుతుంది"],
   "No extra charge": ["कोई अतिरिक्त पैसा नहीं", "అదనపు డబ్బు లేదు"],
@@ -311,7 +314,7 @@ export const WORDS: Record<string, [hi: string, te: string]> = {
   "You sent this work back": ["आपने यह काम वापस भेजा", "మీరు ఈ పనిని తిరిగి పంపారు"],
   "This is only about the finished work. It does not change the agreement, and it does not say that anything was paid.": ["यह सिर्फ़ तैयार काम के बारे में है। इससे समझौता नहीं बदलता, और इसका मतलब यह नहीं कि पैसे दिए जा चुके हैं।", "ఇది పూర్తయిన పని గురించి మాత్రమే. దీనితో ఒప్పందం మారదు, డబ్బు చెల్లించినట్లు కూడా కాదు."],
   "I accept all of this work": ["मुझे यह पूरा काम मंज़ूर है", "ఈ పని మొత్తం నాకు సరే"],
-  "Something is missing or needs a change": ["कुछ कम है या बदलाव चाहिए", "ఏదో లేదు లేదా మార్పు కావాలి"],
+  "Check it item by item, or ask for a change": ["एक-एक करके देखें, या बदलाव माँगें", "ఒక్కొక్కటిగా చూడండి, లేదా మార్పు అడగండి"],
   "Hi{0}, the work for {1} is ready. Please check it here: {2}": ["नमस्ते{0}, {1} का काम तैयार है। कृपया यहाँ देखें: {2}", "నమస్తే{0}, {1} పని సిద్ధంగా ఉంది. దయచేసి ఇక్కడ చూడండి: {2}"],
   "You mentioned a picture or a link. Can you send it again and write what I should copy from it: the layout, the colours, the text or a feature?": ["आपने किसी तस्वीर या लिंक की बात की। क्या आप उसे फिर से भेजकर लिख सकते हैं कि उसमें से क्या लेना है: लेआउट, रंग, टेक्स्ट या कोई फ़ीचर?", "మీరు ఒక ఫోటో లేదా లింక్ గురించి చెప్పారు. దాన్ని మళ్లీ పంపి, అందులో నుంచి ఏది తీసుకోవాలో రాస్తారా: లేఅవుట్, రంగులు, టెక్స్ట్ లేదా ఏదైనా ఫీచర్?"],
   "Is it okay if I show you previews first, and hand over the source files or the code after the full payment?": ["क्या यह ठीक है कि पहले मैं आपको प्रीव्यू दिखाऊँ, और सोर्स फ़ाइलें या कोड पूरा भुगतान होने के बाद दूँ?", "ముందు నేను ప్రివ్యూలు చూపించి, సోర్స్ ఫైల్స్ లేదా కోడ్‌ను పూర్తి చెల్లింపు తర్వాత ఇస్తే సరేనా?"],

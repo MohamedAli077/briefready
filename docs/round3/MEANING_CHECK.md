@@ -22,7 +22,7 @@
 |---|---|---|
 | Wrong points the app had made itself, caught | 5 of 8 | **5 of 8** |
 | Wrong points added by us, caught | 23 of 24 | **24 of 24** |
-| True, but under the wrong decision: corrected | 1 of 7 | **7 of 7** |
+| True, but under the wrong decision: noticed | 1 of 7 (asked again) | **7 of 7** (6 moved, 1 asked again) |
 | Right points doubted by mistake | 0 of 100 | **0 of 100** |
 
 **What this shows.** The new check is clearly better at one thing: a true sentence under the wrong decision. In the other rows the two are the same, or one point apart. The old check did better here than in the first test, so a good part of this result comes from the chats and not from the change.
