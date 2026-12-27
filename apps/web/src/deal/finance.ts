@@ -1,5 +1,5 @@
 import type { Project } from "../store";
-import { active, came, bookOf, iso, moneyOf, paySum, priced, totalOf, withOldApproval, type Book, type Deal } from "./book";
+import { withCash, active, came, bookOf, iso, moneyOf, paySum, priced, totalOf, withOldApproval, type Book, type Deal } from "./book";
 import { creep } from "./orders";
 import { amountsOf, withRecords } from "./plan";
 import { dayOf, between } from "./schedule";
@@ -64,7 +64,7 @@ export function finances(items: Item[], today = new Date()): Finances {
   const purse = (cur: string) => { let x = purses.get(cur); if (!x) purses.set(cur, (x = { cur, agreed: 0, deals: 0, received: 0, left: 0, late: 0, over: 0, receipts: [], dues: [], lines: [], clients: [], extra: { approved: [], waiting: [], unsent: [], credit: 0 }, free: [], hoursFree: 0, loose: 0, ahead: 0, quotes: [] })); return x; };
   for (const { p, client, project } of list) {
     const b = withOldApproval(bookOf(p.book), p.signed), who = { id: p.id, client }, ok = agreedDeal(b), end = ended(b), gone = end === "cancelled";
-    const deal = ok ?? b.deal, cur = moneyOf(deal) || moneyOf(b.deal), s = paySum(deal, today), total = totalOf(deal).minor;
+    const deal = withCash(ok ?? b.deal, b.cash), cur = moneyOf(deal) || moneyOf(b.deal), s = paySum(deal, today), total = totalOf(deal).minor;
     if (gone) out.cancelled++;
     const c = creep(b);
     out.asked += b.orders.filter(o => o.state !== "withdrawn" && o.state !== "old").length; out.declined += c.declined.length;

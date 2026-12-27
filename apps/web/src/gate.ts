@@ -10,7 +10,10 @@ const GATE = new RegExp([
   "\\b(?!(?:kholne|dekhne|karne)\\b)\\w{2,}ne\\s+(?:par|pe)\\s+hi\\b", "\\b(?:milne|aane|bolne|kehne|kahne|maanne|manne|badhne|bachne)\\s+(?:par|pe|ke\\s+baad)\\b",
   "\\b(?:chepp|vachh?|ichh?|oppukunn?|ayy?)(?:aa?k[ae]\\w*|ina\\s+tar[uv]*[vw]?ata\\w*)(?=\\s|[,.]|$)",
   `${PERM_HI}\\s+(?:\\S+\\s+){0,2}?(?:पर|मिल\\S*|आए|आने|के बाद|लेकर|ले कर|हो|चाहिए|से)(?![\\p{L}\\p{M}])`, "(?:मिल|आ|बोल|कह|मान|बढ़|बच|दे|हो)ने\\s+(?:पर|के\\s+बाद)(?![\\p{L}\\p{M}])", "\\S+ने\\s+पर\\s+ही(?![\\p{L}\\p{M}])",
-  PERM_TE, "(?:చెప్ప|వచ్చ|ఇచ్చ|ఒప్పుకున్న|అయ్య)(?:ాక|ాకే|ాకనే|ిన\\s+తర్వాత\\S*|ిన\\s+తరువాత\\S*)(?![\\p{L}\\p{M}])",
+  // "సరే అన్నాకే", "దీదీ की हाँ के बाद ही", "akka sare annaka": after somebody's yes.
+  "(?:సరే|ఓకే|ఓకె|అవును|ఒకే)\\s+(?:\\S+\\s+)?(?:అన్న|చెప్ప)\\S*(?:ాక|ాకే|ాకనే|తర్వాత|తరువాత|ప్పుడే|తేనే|ేనే)(?![\\p{L}\\p{M}])", "అంటేనే(?![\\p{L}\\p{M}])|(?:హా|అవును|సరే)\\s+అంటే(?![\\p{L}\\p{M}])",
+  "(?<![\\p{L}\\p{M}])(?:हाँ|हां|हामी|ओके|haan|haa|han|hami|ok|okay|yes|sare|avunu)\\s+(?:\\S+\\s+){0,2}?(?:के\\s+बाद|होने\\s+पर|मिल\\S*\\s+(?:पर|तब|तो)|पर\\s+ही|ke\\s+baad|hone\\s+(?:par|pe|ke)|(?:anna|cheppa|chepp?i)\\w*(?:ka|ke|kane|aake|aka|tarvat\\w*))(?![\\p{L}\\p{M}])",
+  PERM_TE, "(?:చెప్ప|వచ్చ|ఇచ్చ|ఒప్పుకున్న|అన్న|అయ్య)(?:ాక|ాకే|ాకనే|ిన\\s+తర్వాత\\S*|ిన\\s+తరువాత\\S*)(?![\\p{L}\\p{M}])",
 ].join("|"), "iu");
 /** Somebody other than the client, and a word for deciding: "after the insurance people clear it", "pehle papa se puchh lu", "faisla meri partner karegi". */
 const WHO = "(?:mother|father|mom|mum|dad|wife|husband|brother|sister|uncle|aunt\\w*|parents|family|partners?|boss|manager|owner|director|principal|head|chief|chair\\w*|president|trustees?|board|committee|council|lawyer|accountant|investors?|landlord|warden|doctor|people|team|office|management|sir|madam|ma'?am|papa|pitaji|mummy|maa|bhaiya?|bhai|didi|behen|chacha|biwi|pati|seth|malik|nanna\\w*|amma|akka|anna|annayya|garu|yajamani|bharta|bharya|मैडम|मैम|सर|पापा|पिताजी|मम्मी|माँ|भैया|भाई|दीदी|पत्नी|पति|मालिक|मैनेजर|पार्टनर|कमेटी|बॉस|నాన్న\\S*|అమ్మ\\S*|అక్క|అన్న\\S*|సార్|సర్|మేడమ్|మేడం|మేనేజర్\\S*|ఓనర్\\S*|పార్ట్‌?నర్\\S*|భర్త|భార్య|యజమాని|బాస్)";
@@ -25,7 +28,12 @@ const TALK = new RegExp(`${E1}(?:whether|up to (?:my|our|the|him|her|them))${E2}
 const DONE = /\b(?:approval|permission|manzoori|clearance|ok|anumat[iy])\s+(?:\w+\s+)?(?:de\s+d\w+|mil\s+(?:ga|chuk)\w*|aa\s+ga\w*|came|is (?:there|given|done)|vach+indi|ichar\w*|ich+aru)\b|\b(?:already|has|have)\s+(?:been\s+)?(?:approved|agreed|cleared|confirmed|okayed)\b|(?:मंज़ूरी|मंजूरी|मंज़ूरी|अनुमति|परमिशन)\s+(?:दे दी|मिल (?:गई|गयी|चुकी))|(?:అనుమతి|పర్మిషన్)\s+(?:వచ్చింది|ఇచ్చారు|వచ్చేసింది)/iu;
 /** "Order aane par notification", "after admin approval the post is shown": how the site works, not whether the client wants it. */
 const WORKS = /\b(?:orders?|clicks?|submit\w*|register\w*|log ?in|sign ?up|book\w*|scan|users?|customers?|visitors?|students?|patients?|guests?|members?|admin)\b[^.?!।\n]{0,25}?(?:\b\w+ne\s+(?:par|pe|ke)\b|\bapproval\b)|(?:ऑर्डर|क्लिक|ग्राहक|ग्राहकों|यूज़र|कस्टमर|एडमिन)[^.?!।\n]{0,25}?ने\s+(?:पर|के)|(?:కస్టమర్|యూజర్|ఆర్డర్|అడ్మిన్)/iu;
-export const gated = (s: string) => !DONE.test(s) && (GATE.test(s) || DECIDER.test(s) || TALK.test(s) || (ANY_PERM.test(s) && !HAVE_PERM.test(s))) && !WORKS.test(s);
+/** "Chairman already cleared the gallery, go ahead": nothing is missing any more. */
+export const cleared = (s: string) => DONE.test(s) && !DECIDER.test(s) && !TALK.test(s);
+/** A yes of somebody is missing. "After we open" is about time, not about a yes. */
+export const asksSomebody = (s: string) => !DONE.test(s) && !WORKS.test(s) && (DECIDER.test(s) || TALK.test(s) || (ANY_PERM.test(s) && !HAVE_PERM.test(s)) || YES_AFTER.test(s));
+const YES_AFTER = /(?<![\p{L}\p{M}])(?:हाँ|हां|हामी|ओके|haan|haa|han|hami|sare|avunu|సరే|ఓకే|అవును)\s+(?:\S+\s+){0,2}?(?:के\s+बाद|मिल\S*|होने|ke\s+baad|mil\w*|anna\w*|chepp\w*|అన్న\S*|అంటే\S*|చెప్ప\S*)(?![\p{L}\p{M}])/iu;
+export const gated = (s: string) => !DONE.test(s) && !/^\s*(?:so\s+|then\s+|please\s+)*go ahead\b/i.test(s) && (GATE.test(s) || DECIDER.test(s) || TALK.test(s) || (ANY_PERM.test(s) && !HAVE_PERM.test(s))) && !WORKS.test(s);
 
 interface Part { a: number; b: number }
 /** The parts of the text that hold one thought each. `s` counts the sentences. */

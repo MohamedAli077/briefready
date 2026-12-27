@@ -60,6 +60,8 @@ export interface Person { name: string; role: string; about: string[] }
 export interface Book {
   /** The project this one is an older version or a second copy of. */ copy?: string;
   v: 1; deal: Deal; versions: Version[]; orders: Order[]; waits: Wait[]; rounds: Round[]; marks: Record<string, Mark>; life: LifeStep[]; log: Log[]; people: Person[];
+  /** Money that came in without a payment plan. The freelancer's own note: it is no part of the agreement and never changes it. */
+  cash?: Pay;
   /** Finished work the client was asked to check through a link. */
   handins: Handin[];
   /** The freelancer's own correction of how a request was sorted, by its quote. */
@@ -152,6 +154,8 @@ export function paySum(d: Deal, today = new Date()): PaySum {
   const left = total === undefined ? undefined : Math.max(0, total - off - received), open = rows.reduce((n, r) => n + r.left, 0);
   return { rows, ahead, loose: left === undefined ? 0 : Math.max(0, open - left), planned, total, diff: planned !== undefined && total !== undefined ? planned - total : undefined, received, left, over: total === undefined ? 0 : Math.max(0, received - Math.max(0, total - off)), cur };
 }
+/** The payments of the agreement, and the money that came in without a plan. */
+export const withCash = (d: Deal, cash?: Pay): Deal => (cash?.got ? { ...d, pays: [...d.pays, { ...cash, minor: cash.got }] } : d);
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** "20 January 2027" from "2027-01-20". */
 export const longDate = (s: string) => { const d = new Date(s + "T00:00:00"); return isNaN(+d) ? s : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };

@@ -96,7 +96,7 @@ function endLinks(p: Project) {
 /** The book as it was before an action. Payments, deliveries and links that changed since are facts, so Undo leaves them alone. */
 function backTo(now: Book, was: Book, label: string, shut: Set<string>): Book {
   const orders = [...was.orders.map(o => (o.state === "sent" && o.token && shut.has(o.token) ? { ...o, state: "draft" as const, token: undefined, key: undefined } : o)), ...now.orders.filter(o => o.state !== "approved" && !was.orders.some(x => x.id === o.id))];
-  const b: Book = { ...was, deal: { ...was.deal, pays: withRecords(was.deal.pays, now.deal.pays, amountsOf(now.deal)) }, orders, marks: now.marks, waits: waitsBack(now.waits, was.waits), handins: now.handins, rounds: now.rounds, life: now.life, log: now.log };
+  const b: Book = { ...was, deal: { ...was.deal, pays: withRecords(was.deal.pays, now.deal.pays, amountsOf(now.deal)) }, orders, marks: now.marks, waits: waitsBack(now.waits, was.waits), cash: now.cash, handins: now.handins, rounds: now.rounds, life: now.life, log: now.log };
   return now.versions.length === was.versions.length ? b : say2(b, `Taken back: ${label.toLowerCase()}.`, "you");
 }
 /** The findings as the user last saw them. Older projects only stored them once approved. */

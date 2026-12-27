@@ -102,7 +102,20 @@ export function nativeFinds(t: string): NativeFind[] {
     add("constraint", "Budget: " + (q.startsWith("₹") ? "" : "₹") + q.match(/[₹\d,.\s]+/)![0].trim() + unit, "Confirmed", at(budget), "A specific amount is stated.", "budget");
   }
 
-  const date = last(`(?:\\d{1,2}\\s*${MONTH}${REST}|${MONTH}${END}\\s*\\d{1,2}(?!\\d))(?:,?\\s*\\d{4})?`, THEIR_DAY);
+  // "प्रदर्शनी 20 जून को है", "పెళ్లి మే 3న": the day something happens. Only "by then", "want it", or the site itself makes a day the delivery day.
+  const DUE = words("तक", "से पहले", "के पहले", "चाहिए", "चाहिये", "तैयार", "लाइव", "लॉन्च", "लांच", "डिलीवर", "डेडलाइन", "आखिरी", "पूरा", "పూర్తి", "లోపు", "లోగా", "కల్లా", "నాటికి", "కావాలి", "సిద్ధం", "రెడీ", "లైవ్", "లాంచ్", "డెలివరీ", "డెడ్లైన్", "గడువు", "చాలి"), WORK = words("वेबसाइट", "साइट", "ऐप", "लॉन्च", "लांच", "डिलीवर", "डेडलाइन", "आखिरी", "लोगो", "काम", "प्रोजेक्ट", "వెబ్సైట్", "సైట్", "యాప్", "లాంచ్", "డెలివరీ", "డెడ్లైన్", "గడువు", "లోగో", "పని", "ప్రాజెక్ట్", "చివరి", "తుది");
+  const OCCASION = words("शादी", "विवाह", "प्रदर्शनी", "मेला", "उत्सव", "समारोह", "कार्यक्रम", "इवेंट", "फंक्शन", "परीक्षा", "एग्जाम", "जन्मदिन", "बर्थडे", "सालगिरह", "उद्घाटन", "ओपनिंग", "त्योहार", "पार्टी", "एक्सपो", "पूजा", "सगाई", "खुल", "పెళ్లి", "పెళ్ళి", "వివాహం", "ప్రదర్శన", "జాతర", "పండుగ", "వేడుక", "కార్యక్రమం", "ఈవెంట్", "ఫంక్షన్", "పరీక్ష", "ఎగ్జామ్", "పుట్టినరోజు", "బర్త్డే", "వార్షికోత్సవం", "ప్రారంభోత్సవం", "ఓపెనింగ్", "పార్టీ", "ఎక్స్పో", "పూజ", "నిశ్చితార్థం", "తెరుస్");
+  const bit = (m: RegExpMatchArray) => { const i = at(m).index, j = m.index! + m[0].length, front = t.slice(0, i).split(/[,;.।!?\n]|\s(?:और|लेकिन|पर|मगर|కానీ|మరియు|and|but)\s/).pop() ?? ""; return { front, back: t.slice(j).split(/[,;.।!?\n]/)[0] }; };
+  /** due: the work has to be ready. event: something else happens. "": only a day. */
+  const role = (m: RegExpMatchArray) => {
+    const { front, back } = bit(m), own = front + m[0] + back, is = /^\s*(?:(?:को|से)\s*)?(?:है|हैं|होगी|होगा|होंगे|होनी|होना|हो रही|हो रहा|शुरू)/.test(back) || (/^\s*(?:తేదీ\S*\s*)?(?:న\s*)?(?:ఉంది|ఉన్నాయి|జరుగు\S*|అవుతుంది|మొదల\S*)/.test(back) || (/^\s*న?\s*$/.test(back) && /న\s*$/.test(m[0] + back)));
+    if (WORK.test(front) && !OCCASION.test(front)) return DUE.test(own) || is ? "due" : "";
+    if (is && front.trim()) return "event";
+    return DUE.test(own) ? "due" : OCCASION.test(own) ? "event" : "";
+  };
+  const days = all(`(?:\\d{1,2}\\s*${MONTH}${REST}|${MONTH}${END}\\s*\\d{1,2}(?!\\d))(?:,?\\s*\\d{4})?`), named = (m: RegExpMatchArray) => { const w = m[0].match(new RegExp(MONTH))![0]; return `${m[0].replace(/\d{4}/, "").match(/\d{1,2}/)![0]} ${monthOf(w) ?? w}${m[0].match(/\d{4}/) ? " " + m[0].match(/\d{4}/)![0] : ""}`; };
+  const ours = days.filter(m => !THEIR_DAY.test(part(m.index! + m[0].length - 1))), event = ours.filter(m => role(m) === "event").pop(), date = ours.filter(m => role(m) === "due").pop() ?? ours.filter(m => !role(m)).pop();
+  if (event) add("date", "Event date: " + named(event), "Confirmed", at(event), "This is the day of the event. Ask by when the work has to be ready.", "event");
   if (date) {
     const w = date[0].match(new RegExp(MONTH))![0], day = date[0].replace(/\d{4}/, "").match(/\d{1,2}/)![0], year = date[0].match(/\d{4}/)?.[0];
     add("date", `Delivery date: ${day} ${monthOf(w) ?? w}${year ? " " + year : ""}`, "Confirmed", at(date), year ? "A specific date is stated." : "A day and month are stated. The year is not.", "deadline");

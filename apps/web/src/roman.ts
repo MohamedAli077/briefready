@@ -48,7 +48,7 @@ export function romanFinds(t: string): NativeFind[] {
     if (names.length > 1 && /\b(?:dono|donon|rendu|rendin?ti\w*|languages?|bhasha\w*|versions?|mein|me|lo)\b/i.test(line) && new RegExp(`\\b(?:${WISH})\\b`, "i").test(line)) {
       const ls = all(`\\b(?:${LANGS})\\b`), a = ls[0].index!, z = ls[ls.length - 1]; add("deliverable", "Languages: " + names.join(", "), "Confirmed", at + a, z.index! + z[0].length - a, "Every language is a full version of the text. Agree on who translates it.", "languages");
     }
-    const own = line.match(/\b(domain|hosting)\b(?:\s+(?:aur|and|mariyu|&)\s+(domain|hosting))?[^,;]{0,16}?\b(?:(?:mere|hamare|humare)\s+paa?s\s+(?:hai|hain|already)|(?:naa?|maa?)\s+(?:daggara|dagara)\s+(?:undi|unnayi|unnai|already)|le\s+(?:liya|rakha|chuk\w*)|konn(?:anu|am)|th?ee?suk\w*nn(?:anu|am))\b/i);
+    const own = line.match(/\b(domain|hosting)\b(?:\s+(?:(?:aur|and|mariyu|&)\s+)?(domain|hosting))?[^,;]{0,16}?\b(?:(?:mere|hamare|humare)\s+paa?s\s+(?:hai|hain|already)|(?:naa?|maa?)\s+(?:daggara|dagara)\s+(?:undi|unnayi|unnai|already)|le\s+(?:liya|rakha|chuk\w*)|konn(?:anu|am)|th?ee?suk\w*nn(?:anu|am))\b/i);
     if (own) add("responsibility", `The client already has the ${[own[1], own[2]].filter(Boolean).join(" and ").toLowerCase()}`, "Confirmed", at + own.index!, own[0].length, "The client says they have this. Ask for the access.", "hosting");
     const write = line.match(/\b(?:content|text|matter)\b[^,;]{0,12}?\b(?:aa?p(?:ko|hi)?|tum|meer[ue])\s+(?:hi\s+|likh\w*|ray\w*|raa?y\w*)(?:\s+(?:do|dena|dijiye|cheyyandi))?/i);
     if (write) add("responsibility", "You write the content", "Confirmed", at + write.index!, write[0].length, "The client asks you to write the text. Include this work in your price.");

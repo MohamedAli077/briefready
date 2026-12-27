@@ -26,7 +26,7 @@ export function fullText(r: Requirement): string {
   // Projects saved before 26 December 2026 only noted that there was an answer, not which one.
   if (r.text === "Acceptance criteria stated" && r.evidence) return doneText(r.evidence);
   const names = r.weightKey === "pages" && !r.text.includes(":") ? pageNames(r.evidence) : [];
-  return names.length > 1 ? `${r.text}: ${names.map(n => n[0].toUpperCase() + n.slice(1)).join(", ")}` : r.text;
+  return names.length > 1 && !names.every(n => r.text.toLowerCase().includes(n.toLowerCase())) ? `${r.text}: ${names.map(n => n[0].toUpperCase() + n.slice(1)).join(", ")}` : r.text;
 }
 
 const MONTH = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];

@@ -4292,7 +4292,7 @@
 [
 "batch 16",
 "Our doctor has already approved the gallery, so include it.",
-"?Gallery"
+"+Gallery"
 ],
 [
 "batch 16",
@@ -4592,7 +4592,7 @@
 [
 "batch 17",
 "Website for a trust. We have permission to show photos in the gallery, so add one.",
-"?Gallery"
+"+Gallery"
 ],
 [
 "batch 17",
@@ -4783,5 +4783,305 @@
 "batch 17",
 "Restaurant website 15 August tak ready ho. Menu 1 August ko bhej dunga.",
 "day=15_August"
+],
+[
+"fourth outside review",
+"Need a florist website, booking only after Neha gives us the nod.",
+"?booking"
+],
+[
+"fourth outside review",
+"Website for the club. Chairman already cleared the gallery, go ahead.",
+"+Gallery"
+],
+[
+"fourth outside review",
+"Website with blog unless the sponsor objects.",
+"?Blog"
+],
+[
+"fourth outside review",
+"Website. Skip login even though my brother approved it.",
+"-accounts"
+],
+[
+"fourth outside review",
+"Website. Not sure about a gallery yet mate.",
+"?Gallery"
+],
+[
+"fourth outside review",
+"Website. Remove booking, keep the blog running.",
+"-booking +Blog"
+],
+[
+"fourth outside review",
+"Website. I said no blog last week. Put it back now please.",
+"+Blog"
+],
+[
+"fourth outside review",
+"Website please. No signup, no online payments either.",
+"-accounts -payment"
+],
+[
+"fourth outside review",
+"Website, budget was 42k, lets cap it at 33k now.",
+"budget=33000"
+],
+[
+"fourth outside review",
+"Website. ₹34,000 is all I can afford, not ₹43,000.",
+"budget=34000"
+],
+[
+"fourth outside review",
+"Website. Expo 21 June. Need the site live by 15 June.",
+"day=15_June"
+],
+[
+"fourth outside review",
+"Website needed for our fair on 2 August. No deadline fixed yet.",
+"0date"
+],
+[
+"fourth outside review",
+"Website, 6 pages and galery by 8 March.",
+"+Page +Gallery day=8_March"
+],
+[
+"fourth outside review",
+"Website. I have hosting and domain already, I'll send pics and copy.",
+"+hosting +domain"
+],
+[
+"fourth outside review",
+"Website budget somewhere between 32k and 38k, need a contact form.",
+"budget? +contact"
+],
+[
+"fourth outside review",
+"वेबसाइट पर बुकिंग दीदी की हाँ के बाद ही डालना।",
+"?booking"
+],
+[
+"fourth outside review",
+"वेबसाइट में गैलरी डालो, पापा ने हाँ कर दी है।",
+"+Gallery"
+],
+[
+"fourth outside review",
+"वेबसाइट पर ब्लॉग तभी लगाना जब टीम राजी हो।",
+"?Blog"
+],
+[
+"fourth outside review",
+"वेबसाइट में लॉगिन मत रखना भले ही सर ने मंजूरी दी है।",
+"-accounts"
+],
+[
+"fourth outside review",
+"वेबसाइट में गैलरी को लेकर थोड़ा संशय है।",
+"?Gallery"
+],
+[
+"fourth outside review",
+"वेबसाइट से बुकिंग हटाओ पर ब्लॉग रहने देना।",
+"-booking +Blog"
+],
+[
+"fourth outside review",
+"वेबसाइट पर ब्लॉग मना किया था। अब डालना है ब्लॉग।",
+"+Blog"
+],
+[
+"fourth outside review",
+"वेबसाइट में न लॉगिन चाहिए न ऑनलाइन पेमेंट।",
+"-accounts -payment"
+],
+[
+"fourth outside review",
+"वेबसाइट का बजट पहले ५२ हजार था, अब ४१ हजार।",
+"budget=41000"
+],
+[
+"fourth outside review",
+"वेबसाइट का बजट 47 हजार नहीं जी 37 हजार रखना।",
+"budget=37000"
+],
+[
+"fourth outside review",
+"वेबसाइट 14 जून तक चाहिए। प्रदर्शनी 20 जून को है।",
+"day=14_June"
+],
+[
+"fourth outside review",
+"वेबसाइट चाहिए। शादी 3 मई को है, डिलीवरी तय नहीं।",
+"0date"
+],
+[
+"fourth outside review",
+"वेबसाइट में 6 पेज और गैलरी चाहिए, 8 मार्च तक।",
+"+Page +Gallery day=8_March"
+],
+[
+"fourth outside review",
+"वेबसाइट की होस्टिंग और डोमेन मेरे हैं। फोटो और लेख मैं भेजूँगी।",
+"+hosting +domain"
+],
+[
+"fourth outside review",
+"वेबसाइट बजट 32 से 38 हजार, संपर्क फॉर्म रखना।",
+"budget? +contact"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్‌లో బుకింగ్ అక్క సరే అన్నాకే పెట్టు.",
+"?booking"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్‌లో గ్యాలరీ పెట్టండి నాన్న ఒప్పుకున్నారు.",
+"+Gallery"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్‌కి బ్లాగ్ టీం ఒప్పుకుంటేనే కావాలి.",
+"?Blog"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్‌లో సార్ సరే అన్నా లాగిన్ పెట్టొద్దు.",
+"-accounts"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్‌లో గ్యాలరీ కావాలో లేదో తేలలేదు.",
+"?Gallery"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్‌లో బుకింగ్ తీసేయండి బ్లాగ్ ఉంచండి.",
+"-booking +Blog"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్‌లో బ్లాగ్ వద్దన్నాను. ఇప్పుడు బ్లాగ్ పెట్టండి.",
+"+Blog"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్‌లో లాగిన్ కానీ ఆన్‌లైన్ పేమెంట్ కానీ వద్దు.",
+"-accounts -payment"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్ బడ్జెట్ ముందు 52 వేలు అన్నా ఇప్పుడు 41 వేలే.",
+"budget=41000"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్ బడ్జెట్ 47 కాదు అండి 37 వేలు.",
+"budget=37000"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్ జూన్ 14 లోపు కావాలి. ప్రదర్శన జూన్ 20న.",
+"day=14_June"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్ కావాలి. పెళ్లి మే 3న, డెలివరీ ఇంకా ఖరారు కాలేదు.",
+"0date"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్ ఆరు పేజీలు గ్యాలరీతో మార్చి 8 లోపు కావాలి.",
+"+Page +Gallery day=8_March"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్ హోస్టింగ్ డొమైన్ నా దగ్గర ఉన్నాయి. ఫోటోలు టెక్స్ట్ నేనే ఇస్తా.",
+"+hosting +domain"
+],
+[
+"fourth outside review",
+"వెబ్‌సైట్ బడ్జెట్ 32 నుంచి 38 వేలు, కాంటాక్ట్ ఫారం పెట్టు.",
+"budget? +contact"
+],
+[
+"fourth outside review",
+"Website lo booking akka yes cheppaka matrame pettu bro.",
+"?booking"
+],
+[
+"fourth outside review",
+"Website pe gallery daalo boss se haan mil gayi.",
+"+Gallery"
+],
+[
+"fourth outside review",
+"Website ka blog tabhi daalna jab editor raazi ho.",
+"?Blog"
+],
+[
+"fourth outside review",
+"Website login vaddu sir okay cheppina kuda.",
+"-accounts"
+],
+[
+"fourth outside review",
+"Website gallery ka scene abhi pakka nhi.",
+"?Gallery"
+],
+[
+"fourth outside review",
+"Website booking hata dena blog rehne dena pls.",
+"-booking +Blog"
+],
+[
+"fourth outside review",
+"Website blog vaddu anna kada, ippudu blog add cheyyi.",
+"+Blog"
+],
+[
+"fourth outside review",
+"Website mein na login chahiye na online payment.",
+"-accounts -payment"
+],
+[
+"fourth outside review",
+"Website budget pehle 52k bola tha ab 41k max yr.",
+"budget=41000"
+],
+[
+"fourth outside review",
+"Website budget 47 nahi yaar 37 hazaar bas.",
+"budget=37000"
+],
+[
+"fourth outside review",
+"Website 14 June ki kavali, exhibition 20 June na.",
+"day=14_June"
+],
+[
+"fourth outside review",
+"Website chahiye shaadi 3 May ko hai delivery fix nahi hai.",
+"0date"
+],
+[
+"fourth outside review",
+"Website 6 pages gallery bhi 8 March tak chahie.",
+"+Page +Gallery day=8_March"
+],
+[
+"fourth outside review",
+"Website hosting domain mere paas hain photos text bhi mai bhejunga.",
+"+hosting +domain"
+],
+[
+"fourth outside review",
+"Website budget 32 se 38 hazar, contact form bhi lagana.",
+"budget? +contact"
 ]
 ]

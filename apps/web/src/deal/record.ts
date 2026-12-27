@@ -1,5 +1,5 @@
 import { parseChat } from "../chat";
-import { iso, longDate, METHOD, moneyOf, type Book, type Method } from "./book";
+import { arrivals, iso, longDate, METHOD, moneyOf, type Book, type Method } from "./book";
 import { show } from "./money";
 
 /** One thing that happened. "app" times were saved when it happened. "you" dates were typed by the freelancer, and nobody checked them. */
@@ -15,6 +15,7 @@ export function eventsOf(book: Book, raw = ""): Event[] {
   for (const l of book.log) out.push({ day: iso(new Date(l.ts)), ts: l.ts, text: l.text, source: "app", how: l.how ? METHOD[l.how as Method] : undefined, v: l.v });
   for (const o of book.orders) if (o.sentAt) out.push({ day: iso(new Date(o.sentAt)), ts: o.sentAt, text: `Offer sent: ${o.title}${o.cost ? `, ${show(Math.abs(o.cost), moneyOf(o.next?.deal) || cur)} ${o.cost < 0 ? "less" : "more"}` : ""}.`, source: "app" });
   for (const p of book.deal.pays) if (p.state === "paid" || p.state === "partial") typed(p.on, `${p.title}: ${p.state === "paid" ? "paid" : "part paid"}${p.got ?? (p.state === "paid" ? p.minor : undefined) ? `, ${show((p.got ?? p.minor)!, cur)}` : ""}${p.ref ? `, reference ${p.ref}` : ""}.`);
+  for (const x of book.cash ? arrivals(book.cash) : []) typed(x.on, `Money received: ${show(x.minor, cur)}.`);
   for (const w of book.waits) if (w.state === "received") typed(w.got, `Received: ${w.what}${w.due && w.got && w.got > w.due ? `, due ${longDate(w.due)}` : ""}.`);
   for (const r of book.rounds) typed(/^\d{4}-\d\d-\d\d$/.test(r.at) ? r.at : undefined, `Round of changes: ${r.what}.`);
   return out.sort((a, b) => a.ts - b.ts);

@@ -97,7 +97,7 @@ function after(ts: Tok[], i: number): { v?: Verdict; end: number; sure?: boolean
     }
     // "Gallery mein purani photos nahi chahiye" is about the photos.
     if (t.kind === "IN" && j === i + 1) return { end };
-    if (of && t.kind === "?") return { end };
+    if (of && t.kind === "?" && !/^(?:scene|sin|matter|mamla|maamla|case|idea|plan|topic|सीन|मामला|आइडिया|प्लान)$/iu.test(t.w)) return { end };
     // A second wish without a comma: "… chahiye blog …" was cut above, "… chahiye rang lal" is cut here.
     if (t.kind === "?" && got) break;
     of = t.kind === "OF"; if (t.kind === "?") unknown++; seen.push(t.kind); if (signal(t.kind)) end = t.end;
@@ -129,6 +129,8 @@ function before(ts: Tok[], i: number): Verdict | undefined {
   const next = ts[i + 1]?.kind, has = (k: Kind) => seen.includes(k); if (seen.includes("?") && (has("NEG") || has("REMOVE")) && !has("IF") && (!next || next === "OF" || next === "FILL" || next === "JOIN")) return "unsure";
   if (seen.includes("?") || has("IF") || (next && next !== "JOIN" && next !== "FILL" && next !== "BE")) return;
   if (has("NEG") && has("REMOVE")) return "yes";
+  // "Ab daalna hai blog": now they want it.
+  if (has("NOW") && has("WANT") && seen.every(k => ["NOW", "WANT", "BE", "FILL"].includes(k)) && !next) return "yes";
   return (has("NEG") && has("WANT")) || has("REMOVE") ? "no" : undefined;
 }
 const ENGLISH = new Set("it that them this now later next phase maybe optional decide discuss confusion confused fence if once when unless need needs add added adding include includes must remove removed drop cancel cancelled delete skip scrap without currently enough already must doubt tab tabs mana data part unless later".split(" ").map(plain));
@@ -180,7 +182,7 @@ export function verdicts(text: string): Said[] {
         || (tail[0]?.kind === "IN" && /(?:rahengi|rahenge|hongi|honge|lagani|lagane|dalni|dalne|unta+y?i|vuntayi|undali|pettali|रहेंगी|रहेंगे|होंगी|होंगे|लगानी|लगाने|डालनी|डालने|ఉంటాయి|ఉండాలి|పెట్టాలి)\s*$/iu.test(s)));
       const v = early ?? b ?? (only || goes ? "yes" as Verdict : a.v); if ((!v || v === "if" || (v === "unsure" && ts[i + 1]?.kind !== "UNSURE")) && PEOPLE.test(s)) { last.delete(ts[i].label!); continue; } // how the site works: the other rules decide
       if (!v) continue;
-      const at = early ? ts[lead].at : ts[i].at; last.set(ts[i].label!, { label: ts[i].label!, verdict: v, at, len: Math.max(a.end, ts[i].end) - at, from: ts[i].at, sure: !early && !b && (only || a.sure) });
+      const at = early ? ts[lead].at : ts[i].at; last.set(ts[i].label!, { label: ts[i].label!, verdict: v, at, len: Math.max(a.end, ts[i].end) - at, from: ts[i].at, sure: !early && (b ? b === "yes" : only || a.sure) });
     }
     near = [...new Set(fs.map(i => ts[i].label!))];
   }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Requirement } from "../types";
-import { arrivals, withArrivals, handList, iso, longDate, METHOD, moneyOf, paySum, uid, type Book, type Version, type LifeStep, type Mark, type Method, type Pay, type PayState, type Wait } from "./book";
+import { withCash, arrivals, withArrivals, handList, iso, longDate, METHOD, moneyOf, paySum, uid, type Book, type Version, type LifeStep, type Mark, type Method, type Pay, type PayState, type Wait } from "./book";
 import { show } from "./money";
 import { eventsOf, recordText } from "./record";
 import { askFor, delayMessage, delayOf, lookOf, type WaitLook } from "./waits";
@@ -24,9 +24,17 @@ function Arrivals({ pay, full, cur, today, set }: { pay: Pay; full?: number; cur
     <input type="date" aria-label={`Day of amount ${i + 1}`} max={today} value={a.on ?? ""} onChange={e => put(i, { on: e.target.value > today ? today : e.target.value || undefined })} /><button className="link" aria-label={`Remove amount ${i + 1}`} onClick={() => put(i, null)}>Remove</button></li>)}
     <li className="arsum">Together <b>{show(list.reduce((n, a) => n + a.minor, 0), cur)}</b></li></ul>);
 }
+/** Money that came in although the agreement has no payment plan. It is only noted: the agreement stays as the client approved it. */
+function Cash({ book, set, cur, today, planned }: { book: Book; set: (f: (b: Book) => Book) => void; cur: string; today: string; planned: boolean }) {
+  const [minor, setMinor] = useState<number | undefined>(), [on, setOn] = useState(today), cash = book.cash;
+  const add = () => { if (!minor || minor < 0) return; const list = [...(cash?.got ? arrivals(cash) : []), { minor, on }]; set(b => ({ ...b, cash: { id: cash?.id ?? uid(), title: "Money received", ...withArrivals(list), state: "partial" } as Pay })); setMinor(undefined); setOn(today); dropBox("cash:new"); };
+  return (<div className="cash">{!planned && <p className="hint">The agreement has no payment plan. Note here what came in. This does not change the agreement.</p>}
+    {!!cash?.got && <Arrivals pay={cash} cur={cur} today={today} set={x => set(b => ({ ...b, cash: x.got ? { ...cash, ...x, state: "partial" } : undefined }))} />}
+    {!planned && <div className="moreline"><label>Amount that came in <Amount id="cash:new" label="Amount that came in" cur={cur} value={minor} set={setMinor} /></label><label>Came on <input type="date" max={today} value={on} onChange={e => setOn(!e.target.value || e.target.value > today ? today : e.target.value)} /></label><button className="rbtn" disabled={!minor || minor < 0} onClick={add}>Add it</button></div>}</div>);
+}
 /** What has come in and what is left. These are the freelancer's own notes, and it says so. */
 export function Payments({ book, set, who, copy }: { book: Book; set: (f: (b: Book) => Book) => void; who: string; copy: Copy }) {
-  const d = book.deal, s = paySum(d), cur = moneyOf(d); if (!d.pays.length) return null;
+  const d = book.deal, s = paySum(withCash(d, book.cash)), rows = s.rows.filter(r => r.pay.id !== book.cash?.id), cur = moneyOf(d); if (!d.pays.length && !book.cash && !cur) return null;
   const pay = (id: string, x: Partial<Pay>) => set(b => ({ ...b, deal: { ...b.deal, pays: b.deal.pays.map(p => (p.id === id ? { ...p, ...x } : p)) } }));
   const today = iso(new Date()), [ahead, setAhead] = useState("");
   /** What came in before stays in its own month when the rest arrives later. */
@@ -49,14 +57,16 @@ export function Payments({ book, set, who, copy }: { book: Book; set: (f: (b: Bo
     {s.over > 0 && <p className="twarn" role="status">{show(s.over, cur)} more than the agreement asks for has come in. Settle with {who} what happens with it. BriefReady does not decide that.</p>}
     {s.ahead > 0 && <p className="twarn" role="status">{show(s.ahead, cur)} is noted on a day that has not come yet, so it is not counted as received. Check the date.</p>}
     {s.loose > 0 && <p className="twarn" role="status">{show(s.loose, cur)} came in without saying which of the open payments it was for. Mark that payment as paid first. Until then a reminder names only what is really left.{!!s.left && <> <button className="link" onClick={() => copy(`${hi} A small reminder: ${show(s.left!, cur)} of the agreed amount is still open. Could you let me know when it is done? Thank you!`)}>Copy a reminder for {show(s.left, cur)}</button></>}</p>}
-    <ul className="paylist">{s.rows.map(r => <li key={r.pay.id}><div><b>{r.pay.title}</b><small>{[r.pay.when, r.pay.due && "due " + longDate(r.pay.due)].filter(Boolean).join(", ")}{r.late && <em className="tag op">late</em>}</small></div>
+    {rows.length > 0 && <ul className="paylist">{rows.map(r => <li key={r.pay.id}><div><b>{r.pay.title}</b><small>{[r.pay.when, r.pay.due && "due " + longDate(r.pay.due)].filter(Boolean).join(", ")}{r.late && <em className="tag op">late</em>}</small></div>
       <b className="amt">{r.minor === undefined ? "amount open" : show(r.minor, cur)}</b>
       <select value={r.pay.state} aria-label={r.pay.title + " status"} onChange={e => { const state = e.target.value as PayState; pay(r.pay.id, move(r.pay, state, r.minor)); dropBox("paid:" + r.pay.id); }}>{PAID.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       {(r.pay.state === "partial" || r.pay.state === "paid") && <div className="moreline">{!!r.pay.parts?.length && <Arrivals pay={r.pay} full={r.minor} cur={cur} today={today} set={x => pay(r.pay.id, x)} />}{r.pay.state === "partial" && !r.pay.parts?.length && <label>Amount received in all <Amount id={"paid:" + r.pay.id} label="Amount received" cur={cur} value={r.pay.got} set={v => pay(r.pay.id, { got: v })} /></label>}{r.pay.state === "partial" && r.pay.got === undefined && <small className="late">Write how much came. Until then it counts as nothing received.</small>}{!r.pay.parts?.length && <label>Date <input type="date" max={today} value={r.pay.on ?? ""} onChange={e => { const v = e.target.value; setAhead(v > today ? r.pay.id : ""); pay(r.pay.id, { on: v > today ? today : v || undefined }); }} /></label>}{ahead === r.pay.id && <small className="late">That day has not come yet, so today is noted.</small>}{r.pay.state === "partial" && !!r.pay.got && (extra?.id === r.pay.id
         ? <><label>New amount <Amount id={"more:" + r.pay.id} label="New amount" cur={cur} value={extra.minor} set={v => setExtra({ ...extra, minor: v })} /></label><label>Came on <input type="date" max={today} value={extra.on} onChange={e => setExtra({ ...extra, on: !e.target.value || e.target.value > today ? today : e.target.value })} /></label><button className="rbtn" disabled={!extra.minor || extra.minor < 0} onClick={() => { more(r.pay, extra.minor!, extra.on, r.minor); dropBox("more:" + r.pay.id); setExtra(null); }}>Add it</button></>
         : <button className="link" onClick={() => setExtra({ id: r.pay.id, on: today })}>More money came in</button>)}<label>Reference <input value={r.pay.ref ?? ""} placeholder="optional" onChange={e => pay(r.pay.id, { ref: e.target.value || undefined })} /></label></div>}
       {r.left > 0 && r.minor !== undefined && !s.loose && <button className="link" onClick={() => copy(`${hi} A small reminder about the “${r.pay.title}” payment of ${show(r.left, cur)}${r.pay.when ? ` (${r.pay.when.charAt(0).toLowerCase() + r.pay.when.slice(1)})` : ""}${r.pay.due ? `, planned for ${longDate(r.pay.due)}` : ""}. Could you let me know when it is done? Thank you!`)}>Copy a polite reminder</button>}
-    </li>)}</ul>
+    </li>)}</ul>}
+    {(!rows.length || book.cash) && <Cash book={book} set={set} cur={cur} today={today} planned={rows.length > 0} />}
+    {!rows.length && !!s.left && <button className="link" onClick={() => copy(`${hi} A small reminder: ${show(s.left!, cur)} of the agreed amount is still open. Could you let me know when it is done? Thank you!`)}>Copy a polite reminder</button>}
     <p className="hint">You fill this in yourself. BriefReady does not check bank accounts and never contacts {who}.</p></section>);
 }
 

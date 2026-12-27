@@ -15,8 +15,9 @@ const lastDay = (r: Requirement, v: Verdict) => v.says === "partly" && r.weightK
   && (r.evidence ?? "").toLowerCase().includes(r.text.replace(/^Delivery date: /, "").toLowerCase()) && /\bexact\w*|\bbefore\b|\bon that (?:day|date)\b|\bno later\b/i.test(v.reason) && !/draft|design|photo|content|send|show|meeting|payment|advance|step|not (?:the|a) (?:final|delivery|deadline)/i.test(v.reason);
 /** "Budget: 6 lakh" names its own decision, so it cannot stay when the money is for something else. */
 const names = (r: Requirement) => /^[\p{L}][\p{L} ]{2,24}: /u.test(r.text) || !r.ai;
-/** A point the rules found stands on a fixed pattern. "Partly" about its wording ("adds: online") is no reason to ask again. A clear no, the wrong decision, and any doubt about money or the day still are. */
-const wording = (r: Requirement, v: Verdict) => !r.ai && r.weightKey !== "budget" && r.weightKey !== "deadline" && v.says === "partly" && v.fits !== false;
+/** A point the rules found stands on a fixed pattern. "Partly" about its wording ("adds: online") is no reason to ask again. A clear no, the wrong decision, any doubt about money or the day, and a doubt about a missing yes, a condition or a number still are. */
+const SERIOUS = /permission|approv|consent|agree|condition|depend|only (?:if|after|once|when)|\b(?:if|until|unless|once|after|later|pending|still|yet|wait\w*|maybe|may|might|unsure|not sure|uncertain|tentative|undecided|question|asks?|asking|refus\w*|reject\w*|declin\w*|negat\w*|opposite|contradict\w*|does(?:n['’]t| not) want|not want\w*|remove\w*|exclud\w*|quantit\w*|number|count|how many|amount|scope|different|other|someone|somebody|another|example|existing|already)\b/i;
+const wording = (r: Requirement, v: Verdict) => !r.ai && r.weightKey !== "budget" && r.weightKey !== "deadline" && v.says === "partly" && v.fits !== false && !SERIOUS.test(v.reason ?? "");
 /** Moves points that failed the check from clear to "ask the client". It never makes anything clear.
  *  A true fact under the wrong decision ("5,000 a month for ads" as the budget) stays a fact, and the decision is open again. */
 export const afterCheck = (reqs: Requirement[], seen: { get: (k: string) => Verdict | undefined }): Requirement[] => reqs.map(r => {

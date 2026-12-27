@@ -18,7 +18,7 @@ export function rangeIn(s: string): { text: string; at: number; low: number; hig
 
 const CUE = /\b(?:typo|make (?:that|it)|correction|i mean(?:t)?|sorry|scratch that|actually|revised|reduced|now|ab|abhi|ippudu|ipudu|final|galti|tappu)\b|(?<![\p{L}\p{M}])(?:अब|अभी|गलती|माफ़|माफ|सॉरी|असल)(?![\p{L}\p{M}])|ఇప్పుడు|ఇప్పటికి|తప్పు|సారీ|క్షమించండి/iu;
 const ASIDE = /\b(?:ads?|advert\w*|marketing|hosting|domain|advance|deposit|token|rent|salary|fees?|per|each|monthly|month|maintenance|cost|costs|paid|spent|photos?|logo|extra|discount|less|more|kam|zyada|takkuva|ekkuva)\b|विज्ञापन|होस्टिंग|डोमेन|एडवांस|महीन|किराया|कम|ज़्यादा|ज्यादा|ప్రకటన|యాడ్స్|హోస్టింగ్|డొమైన్|అడ్వాన్స్|నెల|అద్దె|తక్కువ|ఎక్కువ/iu;
-const SMALL = /\b(?:budget|website|site|app|it|is|the|my|our|your|a|an|only|just|all|in|total|that|to|be|its|it['’]s|we|i|have|can|do|sirf|bas|hi|hai|hain|ka|ki|ke|ho|gaya|matram|matrame|undi|ayindi|but|lekin|magar|par|kani|kaani|kar|karo|diya|de|dena|paunga|sakta|sakte|sakti|hoon|hun|cheppanu|anna|istha|istanu|ivvagalanu|please|pls|bhai|anna|max|maximum|final)\b|₹|बजट|वेबसाइट|सिर्फ़?|केवल|बस|ही|है|हो|गया|का|कुल|लेकिन|मगर|पर|कर|दिया|दे|पाऊँगा|पाऊंगा|सकता|सकते|सकती|हूँ|हूं|కానీ|కాని|ఇవ్వగలను|ఇస్తాను|మాత్రమే|మాత్రం|బడ్జెట్|వెబ్‌?సైట్|ఉంది|అయింది|మొత్తం|అంతే/giu;
+const SMALL = /\b(?:budget|website|site|app|it|is|the|my|our|your|a|an|only|just|all|in|total|that|to|be|its|it['’]s|we|i|have|can|do|sirf|bas|hi|hai|hain|ka|ki|ke|ho|gaya|matram|matrame|undi|ayindi|but|lekin|magar|par|kani|kaani|kar|karo|diya|de|dena|paunga|sakta|sakte|sakti|hoon|hun|cheppanu|anna|istha|istanu|ivvagalanu|please|pls|plz|yr|yaar|yar|bro|sir|ji|bhai|anna|max|maximum|final)\b|₹|बजट|वेबसाइट|सिर्फ़?|केवल|बस|ही|है|हो|गया|का|कुल|लेकिन|मगर|पर|कर|दिया|दे|पाऊँगा|पाऊंगा|सकता|सकते|सकती|हूँ|हूं|కానీ|కాని|ఇవ్వగలను|ఇస్తాను|మాత్రమే|మాత్రం|బడ్జెట్|వెబ్‌?సైట్|ఉంది|అయింది|మొత్తం|అంతే/giu;
 /** "Typo, make that ₹35k", "ఇప్పుడు ₹26000 మాత్రమే", "ab sirf 24k hai": a new amount for the same budget, said after the first one. */
 export function corrected(text: string, from: number): { text: string; at: number; len: number } | undefined {
   let found: { text: string; at: number; len: number } | undefined;
@@ -36,8 +36,8 @@ const NOT = "(?:nahi+n?|nai|kaadu|kadu|kaadhu|नहीं|नही|కాద�
 /** "28k annanu kani 24k matrame undi", "30k socha tha, par 24k hi ho payega": after the old amount comes the only one that is there. */
 export function onlyNow(text: string, end: number): { text: string; at: number; len: number } | undefined {
   const rest = text.slice(end).match(/^[^.?!।\n]*(?:\.(?=\d)[^.?!।\n]*)*/)![0], said = rest.match(SAID); if (!said) return;
-  const more = rest.slice(said[0].length), m = more.match(new RegExp(`^[^\\d]{0,14}?(?:\\b(?:par|lekin|magar|kani|kaani|but)\\b|लेकिन|मगर|पर|కానీ|కాని)\\s+(?:\\p{L}+\\s+)?(${ONE})\\s*(?:hi|matram|matrame|only|tak hi|ही|మాత్రమే|మాత్రం)(?![\\p{L}\\p{M}])`, "iu"));
-  if (!m || sumOf(m[1]) < 500 || ASIDE.test(more) || /\?/.test(text[end + rest.length] ?? "")) return;
+  const more = rest.slice(said[0].length), m = more.match(new RegExp(`^[^\\d]{0,14}?(?:\\b(?:ab|abhi|now|ippudu|ipudu)\\b|अब|अभी|ఇప్పుడు)\\s+(?:(?:sirf|only|bas|just|सिर्फ|केवल)\\s+)?(${ONE})(?!\\s*(?:\\?|${NOT}))`, "iu")) ?? more.match(new RegExp(`^[^\\d]{0,14}?(?:\\b(?:par|lekin|magar|kani|kaani|but)\\b|लेकिन|मगर|पर|కానీ|కాని)\\s+(?:\\p{L}+\\s+)?(${ONE})\\s*(?:hi|matram|matrame|only|tak hi|ही|మాత్రమే|మాత్రం)(?![\\p{L}\\p{M}])`, "iu"));
+  if (!m || sumOf(m[1]) < 500 || SOFT.test(more) || ASIDE.test(more) || /\?/.test(text[end + rest.length] ?? "")) return;
   return { text: m[1].trim(), at: end + said[0].length + m[0].indexOf(m[1]), len: m[1].trim().length };
 }
 /** "The budget went from ₹20,000 to ₹26,000", "raised from 20k to 26k": the second one counts. */
