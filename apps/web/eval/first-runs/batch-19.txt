@@ -1,0 +1,50 @@
+Hey, need a site for my pottery studio. Kiln day is 14 March, site should be up by 1 March.|day=1_March
+We run a hostel. Freshers arrive on 20 July so launch before 10 July please.|day=10_July
+Portfolio website. My exhibition runs from 3 October. Nothing fixed about delivery.|0date
+Website for a vet clinic. Blog: only when Dr Rao signs off on it.|?Blog
+Our treasurer has not approved online payments yet. Rest of the website can start.|?payment
+Site for a tailor. Partner is fine with the gallery, so include it.|+Gallery
+Skip the blog. Hmm, on second thought keep the blog. Website for a florist.|+Blog
+Website for a tutor. I keep going back and forth on the login.|?accounts
+Quoted budget was 75k but we can only do 55k. Website for a dentist.|budget=55000
+Website for a bakery, budget 30k, of which 5k is already paid as advance.|budget=30000
+Website with reviews and a contact form, minus the chat.|+reviews +contact -chat
+Could you make a 7 page website with a WhatsApp button?|+Page +WhatsApp
+Client side will send photos on 5 May, website needed 25 May.|day=25_May
+No admin panel for now, maybe next year. Website with a gallery.|0admin +Gallery
+दुकान की वेबसाइट बनवानी है। दुकान की सालगिरह 15 अगस्त को मनाएंगे, साइट 8 अगस्त से पहले चाहिए।|day=8_August
+वेबसाइट चाहिए। हमारा नाटक महोत्सव 2 दिसंबर से शुरू है।|0date
+वेबसाइट में ऑनलाइन पेमेंट तब जोड़ें जब पार्टनर राज़ी हो जाए।|?payment
+पापा ने गैलरी के लिए हाँ कर दी है, गैलरी जोड़ दीजिए। स्कूल की वेबसाइट है।|+Gallery
+ब्लॉग नहीं चाहिए था, पर अब लगता है ब्लॉग रख लेते हैं। वेबसाइट एनजीओ की है।|+Blog
+लॉगिन को लेकर अभी पक्का नहीं हूँ। वेबसाइट जिम की है।|?accounts
+पहले 80 हजार कहा था, अब 65 हजार ही दे पाऊँगा। वेबसाइट चाहिए।|budget=65000
+वेबसाइट में बुकिंग और रिव्यू चाहिए, चैट मत डालना।|+booking +reviews -chat
+फोटो और टेक्स्ट हम देंगे। वेबसाइट 6 पेज की चाहिए।|+Client +Page
+वेबसाइट 12 जनवरी तक, बजट 28 हजार।|day=12_January budget=28000
+ब्लॉग बाद में देखेंगे, अभी सिर्फ गैलरी। वेबसाइट चाहिए।|0Blog +Gallery
+షాప్ వెబ్‌సైట్ కావాలి. షాప్ వార్షికోత్సవం ఆగస్టు 15న, సైట్ ఆగస్టు 8 లోపు కావాలి.|day=8_August
+వెబ్‌సైట్ కావాలి. మా నాటకోత్సవం డిసెంబర్ 2న మొదలవుతుంది.|0date
+పార్ట్‌నర్ ఒప్పుకుంటేనే ఆన్‌లైన్ పేమెంట్ పెట్టండి. వెబ్‌సైట్ షాప్ కోసం.|?payment
+నాన్న గ్యాలరీకి సరే అన్నారు, గ్యాలరీ పెట్టండి. స్కూల్ వెబ్‌సైట్.|+Gallery
+లాగిన్ గురించి ఇంకా ఖచ్చితంగా చెప్పలేను. జిమ్ వెబ్‌సైట్ కావాలి.|?accounts
+ముందు 80 వేలు అన్నాను, ఇప్పుడు 65 వేలే ఇవ్వగలను. వెబ్‌సైట్ కావాలి.|budget=65000
+వెబ్‌సైట్‌లో బుకింగ్, రివ్యూలు కావాలి, చాట్ వద్దు.|+booking +reviews -chat
+ఫోటోలు, టెక్స్ట్ మేము పంపిస్తాం. 6 పేజీల వెబ్‌సైట్ కావాలి.|+Client +Page
+వెబ్‌సైట్ జనవరి 12 లోపు, బడ్జెట్ 28 వేలు.|day=12_January budget=28000
+బ్లాగ్ తర్వాత చూద్దాం, ఇప్పుడు గ్యాలరీ మాత్రమే. వెబ్‌సైట్ కావాలి.|0Blog +Gallery
+Dukaan ki saalgirah 15 August ko manayenge, website 8 August se pehle chahiye.|day=8_August
+Website chahiye. Hamara natak mahotsav 2 December se shuru hai.|0date
+Website me online payment tab jodna jab partner raazi ho jaye.|?payment
+Papa ne gallery ke liye haan kar di hai, gallery jod do. School website hai.|+Gallery
+Login ko lekar abhi confusion hai. Gym ki website.|?accounts
+Pehle 80k kaha tha, ab 65k hi de paunga. Website chahiye.|budget=65000
+Website me booking aur reviews chahiye, chat mat dalna.|+booking +reviews -chat
+Photos aur text hum denge. 6 page ki website chahiye.|+Client +Page
+Shop varshikotsavam August 15 na, website August 8 lopu kavali.|day=8_August
+Partner oppukunte ne online payment pettandi. Shop website.|?payment
+Nanna gallery ki sare annaru, gallery pettandi. School website.|+Gallery
+Login gurinchi inka clarity ledu. Gym website kavali.|?accounts
+Mundu 80k annanu, ippudu 65k matrame ivvagalanu. Website kavali.|budget=65000
+Blog tarvata chuddam, ippudu gallery matrame. Website kavali.|0Blog +Gallery
+Photos text memu pampistam. 6 pages website kavali.|+Client +Page

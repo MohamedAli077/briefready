@@ -5083,5 +5083,245 @@
 "fourth outside review",
 "Website budget 32 se 38 hazar, contact form bhi lagana.",
 "budget? +contact"
+],
+[
+"batch 18",
+"Website for our choir. The recital is on 9 May. We need it ready by 2 May.",
+"day=2_May"
+],
+[
+"batch 18",
+"Shop website with a gallery. Our stall at the trade show opens 12 August. Finish the site by 5 August.",
+"+Gallery day=5_August"
+],
+[
+"batch 18",
+"Website please. My daughter's graduation is on 18 July, no rush for the site.",
+"0date"
+],
+[
+"batch 18",
+"Bakery website. I said no reviews yesterday, but please bring them back.",
+"+reviews"
+],
+[
+"batch 18",
+"Cafe website. Login was dropped earlier. Actually add login again.",
+"+accounts"
+],
+[
+"batch 18",
+"Website for a law firm. We are not sure about the blog. Contact form yes.",
+"?Blog +contact"
+],
+[
+"batch 18",
+"Yoga site. My co-founder has already cleared online booking, go ahead with it.",
+"+booking"
+],
+[
+"batch 18",
+"Website for a pharmacy. The landlord still has to agree to the gallery.",
+"?Gallery"
+],
+[
+"batch 18",
+"Website. Budget was 60k in our first call, 48k now.",
+"budget=48000"
+],
+[
+"batch 18",
+"Website. Photos, text, hosting and domain all come from my side. Budget 20k.",
+"+photos +hosting budget=20000"
+],
+[
+"batch 18",
+"Salon website, 4 pages, gallery, ready before 11 September.",
+"+Page +Gallery day=11_September"
+],
+[
+"batch 18",
+"Website for a gym. No chat. Online payments yes.",
+"-chat +payment"
+],
+[
+"batch 18",
+"डांस स्कूल की वेबसाइट चाहिए 3 अप्रैल तक। हमारा नृत्य समारोह 10 अप्रैल को है।",
+"day=3_April"
+],
+[
+"batch 18",
+"वेबसाइट चाहिए। भाई की सगाई 7 जून को है।",
+"0date"
+],
+[
+"batch 18",
+"नाटक 25 मार्च को होगा, वेबसाइट 18 मार्च तक लाइव चाहिए।",
+"day=18_March"
+],
+[
+"batch 18",
+"वेबसाइट में बुकिंग भैया की मंजूरी के बाद ही जोड़ना।",
+"?booking"
+],
+[
+"batch 18",
+"गैलरी डाल दो, मालिक मान गए हैं। वेबसाइट सिंपल चाहिए।",
+"+Gallery"
+],
+[
+"batch 18",
+"वेबसाइट चाहिए। ब्लॉग के लिए पहले मना किया था, अब ब्लॉग चाहिए।",
+"+Blog"
+],
+[
+"batch 18",
+"वेबसाइट में ब्लॉग रखें या नहीं, अभी समझ नहीं आ रहा।",
+"?Blog"
+],
+[
+"batch 18",
+"बजट 45 हजार सोचा था, अब सिर्फ 36 हजार है। वेबसाइट चाहिए।",
+"budget=36000"
+],
+[
+"batch 18",
+"वेबसाइट में गैलरी चाहिए और लॉगिन बिल्कुल नहीं।",
+"+Gallery -accounts"
+],
+[
+"batch 18",
+"होस्टिंग और डोमेन मेरे पास हैं। वेबसाइट में संपर्क फॉर्म चाहिए।",
+"+hosting +contact"
+],
+[
+"batch 18",
+"बुकिंग तभी डालना जब पत्नी हाँ कहे। वेबसाइट सैलून की है।",
+"?booking"
+],
+[
+"batch 18",
+"वेबसाइट 5 पेज की, 22 फरवरी तक।",
+"+Page day=22_February"
+],
+[
+"batch 18",
+"నృత్య ప్రదర్శన ఏప్రిల్ 10న ఉంది. వెబ్‌సైట్ ఏప్రిల్ 3 లోపు కావాలి.",
+"day=3_April"
+],
+[
+"batch 18",
+"వెబ్‌సైట్ కావాలి. మా అబ్బాయి పుట్టినరోజు జూన్ 7న.",
+"0date"
+],
+[
+"batch 18",
+"నాటకం మార్చి 25న జరుగుతుంది, సైట్ మార్చి 18 నాటికి రెడీ కావాలి.",
+"day=18_March"
+],
+[
+"batch 18",
+"వెబ్‌సైట్‌లో గ్యాలరీ మేనేజర్ ఓకే చెప్పాకే పెట్టండి.",
+"?Gallery"
+],
+[
+"batch 18",
+"బుకింగ్ పెట్టండి, మా ఓనర్ ఒప్పుకున్నారు. సెలూన్ వెబ్‌సైట్.",
+"+booking"
+],
+[
+"batch 18",
+"వెబ్‌సైట్ కావాలి. బ్లాగ్ వద్దని చెప్పాను, కానీ ఇప్పుడు బ్లాగ్ కావాలి.",
+"+Blog"
+],
+[
+"batch 18",
+"వెబ్‌సైట్‌లో చాట్ ఉండాలో లేదో ఇంకా అనుకోలేదు.",
+"?chat"
+],
+[
+"batch 18",
+"బడ్జెట్ 45 వేలు అనుకున్నాం, ఇప్పుడు 36 వేలు మాత్రమే. వెబ్‌సైట్ కావాలి.",
+"budget=36000"
+],
+[
+"batch 18",
+"వెబ్‌సైట్‌లో గ్యాలరీ కావాలి, లాగిన్ అస్సలు వద్దు.",
+"+Gallery -accounts"
+],
+[
+"batch 18",
+"హోస్టింగ్, డొమైన్ మా దగ్గర ఉన్నాయి. కాంటాక్ట్ ఫారం పెట్టండి. వెబ్‌సైట్ కావాలి.",
+"+hosting +contact"
+],
+[
+"batch 18",
+"అమ్మ సరే అంటేనే ఆన్‌లైన్ పేమెంట్ పెట్టండి. బట్టల షాప్ వెబ్‌సైట్.",
+"?payment"
+],
+[
+"batch 18",
+"వెబ్‌సైట్ 5 పేజీలు, ఫిబ్రవరి 22 లోపు.",
+"+Page day=22_February"
+],
+[
+"batch 18",
+"Dance school ki website 3 April tak chahiye. Annual function 10 April ko hai.",
+"day=3_April"
+],
+[
+"batch 18",
+"Website chahiye. Behen ki sagai 7 June ko hai.",
+"0date"
+],
+[
+"batch 18",
+"Natakam March 25 na undi, website March 18 lopu kavali.",
+"day=18_March"
+],
+[
+"batch 18",
+"Website mein booking bhaiya ki haan ke baad hi dalna.",
+"?booking"
+],
+[
+"batch 18",
+"Gallery daal do, malik maan gaye. Website simple chahiye.",
+"+Gallery"
+],
+[
+"batch 18",
+"Website kavali. Blog vaddu ani cheppa, kani ippudu blog kavali.",
+"+Blog"
+],
+[
+"batch 18",
+"Website mein chat rakhna hai ya nahi samajh nahi aa raha.",
+"?chat"
+],
+[
+"batch 18",
+"Budget 45k socha tha, ab 36k hai. Website chahiye.",
+"budget=36000"
+],
+[
+"batch 18",
+"Website lo gallery kavali, login assalu vaddu.",
+"+Gallery -accounts"
+],
+[
+"batch 18",
+"Hosting domain dono mere paas. Contact form bhi chahiye website mein.",
+"+hosting +contact"
+],
+[
+"batch 18",
+"Amma sare ante ne online payment pettandi. Battala shop website.",
+"?payment"
+],
+[
+"batch 18",
+"Website 5 pages, 22 February tak.",
+"+Page day=22_February"
 ]
 ]

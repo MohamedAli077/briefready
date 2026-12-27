@@ -10,8 +10,12 @@ export interface Refusal { label: string; why: string; cond?: string; kind: "no"
 /** A sentence ends at a mark, or at a full stop with a space after it. "₹1.5 lakh" goes on. */
 const ends = (t: string, i: number) => /[!?।\n]/.test(t[i]) || (t[i] === "." && (i + 1 >= t.length || /\s/.test(t[i + 1])));
 /** The words before and after a place in its sentence. "Head" and "tail" stop at a comma, "but" or "and". */
+const END = /[!?।\n]|\.(?=\s|$)/g;
+/** The ends of the sentences of the last text, so that a long message is not walked again for every amount. */
+let known: { t: string; at: number[] } = { t: "", at: [] };
 function around(t: string, at: number, len: number) {
-  let a = at, b = at + len; while (a > 0 && !ends(t, a - 1)) a--; while (b < t.length && !ends(t, b)) b++;
+  if (known.t !== t) known = { t, at: [...t.matchAll(END)].map(m => m.index!) };
+  const a = (known.at.filter(i => i < at).pop() ?? -1) + 1, b = known.at.find(i => i >= at + len) ?? t.length;
   const before = t.slice(a, at), after = t.slice(at + len, b), CUT = /[;]|,(?!\d)|\s(?:but|and|lekin|kaani|kani|magar|par|aur|mariyu|so)\s|\s(?:लेकिन|मगर|और|కానీ|మరియు)\s/gi;
   const cuts = [...before.matchAll(CUT)], c = cuts[cuts.length - 1], d = after.search(new RegExp(CUT.source, "i"));
   return { before, after, next: t.slice(b), head: c ? before.slice(c.index! + c[0].length) : before, tail: d >= 0 ? after.slice(0, d) : after, asks: t[b] === "?" };
