@@ -6,7 +6,7 @@ import type { Commercial, Line } from "./deal/talk";
 import { FRAMEWORK } from "./data";
 import { isConflict } from "./details";
 import { isClash } from "./people";
-import { wantsPay } from "./stance";
+import { noBooking, wantsPay } from "./stance";
 import type { Requirement } from "./types";
 
 /** Things that could go wrong with this agreement. Plain rules, no percentages: every line says what, why, and what to do about it. */
@@ -45,7 +45,7 @@ export function risksOf({ reqs, type, deal, card, said, waits, boss, na, lines =
   const items = [...FRAMEWORK.general, ...(!NON_WEB.includes(type) ? FRAMEWORK.website : []), ...(FRAMEWORK[type] ?? [])];
   const seen = new Set<string>(), rest: string[] = [];
   for (const d of items) {
-    if (seen.has(d.key) || d.key === "menu" || d.key === "budget" || d.key === "revisions" || (d.key === "gateway" && !wantsPay(reqs))) continue; seen.add(d.key);
+    if (seen.has(d.key) || d.key === "menu" || d.key === "budget" || d.key === "revisions" || (d.key === "gateway" && !wantsPay(reqs)) || (d.key === "booking" && noBooking(reqs))) continue; seen.add(d.key);
     const rs = reqs.filter(r => r.weightKey === d.key || (d.key === "menu" && r.weightKey === "content"));
     if (rs.some(r => r.status === "Confirmed" || isConflict(r)) || "d:" + d.key in na) continue;
     if (d.priority === 1) add({ id: "d:" + d.key, level: impactOf(d.weight) === "High" ? "high" : "medium", text: `${d.label}: ${rs.some(r => r.status === "Unclear") ? "not exact yet" : "not discussed"}`, why: impactOf(d.weight) === "High" ? "It changes the price or the time a lot." : "It can change the price or the time.", quote: rs.find(r => r.evidence)?.evidence, act: "ask" });

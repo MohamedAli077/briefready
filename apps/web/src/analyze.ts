@@ -7,6 +7,7 @@ import { waiting, asksSomebody, cleared } from "./gate";
 import { alsoFine, takenAway, corrected as newSum, moved, notBut, onlyNow, outdated, sumOf, sumTexts, unsureSum } from "./sums";
 import { NAMES as FEATURES, verdicts } from "./verdict";
 import { decisions, MORE } from "./decided";
+import { dayKey, bringsContent, settledDays, settleDay, settleSum, settleWork } from "./settle";
 import { aroundWork, dayOpen, MOVES, plainlyDue } from "./dayfor";
 import { FRAMEWORK, VAGUE } from "./data";
 import type { Analysis, Category, Question, Requirement, Status } from "./types";
@@ -20,7 +21,7 @@ import { nativeFinds, nativeHints, nativeInjection } from "./native";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
-import { conditional, kept, NOT_NOW, SHAKY, stances, tiedIn, wantsPay } from "./stance";
+import { conditional, kept, noBooking, NOT_NOW, SHAKY, stances, tiedIn, wantsPay } from "./stance";
 import { clockIn, relative } from "./when";
 import { watchoutsIn } from "./watchouts";
 import { CLASH, clashes, clashText, clashWhy, labelled } from "./people";
@@ -325,12 +326,12 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // features
   const feats: [RegExp, string][] = [
     [/(?<=\b(?:show|display|add|include|with|and|want|need)\s+(?:(?:some|our|my|the|customer|client|google|good)\s+){0,2})(?:reviews|testimonials)\b/i, "Reviews"],
-    [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room)s?\b|\b(?:appointment|room|class|slot|ticket|seat) bookings?\b|\bbookings?\s+(?:must|should|has to|system|page|form|calendar|option|feature|aur|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|undali)\b|\bbooking\s+(?:sirf|only|hon[aie]|zaroor|must|tappaku\w*|pakka)\b|\bbooking\b(?=[^.?!\n]{0,50}\b(?:pettandi|pettu|cheyyandi|lagana|lagao|jodna)\b)/i, "Online booking"],
+    [/online (?:table )?(?:booking|reservations?)|table (?:booking|reservations?)|\bbook (?:a |an |their )?(?:table|appointment|slot|room|class|seat|session)s?\b(?! (?:cover|report))|\b(?:appointment|room|class|slot|ticket|seat) bookings?\b|\bbookings?\s+(?:must|should|has to|system|page|form|calendar|option|feature|aur|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|undali)\b|\bbooking\s+(?:sirf|only|hon[aie]|zaroor|must|tappaku\w*|pakka)\b|\bbooking\b(?=[^.?!\n]{0,50}\b(?:pettandi|pettu|cheyyandi|lagana|lagao|jodna)\b)/i, "Online booking"],
     [/(?:make )?online payments?|pay online|payments?\b(?!\s+(?:(?:we|i)\s+(?:will|can|shall)|will be (?:done|made|paid|in)|(?:is |are )?in\s+(?:\d+|two|three|four|five)\s+(?:parts?|instal\w*|stages?|steps?)|terms|schedule|plan|(?:after|upon|on|before)\s+(?:the\s+)?(?:completion|handover|launch|finishing|project|work|final)\b))/i, "Online payments"],
     [/browse products?|products? dekh\w*|saman dekh\w*/i, "Product browsing"],
     [/mobile[- ]friendly|responsive/i, "Mobile-friendly layout"],
     [/\bco(?:n[taec]{2,5}|tac?)t form/i, "Contact form"],
-    [/(?<!\b(?:to|in|into|from)\s+(?:your|my)\s)(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business)\s)\b(?:user )?(?:log ?in|sign[- ]?up|accounts?)\b(?!\s*(?:is|id|details?|password|:|=|-)\s*:?\s*\S*[@\d])/i, "User accounts"],
+    [/(?<!\b(?:to|in|into|from)\s+(?:your|my)\s)(?<!\b(?:razorpay|stripe|paytm|paypal|google|gmail|instagram|facebook|bank|developer|play store|hosting|business|newsletter|news letter|mailing list|class|course|webinar)\s)\b(?:user )?(?:log ?in|sign[- ]?up|accounts?)\b(?!\s*(?:is|id|details?|password|:|=|-)\s*:?\s*\S*[@\d])/i, "User accounts"],
     [/admin (?:panel|dashboard)/i, "Admin dashboard"],
     [/(?<!\b(?:my|our|the|art|like an?|your|his|her|their)\s)(?<=\b(?:with|want|need|needs|love|aur|mariyu|forget|miss|use|put|add|include|includes|like|have|having|and|also|plus|,)\s*(?:an?\s+|the\s+)?)(?:(?:photo|image|picture|video)\s+)?g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|in(?!\s*(?:[,.!?;]|$|if\b|unless\b|only\b|when\b))|at|is|phone|se|lo|vaddh?u|vad+u|mat|na?hi+n?|already|pages|t(?:ee|i)se\w*)\b)|(?<=(?:^|[.\n:])\s*)g[ae]ll?[ae]ry(?=\s*(?:[,:]|(?:plus|\+|&)\s))|(?<=\b(?:forget|miss|add|include|want|need|keep)\s+the\s+)g[ae]ll?[ae]ry\b(?!\s+(?:owner|business|to|pages))|(?<!\b(?:my|our|the|art|like an?|your)\s)\bg[ae]ll?[ae]ry(?=\s+(?:please|pls|plz|yes|and|first|too|as well|needed|required|is (?:needed|required|important|a must)|ke saa?th|page and|page,)(?![a-z]))/i, "Gallery"],
     [/(?<!\b(?:articles?|posts?|captions?|content|writer)\s+(?:for|on|to)\s+(?:my|our|the|a)\s+(?:\w+\s+)?)\bblog\b(?!\s+(?:posts?|articles?))/i, "Blog"],
@@ -675,7 +676,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   if (back && !/\b(?:do\s?n['’]?t|not|never|if|unless|maybe)\b[^.?!\n]*$/i.test(text.slice(0, back.index!)) && text[back.index! + back[0].length] !== "?") {
     const gone = reqs.filter(r => /^Excluded: /.test(r.text) && r.status === "Confirmed" && (r.start ?? 0) < back.index!), near = gone.filter(r => !/[.?!\n][^.?!\n]*[.?!\n]/.test(text.slice(r.end ?? 0, back.index!)));
     if (near.length === 1 || /\b(?:them|those|both)\b/i.test(back[0])) for (const r of near) { const what = r.text.slice(10), f = FEATURES.find(([n]) => n.toLowerCase() === what.toLowerCase() || (n === "Online booking" && /booking/i.test(what))) ?? [what[0].toUpperCase() + what.slice(1)]; Object.assign(r, { text: f[0], status: "Confirmed", start: r.start, end: back.index! + back[0].length, evidence: text.slice(r.start, back.index! + back[0].length), weightKey: f[0] === "Online booking" ? "bookreq" : f[0] === "Online payments" ? "pay" : f[0] === "User accounts" ? "accounts" : undefined, why: "The client turned this down first, and then asked for it again." }); }
-    else for (const r of near) Object.assign(r, { status: "Unclear", doubt: true, text: r.text.slice(10), why: "The client wants one of these back, but not which one. Ask." });
+    else for (const r of near) Object.assign(r, { status: "Unclear", doubt: true, text: r.text.charAt(10).toUpperCase() + r.text.slice(11), why: "The client wants one of these back, but not which one. Ask." });
   }
   // "Blog ippudu vaddu, tarvata chuddam" is one decision, not two.
   for (let i = reqs.length - 1; i >= 0; i--) if (/^Excluded: /.test(reqs[i].text) && reqs.some(r => /^Later: /.test(r.text) && r.text.slice(7).toLowerCase() === reqs[i].text.slice(10).toLowerCase())) reqs.splice(i, 1);
@@ -736,13 +737,53 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
   // "Login was cancelled yesterday", "the blog is still under discussion": naming a feature is not asking for it.
   const settled = new Set<string>();
-  for (const d of decisions(text)) {
+  for (const d of settleWork(text, decisions(text))) {
     const t = d.label.toLowerCase(), same = (r: Requirement) => { const x = r.text.replace(NOT_NOW, "").toLowerCase(); return r.category !== "objective" && r.weightKey !== "gateway" && (x === t || (d.label === "User accounts" && /^(?:user accounts|login|customer accounts?)$/.test(x)) || (d.label === "Online payments" && /^(?:online )?payments?$/.test(x)) || (d.label === "Online booking" && /^(?:online )?(?:booking|appointments?)$/.test(x)) || (d.label === "Admin dashboard" && x === "admin panel") || (MORE.includes(d.label) && x.includes(t))); };
     const mine = reqs.filter(same), at = { index: d.at, len: d.len }, key = d.label === "User accounts" ? "accounts" : d.label === "Online booking" ? "bookreq" : d.label === "Online payments" ? "pay" : undefined, drop = () => { for (let i = reqs.length - 1; i >= 0; i--) if (same(reqs[i])) reqs.splice(i, 1); };
+    // The last look fills what is still open. It does not repeat what is already decided.
+    if (d.by === "given" && mine.some(r => r.status === "Confirmed" && !NOT_NOW.test(r.text))) settled.add(d.label);
+    if (d.by === "alone" && mine.length || d.by === "wait" && mine.some(r => r.status !== "Confirmed" || NOT_NOW.test(r.text)) || d.by === "given" && mine.some(r => r.status === "Confirmed")) continue;
     if (d.is === "yes") { if (MORE.includes(d.label)) continue; settled.add(d.label); if (mine.length === 1 && mine[0].status === "Confirmed" && !NOT_NOW.test(mine[0].text)) continue; if (mine.some(r => /^Later:/.test(r.text))) continue; drop(); add("feature", d.label, "Confirmed", at, "The capability is explicitly requested. Implementation details may remain open.", key); }
     else if (d.is === "no") { if (mine.length === 1 && /^(?:Excluded|Later):/.test(mine[0].text)) continue; drop(); add("feature", "Excluded: " + (d.label === "User accounts" ? "user accounts" : t), "Confirmed", at, "The client says this was turned down. Keep it out of the scope.", d.label === "User accounts" ? "accounts" : undefined); }
     else if (d.is === "later") { if (mine.length === 1 && NOT_NOW.test(mine[0].text)) continue; drop(); add("decision", "Later: " + d.label, "Confirmed", at, "The client wants this later. It is not part of the current price."); }
-    else { if (mine.length === 1 && mine[0].status === "Unclear") { mine[0].doubt = true; continue; } if (mine.some(r => /^Later:/.test(r.text))) continue; drop(); add("feature", d.label, "Unclear", at, "This is not decided yet. Ask if the client wants it now.", key === "bookreq" ? key : undefined); reqs[reqs.length - 1].doubt = true; }
+    else { if (mine.length === 1 && mine[0].status === "Unclear") { mine[0].doubt = true; continue; } if (d.by !== "pending" && mine.some(r => /^Later:/.test(r.text))) continue; drop(); add("feature", d.label, "Unclear", at, "This is not decided yet. Ask if the client wants it now.", key === "bookreq" ? key : undefined); reqs[reqs.length - 1].doubt = true; }
+  }
+  // "Gallery, contact form and newsletter sign up": a wish like the others. With a no, an if or a later in the sentence it has its own rules.
+  const letter = text.match(/\b(?:with|add|include|need|want|and|plus|aur|,)\s*(?:(?:a|an|the|also|our)\s+)*(news ?letter(?:\s+(?:sign[- ]?up|subscription|form|box))?)\b(?!\s+(?:design|template|writing|copy|layout|content))/i);
+  if (letter && !reqs.some(r => /news ?letter/i.test(r.text) && r.category !== "objective") && !decisions(text).some(d => d.label === "Newsletter" && d.is !== "yes") && !/\b(?:take out|leave out|cut|lose|scrap|ditch|exclude|omit|no|not|n['’]t|never|without|except|drop|skip|remove|if|once|unless|maybe|later|only|instead|cancel\w*|had|has|already|old|nahi+n?|mat|hatao|vaddh?u|baad|tarvata|agar|competitor\w*)\b/i.test(text.slice(...lineAt(text, letter.index!)))) add("feature", "Newsletter sign-up", "Confirmed", { index: letter.index! + letter[0].length - letter[1].length, len: letter[1].length }, "The capability is explicitly requested. Implementation details may remain open.");
+  // "Sorry, wrong chat": the place where they typed it, not something for the website.
+  for (let i = reqs.length - 1; i >= 0; i--) if (/^(?:Excluded: )?chat$/i.test(reqs[i].text) && /(?:\b(?:wrong|gall?at|tapp?u|other|another)|गलत|ग़लत|తప్పు)\s+(?:whats ?app\s+)?$/iu.test(text.slice(0, reqs[i].start))) reqs.splice(i, 1);
+  const brings = reqs.some(r => r.weightKey === "content" && r.status === "Confirmed") ? undefined : bringsContent(text);
+  if (brings) { for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === "content") reqs.splice(i, 1); add("responsibility", "Client responsibility: " + brings.text.replace(/^(?:i|we)(?:['’]ll| will| can)?\s+/i, ""), "Confirmed", { index: brings.at, len: brings.len }, "Responsibility is assigned explicitly.", "content"); }
+  // "If I find time I will send photos" is not a promise yet.
+  for (const r of reqs) if (r.weightKey === "content" && r.status === "Confirmed" && r.start !== undefined && /(?:^|[.?!\n,]\s*)if (?:i|we) (?:find|get|have|can|manage)\b[^.?!\n]*$/i.test(text.slice(0, r.start))) { r.status = "Unclear"; r.why = "The client brings this only if they manage to. Ask who provides it."; }
+  // What every amount and every day is for, compared once more in the same way for all languages (see settle.ts).
+  const limitNow = settleSum(text), budget = reqs.filter(r => r.weightKey === "budget"), onlyKey = (key: string) => { for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === key) reqs.splice(i, 1); };
+  if (limitNow && !budget.some(r => / per /.test(r.text))) {
+    const was = budget.find(r => r.status === "Confirmed" && /^Budget: /.test(r.text)), at = { index: limitNow.at, len: limitNow.len };
+    if (limitNow.is === "one" && !(was && sumOf(was.text) === sumOf(limitNow.text))) { onlyKey("budget"); add("constraint", "Budget: " + limitNow.text, "Confirmed", at, limitNow.was ? `The client changed this. Earlier: ${limitNow.was}.` : "A specific amount is stated.", "budget"); }
+    else if (limitNow.is === "two" && was) { onlyKey("budget"); add("constraint", "Conflicting budget amounts", "Unclear", at, limitNow.why || `The client names ${limitNow.all.join(" and ")}. Ask which one counts.`, "budget"); }
+    else if (limitNow.is === "none" && was) { was.status = "Unclear"; was.why = limitNow.why; }
+  }
+  // "Badal ke 13 May kar do", "17 June kar dijiye": a new day for the work, not an event.
+  const allDays = settledDays(text);
+  if (allDays.some(d => d.role === "due")) for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === "event" && allDays.some(d => d.role === "due" && (d.set || d.moved) && d.key === dayKey(reqs[i].text))) reqs.splice(i, 1);
+  for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === "event" && /(?:^|[.?!\n।])\s*(?:(?:sorry|ab|please|plz)[\s,]+)?(?:badal|change|move|shift)\w*[^.?!\n।]*$/i.test(text.slice(0, reqs[i].start)) && !/\b(?:event|wedding|shaadi|shadi|fair|mela|function|party|exam|opening|launch|festival|show|birthday|meeting)\b/i.test(text.slice(...lineAt(text, reqs[i].start!)))) reqs.splice(i, 1);
+  const otherDays = reqs.filter(r => r.weightKey === "step" || r.weightKey === "event").flatMap(r => dayKey(r.text) ?? []);
+  const day = settleDay(text, otherDays), named = reqs.find(r => r.weightKey === "deadline" && r.status === "Confirmed" && /^Delivery date: /.test(r.text) && r.start !== undefined && dayKey(r.text));
+  if (day?.is === "two" && named) {
+    const said = [...new Set(day.days.map(d => d.key))];
+    named.status = "Unclear"; named.why = "The message gives more than one day. Ask which one is the delivery date.";
+    if (!reqs.some(r => /^Two different dates/.test(r.text))) add("date", "Two different dates in one message", "Unclear", { index: day.days[0].at, len: day.days[0].len }, "The message gives " + said.join(" and ") + ". Ask which is the delivery date.");
+  } else if (day?.is === "one") {
+    const clash = reqs.filter(r => /^Two different dates/.test(r.text)), was = reqs.find(r => r.weightKey === "deadline" && /^Delivery date: /.test(r.text));
+    if (day.corrected && clash.length && was && dayKey(was.text) === day.day.key) { for (const c of clash) reqs.splice(reqs.indexOf(c), 1); was.status = "Confirmed"; was.why = "The client corrected the day. This is the new one."; }
+    else if (clash.length && was && day.all.some(d => d.role === "step") && day.all.every(d => d.key === day.day.key || d.role === "step")) { for (const c of clash) reqs.splice(reqs.indexOf(c), 1); onlyKey("deadline"); add("date", "Delivery date: " + day.day.key, "Confirmed", { index: day.day.at, len: day.day.len }, "A day and month are stated for the work.", "deadline"); }
+    const other = named && day.all.find(d => d.key === dayKey(named.text)), quote = text.slice(day.day.at, day.day.at + day.day.len);
+    if (named && other && other.key !== day.day.key) { onlyKey("deadline"); add("date", "Delivery date: " + day.day.key + (quote.match(/\b20\d\d\b/) ? " " + quote.match(/\b20\d\d\b/)![0] : ""), "Confirmed", { index: day.day.at, len: day.day.len }, "A day and month are stated for the work.", "deadline"); }
+  } else if (!day && named) {
+    const other = allDays.find(d => d.key === dayKey(named.text));
+    if (other && other.role !== "due") { named.status = "Unclear"; named.why = other.role === "perhaps" ? "This day is a question or a guess, not a promise. Ask the client to confirm it." : "The message does not say that the work has to be ready on this day. Ask what the date is for."; }
   }
   // "Only if" is a question, not only a line for later.
   for (const r of reqs) if (r.status === "Unclear" && /^Only if:/.test(r.text)) r.doubt = true;
@@ -778,7 +819,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (d.key === "gateway" && (notNow("Online payments") || reqs.some(r => CLASH.test(r.text) && /payments/.test(r.text)) || (!/pay/i.test(text) && !reqs.some(r => r.weightKey === "pay")))) continue;
     if (d.key === "accounts" && covered.has("accounts")) continue;
     if (d.key === "design" && touched.has("design")) continue;
-    if (d.key === "booking" && !reqs.some(r => r.weightKey === "bookreq")) continue;
+    if (d.key === "booking" && !reqs.some(r => r.weightKey === "bookreq" && !/^Excluded: /.test(r.text))) continue;
     if (d.key === "menu") continue; // the question about the content asks for the menu too
     if (!touched.has(d.key)) add("decision", d.label, "Missing", null, unsure.has(d.key) ? "The client was asked and is not sure yet. Suggest something, or state an assumption." : "The request does not settle this decision.", d.key);
   }
@@ -876,7 +917,7 @@ export function weightItems(type: string) {
 }
 export function readiness(reqs: Requirement[], type: string, W: Record<string, number> = {}): Score {
   const items = [...FRAMEWORK.general, ...(!NON_WEB.includes(type) ? FRAMEWORK.website : []), ...(FRAMEWORK[type] ?? [])];
-  const uniq = items.filter((d, i) => items.findIndex(x => x.key === d.key) === i && !(d.key === "gateway" && !wantsPay(reqs)));
+  const uniq = items.filter((d, i) => items.findIndex(x => x.key === d.key) === i && !(d.key === "gateway" && !wantsPay(reqs)) && !(d.key === "booking" && noBooking(reqs)));
   let total = 0, got = 0; const blockers: string[] = [];
   for (const d of uniq) {
     const rs = reqs.filter(r => r.weightKey === d.key || (d.key === "menu" && r.weightKey === "content"));
@@ -910,7 +951,7 @@ export function questionsFor(reqs: Requirement[], type: string): Question[] {
     if (d.key === "menu" || out.some(q => q.id === "Q-" + d.key)) continue;
     const rs = reqs.filter(r => r.weightKey === d.key || (d.key === "menu" && r.weightKey === "content"));
     if (rs.some(r => r.status === "Confirmed")) continue;
-    if (d.key === "gateway" && !wantsPay(reqs)) continue;
+    if (d.key === "gateway" && !wantsPay(reqs) || d.key === "booking" && noBooking(reqs)) continue;
     const likely = d.key === "deadline" && rs.find(r => /\(likely |This can be /.test(r.text + r.why));
     out.push({ id: "Q-" + d.key, text: likely ? askFor(likely) : d.key === "content" && type === "restaurant" ? "Who will provide the text, menu, prices and photos?" : d.ask, priority: d.priority, reqId: rs[0]?.id ?? "", impact: impactOf(d.weight) });
   }

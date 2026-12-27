@@ -1,0 +1,403 @@
+# language|message|what a careful reader expects. Written by hand before the code was run on it (27 Dec 2026).
+# yes: wanted, no: left out, later: not now, ask: must be a question. \n is a new message.
+# lang|message|expected. Nothing written for budget or day = none may be confirmed and it must be asked. given= must not be asked again.
+en|Hello, we run a small pottery class. We need a website with a gallery and a contact form. Budget is Rs 32,000. Please finish by 14 August.|yes=gallery,form;budget=32000;day=14 August
+en|Need a website for my tiffin service. Online booking and customer reviews please. I can spend 45k.|yes=booking,reviews;budget=45000
+en|Website for our yoga centre with a blog and a gallery. It should be ready by 3 October.|yes=blog,gallery;day=3 October
+en|Mobile app for a gym. Members need to login and book a class. Budget 1.2 lakh.|yes=login,booking;budget=120000
+en|Logo for a tea brand. Budget 8,000. Needed by 22 July.|budget=8000;day=22 July
+en|Need three short videos edited for a school. Budget is ₹18,500 and the last date is 9 June.|budget=18500;day=9 June
+en|Social media posts for my salon for one month. We can pay 12k.|budget=12000
+en|Online shop for handmade soap. Customers should pay online. Budget 60,000 rupees. Ready before 1 November please.|yes=pay;budget=60000;day=1 November
+en|Website for an architect. Gallery, contact form and newsletter sign up.|yes=gallery,form,newsletter
+en|Brochure design for a clinic, 8 pages. Budget is 9,500. We need it on 17 March.|budget=9500;day=17 March
+en|Website for a plumber. Contact form only. No blog.|yes=form;no=blog
+en|Website for a tailor with a gallery. We don't need login.|yes=gallery;no=login
+en|Site for a music band. Add a blog. Online payments can wait until next year.|yes=blog;later=pay
+en|Website for a nursery school. The hosting and domain are with us. We will also send all photos and text.|given=content,hosting
+en|Website for a potter. I have the domain and hosting already. Contact form needed.|yes=form;given=hosting
+en|Website for a farm stay. Skip the blog, but the gallery has to stay.|no=blog;yes=gallery
+en|Site for a dance school. Keep the booking, lose the login.|yes=booking;no=login
+en|Website for a baker. Gallery out, reviews in.|no=gallery;yes=reviews
+en|Website for a carpenter. Everything as discussed except the blog. Contact form is a must.|no=blog;yes=form
+en|Website for a law office. Blog approved. Login is waiting for my partner's nod.|yes=blog;ask=login
+en|Website for a dentist. Booking is essential, a gallery would be optional.|yes=booking;ask=gallery
+en|Site for a travel agent. We need a gallery. Login only if the budget allows it.|yes=gallery;ask=login
+en|Website for a book club. We said no to the blog last week. We changed our minds, please add the blog.|yes=blog
+en|Website for a library. Remove the login.\nSorry, put the login back.|yes=login
+en|Website for a temple. Take out the gallery and the newsletter.\nOn second thought, add one of them back.|ask=gallery,newsletter
+en|Website for a vet. We dropped booking and reviews earlier. The reviews are back on.|no=booking;yes=reviews
+en|Website for a choir. The committee gave its blessing for online booking.|yes=booking
+en|Website for a museum. Management is happy with the blog, so go ahead with it.|yes=blog
+en|Website for a florist. My sister must first agree to the online payments.|ask=pay
+en|Website for a florist. My sister has agreed to the online payments.|yes=pay
+en|Website for a printer. Budget 40k.\nOops, that was meant for someone else. For this one it is 28k.|budget=28000
+en|Website for a cafe. Budget 90,000. I typed an extra zero, it is 9,000.|budget=9000
+en|Website for a cafe. Our budget was 50k but my partner brought it down to 35k.|budget=35000
+en|Website for a guest house. The last designer charged us 70k. We can go up to 42k.|budget=42000
+en|Website for a tutor. Budget 30k. Please ignore that figure, I will tell you tomorrow.|budget=?
+en|Website for a tutor. My budget is 25k. My brother says 40k.|budget=?
+en|Website for a chemist. 55k in total, 15k now and the rest after the work.|budget=55000
+en|Website for a chemist. Total 48,000. Maintenance is 2,000 a month on top of that.|budget=48000
+en|Website for a caterer. We paid 5,000 for the domain last year. Budget for you is 33,000.|budget=33000
+en|Website for a caterer. Around 20k to 30k is what we can manage.|budget=?
+en|Website for a school. Finish by 6 May.\nMake it 13 May instead.|day=13 May
+en|Website for a school. We need it by 6 May. We need it by 13 May.|day=?
+en|Website for a hospital. The opening is on 21 June. The site must be live by 10 June.|day=10 June
+en|Website for a hospital. Send me your quote by 4 June.|day=?
+en|Website for a club. I will pay the advance on 8 July. Deliver the site by 30 July.|day=30 July
+en|Website for a club. Photos will reach you by 2 September. The launch date is not fixed.|day=?
+en|App for a taxi company. First draft by 5 April, final delivery by 26 April.|day=26 April
+en|Website for a hotel. It was due on 12 March, now we want it by 28 March.|day=28 March
+en|Website for a shop. Maybe by 15 August, we are not sure yet.|day=?
+en|Website for a shop. The domain expires on 19 May. Please finish by 11 May.|day=11 May
+hi|नमस्ते, मुझे अपनी मिठाई की दुकान के लिए वेबसाइट चाहिए। गैलरी और संपर्क फॉर्म चाहिए। बजट 28 हजार है।|yes=gallery,form;budget=28000
+hi|योग केंद्र की वेबसाइट बनवानी है। ब्लॉग चाहिए। 16 अगस्त तक तैयार हो जाए।|yes=blog;day=16 August
+hi|जिम के लिए मोबाइल ऐप चाहिए। लॉगिन और बुकिंग चाहिए। बजट 1.5 लाख रुपये।|yes=login,booking;budget=150000
+hi|चाय की कंपनी के लिए लोगो चाहिए। बजट 6000 रुपये है। 20 जुलाई तक चाहिए।|budget=6000;day=20 July
+hi|स्कूल के लिए तीन वीडियो एडिट करने हैं। बजट ₹15,000 है।|budget=15000
+hi|साबुन की ऑनलाइन दुकान चाहिए। ग्राहक ऑनलाइन पेमेंट कर सकें। 1 नवंबर से पहले चाहिए।|yes=pay;day=1 November
+hi|सैलून की वेबसाइट चाहिए। ग्राहकों के रिव्यू और गैलरी डालिए।|yes=reviews,gallery
+hi|क्लिनिक का ब्रोशर बनाना है। बजट साढ़े नौ हजार है।|budget=9500
+hi|वेबसाइट चाहिए। सिर्फ संपर्क फॉर्म डालना। ब्लॉग की जरूरत नहीं है।|yes=form;no=blog
+hi|वेबसाइट में गैलरी चाहिए, लॉगिन नहीं।|yes=gallery;no=login
+hi|वेबसाइट चाहिए। ब्लॉग बनाइए। ऑनलाइन पेमेंट बाद में जोड़ेंगे।|yes=blog;later=pay
+hi|वेबसाइट चाहिए। होस्टिंग और डोमेन हमारे पास है। सारी फोटो और लिखावट हम भेजेंगे।|given=content,hosting
+hi|वेबसाइट से ब्लॉग निकाल दीजिए, पर गैलरी रहनी चाहिए।|no=blog;yes=gallery
+hi|वेबसाइट में बुकिंग रहे, लॉगिन हटा दें।|yes=booking;no=login
+hi|वेबसाइट चाहिए। ब्लॉग को छोड़कर सब कुछ चाहिए। संपर्क फॉर्म जरूरी है।|no=blog;yes=form
+hi|वेबसाइट चाहिए। ब्लॉग पास हो गया है। लॉगिन पर पिताजी की हां बाकी है।|yes=blog;ask=login
+hi|वेबसाइट में बुकिंग जरूरी है। गैलरी के बारे में बाद में सोचकर बताएंगे।|yes=booking;ask=gallery
+hi|वेबसाइट चाहिए। गैलरी डालिए। अगर बजट बचा तो लॉगिन भी।|yes=gallery;ask=login
+hi|वेबसाइट चाहिए। पहले ब्लॉग मना किया था, अब ब्लॉग चाहिए।|yes=blog
+hi|वेबसाइट से लॉगिन हटा दो।\nमाफ कीजिए, लॉगिन फिर से जोड़ दो।|yes=login
+hi|वेबसाइट में गैलरी और रिव्यू मत डालना।\nअच्छा, उसे वापस डाल दो।|ask=gallery,reviews
+hi|वेबसाइट चाहिए। बुकिंग और ब्लॉग दोनों हटा दिए थे। ब्लॉग फिर से चाहिए।|no=booking;yes=blog
+hi|वेबसाइट चाहिए। समिति ने बुकिंग के लिए हामी भर दी है।|yes=booking
+hi|वेबसाइट चाहिए। मालिक ब्लॉग से खुश हैं, आगे बढ़िए।|yes=blog
+hi|वेबसाइट चाहिए। ऑनलाइन पेमेंट के लिए पहले दीदी से पूछना होगा।|ask=pay
+hi|वेबसाइट चाहिए। दीदी ने ऑनलाइन पेमेंट के लिए हां कर दी है।|yes=pay
+hi|वेबसाइट का बजट 40 हजार है।\nगलती से भेज दिया, वह किसी और के लिए था। हमारा बजट 27 हजार है।|budget=27000
+hi|वेबसाइट चाहिए। बजट 80000। एक जीरो ज्यादा लग गया, 8000 है।|budget=8000
+hi|वेबसाइट चाहिए। बजट 50 हजार था लेकिन पार्टनर ने घटाकर 36 हजार कर दिया।|budget=36000
+hi|वेबसाइट चाहिए। पिछले डिजाइनर ने 70 हजार लिए थे। हम 44 हजार तक दे सकते हैं।|budget=44000
+hi|वेबसाइट चाहिए। बजट 30 हजार। यह रकम भूल जाइए, कल बताऊंगा।|budget=?
+hi|वेबसाइट चाहिए। मेरा बजट 25 हजार है। भाई कहता है 40 हजार।|budget=?
+hi|वेबसाइट चाहिए। कुल 52 हजार देंगे, 12 हजार अभी और बाकी काम के बाद।|budget=52000
+hi|वेबसाइट चाहिए। बजट 46 हजार। रखरखाव के लिए हर महीने 1500 अलग से।|budget=46000
+hi|वेबसाइट चाहिए। डोमेन पर पिछले साल 4 हजार खर्च हुए थे। आपके लिए बजट 31 हजार है।|budget=31000
+hi|वेबसाइट चाहिए। 20 से 30 हजार के बीच दे पाएंगे।|budget=?
+hi|वेबसाइट 6 मई तक चाहिए।\nबदलकर 13 मई कर दीजिए।|day=13 May
+hi|वेबसाइट 9 जून तक चाहिए। वेबसाइट 15 जून तक चाहिए।|day=?
+hi|वेबसाइट चाहिए। काम 6 मई तक पूरा करें। काम 13 मई तक पूरा करें।|day=?
+hi|वेबसाइट चाहिए। उद्घाटन 21 जून को है। साइट 10 जून तक चालू होनी चाहिए।|day=10 June
+hi|वेबसाइट चाहिए। अपना रेट 4 जून तक बता दीजिए।|day=?
+hi|वेबसाइट चाहिए। एडवांस 8 जुलाई को दूंगा। साइट 30 जुलाई तक दे दीजिए।|day=30 July
+hi|वेबसाइट चाहिए। फोटो 2 सितंबर तक मिल जाएंगी। लॉन्च की तारीख पक्की नहीं है।|day=?
+hi|ऐप चाहिए। पहला ड्राफ्ट 5 अप्रैल तक, फाइनल 26 अप्रैल तक।|day=26 April
+hi|वेबसाइट पहले 12 मार्च तक चाहिए थी, अब 28 मार्च तक चाहिए।|day=28 March
+hi|वेबसाइट शायद 15 अगस्त तक चाहिए, अभी पक्का नहीं है।|day=?
+hi|वेबसाइट चाहिए। डोमेन 19 मई को खत्म हो रहा है। काम 11 मई तक पूरा कर दें।|day=11 May
+hi|वेबसाइट चाहिए। गैलरी मंजूर हुई, ब्लॉग नामंजूर हुआ।|yes=gallery;no=blog
+hi|वेबसाइट चाहिए। बुकिंग कैंसिल, लेकिन संपर्क फॉर्म अभी भी चाहिए।|no=booking;yes=form
+te|నమస్తే, మా స్వీట్ షాపుకి వెబ్‌సైట్ కావాలి. గ్యాలరీ, కాంటాక్ట్ ఫారం కావాలి. బడ్జెట్ 28 వేలు.|yes=gallery,form;budget=28000
+te|యోగా సెంటర్ వెబ్‌సైట్ చేయాలి. బ్లాగ్ కావాలి. ఆగస్టు 16 లోపు సిద్ధం కావాలి.|yes=blog;day=16 August
+te|జిమ్ కోసం మొబైల్ యాప్ కావాలి. లాగిన్, బుకింగ్ ఉండాలి. బడ్జెట్ 1.5 లక్షలు.|yes=login,booking;budget=150000
+te|టీ కంపెనీకి లోగో కావాలి. బడ్జెట్ 6000 రూపాయలు. జూలై 20 లోపు కావాలి.|budget=6000;day=20 July
+te|స్కూల్ కోసం మూడు వీడియోలు ఎడిట్ చేయాలి. బడ్జెట్ ₹15,000.|budget=15000
+te|సబ్బుల ఆన్‌లైన్ షాప్ కావాలి. కస్టమర్లు ఆన్‌లైన్ పేమెంట్ చేయాలి. నవంబర్ 1 లోపు కావాలి.|yes=pay;day=1 November
+te|సెలూన్ వెబ్‌సైట్ కావాలి. కస్టమర్ రివ్యూలు, గ్యాలరీ పెట్టండి.|yes=reviews,gallery
+te|క్లినిక్ బ్రోచర్ చేయాలి. మా బడ్జెట్ పది వేలు.|budget=10000
+te|వెబ్‌సైట్ కావాలి. కాంటాక్ట్ ఫారం ఒక్కటే చాలు. బ్లాగ్ అవసరం లేదు.|yes=form;no=blog
+te|వెబ్‌సైట్‌లో గ్యాలరీ కావాలి, లాగిన్ వద్దు.|yes=gallery;no=login
+te|వెబ్‌సైట్ కావాలి. బ్లాగ్ పెట్టండి. ఆన్‌లైన్ పేమెంట్ తర్వాత చేద్దాం.|yes=blog;later=pay
+te|వెబ్‌సైట్ కావాలి. హోస్టింగ్, డొమైన్ మా దగ్గర ఉన్నాయి. ఫోటోలు, రాత అంతా మేమే ఇస్తాం.|given=content,hosting
+te|వెబ్‌సైట్ నుంచి బ్లాగ్ తొలగించండి, కానీ గ్యాలరీ ఉండాలి.|no=blog;yes=gallery
+te|వెబ్‌సైట్‌లో బుకింగ్ ఉండనివ్వండి, లాగిన్ తీసేయండి.|yes=booking;no=login
+te|వెబ్‌సైట్ కావాలి. బ్లాగ్ తప్ప అన్నీ కావాలి. కాంటాక్ట్ ఫారం తప్పనిసరి.|no=blog;yes=form
+te|వెబ్‌సైట్ కావాలి. బ్లాగ్‌కి ఓకే అయింది. లాగిన్‌కి నాన్నగారు ఇంకా ఒప్పుకోలేదు.|yes=blog;ask=login
+te|వెబ్‌సైట్‌లో బుకింగ్ ముఖ్యం. గ్యాలరీ గురించి ఆలోచించి చెప్తాం.|yes=booking;ask=gallery
+te|వెబ్‌సైట్ కావాలి. గ్యాలరీ పెట్టండి. బడ్జెట్ మిగిలితే లాగిన్ కూడా.|yes=gallery;ask=login
+te|వెబ్‌సైట్ కావాలి. ముందు బ్లాగ్ వద్దు అన్నాం, ఇప్పుడు బ్లాగ్ కావాలి.|yes=blog
+te|వెబ్‌సైట్ నుంచి లాగిన్ తీసేయండి.\nసారీ, లాగిన్ మళ్ళీ పెట్టండి.|yes=login
+te|వెబ్‌సైట్‌లో గ్యాలరీ, రివ్యూలు వద్దు.\nసరే, దాన్ని తిరిగి పెట్టండి.|ask=gallery,reviews
+te|వెబ్‌సైట్ కావాలి. బుకింగ్, బ్లాగ్ రెండూ తీసేశాం. బ్లాగ్ మళ్ళీ కావాలి.|no=booking;yes=blog
+te|వెబ్‌సైట్ కావాలి. కమిటీ బుకింగ్‌కి ఒప్పుకుంది.|yes=booking
+te|వెబ్‌సైట్ కావాలి. మా యజమానికి బ్లాగ్ నచ్చింది, చేసేయండి.|yes=blog
+te|వెబ్‌సైట్ కావాలి. ఆన్‌లైన్ పేమెంట్ గురించి ముందు అక్కని అడగాలి.|ask=pay
+te|వెబ్‌సైట్ కావాలి. ఆన్‌లైన్ పేమెంట్‌కి అక్క సరే అంది.|yes=pay
+te|వెబ్‌సైట్ బడ్జెట్ 40 వేలు.\nపొరపాటున పంపాను, అది వేరే వాళ్లది. మా బడ్జెట్ 27 వేలు.|budget=27000
+te|వెబ్‌సైట్ కావాలి. బడ్జెట్ 80000. ఒక సున్నా ఎక్కువ పడింది, 8000.|budget=8000
+te|వెబ్‌సైట్ కావాలి. బడ్జెట్ 50 వేలు ఉండేది, కానీ పార్ట్‌నర్ 36 వేలకు తగ్గించారు.|budget=36000
+te|వెబ్‌సైట్ కావాలి. పాత డిజైనర్ 70 వేలు తీసుకున్నాడు. మేము 44 వేల వరకు ఇవ్వగలం.|budget=44000
+te|వెబ్‌సైట్ కావాలి. బడ్జెట్ 30 వేలు. ఆ మొత్తం మర్చిపోండి, రేపు చెప్తాను.|budget=?
+te|వెబ్‌సైట్ కావాలి. నా బడ్జెట్ 25 వేలు. మా అన్న 40 వేలు అంటున్నాడు.|budget=?
+te|వెబ్‌సైట్ కావాలి. మొత్తం 52 వేలు ఇస్తాం, 12 వేలు ఇప్పుడు, మిగతాది పని అయ్యాక.|budget=52000
+te|వెబ్‌సైట్ కావాలి. బడ్జెట్ 46 వేలు. మెయింటెనెన్స్‌కి నెలకి 1500 వేరుగా.|budget=46000
+te|వెబ్‌సైట్ కావాలి. డొమైన్‌కి పోయిన ఏడాది 4 వేలు ఖర్చు అయింది. మీకు బడ్జెట్ 31 వేలు.|budget=31000
+te|వెబ్‌సైట్ కావాలి. 20 నుంచి 30 వేల మధ్య ఇవ్వగలం.|budget=?
+te|వెబ్‌సైట్ మే 6 లోపు కావాలి.\nమే 13 కి మార్చండి.|day=13 May
+te|వెబ్‌సైట్ జూన్ 9 లోపు కావాలి. వెబ్‌సైట్ జూన్ 15 లోపు కావాలి.|day=?
+te|వెబ్‌సైట్ కావాలి. పని మే 6 లోపు పూర్తి చేయండి. పని మే 13 లోపు పూర్తి చేయండి.|day=?
+te|వెబ్‌సైట్ కావాలి. ప్రారంభోత్సవం జూన్ 21న. సైట్ జూన్ 10 లోపు రెడీ కావాలి.|day=10 June
+te|వెబ్‌సైట్ కావాలి. మీ రేటు జూన్ 4 లోపు చెప్పండి.|day=?
+te|వెబ్‌సైట్ కావాలి. అడ్వాన్స్ జూలై 8న ఇస్తాను. సైట్ జూలై 30 లోపు ఇవ్వండి.|day=30 July
+te|వెబ్‌సైట్ కావాలి. ఫోటోలు సెప్టెంబర్ 2 లోపు వస్తాయి. లాంచ్ తేదీ ఖరారు కాలేదు.|day=?
+te|యాప్ కావాలి. మొదటి డ్రాఫ్ట్ ఏప్రిల్ 5 లోపు, ఫైనల్ ఏప్రిల్ 26 లోపు.|day=26 April
+te|వెబ్‌సైట్ ముందు మార్చి 12 లోపు అన్నాం, ఇప్పుడు మార్చి 28 లోపు కావాలి.|day=28 March
+te|వెబ్‌సైట్ బహుశా ఆగస్టు 15 లోపు కావాలి, ఇంకా ఖచ్చితంగా తెలియదు.|day=?
+te|వెబ్‌సైట్ కావాలి. డొమైన్ మే 19న ముగుస్తుంది. పని మే 11 లోపు పూర్తి చేయండి.|day=11 May
+te|వెబ్‌సైట్ కావాలి. గ్యాలరీ ఆమోదించారు, బ్లాగ్ తిరస్కరించారు.|yes=gallery;no=blog
+te|వెబ్‌సైట్ కావాలి. బుకింగ్ క్యాన్సిల్, కానీ కాంటాక్ట్ ఫారం ఇంకా కావాలి.|no=booking;yes=form
+mix|Hello bhai, mithai ki dukaan ke liye website chahiye. Gallery aur contact form chahiye. Budget 28k hai.|yes=gallery,form;budget=28000
+mix|Yoga center website kavali andi. Blog kavali. August 16 lopu ready avvali.|yes=blog;day=16 August
+mix|Gym ke liye mobile app chahiye, login aur booking ke saath. Budget 1.5 lakh.|yes=login,booking;budget=150000
+mix|Tea company ki logo kavali. Budget 6000. July 20 lopu ivvandi.|budget=6000;day=20 July
+mix|School ke liye 3 videos edit karne hain. Budget 15000 rupaye.|budget=15000
+mix|Soap online shop kavali. Customers online payment cheyali. November 1 lopu kavali.|yes=pay;day=1 November
+mix|Salon ki website banani hai. Customer reviews aur gallery daalna.|yes=reviews,gallery
+mix|Clinic brochure cheyali. Maa budget 10 velu.|budget=10000
+mix|Website chahiye. Sirf contact form chahiye. Blog ki zarurat nahi.|yes=form;no=blog
+mix|Website lo gallery kavali, login vaddu.|yes=gallery;no=login
+mix|Website chahiye. Blog banao. Online payment baad mein karenge.|yes=blog;later=pay
+mix|Website kavali. Hosting domain maa daggara unnayi. Photos, text anni meme istam.|given=content,hosting
+mix|Website se blog nikaal do par gallery rehni chahiye.|no=blog;yes=gallery
+mix|Website lo booking undanivvandi, login teeseyandi.|yes=booking;no=login
+mix|Website chahiye. Blog chhodke sab kuch chahiye. Contact form zaroori hai.|no=blog;yes=form
+mix|Website kavali. Blog ki ok ayindi. Login ki nanna inka oppukoledu.|yes=blog;ask=login
+mix|Website mein booking zaroori hai. Gallery ka soch kar batayenge.|yes=booking;ask=gallery
+mix|Website kavali. Gallery pettandi. Budget migilite login kuda.|yes=gallery;ask=login
+mix|Website chahiye. Pehle blog mana kiya tha, ab blog chahiye.|yes=blog
+mix|Website nundi login teeseyandi.\nSorry, login malli pettandi.|yes=login
+mix|Website mein gallery aur reviews mat daalna.\nAccha, usko wapas daal do.|ask=gallery,reviews
+mix|Website kavali. Booking, blog rendu teesesam. Blog malli kavali.|no=booking;yes=blog
+mix|Website chahiye. Committee ne booking ke liye haan bol diya hai.|yes=booking
+mix|Website kavali. Maa owner ki blog nachindi, cheseyandi.|yes=blog
+mix|Website chahiye. Online payment ke liye pehle didi se poochna padega.|ask=pay
+mix|Website kavali. Online payment ki akka sare andi.|yes=pay
+mix|Website budget 40k hai.\nGalti se bhej diya, woh kisi aur ke liye tha. Hamara budget 27k hai.|budget=27000
+mix|Website kavali. Budget 80000. Oka zero ekkuva padindi, 8000.|budget=8000
+mix|Website chahiye. Budget 50k tha lekin partner ne ghatakar 36k kar diya.|budget=36000
+mix|Website kavali. Paatha designer 70k teesukunnadu. Memu 44k varaku ivvagalam.|budget=44000
+mix|Website chahiye. Budget 30k. Woh amount bhool jao, kal bataunga.|budget=?
+mix|Website kavali. Naa budget 25k. Maa anna 40k antunnadu.|budget=?
+mix|Website chahiye. Total 52k denge, 12k abhi aur baaki kaam ke baad.|budget=52000
+mix|Website kavali. Budget 46k. Maintenance ki nelaki 1500 separate.|budget=46000
+mix|Website chahiye. Domain pe pichle saal 4k kharch hua tha. Aapke liye budget 31k hai.|budget=31000
+mix|Website kavali. 20k nunchi 30k madhya ivvagalam.|budget=?
+mix|Website 6 May tak chahiye.\nBadal ke 13 May kar do.|day=13 May
+mix|Website June 9 lopu kavali. Website June 15 lopu kavali.|day=?
+mix|Website chahiye. Kaam 6 May tak khatam karo. Kaam 13 May tak khatam karo.|day=?
+mix|Website kavali. Opening June 21 na. Site June 10 lopu ready kavali.|day=10 June
+mix|Website chahiye. Apna rate 4 June tak bata do.|day=?
+mix|Website kavali. Advance July 8 na istanu. Site July 30 lopu ivvandi.|day=30 July
+mix|Website chahiye. Photos 2 September tak mil jayengi. Launch ki date pakki nahi hai.|day=?
+mix|App kavali. First draft April 5 lopu, final April 26 lopu.|day=26 April
+mix|Website pehle 12 March tak chahiye thi, ab 28 March tak chahiye.|day=28 March
+mix|Website bahusha August 15 lopu kavali, inka confirm kaadu.|day=?
+mix|Website chahiye. Domain 19 May ko expire hoga. Kaam 11 May tak poora kar do.|day=11 May
+mix|Website kavali. Gallery approve chesaru, blog reject chesaru.|yes=gallery;no=blog
+mix|Website chahiye. Booking cancel, lekin contact form abhi bhi chahiye.|no=booking;yes=form
+mix|Website chahiye. Login pe papa ki haan baaki hai, gallery pass ho gayi.|yes=gallery;ask=login
+hi|वेबसाइट चाहिए। लॉगिन पर पापा की हां बाकी है, गैलरी पास हो गई।|yes=gallery;ask=login
+te|వెబ్‌సైట్ కావాలి. లాగిన్‌కి నాన్న ఇంకా ఒప్పుకోలేదు, గ్యాలరీకి ఓకే అన్నారు.|yes=gallery;ask=login
+en|Site for a dentist. Budget is 48k. Scratch that, I was reading the wrong sheet: it is 36k.|budget=36000
+en|Site for a pet shop. We can go up to 55k. Hosting should not cost more than 4k a year.|budget=55000
+en|Site for a potter. Budget 27k.\nThat was a typo, I meant 37k.|budget=37000
+en|Site for a choir. We have 32k in total, of which 8k can be paid now.|budget=32000
+en|Site for a lawyer. Budget 70k. My accountant says that is too much.|budget=?
+en|Site for a baker. The last developer took 25k. Our budget is 30k.|budget=30000
+en|Site for a tutor. Budget 20k. Please disregard the amount above.|budget=?
+en|Site for a hotel. Lose the blog, keep the contact form.|no=blog;yes=form
+en|Site for a hotel. The contact form stays put, the reviews are out.|yes=form;no=reviews
+en|Site for a vet. Gallery: yes. Login: no.|yes=gallery;no=login
+en|Site for a gym. We need login, though the blog can wait until next year.|yes=login;later=blog
+en|Site for a museum. The director signed off on the gallery.|yes=gallery
+en|Site for a museum. The director has not signed off on the gallery.|ask=gallery
+en|Site for a school. The principal turned down the blog but liked the gallery, so add the gallery.|no=blog;yes=gallery
+en|Site for a spa. Drop the online booking.\nHmm, my staff want it. Put the online booking back.|yes=booking
+en|Site for a spa. No blog and no login.\nActually bring the blog back.|yes=blog;no=login
+en|Site for a spa. No blog and no login.\nActually bring one back, I will tell you which.|ask=blog,login
+en|Site for a band. Gallery now, blog in the second phase.|yes=gallery;later=blog
+en|Site for a farm. We might want a blog, not sure. The gallery is a definite yes.|ask=blog;yes=gallery
+en|Site for a clinic. Launch by 3 June. Our doctor is away until 20 June.|day=3 June
+en|Site for a clinic. We need it by 3 June. Make that 17 June, please.|day=17 June
+en|Site for a clinic. It must be ready by 3 June. It must be ready by 17 June.|day=?
+en|Site for a clinic. Ready by 17 June. I pay the balance on 25 June.|day=17 June
+en|Site for a florist. We will supply all photos and text. The domain and hosting are ours.|given=content,hosting
+en|Site for a florist. Contact form, please. The hosting is already paid by us.|yes=form
+en|Site for a cafe. Online booking only if the owner agrees. Gallery either way.|ask=booking;yes=gallery
+en|Site for a cafe. I do not want a login. I do want a gallery.|no=login;yes=gallery
+en|Site for a cafe. Budget 26k, launch on 9 July, with a gallery and no blog.|budget=26000;day=9 July;yes=gallery;no=blog
+en|Site for a cafe. All the pages we discussed, minus the blog.|no=blog
+en|Site for a cafe. Ignore what I wrote about 45k, that is for my other shop. This one is 28k.|budget=28000
+hi|क्लिनिक की वेबसाइट चाहिए। बजट 48 हजार। अरे नहीं, 36 हजार।|budget=36000
+hi|क्लिनिक की वेबसाइट चाहिए। कुल 32 हजार हैं, अभी 8 हजार दे सकता हूं।|budget=32000
+hi|क्लिनिक की वेबसाइट चाहिए। पिछले वाले ने 25 हजार लिए थे। हमारा बजट 30 हजार है।|budget=30000
+hi|क्लिनिक की वेबसाइट चाहिए। बजट 20 हजार।\nऊपर वाली रकम भूल जाइए।|budget=?
+hi|क्लिनिक की वेबसाइट चाहिए। बजट 55 हजार तक। होस्टिंग का 4 हजार अलग।|budget=55000
+hi|होटल की वेबसाइट चाहिए। ब्लॉग हटा दीजिए, संपर्क फॉर्म रहने दीजिए।|no=blog;yes=form
+hi|होटल की वेबसाइट चाहिए। संपर्क फॉर्म जरूरी है, रिव्यू नहीं चाहिए।|yes=form;no=reviews
+hi|होटल की वेबसाइट चाहिए। गैलरी हां, लॉगिन नहीं।|yes=gallery;no=login
+hi|जिम की वेबसाइट चाहिए। लॉगिन अभी चाहिए, ब्लॉग अगले साल देखेंगे।|yes=login;later=blog
+hi|स्कूल की वेबसाइट चाहिए। प्रिंसिपल ने गैलरी को मंजूरी दे दी।|yes=gallery
+hi|स्कूल की वेबसाइट चाहिए। प्रिंसिपल ने गैलरी को अभी मंजूरी नहीं दी।|ask=gallery
+hi|स्कूल की वेबसाइट चाहिए। ब्लॉग मत बनाइए, गैलरी बनाइए।|no=blog;yes=gallery
+hi|स्पा की वेबसाइट चाहिए। ऑनलाइन बुकिंग हटा दो।\nनहीं नहीं, बुकिंग वापस डाल दो।|yes=booking
+hi|स्पा की वेबसाइट चाहिए। ब्लॉग और लॉगिन नहीं चाहिए।\nब्लॉग वापस जोड़ दो।|yes=blog;no=login
+hi|स्पा की वेबसाइट चाहिए। ब्लॉग और लॉगिन नहीं चाहिए।\nएक वापस जोड़ दो।|ask=blog,login
+hi|बैंड की वेबसाइट चाहिए। गैलरी अभी, ब्लॉग बाद में।|yes=gallery;later=blog
+hi|खेत की वेबसाइट चाहिए। ब्लॉग शायद चाहिए। गैलरी पक्की है।|ask=blog;yes=gallery
+hi|क्लिनिक की वेबसाइट 3 जून तक चाहिए। डॉक्टर 20 जून तक बाहर हैं।|day=3 June
+hi|क्लिनिक की वेबसाइट 3 जून तक चाहिए। 17 जून कर दीजिए।|day=17 June
+hi|क्लिनिक की वेबसाइट 3 जून तक तैयार हो। क्लिनिक की वेबसाइट 17 जून तक तैयार हो।|day=?
+hi|क्लिनिक की वेबसाइट 17 जून तक चाहिए। बाकी पैसे 25 जून को दूंगा।|day=17 June
+hi|फूलों की दुकान की वेबसाइट चाहिए। फोटो और टेक्स्ट हम देंगे।|given=content
+hi|कैफे की वेबसाइट चाहिए। मालिक मान जाए तो ऑनलाइन बुकिंग। गैलरी तो चाहिए ही।|ask=booking;yes=gallery
+hi|कैफे की वेबसाइट चाहिए। मुझे लॉगिन नहीं चाहिए। मुझे गैलरी चाहिए।|no=login;yes=gallery
+hi|कैफे की वेबसाइट चाहिए। बजट 26 हजार, 9 जुलाई तक, गैलरी चाहिए, ब्लॉग नहीं।|budget=26000;day=9 July;yes=gallery;no=blog
+hi|कैफे की वेबसाइट चाहिए। ब्लॉग छोड़कर सब कुछ चाहिए।|no=blog
+hi|कैफे की वेबसाइट चाहिए। 45 हजार वाला दूसरी दुकान का है। इसका बजट 28 हजार है।|budget=28000
+hi|कैफे की वेबसाइट चाहिए। बजट 40 हजार था, अब 33 हजार है।|budget=33000
+hi|कैफे की वेबसाइट चाहिए। गैलरी की कोई जरूरत नहीं, संपर्क फॉर्म डाल दो।|no=gallery;yes=form
+hi|कैफे की वेबसाइट चाहिए। बजट 22 हजार है। वही 22 हजार, याद रखना।|budget=22000
+te|క్లినిక్ వెబ్‌సైట్ కావాలి. బడ్జెట్ 48 వేలు. కాదు కాదు, 36 వేలు.|budget=36000
+te|క్లినిక్ వెబ్‌సైట్ కావాలి. మొత్తం 32 వేలు ఉన్నాయి, ఇప్పుడు 8 వేలు ఇవ్వగలను.|budget=32000
+te|క్లినిక్ వెబ్‌సైట్ కావాలి. పాత డెవలపర్ 25 వేలు తీసుకున్నాడు. మా బడ్జెట్ 30 వేలు.|budget=30000
+te|క్లినిక్ వెబ్‌సైట్ కావాలి. బడ్జెట్ 20 వేలు.\nపైన చెప్పిన మొత్తం మర్చిపోండి.|budget=?
+te|క్లినిక్ వెబ్‌సైట్ కావాలి. బడ్జెట్ 55 వేల వరకు. హోస్టింగ్ 4 వేలు వేరు.|budget=55000
+te|హోటల్ వెబ్‌సైట్ కావాలి. బ్లాగ్ తీసేయండి, కాంటాక్ట్ ఫారం ఉంచండి.|no=blog;yes=form
+te|హోటల్ వెబ్‌సైట్ కావాలి. కాంటాక్ట్ ఫారం ముఖ్యం, రివ్యూలు వద్దు.|yes=form;no=reviews
+te|హోటల్ వెబ్‌సైట్ కావాలి. గ్యాలరీ అవును, లాగిన్ కాదు.|yes=gallery;no=login
+te|జిమ్ వెబ్‌సైట్ కావాలి. లాగిన్ ఇప్పుడు కావాలి, బ్లాగ్ వచ్చే ఏడాది చూద్దాం.|yes=login;later=blog
+te|స్కూల్ వెబ్‌సైట్ కావాలి. ప్రిన్సిపాల్ గ్యాలరీకి ఓకే చెప్పారు.|yes=gallery
+te|స్కూల్ వెబ్‌సైట్ కావాలి. ప్రిన్సిపాల్ గ్యాలరీకి ఇంకా ఓకే చెప్పలేదు.|ask=gallery
+te|స్కూల్ వెబ్‌సైట్ కావాలి. బ్లాగ్ పెట్టకండి, గ్యాలరీ పెట్టండి.|no=blog;yes=gallery
+te|స్పా వెబ్‌సైట్ కావాలి. ఆన్‌లైన్ బుకింగ్ తీసేయండి.\nలేదు, బుకింగ్ మళ్ళీ పెట్టండి.|yes=booking
+te|స్పా వెబ్‌సైట్ కావాలి. బ్లాగ్, లాగిన్ వద్దు.\nబ్లాగ్ మళ్ళీ చేర్చండి.|yes=blog;no=login
+te|స్పా వెబ్‌సైట్ కావాలి. బ్లాగ్, లాగిన్ వద్దు.\nఒకటి మళ్ళీ పెట్టండి.|ask=blog,login
+te|బ్యాండ్ వెబ్‌సైట్ కావాలి. గ్యాలరీ ఇప్పుడు, బ్లాగ్ తర్వాత.|yes=gallery;later=blog
+te|తోట వెబ్‌సైట్ కావాలి. బ్లాగ్ కావాలేమో తెలియదు. గ్యాలరీ ఖచ్చితంగా కావాలి.|ask=blog;yes=gallery
+te|క్లినిక్ వెబ్‌సైట్ జూన్ 3 లోపు కావాలి. డాక్టర్ జూన్ 20 వరకు ఊళ్లో ఉండరు.|day=3 June
+te|క్లినిక్ వెబ్‌సైట్ జూన్ 3 లోపు కావాలి. జూన్ 17 చేయండి.|day=17 June
+te|క్లినిక్ వెబ్‌సైట్ జూన్ 3 లోపు పూర్తి కావాలి. క్లినిక్ వెబ్‌సైట్ జూన్ 17 లోపు పూర్తి కావాలి.|day=?
+te|క్లినిక్ వెబ్‌సైట్ జూన్ 17 లోపు కావాలి. మిగతా డబ్బు జూన్ 25న ఇస్తాను.|day=17 June
+te|పూల షాప్ వెబ్‌సైట్ కావాలి. ఫోటోలు, టెక్స్ట్ మేము ఇస్తాం.|given=content
+te|కేఫ్ వెబ్‌సైట్ కావాలి. ఓనర్ ఒప్పుకుంటే ఆన్‌లైన్ బుకింగ్. గ్యాలరీ మాత్రం కావాలి.|ask=booking;yes=gallery
+te|కేఫ్ వెబ్‌సైట్ కావాలి. నాకు లాగిన్ వద్దు. నాకు గ్యాలరీ కావాలి.|no=login;yes=gallery
+te|కేఫ్ వెబ్‌సైట్ కావాలి. బడ్జెట్ 26 వేలు, జూలై 9 లోపు, గ్యాలరీ కావాలి, బ్లాగ్ వద్దు.|budget=26000;day=9 July;yes=gallery;no=blog
+te|కేఫ్ వెబ్‌సైట్ కావాలి. బ్లాగ్ తప్ప మిగతావన్నీ కావాలి.|no=blog
+te|కేఫ్ వెబ్‌సైట్ కావాలి. 45 వేలు వేరే షాపుది. దీని బడ్జెట్ 28 వేలు.|budget=28000
+te|కేఫ్ వెబ్‌సైట్ కావాలి. బడ్జెట్ 40 వేలు ఉండేది, ఇప్పుడు 33 వేలు.|budget=33000
+te|కేఫ్ వెబ్‌సైట్ కావాలి. గ్యాలరీ అవసరం లేదు, కాంటాక్ట్ ఫారం పెట్టండి.|no=gallery;yes=form
+te|కేఫ్ వెబ్‌సైట్ కావాలి. బడ్జెట్ 22 వేలు. అదే 22 వేలు, గుర్తుంచుకోండి.|budget=22000
+mix|Clinic website chahiye. Budget 48k. Arre nahi, 36k.|budget=36000
+mix|Clinic website kavali. Budget 48k. Kaadu, 36k.|budget=36000
+mix|Clinic website chahiye. Total 32k hai, abhi 8k de sakta hu.|budget=32000
+mix|Clinic website kavali. Paatha developer 25k teesukunnadu. Maa budget 30k.|budget=30000
+mix|Clinic website chahiye. Budget 20k.\nUpar wala amount bhool jao.|budget=?
+mix|Hotel website chahiye. Blog hata dijiye, contact form rehne dijiye.|no=blog;yes=form
+mix|Hotel website kavali. Contact form mukhyam, reviews vaddu.|yes=form;no=reviews
+mix|Hotel website chahiye. Gallery haan, login nahi.|yes=gallery;no=login
+mix|Gym website chahiye. Login abhi chahiye, blog agle saal dekhenge.|yes=login;later=blog
+mix|Gym website kavali. Login ippudu kavali, blog next year chuddam.|yes=login;later=blog
+mix|School website chahiye. Principal ne gallery ko manzoori de di.|yes=gallery
+mix|School website kavali. Principal gallery ki ok chepparu.|yes=gallery
+mix|School website chahiye. Principal ne gallery ko abhi manzoori nahi di.|ask=gallery
+mix|School website kavali. Blog pettakandi, gallery pettandi.|no=blog;yes=gallery
+mix|Spa website chahiye. Online booking hata do.\nNahi nahi, booking wapas daal do.|yes=booking
+mix|Spa website kavali. Blog, login vaddu.\nBlog malli pettandi.|yes=blog;no=login
+mix|Spa website chahiye. Blog aur login nahi chahiye.\nEk wapas daal do.|ask=blog,login
+mix|Band website chahiye. Gallery abhi, blog baad mein.|yes=gallery;later=blog
+mix|Farm website kavali. Blog kavalo ledo teliyadu. Gallery pakka kavali.|ask=blog;yes=gallery
+mix|Clinic website 3 June tak chahiye. Doctor 20 June tak bahar hain.|day=3 June
+mix|Clinic website 3 June tak chahiye. 17 June kar dijiye.|day=17 June
+mix|Clinic website June 3 lopu kavali. June 17 cheyandi.|day=17 June
+mix|Clinic website 17 June tak chahiye. Baaki paise 25 June ko dunga.|day=17 June
+mix|Flower shop website kavali. Photos, text memu istam.|given=content
+mix|Cafe website chahiye. Owner maan jaye to online booking. Gallery to chahiye hi.|ask=booking;yes=gallery
+mix|Cafe website kavali. Naaku login vaddu. Naaku gallery kavali.|no=login;yes=gallery
+mix|Cafe website chahiye. Budget 26k, 9 July tak, gallery chahiye, blog nahi.|budget=26000;day=9 July;yes=gallery;no=blog
+mix|Cafe website chahiye. Blog chhodkar sab kuch chahiye.|no=blog
+mix|Cafe website kavali. 45k vere shop di. Deeni budget 28k.|budget=28000
+mix|Cafe website chahiye. Budget 40k tha, ab 33k hai.|budget=33000
+en|Hello, I run a travel desk and need a website. We need a gallery and a contact form. Budget is Rs 38,000 and it should be live by 12 November.|budget=38000;day=12 November;yes=gallery,form
+en|Website for our library please. Members should be able to login. No blog. We can spend 42k.|yes=login;no=blog;budget=42000
+en|Need a website for a tailoring unit. I told you 50k yesterday, but after talking to the bank it has to be 41k.|budget=41000
+en|Website for a tea stall. Budget 18k. The sign board outside cost me 6k.|budget=18000
+en|Website for a tea stall. The number I gave, 18k, was for the printing job. For the website it is 24k.|budget=24000
+en|Website for a dance class. Budget 35k. Half of it now and half at the end.|budget=35000
+en|Website for a dance class. My partner is keen on a blog, I am not convinced yet. The gallery we both want.|ask=blog;yes=gallery
+en|Website for a dance class. Everyone here is in favour of the gallery. Nobody wants the blog.|yes=gallery;no=blog
+en|Website for a car wash. Online booking is a priority. Reviews are not.|yes=booking;no=reviews
+en|Website for a car wash. I was going to ask for a login but it is not worth it.|no=login
+en|Website for a car wash. Please hold the gallery until we have photos, but build the contact form.|ask=gallery;yes=form
+en|Website for a car wash. We removed the blog from the plan. The committee now wants it in again.|yes=blog
+en|Website for a bookshop. The fair starts on 14 August, so the site has to be up by 10 August.|day=10 August
+en|Website for a bookshop. We said 10 August. The new date is 24 August.|day=24 August
+en|Website for a bookshop. I need it by 10 August at the latest. My son's exam is on 2 August.|day=10 August
+en|Website for a bookshop. One of my staff says 10 August, the other says 24 August.|day=?
+en|Website for a mason. I have the hosting and the domain. My daughter will write the text and take the photos.|given=hosting,content
+en|Website for a mason. The gallery is what matters most to me. Budget 21k.|yes=gallery;budget=21000
+en|Website for a mason. No need for online payments, customers pay in cash. A contact form is enough.|no=pay;yes=form
+en|Website for a mason. Could you tell me what a blog costs? The gallery is fixed.|ask=blog;yes=gallery
+hi|नमस्ते, ट्रैवल एजेंसी की वेबसाइट चाहिए। गैलरी और संपर्क फॉर्म चाहिए। बजट 38 हजार है और 12 नवंबर तक चाहिए।|budget=38000;day=12 November;yes=gallery,form
+hi|लाइब्रेरी की वेबसाइट चाहिए। लॉगिन चाहिए। ब्लॉग नहीं चाहिए। 42 हजार खर्च कर सकते हैं।|yes=login;no=blog;budget=42000
+hi|दर्जी की दुकान की वेबसाइट चाहिए। कल 50 हजार बोला था, पर अब 41 हजार ही हो पाएगा।|budget=41000
+hi|चाय की दुकान की वेबसाइट चाहिए। बजट 18 हजार है। बाहर का बोर्ड 6 हजार का पड़ा था।|budget=18000
+hi|चाय की दुकान की वेबसाइट चाहिए। 18 हजार तो छपाई के लिए था। वेबसाइट का बजट 24 हजार है।|budget=24000
+hi|डांस क्लास की वेबसाइट चाहिए। बजट 35 हजार। आधा अभी, आधा बाद में।|budget=35000
+hi|डांस क्लास की वेबसाइट चाहिए। पार्टनर को ब्लॉग चाहिए, मैंने अभी सोचा नहीं। गैलरी हम दोनों को चाहिए।|ask=blog;yes=gallery
+hi|कार वॉश की वेबसाइट चाहिए। ऑनलाइन बुकिंग सबसे जरूरी है। रिव्यू की जरूरत नहीं।|yes=booking;no=reviews
+hi|कार वॉश की वेबसाइट चाहिए। लॉगिन का सोचा था, पर रहने दो।|no=login
+hi|कार वॉश की वेबसाइट चाहिए। फोटो आने तक गैलरी रोक दो, संपर्क फॉर्म बना दो।|ask=gallery;yes=form
+hi|कार वॉश की वेबसाइट चाहिए। ब्लॉग हटा दिया था। अब कमेटी को ब्लॉग फिर से चाहिए।|yes=blog
+hi|किताबों की दुकान की वेबसाइट चाहिए। मेला 14 अगस्त को है, साइट 10 अगस्त तक चाहिए।|day=10 August
+hi|किताबों की दुकान की वेबसाइट 10 अगस्त तक चाहिए थी। नई तारीख 24 अगस्त है।|day=24 August
+hi|किताबों की दुकान की वेबसाइट 10 अगस्त तक चाहिए। बेटे की परीक्षा 2 अगस्त को है।|day=10 August
+hi|राजमिस्त्री की वेबसाइट चाहिए। होस्टिंग और डोमेन मेरे पास है। फोटो और टेक्स्ट मैं भेजूंगा।|given=hosting,content
+hi|राजमिस्त्री की वेबसाइट चाहिए। गैलरी सबसे जरूरी है। बजट 21 हजार।|yes=gallery;budget=21000
+hi|राजमिस्त्री की वेबसाइट चाहिए। ऑनलाइन पेमेंट की जरूरत नहीं, ग्राहक नकद देते हैं। संपर्क फॉर्म काफी है।|no=pay;yes=form
+hi|राजमिस्त्री की वेबसाइट चाहिए। ब्लॉग का कितना लगेगा? गैलरी पक्की है।|ask=blog;yes=gallery
+hi|कोचिंग की वेबसाइट चाहिए। गैलरी मत हटाना। ब्लॉग हटा सकते हो।|yes=gallery;no=blog
+hi|कोचिंग की वेबसाइट चाहिए। बजट 30 हजार है। इससे ज्यादा नहीं दे पाएंगे।|budget=30000
+te|నమస్తే, ట్రావెల్ ఏజెన్సీ వెబ్‌సైట్ కావాలి. గ్యాలరీ, కాంటాక్ట్ ఫారం కావాలి. బడ్జెట్ 38 వేలు, నవంబర్ 12 లోపు కావాలి.|budget=38000;day=12 November;yes=gallery,form
+te|లైబ్రరీ వెబ్‌సైట్ కావాలి. లాగిన్ కావాలి. బ్లాగ్ వద్దు. 42 వేలు ఖర్చు పెట్టగలం.|yes=login;no=blog;budget=42000
+te|టైలర్ షాప్ వెబ్‌సైట్ కావాలి. నిన్న 50 వేలు అన్నాను, కానీ ఇప్పుడు 41 వేలే అవుతుంది.|budget=41000
+te|టీ షాప్ వెబ్‌సైట్ కావాలి. బడ్జెట్ 18 వేలు. బయట బోర్డుకి 6 వేలు అయింది.|budget=18000
+te|టీ షాప్ వెబ్‌సైట్ కావాలి. 18 వేలు ప్రింటింగ్ కోసం. వెబ్‌సైట్ బడ్జెట్ 24 వేలు.|budget=24000
+te|డాన్స్ క్లాస్ వెబ్‌సైట్ కావాలి. బడ్జెట్ 35 వేలు. సగం ఇప్పుడు, సగం చివర్లో.|budget=35000
+te|డాన్స్ క్లాస్ వెబ్‌సైట్ కావాలి. పార్ట్‌నర్‌కి బ్లాగ్ కావాలి, నేను ఇంకా ఆలోచించలేదు. గ్యాలరీ ఇద్దరికీ కావాలి.|ask=blog;yes=gallery
+te|కార్ వాష్ వెబ్‌సైట్ కావాలి. ఆన్‌లైన్ బుకింగ్ చాలా ముఖ్యం. రివ్యూలు అవసరం లేదు.|yes=booking;no=reviews
+te|కార్ వాష్ వెబ్‌సైట్ కావాలి. లాగిన్ అనుకున్నాం కానీ వద్దులే.|no=login
+te|కార్ వాష్ వెబ్‌సైట్ కావాలి. ఫోటోలు వచ్చేదాకా గ్యాలరీ ఆపండి, కాంటాక్ట్ ఫారం చేయండి.|ask=gallery;yes=form
+te|కార్ వాష్ వెబ్‌సైట్ కావాలి. బ్లాగ్ తీసేశాం. ఇప్పుడు కమిటీకి బ్లాగ్ మళ్ళీ కావాలట.|yes=blog
+te|పుస్తకాల షాప్ వెబ్‌సైట్ కావాలి. ఎగ్జిబిషన్ ఆగస్టు 14న ఉంది, సైట్ ఆగస్టు 10 లోపు కావాలి.|day=10 August
+te|పుస్తకాల షాప్ వెబ్‌సైట్ ఆగస్టు 10 లోపు అనుకున్నాం. కొత్త తేదీ ఆగస్టు 24.|day=24 August
+te|పుస్తకాల షాప్ వెబ్‌సైట్ ఆగస్టు 10 లోపు కావాలి. మా అబ్బాయి పరీక్ష ఆగస్టు 2న ఉంది.|day=10 August
+te|మేస్త్రీ వెబ్‌సైట్ కావాలి. హోస్టింగ్, డొమైన్ నా దగ్గర ఉన్నాయి. ఫోటోలు, టెక్స్ట్ నేను పంపిస్తాను.|given=hosting,content
+te|మేస్త్రీ వెబ్‌సైట్ కావాలి. గ్యాలరీ చాలా ముఖ్యం. బడ్జెట్ 21 వేలు.|yes=gallery;budget=21000
+te|మేస్త్రీ వెబ్‌సైట్ కావాలి. ఆన్‌లైన్ పేమెంట్ అవసరం లేదు, కస్టమర్లు క్యాష్ ఇస్తారు. కాంటాక్ట్ ఫారం చాలు.|no=pay;yes=form
+te|మేస్త్రీ వెబ్‌సైట్ కావాలి. బ్లాగ్‌కి ఎంత అవుతుంది? గ్యాలరీ పక్కా.|ask=blog;yes=gallery
+te|కోచింగ్ వెబ్‌సైట్ కావాలి. గ్యాలరీ తీసేయకండి. బ్లాగ్ తీసేయొచ్చు.|yes=gallery;no=blog
+te|కోచింగ్ వెబ్‌సైట్ కావాలి. బడ్జెట్ 30 వేలు. ఇంతకంటే ఎక్కువ ఇవ్వలేం.|budget=30000
+mix|Hello, travel agency ki website chahiye. Gallery aur contact form chahiye. Budget 38k hai aur 12 November tak chahiye.|budget=38000;day=12 November;yes=gallery,form
+mix|Library website kavali. Login kavali. Blog vaddu. 42k kharchu pettagalam.|yes=login;no=blog;budget=42000
+mix|Tailor shop ki website chahiye. Kal 50k bola tha, par ab 41k hi ho payega.|budget=41000
+mix|Tea shop website kavali. Budget 18k. Bayata board ki 6k ayyindi.|budget=18000
+mix|Tea shop ki website chahiye. 18k to printing ke liye tha. Website ka budget 24k hai.|budget=24000
+mix|Dance class website chahiye. Budget 35k. Aadha abhi, aadha baad mein.|budget=35000
+mix|Dance class website chahiye. Partner ko blog chahiye, maine abhi socha nahi. Gallery hum dono ko chahiye.|ask=blog;yes=gallery
+mix|Car wash website kavali. Online booking chala mukhyam. Reviews avasaram ledu.|yes=booking;no=reviews
+mix|Car wash website chahiye. Login ka socha tha, par rehne do.|no=login
+mix|Car wash website chahiye. Photos aane tak gallery rok do, contact form bana do.|ask=gallery;yes=form
+mix|Car wash website kavali. Blog teesesam. Ippudu committee ki blog malli kavali.|yes=blog
+mix|Book shop website chahiye. Mela 14 August ko hai, site 10 August tak chahiye.|day=10 August
+mix|Book shop website August 10 lopu anukunnam. Kotha date August 24.|day=24 August
+mix|Book shop website 10 August tak chahiye. Bete ka exam 2 August ko hai.|day=10 August
+mix|Mistri ki website chahiye. Hosting aur domain mere paas hai. Photos aur text main bhejunga.|given=hosting,content
+mix|Mestri website kavali. Gallery chala mukhyam. Budget 21k.|yes=gallery;budget=21000
+mix|Mistri ki website chahiye. Online payment ki zarurat nahi, customer cash dete hain. Contact form kaafi hai.|no=pay;yes=form
+mix|Mestri website kavali. Blog ki entha avutundi? Gallery pakka.|ask=blog;yes=gallery
+mix|Coaching website chahiye. Gallery mat hatana. Blog hata sakte ho.|yes=gallery;no=blog
+mix|Coaching website kavali. Budget 30k. Intakante ekkuva ivvalem.|budget=30000

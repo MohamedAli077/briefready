@@ -3,6 +3,8 @@ import { covers } from "./change";
 import { fullText, HALFWAY, THEN_WORK, isBudget, isConflict, isDayAgain, pageNames, sameValue, toNumber } from "./details";
 import { NOT_NOW } from "./stance";
 import { NAMES } from "./verdict";
+import { dayKey } from "./settle";
+import { sumOf } from "./sums";
 import { answeredBy, counted, givenBack, leftOut } from "./tidy";
 import { UNSEEN, WATCH } from "./watchouts";
 import type { Requirement, Status } from "./types";
@@ -69,6 +71,23 @@ function oneBooking(rs: Requirement[]): Requirement[] {
   return exact ? rs.filter(r => r !== exact).map(r => (r === plain ? { ...r, text: exact.text } : r)) : rs;
 }
 
+/** Words for what the client can spend, and for the day the whole work is due. */
+const LIMIT = /\b(?:budget|spend\w*|limit|ceiling|afford\w*|maximum|max)\b/i;
+const MONEY = /₹|\brs\b|\binr\b|rupees?|\d\s*k\b|lakhs?|\bbudget\b|\bspend|\bafford/i;
+const WHOLE_WORK = /\b(?:web ?site|site|app|project|work|delivery|deadline|store|shop|page|it)\b/i, READY = /\b(?:need\w*|ready|live|launch\w*|deliver\w*|finish\w*|complet\w*|deadline|due|done|want\w*|require\w*)\b/i;
+const PART_WORK = /\b(?:draft|phase|stage|version|review|call|meeting|event|photos?|logo|content|text|menu|trial|demo|sample|test\w*|mock ?up|first|part|pay\w*|invoice|quote|proposal|hosting|domain|training)\b/i;
+/**
+ * The rules settled the budget and the delivery day, or ask about them. The AI may not put a second amount or day
+ * next to that under another category: an old amount would look agreed again, and an open day would look decided.
+ */
+const secondValue = (a: Requirement, rules: Requirement[]) => {
+  if (a.status !== "Confirmed" || a.weightKey || a.category === "feature" || a.category === "deliverable" || NOT_NOW.test(a.text)) return false;
+  if (LIMIT.test(a.text) && MONEY.test(a.text) && sumOf(a.text) >= 500 && !PART_PAY.test(a.text) && rules.some(r => r.weightKey === "budget" && (isConflict(r) || r.status !== "Missing" && sumOf(r.text) >= 500))) return true;
+  const day = dayKey(a.text);
+  if (!day || !WHOLE_WORK.test(a.text) || !READY.test(a.text) || PART_WORK.test(a.text)) return false;
+  return rules.some(r => /^Two different dates/.test(r.text) || (r.weightKey === "deadline" && r.status !== "Missing" && !!dayKey(r.text)));
+};
+
 /**
  * Combines the built-in rules with a (later) AI result. The AI adds findings, but it can never
  * downgrade or drop a key decision that the rules confirmed with an exact quote.
@@ -85,9 +104,11 @@ export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<strin
   const vague = rules.filter(r => r.weightKey && r.weightKey !== "design" && r.status === "Unclear");
   // A wish the AI finds unclear ("a blog, but I am not sure") is a yes or no question for the client.
   const wish = (a: Requirement) => (a.status === "Unclear" && a.category === "feature" && !a.weightKey && a.evidence && !/^Vague wording|^Excluded/.test(a.text) ? { ...a, text: a.text.charAt(0).toUpperCase() + a.text.slice(1), doubt: true } : a);
+  // "Put it back": the words do not say what, so the AI only guessed. A question of the rules about that feature stays.
+  const guessed = (a: Requirement) => { const names = about(a.text); return a.status === "Confirmed" && a.category !== "objective" && !NOT_NOW.test(a.text) && !!a.evidence && names.length === 1 && !about(a.evidence).length && !/[\u0900-\u0c7f]/.test(a.evidence) ? rules.find(r => r.status === "Unclear" && r.doubt && about(r.text).includes(names[0])) : undefined; };
   // What the rules ask about one feature stays a question, also when the AI is sure of it.
   const asked = (a: Requirement) => { const said = about(a.evidence ?? ""), open = a.status === "Confirmed" && a.category !== "objective" && !NOT_NOW.test(a.text) && said.length === 1 && rules.find(r => r.status === "Unclear" && r.doubt && r.text.replace(NOT_NOW, "") === said[0] && overlaps(a, r)); if (open) return open; const names = NAMES.filter(([, re]) => re.test(a.text)); return a.status === "Confirmed" && a.category !== "objective" && names.length === 1 && !NOT_NOW.test(a.text) ? rules.find(r => r.status === "Unclear" && r.doubt && r.text.replace(NOT_NOW, "") === names[0][0] && (r.start === undefined || a.start === undefined || a.start <= r.end!)) : undefined; };
-  const fromAi = ai.map(plainly).map(a => { const q = asked(a); return q ? { ...a, status: "Unclear" as const, doubt: true, why: q.why } : a; }).map(a => {
+  const fromAi = ai.map(plainly).map(a => { const q = asked(a) ?? guessed(a); return q ? { ...a, status: "Unclear" as const, doubt: true, why: q.why } : a; }).map(a => {
     // "The budget is not fixed" is a true sentence, and still an open point.
     if (a.status === "Confirmed" && (a.weightKey === "budget" || a.weightKey === "deadline" || /\b(?:budget|price|cost|deadline|date)\b/i.test(a.text)) && UNSETTLED.test(a.text)) a = { ...a, status: "Unclear" };
     // Five pages asked, seven names given: the AI may not pick one of them.
@@ -107,6 +128,7 @@ export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<strin
   }).map(a => counted(leftOut(a))).map(wish).filter(a => { // after the wrong keys are gone: the AI likes to file everything under "content"
     // "Reply any time, 24/7" has a warning and a question, so the AI may not call the same words agreed.
     if (a.category !== "objective" && !/^(?:budget|deadline|gateway|pages)$/.test(a.weightKey ?? "") && kept.some(k => WATCH.test(k.text) && overlaps(a, k) && aboutSame(a, k))) return false;
+    if (secondValue(a, rules)) return false;
     if (both && overlaps(a, both) && !a.weightKey && /\blogo\b|\bweb ?site\b/i.test(a.text)) return false;
     // The day of the event is not the day the work is due, and it is listed once.
     if (a.status !== "Missing" && kept.some(k => (k.weightKey === "event" || k.weightKey === "step") && overlaps(a, k) && (a.weightKey === "deadline" || a.text.includes(k.evidence ?? "\0")))) return false;

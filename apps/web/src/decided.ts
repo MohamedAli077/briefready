@@ -6,7 +6,7 @@ import { NAMES } from "./verdict";
  * The decision has to stand right at the feature, so "add login so users can cancel orders" and "show rejected bookings" are left alone.
  */
 export type Decided = "no" | "open" | "later" | "yes";
-export interface Decision { label: string; is: Decided; /** The words that say it. */ at: number; len: number; /** The last mention of the feature that this decision is about. */ mention: number }
+export interface Decision { label: string; is: Decided; /** The words that say it. */ at: number; len: number; /** The last mention of the feature that this decision is about. */ mention: number; /** Set by the last look (see settle.ts): how it was found. */ by?: "pair" | "back" | "given" | "wait" | "pending" | "alone" }
 
 const L = "(?<![\\p{L}\\p{M}\\p{N}])", R = "(?![\\p{L}\\p{M}\\p{N}])";
 const DROP = "decided against|said no to|gave up on|cancel(?:l?ed)?|called off|scrapped|dropped|rejected|turned down|refused|declined|vetoed|denied|disapproved|ruled out|removed|struck (?:off|out)|taken (?:out|off)|thrown out|axed|abandoned|discarded|shelved|withdrawn|excluded|discontinued|deleted";

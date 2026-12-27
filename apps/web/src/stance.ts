@@ -187,4 +187,6 @@ export const NOT_NOW = /^(?:Excluded|Later|Only if):\s*/i;
 /** Whether they want it is not decided, so nothing that depends on it is asked yet. */
 const UNDECIDED = /^Conflicting wishes:/;
 /** Online payments that are wanted now. Payments left out or put off need no gateway. */
+/** Booking was turned down or put off, and nothing else asks for it: how it works is no longer a question. */
+export const noBooking = (reqs: Requirement[]) => reqs.some(r => NOT_NOW.test(r.text) && /booking|reservation/i.test(r.text)) && !reqs.some(r => !NOT_NOW.test(r.text) && r.status !== "Missing" && r.category !== "objective" && /booking|reservation|appointment/i.test(r.text));
 export const wantsPay = (reqs: Requirement[]) => reqs.some(r => /pay/i.test(r.text) && !NOT_NOW.test(r.text) && !UNDECIDED.test(r.text));
