@@ -4,6 +4,7 @@ import type { Requirement } from "./types";
 const PERM = "(?:man[zj]oo?ri|man[zj]uri|permission|approval|ijaa?[zj]at|anumat[iy]|sammati|sah?mati|clearance|consent|sign[- ]?off|green (?:signal|light)|go[- ]?ahead|hari jhandi|nod)";
 const PERM_HI = "(?:मंज़ूरी|मंज़ूरी|मंजूरी|मंज़ूरी|अनुमति|इजाज़त|इजाज़त|इजाजत|परमिशन|अप्रूवल|हरी झंडी|सहमति|ग्रीन सिग्नल)", PERM_TE = "(?:అనుమతి|ఆమోదం|అప్రూవల్|పర్మిషన్|గ్రీన్ సిగ్నల్|అంగీకారం|సమ్మతి)";
 const GATE = new RegExp([
+  "\\bonly\\s+(?:once|after)\\s+(?!(?:(?:the|a|an|any)\\s+)?(?:users?|customers?|visitors?|they|someone|members?|guests?|log|sign|pay))", "\\b(?:kare|karega|karegi|karenge|ho|hoga|aaye|aayega|jaye|mile|bole|kahe)\\s+(?:tab|tabhi|tab hi)\\b",
   `\\b(?:on|upon|after|with|pending|awaiting|needs?|requires?|until|without|once|only with|waiting for|for)\\s+(?:[\\w'’]+\\s+){0,4}?${PERM}\\b`,
   `\\b${PERM}\\s+(?:\\w+\\s+){0,2}?(?:par|pe|mil\\w*|aa?ye|aane|ke baad|lekar|leke|le kar|is(?:t|th)e\\w*|vast\\w*|vach\\w*|unte\\w*|tarvat\\w*|taruvat\\w*|tho|tarwata|raaka\\w*|teesuku\\w*|kavali|chahiye|comes|is given|first)\\b`,
   "\\b(?!(?:kholne|dekhne|karne)\\b)\\w{2,}ne\\s+(?:par|pe)\\s+hi\\b", "\\b(?:milne|aane|bolne|kehne|kahne|maanne|manne|badhne|bachne)\\s+(?:par|pe|ke\\s+baad)\\b",
@@ -51,7 +52,9 @@ export function waiting(text: string, wishes: Requirement[], names: [string, Reg
     const after = ps[i + 1]; if (after && after.s === p.s && /^\s*(?:with|after|once|on|upon|if)\b/i.test(t) && /(?:^|[.?!\n]|\band|\bbut|\baur)[\s,]*$/i.test(text.slice(0, p.a))) { const x = inside(after); if (x.length) return x.forEach(r => out.add(r)); const s = text.slice(after.a, after.b), w = s.trim(); if (w && w.split(/\s+/).length < 7) add(w.replace(/^(?:an?|the)\s+/i, ""), after.a + s.indexOf(w), w.length); return; }
     // "Booking chahiye. Madam ki manzoori milne par hi." A short sentence of its own still speaks about the one before.
     const short = text.slice(p.a, p.b).trim().split(/\s+/).length < 9, near = (q?: Part & { s: number }) => !!q && (q.s === p.s || (short && !OWN_JOB.test(t) && Math.abs(q.s - p.s) === 1));
-    const prev = ps.slice(0, i).reverse().find(q => near(q) && inside(q).length) ?? (near(ps[i + 1]) && ps[i + 1].s === p.s ? ps[i + 1] : undefined); if (prev) inside(prev).forEach(r => out.add(r));
+    const prev = ps.slice(0, i).reverse().find(q => near(q) && inside(q).length) ?? (near(ps[i + 1]) && ps[i + 1].s === p.s ? ps[i + 1] : undefined); if (prev) return inside(prev).forEach(r => out.add(r));
+    // "Chat would be great but only once my son joins": the thing is named, and no rule took it as a wish yet.
+    for (const q of ps.slice(0, i).reverse()) { if (q.s !== p.s) break; const w = text.slice(q.a, q.b), n = names.find(([, re]) => re.test(w)); if (n) { const m = w.match(n[1])!; add(n[0], q.a + m.index!, m[0].length); break; } }
   });
   return [...out];
 }

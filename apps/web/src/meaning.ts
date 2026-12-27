@@ -11,7 +11,7 @@ export function toCheck(reqs: Requirement[], text: string, done: { has: (k: stri
     && !blocks.some(b => r.start! >= b.start && r.start! < b.end) && !done.has(claimKey(r))).slice(0, 60);
 }
 /** "Before 1 April" is a last day. That it is not exactly 1 April is no reason to ask again. Any other doubt about the date still counts. */
-const lastDay = (r: Requirement, v: Verdict) => v.says === "partly" && r.weightKey === "deadline" && /^Delivery date: /.test(r.text) && /^\s*(?:by|before)\b/i.test(r.evidence ?? "")
+const lastDay = (r: Requirement, v: Verdict) => v.says === "partly" && r.weightKey === "deadline" && /^Delivery date: /.test(r.text) && (/^\s*(?:by|before)\b/i.test(r.evidence ?? "") || (!r.ai && /\bsaid\s+["“(]*(?:before|by)\b|\bse pehle\b|\(before\)/i.test(v.reason)))
   && (r.evidence ?? "").toLowerCase().includes(r.text.replace(/^Delivery date: /, "").toLowerCase()) && /\bexact\w*|\bbefore\b|\bon that (?:day|date)\b|\bno later\b/i.test(v.reason) && !/draft|design|photo|content|send|show|meeting|payment|advance|step|not (?:the|a) (?:final|delivery|deadline)/i.test(v.reason);
 /** "Budget: 6 lakh" names its own decision, so it cannot stay when the money is for something else. */
 const names = (r: Requirement) => /^[\p{L}][\p{L} ]{2,24}: /u.test(r.text) || !r.ai;

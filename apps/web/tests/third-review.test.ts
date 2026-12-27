@@ -65,3 +65,6 @@ it("the AI's second line about the same colours is dropped", () => {
   const t = "Need a website. Use blue and white.", out = mergeAi(analyze(t, t.length).reqs, [{ id: "A1", category: "design", text: "Colours are blue and white", status: "Confirmed", why: "", source: "original_request", ai: true, evidence: "Use blue and white", start: 16, end: 34 }], KEYS);
   expect(out.filter(r => /blue/i.test(r.text))).toHaveLength(1);
 });
+it("long runs of spaces and words stay fast", () => {
+  for (const t of ["Website. Opening" + " ".repeat(8000) + "2 November", "Booking madam " + "ki ".repeat(2500) + "manzoori", "budget " + "30k bola tha par ".repeat(500), "if my partner " + "a ".repeat(4000) + "agrees gallery", "domain " + " ".repeat(8000) + "hosting mera"]) { const s = performance.now(); analyze(t, t.length); expect(performance.now() - s, t.slice(0, 30)).toBeLessThan(3000); }
+});
