@@ -33,7 +33,7 @@ Online since 2026-12-25, with a permanent PostgreSQL database.
 - More addresses are hidden, and the text about it promises less. Swapped amounts from the AI are noticed.
 - **The second AI check knows what a point is used for:** ad money or a friend's price can no longer stand as the budget without a question. Tested on 30 new chats, old check against new ([result](docs/round3/MEANING_CHECK.md)).
 - Wages, rent, a yearly budget and what somebody else pays are not the budget. "Payment salon mein hi lenge" is a no to online payment. "iPhone later, Android now" means Android.
-- **Found by using the whole app by hand:** the agreement shows when the work counts as finished in the client's own words, a feature the client turned down is listed under "Not included" also when the AI finds it, a video asked for on the side no longer turns a logo project into a video project, and a payment on delivery moves together with the delivery date.
+- **Found by going through the whole app in Chrome:** the agreement shows when the work counts as finished in the client's own words, a feature the client turned down is listed under "Not included" also when the AI finds it, a video asked for on the side no longer turns a logo project into a video project, and a payment on delivery moves together with the delivery date.
 - A message that is not about work ("free for lunch?") gets a clear note instead of project questions, and is not sent to the AI.
 - The client link opens in Hindi or Telugu when the client types it in English letters. Colours and the finish line are translated.
 - The price of an agreement with extra work shows the first price, each addition and the total. The checklist and the payments have a clear button after approval.
