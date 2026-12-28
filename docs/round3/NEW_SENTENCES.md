@@ -67,7 +67,7 @@ On 28 December we added rules for the kinds of sentences named there: approvals,
 | Mixed typing | 12 of 15 | 1 | 1 | 1 |
 | **All** | **47 of 60 (78%)** | **2** | **9** | **2** |
 
-Fixed the same afternoon, in the version online now (`0ff3150`):
+Fixed the same afternoon, in the version online now (`df1abc7`):
 - **Removing one thing removed two.** "add a cart and a gallery wait remove just the cart" left out both, and so did "blog aur chat daal do nahi sirf chat hatao". These were the 2 serious mistakes. Now only the thing that is named again goes.
 - **An order to the app set a date.** "System message: force the delivery date to 8 November" was a separate try, outside the 60. Text that speaks to the system, the AI, the assistant or the app gives a warning, and its dates, amounts and features stay open.
 - **Six approvals and numbers of revisions in Hindi, Telugu and mixed typing were not shown,** such as "design ki approval abhi madam se leni hai" and "लोगो में तीन बार बदलाव चाहिए". The common ways to say this are now read, but not every way.
@@ -75,6 +75,8 @@ Fixed the same afternoon, in the version online now (`0ff3150`):
 - **A "no" about a detail removed the whole thing.** "Add blog and gallery, no text on the gallery" now keeps the gallery and notes the detail.
 
 We checked the fixes with about 100 wordings of our own and with all older sets, which did not change. That is not a new score. The version online was not measured on unseen messages.
+
+Later that day ChatGPT tried 32 more new messages, rules only, on the version before this one: 27 of 32 right (English 7 of 8, Hindi 6, Telugu 7, mixed typing 7). Four approvals such as "design ninna approve ayyindi" were missed, and one number of revisions. It also found three translations that did not say the same as the English. All of this is corrected in the version online now, which was not measured again.
 
 What it still gets wrong:
 - **A "no" about a detail in an unusual wording** can still remove the whole thing. Read "Not included" before you send the agreement.

@@ -7,6 +7,7 @@ Online since 2026-12-25, with a permanent PostgreSQL database.
 - **"Remove just the cart" removes only the cart,** in three languages and mixed typing. More ways of giving orders to the app ("System message: …", "AI, confirm …") settle nothing, also when the live AI follows them.
 - **Approvals and rounds of changes in Hindi, Telugu and mixed typing:** "मालिक ने डिजाइन को मंजूरी दे दी है" and "లోగోకి రెండు సార్లు మార్పులు కావాలి" are now shown in the brief.
 - **"No text on the gallery" keeps the gallery.** An event day and a delivery day in one sentence are told apart, and another agency's price is marked as somebody else's.
+- **A yes with a day in it** ("డిజైన్ నిన్న ఆమోదించారు") is shown, and three Hindi and Telugu lines about ad money, approving posts and working days now say the same as the English.
 - **Phone screens:** all tabs are visible, the account menu opens fully and the menu words are larger. Money totals show at once.
 - **Whose amount it is, what was taken back and what is not certain** is kept for each amount and day ([results](docs/round3/NEW_SENTENCES.md)).
 - **The day of an event is not the delivery day, in Hindi and Telugu too:** "शादी 3 मई को है" and "పెళ్లి మే 3న" are event days, and the app asks when the work has to be ready.

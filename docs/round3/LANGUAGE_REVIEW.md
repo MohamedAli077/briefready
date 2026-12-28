@@ -76,7 +76,7 @@
 | Who will add and update products and stock? | प्रोडक्ट और स्टॉक कौन डालेगा और बदलेगा? | ప్రోడక్ట్‌లు, స్టాక్ ఎవరు పెట్టి మారుస్తారు? |  |
 | Who provides the menu, prices and photos? | मेन्यू, दाम और फ़ोटो कौन देगा? | మెనూ, ధరలు, ఫోటోలు ఎవరు ఇస్తారు? |  |
 | How many rounds of changes are included? | कितनी बार बदलाव शामिल हों? | ఎన్నిసార్లు మార్పులు చేయాలి? |  |
-| Is there a separate ad budget, and who pays the platform directly? | क्या विज्ञापन के लिए अलग बजट है? कितना? | యాడ్స్ కోసం వేరే బడ్జెట్ ఉందా? ఎంత? |  |
+| Is there a separate ad budget, and who pays the platform directly? | क्या विज्ञापन का बजट अलग है? प्लेटफ़ॉर्म को सीधे भुगतान कौन करेगा? | ప్రకటనలకు వేరే బడ్జెట్ ఉందా? ప్లాట్‌ఫారమ్‌కు నేరుగా ఎవరు చెల్లిస్తారు? |  |
 | Who approves each post before it goes live? | पोस्ट डालने से पहले मंज़ूरी कौन देगा? | పోస్ట్ పెట్టే ముందు ఎవరు ఆమోదిస్తారు? |  |
 | You mentioned “{0}”. What exact date do you need it by? | आपने “{0}” कहा। ठीक किस तारीख तक चाहिए? | మీరు “{0}” అన్నారు. సరిగ్గా ఏ తేదీకి కావాలి? |  |
 | You gave two dates: {0}. Which one is the delivery date? | आपने दो तारीखें बताईं: {0}। काम किस तारीख तक चाहिए? | మీరు రెండు తేదీలు చెప్పారు: {0}. పని ఏ తేదీకి కావాలి? |  |
@@ -84,7 +84,7 @@
 | Yes | हाँ | అవును |  |
 | When every agreed item works | जब तय की हुई हर चीज़ काम करे | అనుకున్నవన్నీ పని చేసినప్పుడు |  |
 | No paid ads | पैसे वाले विज्ञापन नहीं | డబ్బు యాడ్స్ వద్దు |  |
-| I approve every post | हर पोस्ट मैं देखूँगा/देखूँगी | ప్రతి పోస్ట్ నేను ఆమోదిస్తాను |  |
+| I approve every post | हर पोस्ट को मेरी मंज़ूरी चाहिए | ప్రతి పోస్ట్ నేను ఆమోదిస్తాను |  |
 | Delivery date | तैयार होने की तारीख | ఇవ్వాల్సిన తేదీ |  |
 | Payment gateway | पेमेंट का तरीका | చెల్లింపు పద్ధతి |  |
 | Who approves posts | पोस्ट की मंज़ूरी | పోస్ట్‌ల ఆమోదం |  |
@@ -97,7 +97,7 @@
 | The price includes 2 rounds of changes. | कीमत में 2 बार बदलाव शामिल हैं। | ధరలో 2 సార్లు మార్పులు ఉన్నాయి. |  |
 | The price covers 12 posts per month. | कीमत में महीने के 12 पोस्ट शामिल हैं। | ధరలో నెలకు 12 పోస్టులు ఉన్నాయి. |  |
 | Ad spend is paid by you directly to the platform, separate from the fee. | विज्ञापन का पैसा आप सीधे प्लेटफ़ॉर्म को देंगे, यह फ़ीस से अलग है। | యాడ్ డబ్బు మీరే నేరుగా ప్లాట్‌ఫారమ్‌కు చెల్లిస్తారు, ఇది ఫీజుకు వేరు. |  |
-| You approve posts within 2 working days, or they go live as scheduled. | आप 2 दिन में पोस्ट मंज़ूर करेंगे, नहीं तो वे तय समय पर डाल दिए जाएँगे। | మీరు 2 పని దినాల్లో పోస్టులను ఆమోదిస్తారు, లేకపోతే అవి అనుకున్న సమయానికి వెళ్తాయి. |  |
+| You approve posts within 2 working days, or they go live as scheduled. | आप 2 कामकाजी दिनों के अंदर पोस्ट मंज़ूर करेंगे, नहीं तो वे तय समय पर डाल दिए जाएँगे। | మీరు 2 పని దినాల్లో పోస్టులను ఆమోదిస్తారు, లేకపోతే అవి అనుకున్న సమయానికి వెళ్తాయి. |  |
 | The price covers the number of pieces listed as confirmed. | कीमत सिर्फ़ तय किए हुए लेखों के लिए है। | ధర ఒప్పుకున్న ఆర్టికల్స్‌కు మాత్రమే. |  |
 | You approve the topic list before writing starts. | लिखना शुरू होने से पहले विषय आप मंज़ूर करेंगे। | రాయడం మొదలయ్యే ముందు విషయాలను మీరు ఆమోదిస్తారు. |  |
 | Online payments | ऑनलाइन पेमेंट | ఆన్‌లైన్ చెల్లింపులు |  |
