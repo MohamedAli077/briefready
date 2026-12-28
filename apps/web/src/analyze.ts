@@ -19,7 +19,7 @@ import { spelled, western } from "./lang";
 import { answeredBy } from "./tidy";
 import { doneText, isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
-import { ORDER, approvals, insidePrice, noBudget, ordered, otherWishes, plainWish, THEIR_SUM } from "./noticed";
+import { ORDER, approvals, insidePrice, noBudget, ordered, otherWishes, plainWish, takenOut, THEIR_SUM } from "./noticed";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
@@ -821,8 +821,16 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     for (const r of has) reqs.splice(reqs.indexOf(r), 1);
     add("feature", (w.is === "if" ? "Only if: " : "") + w.text, w.is === "yes" ? "Confirmed" : "Unclear", at, w.is === "yes" ? "The capability is explicitly requested. Implementation details may remain open." : w.is === "if" ? "The client ties this to a condition. Ask before you include it." : "This is not decided yet. Ask if the client wants it now.");
   }
+  // "Add a cart and a gallery wait remove just the cart": only the cart goes.
+  for (const w of takenOut(text)) {
+    const name = w.name.toLowerCase(), mine = reqs.filter(r => r.category !== "objective" && r.status !== "Missing" && !/^(?:Only if|Later|To settle|Client|Project|Included|Approv)/.test(r.text) && (r.text.toLowerCase().replace(/^excluded: /, "") === name || r.category === "feature" && w.re.test(r.text)));
+    if (mine.length && mine.every(r => r.status === "Confirmed" && /^Excluded/.test(r.text) !== w.stays)) continue;
+    for (const r of mine) reqs.splice(reqs.indexOf(r), 1);
+    add("feature", w.stays ? w.name : "Excluded: " + name, "Confirmed", { index: w.at, len: w.len }, w.stays ? "The client asks for this, and takes back only the other thing they name again." : "The client asked for this first, and then took it back.");
+  }
   const inside = insidePrice(text); if (inside && !reqs.some(r => /^(?:Included in the price|Excluded): /.test(r.text) && r.text.toLowerCase().includes(inside.text))) add("deliverable", "Included in the price: " + inside.text, "Confirmed", { index: inside.at, len: inside.len }, "The client expects this inside the price. Who runs it is a separate decision.");
   for (const a of approvals(text)) {
+    if (ordered(text, a.at)) continue;
     if (a.is === "yes") add("decision", "Approved in the message: " + a.text, "Confirmed", { index: a.at, len: a.len }, "The client writes that this is approved. It is their message, not a yes to your agreement.");
     else if (!reqs.some(r => r.status === "Unclear" && r.start !== undefined && r.category !== "design" && (r.start < a.at + a.len && r.end! > a.at || (r.category === "feature" || r.weightKey === "budget" || /^(?:Only if|Conflicting)/.test(r.text)) && lineAt(text, r.start)[0] === lineAt(text, a.at)[0]))) { add("decision", "Approval still pending" + (a.text ? ": " + a.text : ""), "Unclear", { index: a.at, len: a.len }, "Somebody on the client's side still has to say yes. Ask who decides, and start this part after the yes."); reqs[reqs.length - 1].doubt = true; }
   }

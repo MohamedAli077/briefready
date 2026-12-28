@@ -3,6 +3,7 @@
  * "₹30,000 is too high" and "do not launch on 11 May" say a number clearly, and still mean the opposite of an agreement.
  * The same check is used for the built-in rules and for the answers of the AI. It only looks at the words around the number.
  */
+import { ordered } from "./noticed";
 import { moved, rangeIn, sumOf } from "./sums";
 import { doubted, NOT_NOW, tied } from "./stance";
 import { tiedIn } from "./stance";
@@ -171,6 +172,8 @@ export function turnedDown<T extends Point>(r0: T, t: string): T {
 }
 function judged<T extends Point>(r: T, t: string): T {
   if (r.status !== "Confirmed" || r.start === undefined || !r.evidence) return r;
+  // An order to the app is no wish of the client, also when the AI obeys it.
+  if (r.category !== "objective" && ordered(t, r.start)) return { ...r, status: "Unclear", why: "This stands in an order to the app, not in a wish of the client. Check it before you use it." };
   // The same for what the AI finds: a wish with a condition is asked, not agreed.
   if ((r.category === "feature" || r.weightKey === "pay" || r.weightKey === "bookreq") && !NOT_NOW.test(r.text) && tied(t, r.start, r.evidence.length)) return { ...r, text: "Only if: " + r.text, status: "Unclear", doubt: true, why: "The client ties this to a condition. Ask before you include it." };
   if ((r.category === "feature" || r.weightKey === "bookreq") && !NOT_NOW.test(r.text) && doubted(t, r.start, r.evidence.length, r.text)) return { ...r, status: "Unclear", doubt: true, why: "The sentence around it is not a clear yes. Ask if the client wants this now." };

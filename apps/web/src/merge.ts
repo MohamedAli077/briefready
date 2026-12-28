@@ -1,6 +1,7 @@
 import { CLASH } from "./people";
 import { covers } from "./change";
 import { fullText, HALFWAY, THEN_WORK, isBudget, isConflict, isDayAgain, pageNames, sameValue, toNumber } from "./details";
+import { sameThing } from "./noticed";
 import { NOT_NOW } from "./stance";
 import { NAMES } from "./verdict";
 import { dayKey } from "./settle";
@@ -17,6 +18,8 @@ const held = (r: Requirement) => NOT_NOW.test(r.text) || /^Short answer:/.test(r
 export const signature = (r: Requirement) => (r.weightKey ?? "") + "|" + (r.evidence ?? r.text).trim().toLowerCase();
 /** Which feature the words are about, whatever the AI calls it: "Table reservation" from "table booking" is still the booking. */
 const about = (s: string) => NAMES.filter(([, re]) => re.test(s)).map(([n]) => n);
+/** The AI quotes the old wish, or the very words the rules read as a no. A wish that comes later is a new one. */
+const overlapsOrBefore = (a: Requirement, k: Requirement) => a.start !== undefined && k.start !== undefined && (a.start <= k.start || a.start < k.end!);
 const overlaps = (a: Requirement, b: Requirement) => a.start !== undefined && b.start !== undefined && a.start < b.end! && b.start < a.end!;
 
 /** "Add a blog section" is a feature. Only a number of pages, a list of them, or a short answer like "5" settles the page count. */
@@ -146,6 +149,7 @@ export function mergeAi(found: Requirement[], ai: Requirement[], keys: Set<strin
     if (a.status === "Confirmed" && a.category !== "objective" && !NOT_NOW.test(a.text)) { const said = about(a.evidence ?? ""); if (said.length && kept.some(k => NOT_NOW.test(k.text) && overlaps(a, k) && said.every(n => about(k.text).includes(n) || k.text.replace(NOT_NOW, "").toLowerCase() === n.toLowerCase()))) return false; }
     // The rules saw it left out or put off later in the chat, so an older mention does not bring it back.
     if (a.status === "Confirmed" && a.category !== "objective" && kept.some(k => NOT_NOW.test(k.text) && a.end !== undefined && k.start !== undefined && a.end <= k.start && !/,|\band\b/i.test(a.text) && covers(a.text, k.text.replace(NOT_NOW, "")))) return false;
+    if (a.status !== "Missing" && a.category === "feature" && !NOT_NOW.test(a.text) && !/,|\band\b/i.test(a.text) && kept.some(k => /^Excluded: /.test(k.text) && sameThing(a.text, k.text) && overlapsOrBefore(a, k))) return false;
     if (kept.some(k => CLASH.test(k.text) && !isConflict(a) && (covers(k.text.replace(CLASH, ""), a.text) || covers(a.text, k.text.replace(CLASH, "")) || (/payments/.test(k.text) && (a.weightKey === "gateway" || /\bpay/i.test(a.text)))))) return false;
     // "The same as this image": the AI has read words only, so it cannot say what is in the picture.
     if (a.category !== "objective" && PICTURE.test(a.text) && kept.some(k => k.text === UNSEEN && overlaps(a, k))) return false;

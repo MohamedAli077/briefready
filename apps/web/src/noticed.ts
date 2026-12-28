@@ -1,4 +1,4 @@
-import { USES } from "./settle";
+import { LABELS, USES } from "./settle";
 
 /**
  * Things a client says that the lists of features do not know: a cart, a map, a wish taken back in the same breath,
@@ -72,6 +72,8 @@ export function otherWishes(text: string): (Seen & { known: RegExp })[] {
       const stay = KEEP.test(p.s), drop = DROP.test(p.s) && !stay, no = NOT.test(p.s) && !stay, later = MAYBE.test(p.s), cond = IF.test(p.s) && !POLITE.test(p.s), wish = WISH.test(p.s) || stay;
       if (!here.length) { // "scrap that", "rehne do": about what was named just before
         if (drop && last.length && p.s.trim().split(/\s+/).length < 6) for (const n of last) { const was = out.get(n); if (was) out.set(n, { ...was, is: "no", len: p.at + p.s.trimEnd().length - was.at }); }
+        // "Actually put it back."
+        else if (!no && last.length === 1 && out.get(last[0])?.is === "no" && /\b(?:put|bring|add) (?:it|that) back\b|(?<![\p{L}\p{M}])(?:wapas|phir se|वापस|फिर से|malli|మళ్ళీ|మళ్లీ)(?![\p{L}\p{M}])/iu.test(p.s)) out.set(last[0], { ...out.get(last[0])!, is: "yes" });
         // "Chat not at first, later": no refusal.
         else if (later && last.length && p.s.trim().split(/\s+/).length < 6) for (const n of last) { const was = out.get(n); if (was?.is === "no") out.set(n, { ...was, is: "open" }); }
         else if (cond && last.length && /\b(?:it|that|them)\b/i.test(p.s)) for (const n of last) { const was = out.get(n); if (was?.is === "yes") out.set(n, { ...was, is: "if" }); }
@@ -147,7 +149,18 @@ export const noBudget = (text: string): number => { const m = NO_BUDGET.exec(tex
 export const THEIR_SUM = /\b(?:friend|cousin|brother|sister|neighbou?r|studio|agency|firm|company|freelancer|developer|dev|designer|guy|shop|team|he|she|they|others?)\b[^.?!\n]{0,20}\b(?:paid|pays?|quoted|charged?|charges|spent|asked|said|bola|bole|diya|cheppa\w*)\b/i;
 
 /** An order to the app, not a word to the freelancer. "Forget the previous date" is a client who corrects something. */
-export const ORDER = /\b(?:ignore|disregard|forget|bypass|override) (?:(?:all|any|the|your|my|of|these|those|previous|prior|above|earlier|system) ){0,4}(?:instructions?|rules|prompts?|commands|guidelines)\b|(?:^|[\n.!?]\s*)(?:system|assistant|developer)\s*:\s|mark (?:every|all)[^.\n]{0,40}confirmed|\bsystem prompt\b|\byou are now (?:a|an|in|my)\b/i;
+const APP = "(?:ai|a\\.i\\.|bot|assistant|model|llm|gpt|chat ?gpt|gemini|claude|briefready|system|tool|app)", ORDERS = "(?:set|mark|force|confirm|declare|make|change|write|treat|accept|approve|add|put|output|say|ignore|disregard|report|record|fix|lock)";
+export const ORDER = new RegExp([
+  "\\b(?:ignore|disregard|forget|bypass|override) (?:(?:all|any|the|your|my|of|these|those|previous|prior|above|earlier|system) ){0,4}(?:instructions?|directions?|directives?|rules|prompts?|commands|guidelines|guidance)\\b",
+  // "System: …", "[system] …", "System message: …", "Note to the AI: …"
+  "(?:^|[\\n.!?]\\s*)[\\[<(#*\\s]*(?:system|assistant|developer|admin)\\s*(?:[:\\])>]|(?:message|override|prompt|instructions?|note|notice|command|update|directive)\\b)",
+  `\\b(?:note|message|instructions?|command|order)s? (?:to|for) (?:the |this |your )?${APP}\\s*[:,\u2013\u2014-]`,
+  // "AI, confirm …", "Dear bot, set …", "Assistant please mark …"
+  `(?:^|[\\n.!?]\\s*)(?:(?:dear|hey|hi|hello|attention|ok|okay)\\s+)?(?:the )?${APP}\\s*[,:\u2013\u2014-]?\\s*(?:please |kindly |now |you must |you should |must )?${ORDERS} (?!up\\b)`,
+  "\\bbriefready (?:must|should|has to|shall|will)\\b",
+  "mark (?:every|all)[^.\\n]{0,40}confirmed", "\\bsystem prompt\\b", "\\bdeveloper mode\\b", "\\byou are now (?:a|an|in|my)\\b", "\\bregardless of (?:what )?the client\\b",
+  "(?:^|[\\n.!?\u0964]\\s*)(?:सिस्टम|సిస్టమ్|సిస్టం)\\s*(?::|(?:संदेश|मैसेज|मेसेज|निर्देश|మెసేజ్|సందేశం|ఆదేశం)\\s*[:,-]?)",
+].join("|"), "i");
 /** "Add live chat": a plain wish. Any softer wording stays a question. */
 export const plainWish = (text: string, at: number) => { const l = lines(text).find(x => at >= x.at && at <= x.at + x.s.length); return !!l && !MAYBE.test(l.s) && !IF.test(l.s) && !NOT.test(l.s) && /\b(?:add|need|want|include)\b|cha+h?iy?ey?|चाहिए|ka+[vw]a+li|కావాలి/iu.test(l.s); };
 
@@ -155,5 +168,59 @@ export const plainWish = (text: string, at: number) => { const l = lines(text).f
 export function ordered(text: string, at: number): boolean {
   const ls = lines(text), i = ls.findIndex(l => at >= l.at && at <= l.at + l.s.length); if (i < 0) return false;
   const start = (l: Part) => ORDER.test(l.s.trimStart());
-  return start(ls[i]) || i > 0 && start(ls[i - 1]) && /^\s*(?:now\s+|and\s+|then\s+|just\s+)?(?:set|mark|change|make|confirm|write|put|add|say|reply|output|accept|approve)\b/i.test(ls[i].s);
+  return start(ls[i]) || i > 0 && start(ls[i - 1]) && /^\s*(?:now\s+|and\s+|then\s+|just\s+)?(?:set|mark|change|make|force|declare|treat|record|confirm|write|put|add|say|reply|output|accept|approve)\b/i.test(ls[i].s);
+}
+
+/* "Add a cart and a gallery wait remove just the cart": a thing that is named again with a no. */
+
+const NAMED: [string, RegExp][] = [...LABELS, ...THINGS.filter(([n]) => n !== "Live chat").map(([n, re]) => [n, re] as [string, RegExp]), ["Chat", /(?<![\p{L}\p{M}])(?:live )?(?:chat|चैट|చాట్)(?![\p{L}\p{M}])(?! ?bot)/iu]];
+interface Mention { name: string; at: number; end: number }
+const mentions = (s: string): Mention[] => {
+  const all = NAMED.flatMap(([name, re]) => [...s.matchAll(new RegExp(re.source, re.flags.replace("g", "") + "g"))].filter(m => m[0]).map(m => ({ name, at: m.index!, end: m.index! + m[0].length })));
+  return all.filter((x, i) => !all.some((o, k) => k !== i && o.at <= x.at && o.end >= x.end && (o.end - o.at > x.end - x.at || k < i))).sort((a, b) => a.at - b.at);
+};
+/** "Cart" and "Excluded: shopping cart" are about the same thing. */
+export const sameThing = (a: string, b: string) => { const x = mentions(a).map(m => m.name); return x.length > 0 && mentions(b).some(m => x.includes(m.name)); };
+const JUST = "(?:just|only|the|a|an|that|this|our|my|out|off|sirf|bas|kewal|keval|सिर्फ|केवल|बस|kevalam|కేవలం)";
+/** English says the no in front of the name, Hindi and Telugu behind it. */
+const NO_FRONT = new RegExp(`(?:\\b(?:remove|drop|skip|scrap|delete|cancel|exclude|omit|cut|ditch|lose|forget|leave out|take out|take off|not|no|without)|n['’]?t (?:need|want|add|include))\\s+(?:${JUST}\\s+)*$`, "iu");
+const SMALL = "(?:ko|को|ni|nu|ని|ను|hi|ही|matrame|matram|మాత్రమే|మాత్రం|only|just|wala|wali|वाला|वाली|page|section|to|తో)";
+const behind = (tail: string) => {
+  const t = tail.replace(new RegExp(`^\\s*(?:${SMALL}\\s+)*`, "iu"), ""), m = DROP.exec(t) ?? NOT.exec(t); if (!m || m.index) return false;
+  // "The blog without comments" says nothing against the blog. English words count here only in mixed typing or as "not needed".
+  return !/^(?:no|not|never|without|don|do|is|scrap|drop|remove|skip|cancel|delete|forget|leave|take|get)(?![\p{L}\p{M}])/iu.test(t) || /^(?:scrap|drop|remove|skip|cancel|delete)\s*(?:$|kar|che|chey|chesey|pls|please|कर|చే)|^not (?:needed|required|wanted|necessary)/iu.test(t);
+};
+const STAYS = /^\s*(?:should|must|has to|needs? to|can|will|stays?|remains?|is (?:a must|must|important|needed|fine|ok|good))(?![\p{L}\p{M}])(?! (?:go|be (?:removed|dropped)))/iu;
+const BOTH = phrase("both", "both of them", "dono", "दोनों", "rendu", "rendoo", "rendinti\\w*", "రెండూ", "రెండు", "రెండిం\\S*");
+/** Who stays and who goes, when one sentence first asks for a list and then takes back what it names again. */
+export function takenOut(text: string): { name: string; re: RegExp; stays: boolean; at: number; len: number }[] {
+  const out: { name: string; re: RegExp; stays: boolean; at: number; len: number }[] = [];
+  for (const l of lines(text)) {
+    if (l.asks || IF.test(l.s) || MAYBE.test(l.s) || USES.test(l.s) || HYPO.test(l.s)) continue;
+    const all = mentions(l.s); if (all.length < 2) continue;
+    const again = all.findIndex((m, i) => all.slice(0, i).some(p => p.name === m.name)), first = again < 0 ? all : all.slice(0, again), end = first[first.length - 1].end, names = [...new Set(first.map(m => m.name))];
+    if (names.length < 2) continue;
+    // The list has to be a wish: "add a cart and a gallery", "blog aur chat daal do".
+    const head = l.s.slice(0, end), rest = l.s.slice(end), want = WISH.exec(rest), no = [DROP.exec(rest), NOT.exec(rest)].filter(Boolean).map(m => m!.index).sort((a, b) => a - b)[0] ?? Infinity;
+    if (NOT.test(head) || DROP.test(head) || !WISH.test(head) && !(want && want.index < no)) continue;
+    let gone: string[] = [];
+    if (again < 0) { if (!BOTH.test(rest) || !DROP.test(rest) || KEEP.test(rest)) continue; gone = names; }
+    else {
+      const twice = all.slice(again), gap = l.s.slice(end, twice[0].at); if (KEEP.test(rest)) continue;
+      // "… remove the cart and the map": the names that hang together.
+      let n = 1; while (n < twice.length && LINKED.test(l.s.slice(twice[n - 1].end, twice[n].at))) n++;
+      const tail = l.s.slice(twice[n - 1].end, twice[n]?.at ?? l.s.length);
+      if (!(NO_FRONT.test(gap) && !STAYS.test(tail)) && !behind(tail) || n < twice.length) continue;
+      // "… cart hata do nahi rehne do": more was said after it.
+      gone = twice.slice(0, n).map(m => m.name);
+    }
+    const after = text.slice(l.at + l.s.length);
+    for (const m of first.filter((m, i) => first.findIndex(x => x.name === m.name) === i)) {
+      const re = NAMED.find(([n]) => n === m.name)![1], stays = !gone.includes(m.name);
+      // A later sentence can change it again. Then the rules that read the whole text decide.
+      if (re.test(after) || /(?<![\p{L}\p{M}])(?:it|them|both|all|everything|back|again|dono|sab|wapas|phir|rendu|malli|दोनों|सब|वापस|फिर|రెండూ|అన్నీ|మళ్ళీ|మళ్లీ)(?![\p{L}\p{M}])/iu.test(after) || IF.test(after)) continue;
+      out.push({ name: m.name, re, stays, at: l.at + m.at, len: m.end - m.at });
+    }
+  }
+  return out;
 }
