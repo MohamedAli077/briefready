@@ -80,8 +80,14 @@ export function nativeFinds(t: string): NativeFind[] {
   const SIDE_MONEY = words("विज्ञापन", "होस्टिंग", "डोमेन", "एडवांस", "मेंटेनेंस", "रखरखाव", "हर महीने", "पुराना", "ప్రకటన", "హోస్టింగ్", "డొమైన్", "అడ్వాన్స్", "మెయింటెనెన్స్", "ప్రతి నెల", "పాత");
   const THEIR_DAY = words("भेज", "दे दूं", "दे दूँ", "दूंगा", "दूंगी", "दूँगा", "दूँगी", "देंगे", "ड्राफ्ट", "मीटिंग", "పంపి", "పంపు", "ఇస్తాను", "ఇస్తాం", "డ్రాఫ్ట్", "మీటింగ్");
 
-  const goal = all(any("ऑनलाइन स्टोर|ऑनलाइन दुकान|वेबसाइट|वेब साइट|वैबसाइट|ऐप|एप|लोगो", "ఆన్లైన్ స్టోర్|ఆన్లైన్ షాప్|వెబ్సైట్|వెబ్ సైట్|యాప్|లోగో"))[0];
-  if (goal) add("objective", "Project objective: " + (new RegExp(TYPE_WORDS[2][0]).test(goal[0]) ? "logo" : new RegExp(TYPE_WORDS[1][0]).test(goal[0]) ? "app" : new RegExp(TYPE_WORDS[0][0]).test(goal[0]) ? "website" : "online store"), "Confirmed", at(goal), "The client states what they want built.");
+  // "साइट 23 सितंबर तक बना दो": the short word counts when something is asked for. "मेरी साइट पहले से बनी है" and "लोगो भेज दूँगा" are things the client has.
+  const SHORT = new RegExp("^" + any("साइट|साईट", "సైట్|సైటు")), ASKED = words("चाहिए", "चाहिये", "बना", "बनवा", "तैयार", "डिजाइन कर", "కావాలి", "చేయ", "చేసి", "తయారు", "కట్ట"), NOT_OURS = words("पुरानी", "दोस्त", "भाई", "పాత", "స్నేహితు", "ఫ్రెండ్"), HAVE = words("पहले से", "पहले ही", "ఇప్పటికే", "ఆల్రెడీ"), SENT = new RegExp("^" + REST + "\\s*(?:(?:मैं|हम|को|నేను|మేము)\\s+)?(?:" + ["भेज", "పంపి", "పంపు"].map(flex).join("|") + ")");
+  const goal = all(any("ऑनलाइन स्टोर|ऑनलाइन दुकान|वेबसाइट|वेब साइट|वैबसाइट|ऐप|एप|लोगो|वेबसाईट|वेब साईट|एप्लिकेशन|साइट|साईट", "ఆన్లైన్ స్టోర్|ఆన్లైన్ షాప్|వెబ్సైట్|వెబ్ సైట్|యాప్|లోగో|అప్లికేషన్|సైట్|సైటు")).find(m => {
+    const own = line(m.index!), near = t.slice(Math.max(0, m.index! - 25), m.index!), rest = t.slice(m.index! + m[0].length, m.index! + m[0].length + 25);
+    if (HAVE.test(near + rest) && !ASKED.test(own.replace(new RegExp(HAVE.source + "\\s*" + flex("बन") + "\\S*"), "")) || SENT.test(rest)) return false;
+    return !SHORT.test(m[0].trim()) || ASKED.test(own) && !NOT_OURS.test(near);
+  });
+  if (goal) add("objective", "Project objective: " + (new RegExp(TYPE_WORDS[2][0]).test(goal[0]) ? "logo" : new RegExp(TYPE_WORDS[1][0]).test(goal[0]) ? "app" : new RegExp(any("स्टोर|दुकान", "స్టోర్|షాప్")).test(goal[0].replace(/^\S+\s*/, "")) ? "online store" : "website"), "Confirmed", at(goal), "The client states what they want built.");
 
   const about = any("लगभग|करीब|तकरीबन|आसपास", "సుమారు|దాదాపు|ఇంచుమించు");
   const pages = last(`(?:${about}${REST}\\s*)?${NUM}\\s*(?:-\\s*${NUM}\\s*)?${any("पेज|पन्ने|पृष्ठ", "పేజీ|పేజ్")}${REST}`);

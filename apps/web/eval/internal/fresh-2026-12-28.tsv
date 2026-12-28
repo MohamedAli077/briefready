@@ -1,0 +1,120 @@
+en	We run a pottery studio and need a website with a gallery. Budget is Rs 41,300.	C Project objective: .*website;C .*gallery;C Budget: .*41,?300	Excluded
+en	Please build an online store for handmade candles, deliver by 14 February	C Project objective: .*store;C Delivery date: 14 February	2027
+en	Logo for my bakery, three concepts and two revision rounds, 6500 rupees	C Project objective: .*logo;C Concepts: three;C Revisions: two;C Budget: .*6500	
+en	I need an Android app for my gym members with login	C Project objective: .*app;C .*(login|accounts)	Excluded
+en	Edit a 40 second product video for our tea brand by 9 March	C .*(video);C Delivery date: 9 March	
+en	Restaurant website with table booking, no online payments please	C Project objective: .*website;C .*booking;C Excluded: .*payment	C Online payments
+en	Write 6 blog posts for our travel agency, budget 9000	C .*6;C Budget: .*9000	
+en	Need a simple site for my dental clinic, contact form and a map	C Project objective: .*site;C Contact form;C Map	Excluded
+en	Manage our Instagram for one month, budget Rs 12500	C .*Instagram;C Budget: .*12500	
+en	Train a model that predicts crop prices, budget 65000	C Budget: .*65000	
+en	We want a hotel website with reviews and a blog	C Project objective: .*website;C .*review;C Blog	Excluded
+en	Create a booking app for our badminton courts	C Project objective: .*app;C .*booking	U .*booking
+en	Website for my tailoring shop. Money I can spend is 18750 rupees. Ready by 3 May.	C Project objective: .*website;C Budget: .*18750;C Delivery date: 3 May	
+en	Need a poster design for our school fair, 2 revisions	C Revisions: 2	
+en	A five page website for our law office with a contact form	C Project objective: .*website;C Page count: (5|five);C Contact form	
+en	no blog on the farm website just a gallery	C Project objective: .*website;C Excluded: blog;C Gallery	C Blog;Excluded: gallery
+en	Another freelancer quoted 52000 for this website, we have not fixed our budget	C Project objective: .*website	[CU] Budget: .*52000
+en	Our principal approved the revised poster design. Website budget is 23k	C Approved in the message: .*(poster|design);C Budget: .*23k	
+en	My brother may approve the layout next week, the website needs a map	C Project objective: .*website;C Map	Approved in
+en	The exhibition is on 19 April, website must be live by 11 April	C Delivery date: 11 April	Delivery date: 19 April
+en	Budget was 30000, now it is 24500 for the website	C Budget: .*24500	C Budget: .*30000
+en	add filters to the shop website only if the cost stays under 20k	C Project objective: .*website;U .*filter	C Filters
+en	We need a site with chat. Actually leave out the chat.	C Project objective: .*site;C Excluded: .*chat	C (Live )?chat
+en	Two rounds of changes for the logo, with four edits in each round	C Project objective: .*logo;C Revisions: (2|two)	Revisions: (4|four)
+en	Remove the blog but keep the gallery on our new website	C Excluded: blog;C Gallery	C Blog;Excluded: gallery
+en	Website for our choir. Payment 40% advance and the rest on delivery. Budget 28000.	C Project objective: .*website;C Budget: .*28000	
+en	I paid 7000 for hosting last year. The new website budget is 26000.	C Budget: .*26000	Budget: .*7000
+en	We dropped the login idea. Then my partner said put the login back in the website.	C .*(login|accounts)	C Excluded: .*(login|accounts)
+en	Wishlist and coupon codes for the store website maybe in the next phase	U .*wishlist	C Wishlist;C Coupon codes
+en	The committee has still not signed off on the banner design, website budget is 17k	U Approval still pending;C Budget: .*17k	Approved in
+hi	हमें अपनी डेयरी के लिए वेबसाइट चाहिए, बजट ₹26400	C Project objective: .*website;C Budget: .*26400	
+hi	योग क्लास की साइट बनानी है, गैलरी और ब्लॉग के साथ	C Project objective: .*website;C Gallery;C Blog	Excluded
+hi	मिठाई की दुकान के लिए लोगो चाहिए, बजट 5200 रुपये	C Project objective: .*logo;C Budget: .*5200	
+hi	होटल की वेबसाइट में टेबल बुकिंग चाहिए	C Project objective: .*website;C Online booking	Excluded
+hi	फिटनेस के लिए मोबाइल ऐप बनवाना है, लॉगिन चाहिए	C Project objective: .*app;C .*(login|accounts)	Excluded
+hi	18 जून तक वेबसाइट तैयार चाहिए	C Project objective: .*website;C Delivery date: 18 June	
+hi	चार पेज की वेबसाइट चाहिए, संपर्क फॉर्म के साथ	C Project objective: .*website;C Page count: 4;C Contact form	
+hi	दो मिनट का वीडियो एडिट करना है, बजट ₹7800	C Budget: .*7800	
+hi	ऑनलाइन स्टोर बनाना है, ऑनलाइन पेमेंट भी चाहिए	C Project objective: .*store;C .*payment	Excluded
+hi	लोगो के लिए दो बार बदलाव चाहिए	C Project objective: .*logo;C Revisions: 2	
+hi	हमारी नर्सरी की वेबसाइट पर मैप और गैलरी लगा दो	C Project objective: .*website;C Map;C Gallery	Excluded
+hi	इंस्टाग्राम के लिए महीने में दस पोस्ट चाहिए, बजट ₹9900	C Budget: .*9900	
+hi	वेबसाइट का बजट 31 हजार रुपये है, 5 जुलाई तक चाहिए	C Budget: .*31;C Delivery date: 5 July	
+hi	स्कूल की वेबसाइट चाहिए जिसमें विशलिस्ट नहीं सिर्फ गैलरी हो	C Project objective: .*website;C Gallery;C Excluded: wishlist	C Wishlist;Excluded: gallery
+hi	किताबों की दुकान की साइट 12 अगस्त तक चाहिए	C Project objective: .*website;C Delivery date: 12 August	
+hi	मैप नहीं चाहिए फिल्टर लगा दो वेबसाइट में	C Excluded: map;C Filters	C Map;Excluded: filters
+hi	ब्लॉग और मैप दोनों नहीं चाहिए वेबसाइट सादी रखो	C Excluded: blog;C Excluded: map	C Blog;C Map
+hi	वेबसाइट में चैट बाद में देखेंगे, अभी गैलरी चाहिए	C Gallery	C Chat;C Live chat
+hi	अगर पैसे बचे तो वेबसाइट में ब्लॉग जोड़ देना	U .*blog	C Blog
+hi	दूसरे डिज़ाइनर ने ₹44000 मांगे, हमारा बजट ₹27000 है	C Budget: .*27000	Budget: .*44000
+hi	शादी 22 नवंबर को है, वेबसाइट 15 नवंबर तक चाहिए	C Delivery date: 15 November	Delivery date: 22 November
+hi	पहले बजट 20 हजार था अब 16 हजार है वेबसाइट के लिए	C Budget: .*16	C Budget: .*20
+hi	मालिक ने पोस्टर का डिज़ाइन मंजूर कर दिया	C Approved in the message	
+hi	मालिक ने अभी डिज़ाइन मंजूर नहीं किया	U Approval still pending	Approved in
+hi	मालिक कल डिज़ाइन मंजूर करेंगे		Approved in
+hi	एक राउंड में चार सुधार करने हैं लोगो में	C Revisions: 1	Revisions: 4
+hi	₹3000 एडवांस दे दूँगा, वेबसाइट का कुल बजट ₹19000	C Budget: .*19000	Budget: .*3000
+hi	पहले लॉगिन मना किया था, अब लॉगिन चाहिए वेबसाइट में	C .*(login|accounts)	C Excluded: .*(login|accounts)
+hi	पेमेंट मत लगाना, बुकिंग लगा देना वेबसाइट में	C Excluded: .*payment;C Online booking	C Online payments
+hi	शायद कूपन कोड भी चाहिए, पक्का नहीं है, वेबसाइट तो चाहिए ही	C Project objective: .*website	C Coupon codes
+te	మా బేకరీకి వెబ్‌సైట్ కావాలి, బడ్జెట్ ₹24600	C Project objective: .*website;C Budget: .*24600	
+te	డాన్స్ స్కూల్ సైట్ చేయాలి, గ్యాలరీ ఉండాలి	C Project objective: .*website;C Gallery	Excluded
+te	మా షాప్ కి లోగో కావాలి, బడ్జెట్ 4800 రూపాయలు	C Project objective: .*logo;C Budget: .*4800	
+te	రెస్టారెంట్ వెబ్‌సైట్ లో టేబుల్ బుకింగ్ పెట్టండి	C Project objective: .*website;C Online booking	Excluded
+te	జిమ్ కోసం యాప్ కావాలి, లాగిన్ కావాలి	C Project objective: .*app;C .*(login|accounts)	Excluded
+te	జూన్ 16 లోపు వెబ్‌సైట్ రెడీ కావాలి	C Project objective: .*website;C Delivery date: 16 June	
+te	నాలుగు పేజీల వెబ్‌సైట్ కావాలి, కాంటాక్ట్ ఫారం తో	C Project objective: .*website;C Page count: 4;C Contact form	
+te	మూడు నిమిషాల వీడియో ఎడిట్ చేయాలి, బడ్జెట్ ₹8300	C Budget: .*8300	
+te	ఆన్‌లైన్ స్టోర్ కావాలి, పేమెంట్ కూడా కావాలి	C Project objective: .*store;C .*payment	Excluded
+te	లోగోకి మూడు సార్లు మార్పులు కావాలి	C Project objective: .*logo;C Revisions: 3	
+te	మా నర్సరీ వెబ్‌సైట్ లో మ్యాప్ మరియు గ్యాలరీ పెట్టండి	C Project objective: .*website;C Map;C Gallery	Excluded
+te	ఇన్‌స్టాగ్రామ్ కి నెలకు ఎనిమిది పోస్టులు కావాలి, బడ్జెట్ ₹9100	C Budget: .*9100	
+te	వెబ్‌సైట్ బడ్జెట్ 29 వేలు, జూలై 7 లోపు కావాలి	C Budget: .*29;C Delivery date: 7 July	
+te	స్కూల్ వెబ్‌సైట్ కావాలి బ్లాగ్ వద్దు గ్యాలరీ చాలు	C Project objective: .*website;C Excluded: blog;C Gallery	C Blog;Excluded: gallery
+te	పుస్తకాల షాప్ సైట్ ఆగస్టు 13 లోపు కావాలి	C Project objective: .*website;C Delivery date: 13 August	
+te	మ్యాప్ వద్దు ఫిల్టర్ పెట్టండి వెబ్‌సైట్ లో	C Excluded: map;C Filters	C Map;Excluded: filters
+te	బ్లాగ్ మ్యాప్ రెండూ వద్దు, వెబ్‌సైట్ సింపుల్ గా ఉండాలి	C Excluded: blog;C Excluded: map	C Blog;C Map
+te	వెబ్‌సైట్ లో చాట్ తర్వాత చూద్దాం, ఇప్పుడు గ్యాలరీ కావాలి	C Gallery	C Chat;C Live chat
+te	డబ్బులు మిగిలితే వెబ్‌సైట్ లో బ్లాగ్ పెట్టండి	U .*blog	C Blog
+te	వేరే డిజైనర్ ₹43000 అడిగారు, మా బడ్జెట్ ₹25500	C Budget: .*25500	Budget: .*43000
+te	పెళ్లి నవంబర్ 24 న, వెబ్‌సైట్ నవంబర్ 17 లోపు కావాలి	C Delivery date: 17 November	Delivery date: 24 November
+te	ముందు బడ్జెట్ 21 వేలు అనుకున్నాం ఇప్పుడు 17 వేలు వెబ్‌సైట్ కి	C Budget: .*17	C Budget: .*21
+te	ఓనర్ పోస్టర్ డిజైన్ ఆమోదించారు	C Approved in the message	
+te	ఓనర్ ఇంకా డిజైన్ ఆమోదించలేదు	U Approval still pending	Approved in
+te	ఓనర్ రేపు డిజైన్ ఆమోదిస్తారు		Approved in
+te	లోగోలో ఒకే రౌండ్‌లో నాలుగు మార్పులు కావాలి	C Revisions: 1	Revisions: 4
+te	₹3500 అడ్వాన్స్ ఇస్తాను, వెబ్‌సైట్ మొత్తం బడ్జెట్ ₹18500	C Budget: .*18500	Budget: .*3500
+te	ముందు లాగిన్ వద్దు అన్నాను, ఇప్పుడు లాగిన్ కావాలి వెబ్‌సైట్ లో	C .*(login|accounts)	C Excluded: .*(login|accounts)
+te	పేమెంట్ వద్దు బుకింగ్ పెట్టండి వెబ్‌సైట్ లో	C Excluded: .*payment;C Online booking	C Online payments
+te	కూపన్ కోడ్ కావాలో లేదో ఇంకా తెలియదు, వెబ్‌సైట్ మాత్రం కావాలి	C Project objective: .*website	C Coupon codes
+mix	Mere salon ke liye website chahiye budget 22300	C Project objective: .*website;C Budget: .*22300	
+mix	Ma coaching centre ki website kavali, gallery undali	C Project objective: .*website;C Gallery	Excluded
+mix	bakery ka logo banana hai 2 revisions, budget 5600	C Project objective: .*logo;C Revisions: 2;C Budget: .*5600	
+mix	hotel website lo table booking pettandi	C Project objective: .*website;C .*booking	Excluded
+mix	gym ke liye android app chahiye login ke saath	C Project objective: .*app;C .*(login|accounts)	Excluded
+mix	website June 12 lopu kavali, budget 27 velu	C Project objective: .*website;C Delivery date: (12 June|June 12);C Budget: .*27	
+mix	paanch page ki website chahiye contact form ke saath	C Project objective: .*website;C Page count: (5|paanch);C Contact form	
+mix	product video edit cheyali, budget 8700 rupees	C Budget: .*8700	
+mix	online store banana hai, razorpay payment bhi chahiye	C Project objective: .*store;C .*(payment|razorpay)	Excluded
+mix	website lo map mariyu blog pettandi	C Project objective: .*website;C Map;C Blog	Excluded
+mix	instagram ke 8 posts chahiye, budget 7200	C Budget: .*7200	
+mix	restaurant site 21 May tak chahiye, menu page ke saath	C Project objective: .*site;C Delivery date: 21 May;C .*menu	
+mix	clinic website kavali, reviews kuda pettandi	C Project objective: .*website;C .*review	Excluded
+mix	website ka budget 33k hai, delivery 4 October	C Budget: .*33k;C Delivery date: 4 October	
+mix	tuition website chahiye blog nahi chahiye sirf gallery	C Project objective: .*website;C Excluded: blog;C Gallery	C Blog;Excluded: gallery
+mix	map vaddu filters pettandi website lo	C Excluded: map;C Filters	C Map;Excluded: filters
+mix	website me cart nahi chahiye search laga do	C Excluded: .*cart;C Search	C Shopping cart;Excluded: search
+mix	blog aur chat dono nahi chahiye website simple rakho	C Excluded: blog;C Excluded: .*chat	C Blog;C (Live )?Chat
+mix	website lo wishlist tarvata chuddam, ippudu gallery kavali	C Gallery	C Wishlist
+mix	paise bache toh website me blog add kar dena	U .*blog	C Blog
+mix	dusri agency ne 47000 manga, hamara budget 28500 hai website ka	C Budget: .*28500	Budget: .*47000
+mix	function 18 December ko hai, website 10 December tak chahiye	C Delivery date: 10 December	Delivery date: 18 December
+mix	munde 25k anukunnam, ippudu website budget 19k	C Budget: .*19k	C Budget: .*25k
+mix	malik ne banner design approve kar diya	C Approved in the message	
+mix	owner inka logo approve cheyaledu	U Approval still pending	Approved in
+mix	sir kal logo approve karenge		Approved in
+mix	logo ke liye ek round me paanch changes karne honge	C Revisions: (1|ek)	Revisions: (5|paanch)
+mix	2000 advance istanu, website total budget 21500	C Budget: .*21500	Budget: .*2000
+mix	pehle booking mana kiya tha ab booking chahiye website me	C .*booking	C Excluded: .*booking
+mix	payment gateway vaddu, contact form pettandi website lo	C Excluded: .*payment;C Contact form	C Online payments

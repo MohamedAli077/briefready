@@ -322,23 +322,24 @@ def read_link(token: str) -> dict | None:
         return dict(r) if r else None
 
 
-def answer_link(token: str, status: str, name: str, note: str, parts: list[str] | None = None) -> None:
-    """The client answers once. A second answer, or an answer to a withdrawn link, changes nothing.
+def answer_link(token: str, status: str, name: str, note: str, parts: list[str] | None = None) -> bool:
+    """The client answers once. A second answer, or an answer to a withdrawn link, changes nothing. True when this answer was saved.
     Of several offers for the same version only one can get a yes. The others stop working."""
     try:
         with connect() as con:
-            con.execute("update approvals set status = ?, name = ?, note = ?, answered = ?, parts = ? where token = ? and status = 'pending'",
-                        (status, name, note or None, time.time(), json.dumps(parts, ensure_ascii=False) if parts else None, token))
+            saved = con.execute("update approvals set status = ?, name = ?, note = ?, answered = ?, parts = ? where token = ? and status = 'pending'",
+                        (status, name, note or None, time.time(), json.dumps(parts, ensure_ascii=False) if parts else None, token)).rowcount > 0
     except Exception as e:
         if not taken(e):
             raise
         with connect() as con:  # another offer for this version got its yes first
             con.execute("update approvals set status = 'withdrawn' where token = ? and status = 'pending'", (token,))
-        return
+        return False
     if status == "yes":
         # A step of its own: two answers that wait for each other inside one step would block both.
         with connect() as con:
             con.execute("update approvals set status = 'withdrawn' where status = 'pending' and grp = (select grp from approvals where token = ? and status = 'yes')", (token,))
+    return saved
 
 
 def _stop(table: str, token: str, key: str) -> str:

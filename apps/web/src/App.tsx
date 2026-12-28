@@ -442,7 +442,7 @@ export default function App() {
   // Watches for the client's answer while the project is open. What gets approved is what the client was shown.
   const sent = book.orders.filter(o => o.state === "sent" && o.token);
   const handed = book.handins.filter(h => h.state === "sent");
-  const waitingFor = started ? [...(approval?.status === "pending" && !signed ? [approval.token] : []), ...sent.map(o => o.token!), ...handed.map(h => h.token)] : [];
+  const waitingFor = started ? [...(approval?.status === "pending" && !signed ? [approval] : []), ...sent.map(o => ({ token: o.token!, key: o.key })), ...handed] : [];
   useAnswers(waitingFor, (token, r) => {
     if (!r) {
       if (approval?.token === token) { setApproval({ ...approval, status: "withdrawn", gone: true }); note("The server no longer knows your approval link. Make a new one."); }
@@ -515,7 +515,7 @@ export default function App() {
     } else if (r === "answered") {
       if (first || q || o || hand) note("The client answered just before. Their answer is coming in.");
       // Nobody waits for this link any more, but what the client did is still written down.
-      else if (c.kind === "approvals") void readLink(c.token).then(a => { if (a && !failed(a) && pidRef.current === c.pid) { setUndos([]); setBook(b => say2(b, `${a.name ?? "The client"} answered “${a.status}” to an older link on ${when(a.answered_at)}. Nothing was changed.`, "client", "link")); } });
+      else if (c.kind === "approvals") void readLink(c.token, c.key).then(a => { if (a && !failed(a) && pidRef.current === c.pid) { setUndos([]); setBook(b => say2(b, `${a.name ?? "The client"} answered “${a.status}” to an older link on ${when(a.answered_at)}. Nothing was changed.`, "client", "link")); } });
     }
     return true;
   };

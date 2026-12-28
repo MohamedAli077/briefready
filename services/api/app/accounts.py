@@ -280,13 +280,16 @@ def drop_project(pid: str, u: dict = Depends(_user)):
     return {"ok": True}
 
 
-def _shown(token: str) -> dict:
+def _shown(token: str, key: str = "", own: bool = False) -> dict:
+    """Who answered, and what they wrote, is only for the freelancer who holds the key, and for the client in the reply to their own answer.
+    Everybody else with the link gets the agreement and its state."""
     a = db.read_link(token)
     if not a:
         raise HTTPException(404, "This link does not exist or has expired.")
+    full = own or bool(key and db.owns(a["key_hash"], key))
     return {
         "payload": None if a["status"] == "withdrawn" else json.loads(a["payload"]),
-        "status": a["status"], "name": a["name"], "note": a["note"], "parts": json.loads(a["parts"]) if a["parts"] else None,
+        "status": a["status"], "name": a["name"] if full else None, "note": a["note"] if full else None, "parts": json.loads(a["parts"]) if a["parts"] else None,
         "answered_at": datetime.fromtimestamp(a["answered"], timezone.utc).isoformat() if a["answered"] else None,
     }
 
@@ -304,9 +307,9 @@ def new_link(body: dict[str, Any], r: Request, x_replaces: str = Header(default=
 
 
 @router.get("/approvals/{token}")
-def get_link(token: str, r: Request):
+def get_link(token: str, r: Request, x_link_key: str = Header(default="", max_length=40)):
     _limit("read:" + _ip(r), 120)
-    return _shown(token)
+    return _shown(token, x_link_key)
 
 
 def _point(shown: dict, part: str) -> bool:
@@ -357,8 +360,8 @@ def answer(token: str, b: Answer, r: Request):
             raise HTTPException(400, "Only a change can be declined. Say what should change instead.")
         if b.status == "partial" and (not b.parts or not all(_point(shown, p) for p in b.parts) or shown.get("change")):
             raise HTTPException(400, "Choose the parts you agree with.")
-    db.answer_link(token, b.status, name, note, sorted(set(b.parts)) if b.status == "partial" or (work and b.status == "change") else None)
-    return _shown(token)
+    saved = db.answer_link(token, b.status, name, note, sorted(set(b.parts)) if b.status == "partial" or (work and b.status == "change") else None)
+    return _shown(token, own=saved)
 
 
 @router.post("/approvals/{token}/withdraw")

@@ -60,7 +60,7 @@ def test_a_round_2_database_is_upgraded_and_copied_first(tmp_path):
     con.executescript(OLD)
     con.close()
     old = c.get("/approvals/aaaabbbbccccddddaaaabbbbccccdddd").json()
-    assert old["status"] == "yes" and old["name"] == "Ramesh" and old["payload"]["project"] == "Old shop" and old["parts"] is None
+    assert old["status"] == "yes" and old["name"] is None and db.read_link("aaaabbbbccccddddaaaabbbbccccdddd")["name"] == "Ramesh" and old["payload"]["project"] == "Old shop" and old["parts"] is None
     assert db.list_projects("u1") == ['{"id":"p1","name":"Old"}']
     copies = list(tmp_path.glob("test.db.before-step-*"))
     assert len(copies) == 1

@@ -5,7 +5,7 @@ import { dayKey } from "../settle";
 import { standing } from "../standing";
 import { sumOf } from "../sums";
 import type { Question, Requirement } from "../types";
-import { ANSWERS, type Kind } from "./options";
+import { ANSWERS, FOLLOW_UPS, type Kind } from "./options";
 
 /** One question as the client's page gets it. */
 export interface Asked { id: string; key?: string; kind: Kind; text: string; options?: string[] }
@@ -34,7 +34,8 @@ export function askedFrom(qs: Question[], textOf: (q: Question) => string, reqs:
     if (two.length > 1) return { id: q.id, key, kind: "choice" as Kind, text, options: two.slice(0, 6) };
     // A question about one vague word is answered in words, not with the choices for the whole decision.
     if (/^When you say “/.test(text)) return { id: q.id, key: key === "budget" ? "budget" : undefined, kind: key === "budget" ? "money" as Kind : "text" as Kind, text };
-    const a = key ? ANSWERS[key] : undefined;
+    // The choices were for the first question. What is left is answered in words.
+    const a = key && !FOLLOW_UPS.has(text) ? ANSWERS[key] : undefined;
     return { id: q.id, key: q.id.startsWith("O-") ? undefined : key, kind: a?.kind ?? "text", text, ...(a?.options.length ? { options: a.options } : {}) };
   }).filter(q => q.text.length > 2);
 }

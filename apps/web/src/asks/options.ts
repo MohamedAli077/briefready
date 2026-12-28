@@ -43,3 +43,17 @@ export const ANSWERS: Record<string, { kind: Kind; options: string[] }> = {
 };
 /** These choices start an answer but do not finish it: the freelancer still needs to know which one, or how many. */
 export const HALF = new Set(["I have brand colours", "I like another website", "More sales", "More enquiries", "More followers"]);
+/** What is still missing after a half answer. The client is not asked the first question again. */
+export const NEXT: [string, string][] = [
+  ["I have brand colours", "Which brand colours should I use? Send the colour codes or name them."],
+  ["I like another website", "Which website do you like, and what do you like about it?"],
+  ["More sales", "How many more sales would make this a success, and by when?"],
+  ["More enquiries", "How many enquiries would you like each month?"],
+  ["More followers", "How many followers would you like, and by when?"],
+];
+const SEVERAL = "Which numbers would make this a success, and by when?";
+export const FOLLOW_UPS = new Set([...NEXT.map(n => n[1]), SEVERAL]);
+export const nextAsk = (rs: { text: string; status: string; why: string }[]): string | undefined => {
+  const half = rs.find(r => r.status === "Unclear" && /answered this through the link/.test(r.why)), said = half ? NEXT.filter(([x]) => half.text.includes(x)) : [];
+  return said.length > 1 ? SEVERAL : said[0]?.[1];
+};

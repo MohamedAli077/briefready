@@ -12,14 +12,14 @@ import { dayKey, bringsContent, settledDays, settleDay, settleSum, settleWork, s
 import { aroundWork, dayOpen, MOVES, plainlyDue } from "./dayfor";
 import { FRAMEWORK, VAGUE } from "./data";
 import type { Analysis, Category, Question, Requirement, Status } from "./types";
-import { HALF } from "./asks/options";
+import { HALF, nextAsk } from "./asks/options";
 import { dateInEnglish, inEnglish, linkAnswers, withoutLinks, type LinkAnswer } from "./asks/reply";
 import { askFor } from "./questions";
 import { spelled, western } from "./lang";
 import { answeredBy } from "./tidy";
 import { doneText, isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
-import { approvals, eventAndDue, insidePrice, isOrder, onlyDetail, othersPrice, noBudget, ordered, otherWishes, plainWish, roundsSaid, takenOut, THEIR_SUM } from "./noticed";
+import { THING_NAMES, approvals, eventAndDue, insidePrice, isOrder, onlyDetail, othersPrice, noBudget, plainPairs, ordered, otherWishes, plainWish, roundsSaid, takenOut, THEIR_SUM } from "./noticed";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
@@ -204,7 +204,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const first1 = (re: RegExp) => { const m = kinds.match(re); return m ? { index: m.index!, len: m[0].length } : null; };
   const obj = first1(/\blogo\s*(?:and|&|,|\+)\s*(?:an?\s+)?website\b|\bwebsite\s*(?:and|&|,|\+)\s*(?:an?\s+)?logo\b/i) ?? (() => {
     // "I will send the logo": something the client brings along, not what they want built.
-    const all = [...kinds.matchAll(/\b(?:e-?commerce |online )?(?:websit\w?|web ?app|app|application|logo|site|platform)\b|\bonline (?:store|shop)\b/gi)], m = all.find(x => !/\b(?:send|share|provide|give|have|upload)\s+(?:you\s+)?(?:(?:the|my|our|a|you)\s+)*$|\b(?:when|once|until|after)\s+(?:the|my|our)\s+$/i.test(kinds.slice(0, x.index!)));
+    const all = [...kinds.matchAll(/\b(?:e-?commerce |online )?(?:websit\w?|web ?app|app|application|logo|site|platform)\b|\bonline (?:store|shop)\b|(?<=\b(?:build|create|make|develop|need|want)\b[^.?!\n]{0,30} )portal\b/gi)], m = all.find(x => !/\b(?:send|share|provide|give|have|upload)\s+(?:you\s+)?(?:(?:the|my|our|a|you)\s+)*$|\b(?:when|once|until|after)\s+(?:the|my|our)\s+$|\b(?:search|look)(?:ing)?\s+for\s+(?:a\s+|some\s+)?(?:reference|sample|example)\s+$/i.test(kinds.slice(0, x.index!)) && !/^\s+(?:is|are)\s+already\s+(?:live|running|online|ready|built|done|there)\b/i.test(kinds.slice(x.index! + x[0].length)));
     // A video, posts or articles: the thing they send along is not the project either.
     if (!m && type === "video") return first1(/\b(?:(?:promo|promotional|explainer|product|wedding|short|youtube)\s+)?(?:videos?|reels?)\b/i);
     if (!m && all[0] && type === "logo") return { index: all[0].index!, len: all[0][0].length };
@@ -347,6 +347,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   for (const [re, label] of feats) {
     if (notNow(label)) continue;
     const back = said.find(s => s.label === label), again = back && text.slice(back.at).match(re), first = back && again?.index === 0 ? { index: back.at, len: again[0].length } : find(re, true);
+    // "We already use another booking system": what they have, not what they ask for.
+    if (label === "Online booking" && first && !back && /\b(?:already|currently|now)\s+(?:use|using|have|run)\b[^.?!\n]{0,30}\bbooking/i.test(text.slice(...lineAt(text, first.index))) && text.match(new RegExp(re.source, "gi"))!.length === 1) continue;
     // "My competitor has a blog. Add a blog for us too.": the wish counts, not the first mention.
     let m = first && !back && onlyMentioned(text, first.index, first.index + first.len) ? [...text.matchAll(new RegExp(re.source, re.flags + "g"))].map(x => ({ index: x.index!, len: x[0].length })).find(x => !onlyMentioned(text, x.index, x.index + x.len) && /\b(?:add|need|want|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|include|must)\b/i.test(text.slice(...lineAt(text, x.index)))) ?? first : first;
     if (label === "User accounts" && m && hasLogin(text, m.index)) { const wish = [...text.matchAll(new RegExp(re.source, "gi"))].find(x => !hasLogin(text, x.index!)); if (!wish) continue; m = { index: wish.index!, len: wish[0].length }; }
@@ -684,9 +686,12 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // "Blog ippudu vaddu, tarvata chuddam" is one decision, not two.
   for (let i = reqs.length - 1; i >= 0; i--) if (/^Excluded: /.test(reqs[i].text) && reqs.some(r => /^Later: /.test(r.text) && r.text.slice(7).toLowerCase() === reqs[i].text.slice(10).toLowerCase())) reqs.splice(i, 1);
   // "Add booking once the owner gives the green light": a wish that is named never disappears. What no rule understood is asked.
-  for (const m of text.matchAll(/\b(?:add|include|want|need|put in|set up)\s+(?:(?:a|an|the|some|online|also|in)\s+){0,2}(?=(?:[a-z]+\s+)?(?:booking|contact form|gallery|blog|login)\b(?!\s+(?:posts?|articles?|details|id|credentials|pages? (?:design|copy))))/gi)) {
-    const at = m.index! + m[0].length, hit = text.slice(at).match(/^(?:[a-z]+\s+)?(booking|contact form|gallery|blog|login)/i)!, label = { booking: "Online booking", "contact form": "Contact form", gallery: "Gallery", blog: "Blog", login: "User accounts" }[hit[1].toLowerCase()]!;
+  for (const m of text.matchAll(/\b(?:add|include|want|need|put in|set up|build|create|make)\s+(?:(?:a|an|the|some|online|also|in)\s+){0,2}(?=(?:[a-z]+\s+)?(?:booking|contact form|gallery|blog|login)\b(?!\s+(?:posts?|articles?|details|id|credentials|pages? (?:design|copy))))/gi)) {
+    const at = m.index! + m[0].length, hit = text.slice(at).match(/^(?:[a-z]+\s+)?(booking|contact form|gallery|blog|login)/i)!, what = text.slice(at + hit[0].length), label = { booking: "Online booking", "contact form": "Contact form", gallery: "Gallery", blog: "Blog", login: "User accounts" }[hit[1].toLowerCase()]!;
     if (reqs.some(r => r.text.toLowerCase().includes(hit[1].toLowerCase()) || r.text.toLowerCase().includes(label.toLowerCase()) || (r.start !== undefined && r.start <= at && r.end! > at && r.category !== "objective"))) continue;
+    // "A website for our booking company": their trade. "A booking website": booking is what it is for.
+    if (label === "Online booking" && /^\s+(?:company|business|agency|office|counter|firm|team|staff|clerk)\b/i.test(what)) continue;
+    if (label === "Online booking" && /^\s+(?:web ?site|site|web ?app|app|portal|platform|system)\b/i.test(what) && !conditional(text, at, hit[0].length) && !waiting(text, [{ start: at, end: at + hit[0].length } as Requirement], [], () => {}).length && !/\b(?:maybe|might|perhaps|later|not|no|never|don['’]?t)\b/i.test(text.slice(...lineAt(text, at)))) { add("feature", label, "Confirmed", { index: at, len: hit[0].length }, "Requested. How it works (what can be booked, and who confirms it) is still open.", "bookreq"); continue; }
     // "Need booking.", "I want a gallery and a blog": there is nothing else in it.
     const alone = /(?:^|[.?!\n,;]\s*|\b(?:and|also)\s+)(?:(?:i|we)\s+(?:also\s+)?)?(?:please\s+)?$/i.test(text.slice(0, m.index!)) && /^\s*(?:page|option|feature|section|please)?\s*(?:[.!,;\n]|$|and\s+(?:an?\s+|the\s+)?[a-z]+(?:\s+[a-z]+)?\s*(?:[.!,;\n]|$))/i.test(text.slice(at + hit[0].length));
     if (alone && !waiting(text, [{ start: at, end: at + hit[0].length } as Requirement], [], () => {}).length) { add("feature", label, "Confirmed", { index: at, len: hit[0].length }, "The capability is explicitly requested. Implementation details may remain open.", label === "Online booking" ? "bookreq" : undefined); continue; }
@@ -714,7 +719,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     Object.assign(r, { text: "Only if: " + f, category: "decision", status: "Unclear", doubt: true, weightKey: undefined, why: "The client ties this to somebody’s yes. Ask before you include it." });
   }
   // "With a WhatsApp button", "minus the chat": small parts that the list of features does not know.
-  for (const [re, name, sure] of [["whats\\s?app\\s+(?:chat\\s+)?(?:button|link|icon)", "WhatsApp button", true], ["(?:live\\s+)?chat(?!\\s*(?:gpt|bot))", "Chat", false]] as [string, string, boolean][]) {
+  for (const [re, name, sure] of [["whats\\s?app\\s+(?:chat\\s+)?(?:button|link|icon)", "WhatsApp button", true], ["(?:live\\s+)?chat(?!\\s*(?:gpt|bot)|\\s+(?:with (?:you|u)|about|tomorrow))", "Chat", false]] as [string, string, boolean][]) {
     const key = name.split(" ")[0].toLowerCase(); if (reqs.some(r => r.category !== "objective" && r.text.toLowerCase().includes(key))) continue;
     const no = new RegExp(`\\b(?:without|minus|except(?: for)?|sans)\\s+(?:(?:the|a|any)\\s+)?(${re})\\b\\s*(?=[.,;!\\n]|$|and\\b|but\\b)`, "i").exec(text), yes = sure ? new RegExp(`\\b(?:with|add|include|want|need|and|plus|have)\\s+(?:(?:the|a|an|our|my)\\s+)?(${re})\\b`, "i").exec(text) : null, m = no ?? yes; if (!m) continue;
     const s = text.slice(...lineAt(text, m.index)); if (THEIRS.test(s)) continue;
@@ -732,6 +737,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     const m = text.match(new RegExp(`(?<![\\p{L}\\p{M}])(?:${re.source})(?![\\p{L}\\p{M}])`, "iu")); if (!m || name === "Online payments" || name === "User accounts") continue;
     const key = name.toLowerCase().split(" ").pop()!; if (reqs.some(r => r.text.toLowerCase().includes(key) || r.text.toLowerCase().includes(m[0].toLowerCase()) || (r.start !== undefined && r.category !== "objective" && r.start <= m.index! && r.end! >= m.index! + m[0].length))) continue;
     const [x, y] = lineAt(text, m.index!), s = text.slice(x, y); if (THEIRS.test(s)) continue;
+    if (name === "Chat" && /\bto\s+$/i.test(text.slice(0, m.index!)) && /^\s+(?:with (?:you|u|him|her|them)|about|tomorrow|today|now|soon)\b/i.test(text.slice(m.index! + m[0].length))) continue;
+    if (name === "Online booking" && /^\s+(?:company|business|agency|office|counter|firm|team|staff|clerk)\b|^[^.?!\n]*?\b(?:already|currently)\s+(?:use|using|have|run)\b/i.test(text.slice(m.index! + m[0].length)) || name === "Online booking" && /\b(?:already|currently)\s+(?:use|using|have|run)\b/i.test(s)) continue;
     if (!/\b(?:not (?:\w+ )?sure|unsure|undecided|no idea|back and forth|can['’]?t decide|don['’]?t know|haven['’]?t decided|in two minds|on the fence|torn)\b/i.test(s)) {
       if (cleared(s) && /\b(?:go ahead|include (?:it|one)|add (?:it|one)|put (?:it|one) in|build it|do it)\b/i.test(text.slice(m.index! + m[0].length, y)) && !/\b(?:not|no|never|don['’]?t|without|if|unless)\b/i.test(s)) { add("feature", name, "Confirmed", { index: x + s.length - s.trimStart().length, len: s.trim().length }, "The client says that this is approved, and asks for it.", name === "Online booking" ? "bookreq" : undefined); continue; }
       if (!/\b(?:include|add|put|want|need|approved|wanted|should|must)\b|\b(?:the|our|a)\s+[\w ]{0,12}(?:gallery|blog|form|booking)\s+(?:is|will|can)\b/i.test(s) || /\b(?:not|no|never|don['’]?t|without)\b/i.test(s)) continue;
@@ -815,18 +822,21 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   for (const r of reqs) if (r.text === "Newsletter sign-up" && r.status === "Confirmed") { const part = text.split(/[.!?।\n]/).find(x => /news ?letter/i.test(x) && standOf(x) && standOf(x) !== "firm"); if (part) { r.status = "Unclear"; r.doubt = true; r.why = "This is not decided yet. Ask if the client wants it now."; } }
   // A cart, a map or a wishlist, with the last word about it: nothing the client asked for or turned down disappears (see noticed.ts).
   if (!["logo", "video", "marketing", "content"].includes(type)) for (const w of otherWishes(text)) {
-    const has = reqs.filter(r => r.category !== "objective" && r.status !== "Missing" && w.known.test(r.text.replace(/“[^”]*”/g, ""))), at = { index: w.at, len: w.len }, name = w.text.toLowerCase();
+    const has = reqs.filter(r => r.category !== "objective" && r.status !== "Missing" && !(w.is === "yes" && /^Features: /.test(r.text)) && w.known.test(r.text.replace(/“[^”]*”/g, ""))), at = { index: w.at, len: w.len }, short = w.text === "Live chat" && !/live|लाइव|లైవ్/i.test(text.slice(w.at, w.at + w.len)) ? "Chat" : w.text, name = short.toLowerCase();
     if (w.is === "no") { if (has.some(r => /^Excluded/.test(r.text))) continue; for (const r of has) reqs.splice(reqs.indexOf(r), 1); add("feature", "Excluded: " + name, "Confirmed", at, "The client says they do not want this. Keep it out of the scope."); continue; }
     if (has.length && !(w.is === "yes" && has.every(r => r.text === "Chat" && r.status === "Unclear") && plainWish(text, w.at))) continue;
     for (const r of has) reqs.splice(reqs.indexOf(r), 1);
-    add("feature", (w.is === "if" ? "Only if: " : "") + w.text, w.is === "yes" ? "Confirmed" : "Unclear", at, w.is === "yes" ? "The capability is explicitly requested. Implementation details may remain open." : w.is === "if" ? "The client ties this to a condition. Ask before you include it." : "This is not decided yet. Ask if the client wants it now.");
+    add("feature", (w.is === "if" ? "Only if: " : "") + short, w.is === "yes" ? "Confirmed" : "Unclear", at, w.is === "yes" ? "The capability is explicitly requested. Implementation details may remain open." : w.is === "if" ? "The client ties this to a condition. Ask before you include it." : "This is not decided yet. Ask if the client wants it now.");
   }
+  // "డబ్బులు మిగిలితేనే మ్యాప్ పెట్టండి": the same words, once as written and once by name, are one condition.
+  const byName = (r: Requirement) => /^Only if: /.test(r.text) && (THING_NAMES.has(r.text.slice(9)) || FEATURES.some(([n]) => n === r.text.slice(9)));
+  for (let i = reqs.length - 1; i >= 0; i--) { const r = reqs[i]; if (/^Only if: \S+(?: \S+){1,2}$/.test(r.text) && !byName(r) && r.start !== undefined && reqs.some(x => x !== r && x.start !== undefined && byName(x) && x.start >= r.start! && x.end! <= r.end! && x.end! - x.start < r.end! - r.start!)) reqs.splice(i, 1); }
   // "Add a cart and a gallery wait remove just the cart": only the cart goes.
-  for (const w of takenOut(text)) {
+  for (const w of [...takenOut(text), ...plainPairs(text)]) {
     const name = w.name.toLowerCase(), mine = reqs.filter(r => r.category !== "objective" && r.status !== "Missing" && !/^(?:Only if|Later|To settle|Client|Project|Included|Approv)/.test(r.text) && (r.text.toLowerCase().replace(/^excluded: /, "") === name || r.category === "feature" && w.re.test(r.text)));
     if (mine.length && mine.every(r => r.status === "Confirmed" && /^Excluded/.test(r.text) !== w.stays)) continue;
     for (const r of mine) reqs.splice(reqs.indexOf(r), 1);
-    add("feature", w.stays ? w.name : "Excluded: " + name, "Confirmed", { index: w.at, len: w.len }, w.stays ? "The client asks for this, and takes back only the other thing they name again." : "The client asked for this first, and then took it back.");
+    add("feature", w.stays ? w.name : "Excluded: " + name, "Confirmed", { index: w.at, len: w.len }, w.stays ? "The client asks for this, and says no only to the other thing they name." : "The client asked for this first, and then took it back.");
   }
   // "Add a gallery, no text on the gallery": the no is about the text.
   for (const w of onlyDetail(text)) {
@@ -839,8 +849,11 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   if (noPay && /\bno cash\b|\bcash (?:nahi+n?|vaddu)\b|\bwithout cash\b/i.test(text) && /\bpay(?:ments?|ing)?\s+(?:(?:only|online)\s+)?(?:by|through|via|with|using|on)\s+(?:upi|cards?|razorpay|paytm|phonepe|gpay|google pay)\b/i.test(text) && !/\b(?:no|without|skip|remove|drop|don['’]?t (?:need|want|add)) (?:any |the )?(?:online )?payments?\b|\bpayments? (?:nahi|vaddu)|\bif\b|\?/i.test(text)) { noPay.text = "Online payments"; noPay.why = "The client wants payments, and says no only to cash."; }
   // "We need a menu and table booking on the site"
   const menu = !["logo", "video", "marketing", "content"].includes(type) && !reqs.some(r => /menu/i.test(r.text + (r.category === "objective" ? "" : r.evidence ?? ""))) ? /\b(?:need|want|add|include)\s+(?:a|an|the|our)\s+(?:(?:food|digital|online)\s+)?menu\b(?!\s*(?:cards?|design|bar|photos?|items?|later|if|maybe|or not))/i.exec(text) : null;
+  const menuToo = menu || ["logo", "video", "marketing", "content"].includes(type) || reqs.some(r => /menu/i.test(r.text)) ? null : /\bmenu(?:\s+(?:page|section))?\s+(?:ke saath|ke sath|bhi|kuda|tho|cha+h?iy?ey?|chahie|chaiye|ka+[vw]a+li|pettandi|undali|laga do|add kar\w*)\b(?!\s+(?:nahi|vaddu|ho toh?))/i.exec(text);
+  if (menuToo && !/\b(?:nahi+n?|vad+h?u|if|agar|shayad|baad|later|not?|unte|tarvata|tha)\b/i.test(text.slice(...lineAt(text, menuToo.index)))) add("feature", "Menu", "Confirmed", { index: menuToo.index, len: menuToo[0].length }, "The capability is explicitly requested. Implementation details may remain open.");
   if (menu && plainWish(text, menu.index)) add("feature", "Menu", "Confirmed", { index: menu.index, len: menu[0].length }, "The capability is explicitly requested. Implementation details may remain open.");
   const inside = insidePrice(text); if (inside && !reqs.some(r => /^(?:Included in the price|Excluded): /.test(r.text) && r.text.toLowerCase().includes(inside.text))) add("deliverable", "Included in the price: " + inside.text, "Confirmed", { index: inside.at, len: inside.len }, "The client expects this inside the price. Who runs it is a separate decision.");
+  // "One round with three edits": the round that is named counts, not the edits in it.
   const rounds = reqs.some(r => /^Revisions: /.test(r.text)) ? undefined : roundsSaid(text);
   if (rounds && !ordered(text, rounds.at)) add("deliverable", "Revisions: " + rounds.n, "Confirmed", { index: rounds.at, len: rounds.len }, "The number of revisions is stated.", "revisions");
   for (const a of approvals(text)) {
@@ -1033,7 +1046,7 @@ export function questionsFor(reqs: Requirement[], type: string): Question[] {
     if (rs.some(r => r.status === "Confirmed")) continue;
     if (d.key === "gateway" && !wantsPay(reqs) || d.key === "booking" && noBooking(reqs)) continue;
     const likely = d.key === "deadline" && rs.find(r => /\(likely |This can be /.test(r.text + r.why));
-    out.push({ id: "Q-" + d.key, text: likely ? askFor(likely) : d.key === "content" && type === "restaurant" ? "Who will provide the text, menu, prices and photos?" : d.ask, priority: d.priority, reqId: rs[0]?.id ?? "", impact: impactOf(d.weight) });
+    out.push({ id: "Q-" + d.key, text: likely ? askFor(likely) : nextAsk(rs) ?? (d.key === "content" && type === "restaurant" ? "Who will provide the text, menu, prices and photos?" : d.ask), priority: d.priority, reqId: rs[0]?.id ?? "", impact: impactOf(d.weight) });
   }
   return out.sort((a, b) => a.priority - b.priority);
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { LANGS, say, type Lang } from "../lang";
 import LangPick, { useLines } from "../lang/LangPick";
 import { linesOf, type Agreement } from "./agreement";
-import { answerLink, failed, readLink, when, type Answer, type Part } from "./links";
+import { answerLink, failed, keepOwn, readLink, withOwn, when, type Answer, type Part } from "./links";
 import type { HandPayload } from "../deal/handin";
 import HandinPage from "./HandinPage";
 import { pointsOf, split } from "./parts";
@@ -33,7 +33,7 @@ export default function ClientPage({ token }: { token: string }) {
   const [name, setName] = useState(""), [note, setNote] = useState(""), [ask, setAsk] = useState<false | "change" | "partial">(false), [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const nameBox = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<Lang | null>(null);
-  const loadIt = () => { setA("loading"); void readLink(token).then(setA); };
+  const loadIt = () => { setA("loading"); void readLink(token).then(r => setA(r && !failed(r) ? withOwn(token, r) : r)); };
   const got = a && typeof a === "object" && "payload" in a ? a.payload : null;
   /** The same kind of link can also ask about finished work. That page says nothing about the agreement. */
   const work = got && "delivery" in got ? (got as unknown as HandPayload) : undefined;
@@ -61,7 +61,7 @@ export default function ClientPage({ token }: { token: string }) {
     if (sending.current) return; sending.current = true;
     setBusy(true); const r = await answerLink(token, status, name, status === "yes" || status === "no" ? "" : note, status === "partial" ? parts : []); setBusy(false); sending.current = false;
     if (failed(r)) return setErr(r.error);
-    setA(r);
+    if (r.name) keepOwn(token, r); setA(r);
   };
   const plain = (title: string, text: string, retry = false) => <main className="cl" lang={lang}><LangPick lang={lang} pick={setPicked} /><div className="clc clp"><h1>{t(title)}</h1><p>{t(text)}</p>{retry && <button className="btn primary" onClick={loadIt}>{t("Try again")}</button>}</div></main>;
   if (a === "loading") return <main className="cl"><div className="clc clp" role="status"><p>{t("Opening…")}</p></div></main>;
@@ -89,14 +89,15 @@ export default function ClientPage({ token }: { token: string }) {
     <h1>{p.project}</h1>
     {c ? <><ChangeBox c={c} say={sayIt} /><details className="clall"><summary>{t("See the full agreement with this change")}</summary>{all}</details></> : all}
     {some ? <p className="qhint">{t("Lines marked with a dot were translated by AI. The English wording counts.")}</p> : lang !== "en" && <p className="qhint">{t("The English wording is the one that counts. You can switch to English at the top.")}</p>}{left && <p className="qhint">{t("Some lines could not be translated, so they are shown as written.")}</p>}
-    {a.status !== "pending" ? <div className={"cld " + a.status} role="status">{(yes || a.status === "partial") && <svg className="qok sm" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 34l12 12 24-28" /></svg>}{yes ? <><span className="sign">{a.name}</span><b>{t("You said yes on {0}", when(a.answered_at))}</b><p>{t("{0} can see your answer. You can close this page.", who)}</p></>
-      : a.status === "no" ? <><span className="sign">{a.name}</span><b>{t("You kept the original plan")}</b><p>{t("Nothing changes. {0} can see your answer.", who)}</p></>
-      : a.status === "partial" ? <><span className="sign">{a.name}</span><b>{t("You agreed to a part of it")}</b><ul className="ptl">{split(p, a.parts ?? []).yes.map(x => <li key={x.key}>{L(x.text)}</li>)}</ul>{a.note && <q>{a.note}</q>}<p>{t("{0} will update the agreement and send you a new link.", who)}</p></>
-      : <><b>{t("Your change request was sent")}</b><q>{a.note}</q><p>{t("{0} will update the agreement and send you a new link.", who)}</p></>}</div>
+    {a.status !== "pending" ? <div className={"cld " + a.status} role="status">{(yes || a.status === "partial") && <svg className="qok sm" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 34l12 12 24-28" /></svg>}{yes ? <>{a.name && <span className="sign">{a.name}</span>}<b>{t("You said yes on {0}", when(a.answered_at))}</b><p>{t("{0} can see your answer. You can close this page.", who)}</p></>
+      : a.status === "no" ? <>{a.name && <span className="sign">{a.name}</span>}<b>{t("You kept the original plan")}</b><p>{t("Nothing changes. {0} can see your answer.", who)}</p></>
+      : a.status === "partial" ? <>{a.name && <span className="sign">{a.name}</span>}<b>{t("You agreed to a part of it")}</b><ul className="ptl">{split(p, a.parts ?? []).yes.map(x => <li key={x.key}>{L(x.text)}</li>)}</ul>{a.note && <q>{a.note}</q>}<p>{t("{0} will update the agreement and send you a new link.", who)}</p></>
+      : <><b>{t("Your change request was sent")}</b>{a.note && <q>{a.note}</q>}<p>{t("{0} will update the agreement and send you a new link.", who)}</p></>}</div>
     : <div className="cla">
       <label htmlFor="cn">{t("Your name")}</label><input id="cn" ref={nameBox} aria-invalid={err === "Type your name first." || undefined} aria-describedby={err ? "cerr" : undefined} value={name} maxLength={80} autoComplete="name" onChange={e => setName(e.target.value)} placeholder={t("Type your full name")} />
       {ask === "partial" && <fieldset className="clparts"><legend>{t("What do you agree with?")}</legend><p className="qhint">{t("What you do not tick stays open.")}</p>{groups.map(g => <div key={g} role="group" aria-label={t(g)}><b className="ptt">{t(g)}</b>{points.filter(x => x.group === g).map(x => <label key={x.key}><input type="checkbox" checked={parts.includes(x.key)} onChange={e => setParts(ps => (e.target.checked ? [...ps, x.key] : ps.filter(k => k !== x.key)))} /><span>{lang === "en" && x.group === "What you provide" ? thing(x.text) : line(x.text)}{x.more && <small>{line(x.more)}</small>}</span></label>)}</div>)}</fieldset>}
       {ask && <><label htmlFor="cx">{t("What should change?")}</label><textarea id="cx" rows={ask === "partial" ? 2 : 4} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} autoFocus={ask === "change"} placeholder={t("For example: I also need a gallery page")} /></>}
+      <p className="qhint">{t("Anyone with this link can see the agreement and whether it was answered. Your name and your note are shown only to the person who sent it.")}</p>
       {err && <p className="ferr" id="cerr" role="alert">{t(err)}</p>}
       {ask ? <div className="clb"><button className="btn primary" disabled={busy} onClick={() => send(ask)}>{t(busy ? "Sending…" : ask === "partial" ? "Send my answer" : "Send my change")}</button>{back}</div>
         : sure ? <div className="clb"><button className="btn primary" disabled={busy} onClick={() => send("no")}>{t(busy ? "Sending…" : "Yes, keep the original plan")}</button><button className="btn ghost" onClick={() => setSure(false)}>{t("Back")}</button></div>

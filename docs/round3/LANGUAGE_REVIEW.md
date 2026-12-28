@@ -1,6 +1,6 @@
 # Wording check for Hindi and Telugu readers
 
-**Status: nobody has checked this yet.** The Hindi and Telugu lines were written with an AI assistant. Do not say that a native speaker approved them until the names below are filled in.
+**Status: automated wording review completed. Native Hindi and Telugu reader verification remains pending.** The Hindi and Telugu lines were written with an AI assistant. Do not say that a native speaker approved them until the names below are filled in.
 
 | Language | Reader | Date | Result |
 |---|---|---|---|
@@ -75,7 +75,15 @@
 | Which payment gateway or methods should be supported? | ग्राहक किन तरीकों से पेमेंट करेंगे? | కస్టమర్లు ఏ పద్ధతుల్లో చెల్లించాలి? |  |
 | Who will add and update products and stock? | प्रोडक्ट और स्टॉक कौन डालेगा और बदलेगा? | ప్రోడక్ట్‌లు, స్టాక్ ఎవరు పెట్టి మారుస్తారు? |  |
 | Who provides the menu, prices and photos? | मेन्यू, दाम और फ़ोटो कौन देगा? | మెనూ, ధరలు, ఫోటోలు ఎవరు ఇస్తారు? |  |
-| How many rounds of changes are included? | कितनी बार बदलाव शामिल हों? | ఎన్నిసార్లు మార్పులు చేయాలి? |  |
+| Which brand colours should I use? Send the colour codes or name them. | ब्रांड के कौन से रंग इस्तेमाल करूँ? रंगों के कोड या नाम भेजिए। | ఏ బ్రాండ్ రంగులు వాడాలి? రంగుల కోడ్‌లు లేదా పేర్లు పంపండి. |  |
+| Which website do you like, and what do you like about it? | आपको कौन सी वेबसाइट पसंद है, और उसमें क्या अच्छा लगता है? | మీకు ఏ వెబ్‌సైట్ నచ్చింది, అందులో ఏమి నచ్చింది? |  |
+| How many more sales would make this a success, and by when? | कितनी और बिक्री होने पर आप इसे सफल मानेंगे, और कब तक? | ఇంకా ఎన్ని అమ్మకాలు జరిగితే ఇది విజయం అనుకుంటారు, ఎప్పటిలోగా? |  |
+| How many enquiries would you like each month? | हर महीने कितनी पूछताछ चाहिए? | ప్రతి నెలా ఎన్ని ఎంక్వైరీలు కావాలి? |  |
+| How many followers would you like, and by when? | कितने फ़ॉलोअर चाहिए, और कब तक? | ఎంత మంది ఫాలోవర్లు కావాలి, ఎప్పటిలోగా? |  |
+| Which numbers would make this a success, and by when? | कौन से आँकड़े मिलने पर आप इसे सफल मानेंगे, और कब तक? | ఏ సంఖ్యలు చేరితే ఇది విజయం అనుకుంటారు, ఎప్పటిలోగా? |  |
+| Anyone with this link can see the agreement and whether it was answered. Your name and your note are shown only to the person who sent it. | जिसके पास यह लिंक है, वह समझौता और उसकी स्थिति देख सकता है। आपका नाम और आपकी टिप्पणी सिर्फ़ इसे भेजने वाले को दिखती है। | ఈ లింక్ ఉన్న ఎవరైనా ఒప్పందాన్ని, దానికి సమాధానం వచ్చిందో లేదో చూడగలరు. మీ పేరు, మీ నోట్ దీన్ని పంపిన వారికి మాత్రమే కనిపిస్తాయి. |  |
+| Anyone with this link can see the finished work and your answer to each part. Your name and your note are shown only to the person who sent it. | जिसके पास यह लिंक है, वह तैयार काम और हर हिस्से पर आपका जवाब देख सकता है। आपका नाम और आपकी टिप्पणी सिर्फ़ इसे भेजने वाले को दिखती है। | ఈ లింక్ ఉన్న ఎవరైనా పూర్తయిన పనిని, ప్రతి భాగానికి మీ సమాధానాన్ని చూడగలరు. మీ పేరు, మీ నోట్ దీన్ని పంపిన వారికి మాత్రమే కనిపిస్తాయి. |  |
+| How many rounds of changes are included? | कितनी बार बदलाव शामिल हों? | ధరలో ఎన్ని రౌండ్ల మార్పులు ఉన్నాయి? |  |
 | Is there a separate ad budget, and who pays the platform directly? | क्या विज्ञापन का बजट अलग है? प्लेटफ़ॉर्म को सीधे भुगतान कौन करेगा? | ప్రకటనలకు వేరే బడ్జెట్ ఉందా? ప్లాట్‌ఫారమ్‌కు నేరుగా ఎవరు చెల్లిస్తారు? |  |
 | Who approves each post before it goes live? | पोस्ट डालने से पहले मंज़ूरी कौन देगा? | పోస్ట్ పెట్టే ముందు ఎవరు ఆమోదిస్తారు? |  |
 | You mentioned “{0}”. What exact date do you need it by? | आपने “{0}” कहा। ठीक किस तारीख तक चाहिए? | మీరు “{0}” అన్నారు. సరిగ్గా ఏ తేదీకి కావాలి? |  |
@@ -88,10 +96,10 @@
 | Delivery date | तैयार होने की तारीख | ఇవ్వాల్సిన తేదీ |  |
 | Payment gateway | पेमेंट का तरीका | చెల్లింపు పద్ధతి |  |
 | Who approves posts | पोस्ट की मंज़ूरी | పోస్ట్‌ల ఆమోదం |  |
-| The quote is based on the agreed budget. Any increase needs your approval. | कीमत तय बजट के हिसाब से है। बढ़ाने से पहले आपसे पूछा जाएगा। | ధర అనుకున్న బడ్జెట్ ప్రకారం ఉంటుంది. పెంచాలంటే మీ అనుమతి కావాలి. |  |
+| The quote is based on the agreed budget. Any increase needs your approval. | कीमत तय बजट के हिसाब से है। इसे बढ़ाने के लिए आपकी मंज़ूरी ज़रूरी है। | ధర అనుకున్న బడ్జెట్ ప్రకారం ఉంటుంది. పెంచాలంటే మీ అనుమతి కావాలి. |  |
 | The delivery date will be agreed after you confirm this scope. | आपके हाँ कहने के बाद तारीख तय होगी। | మీరు దీన్ని ఒప్పుకున్న తర్వాత తేదీ నిర్ణయిద్దాం. |  |
-| You choose and own the payment gateway account. | पेमेंट का अकाउंट आपका होगा। | చెల్లింపు అకౌంట్ మీది. |  |
-| Success is agreed in writing before model training starts. | काम शुरू होने से पहले सफलता का पैमाना लिखकर तय होगा। | పని మొదలయ్యే ముందు విజయం అంటే ఏమిటో రాసి ఒప్పుకుందాం. |  |
+| You choose and own the payment gateway account. | पेमेंट गेटवे आप चुनेंगे और उसका अकाउंट आपका होगा। | పేమెంట్ గేట్‌వేను మీరే ఎంచుకుంటారు. ఆ ఖాతా మీదే. |  |
+| Success is agreed in writing before model training starts. | मॉडल की ट्रेनिंग शुरू होने से पहले हम लिखकर तय करेंगे कि सफलता कैसे मापेंगे। | మోడల్ శిక్షణ మొదలయ్యే ముందు విజయాన్ని ఎలా కొలవాలో రాతపూర్వకంగా అంగీకరిద్దాం. |  |
 | The price includes 2 concepts and 2 revisions. | कीमत में 2 डिज़ाइन और 2 बदलाव शामिल हैं। | ధరలో 2 డిజైన్లు, 2 మార్పులు ఉన్నాయి. |  |
 | The price covers the number of videos listed as confirmed. | कीमत सिर्फ़ तय किए हुए वीडियो के लिए है। | ధర ఒప్పుకున్న వీడియోలకు మాత్రమే. |  |
 | The price includes 2 rounds of changes. | कीमत में 2 बार बदलाव शामिल हैं। | ధరలో 2 సార్లు మార్పులు ఉన్నాయి. |  |

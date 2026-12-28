@@ -69,13 +69,16 @@ def test_projects_belong_to_one_account():
 
 
 def test_client_answers_once():
-    t = c.post("/approvals", json={"project": "Shop"}).json()["token"]
+    d = c.post("/approvals", json={"project": "Shop"}).json()
+    t = d["token"]
     assert c.get("/approvals/" + t).json()["status"] == "pending"
     assert c.post(f"/approvals/{t}/answer", json={"status": "yes", "name": " "}).status_code == 400
     assert c.post(f"/approvals/{t}/answer", json={"status": "change", "name": "Ramesh"}).status_code == 400
     assert c.post(f"/approvals/{t}/answer", json={"status": "yes", "name": "Ramesh"}).json()["status"] == "yes"
     again = c.post(f"/approvals/{t}/answer", json={"status": "change", "name": "Other", "note": "no wait"}).json()
-    assert again["status"] == "yes" and again["name"] == "Ramesh" and again["answered_at"]
+    assert again["status"] == "yes" and again["name"] is None and again["answered_at"]  # it does not tell who answered first
+    kept = c.get("/approvals/" + t, headers={"X-Link-Key": d["key"]}).json()
+    assert kept["status"] == "yes" and kept["name"] == "Ramesh" and kept["note"] is None and kept["answered_at"] == again["answered_at"]
 
 
 def test_only_the_sender_can_withdraw():
