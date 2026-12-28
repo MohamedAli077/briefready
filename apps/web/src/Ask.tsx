@@ -6,8 +6,8 @@ import type { Question, Requirement } from "./types";
 /** Grows a question box to fit its text so long questions are never cut off. */
 
 /** Step 2: pick and edit the questions, add your own, and send a ready-made message. */
-export default function AskView({ allQs, qGone, setQGone, qEdits, setQEdits, addOwn, removeOwn, msg, setMsg, resetMsg, edited, who, share, link, part, setPart, isStandard, kind, unasked, askAll, top }: {
-  top: React.ReactNode;
+export default function AskView({ allQs, qGone, setQGone, qEdits, setQEdits, addOwn, removeOwn, msg, setMsg, resetMsg, edited, who, share, link, waiting, onApproval, part, setPart, isStandard, kind, unasked, askAll, top }: {
+  top: React.ReactNode; /** A link is with the client now. */ waiting: boolean; onApproval: () => void;
   isStandard: (q: Question) => boolean; kind: string; unasked: Requirement[]; askAll: () => void;
   allQs: Question[]; qGone: Set<string>; setQGone: (f: (s: Set<string>) => Set<string>) => void;
   qEdits: Record<string, string>; setQEdits: (f: (s: Record<string, string>) => Record<string, string>) => void;
@@ -50,9 +50,11 @@ export default function AskView({ allQs, qGone, setQGone, qEdits, setQEdits, add
         </form>
         {mine.length > 0 && <ul className="aq">{mine.map(q => <li key={q.id}><input type="checkbox" checked={!qGone.has(q.id)} onChange={() => toggle(q.id)} aria-label="Include" /><span className="aqt">{qEdits[q.id] ?? q.text}</span><button className="x" aria-label="Delete question" onClick={() => removeOwn(q.id)}>×</button></li>)}</ul>}
       </div>}
-      <div className="rbar"><button className="btn primary" disabled={!sel} onClick={() => setPart("send")}>Next: send {sel} question{sel === 1 ? "" : "s"}</button></div>
+      <div className="rbar">{allQs.length ? <button className="btn primary" disabled={!sel} onClick={() => setPart("send")}>Next: send {sel} question{sel === 1 ? "" : "s"}</button> : <button className="btn primary" onClick={onApproval}>Continue to approval</button>}</div>
     </section>}
-    {part === "send" && <>{link}<h2 className="rph orm">Or send the questions as a message</h2><section className="apreview">
+    {part === "send" && !sel && !edited && <>{waiting && link}<section className="apanel nosend" role="status"><h2 className="rph">{allQs.length ? "No question is ticked" : "Everything is clear"}</h2><p className="rsub">{allQs.length ? `Tick what you want to ask ${who} first.` : "There are no open questions to send."}</p>
+      <div className="nsb">{allQs.length ? <button className="btn primary" onClick={() => setPart("pick")}>Choose questions</button> : <button className="btn primary" onClick={onApproval}>Continue to approval</button>}<button className="rbtn" onClick={() => setPart("own")}>Add a question</button></div></section></>}
+    {part === "send" && (sel > 0 || edited) && <>{link}<h2 className="rph orm">Or send the questions as a message</h2><section className="apreview">
       <div className="rth"><b>Message to {who}</b>{edited ? <button className="link" onClick={resetMsg}>Reset</button> : <span>You can edit it</span>}</div>
       <textarea className="abub" value={msg} onChange={e => setMsg(e.target.value)} aria-label="Message to send" />
       {share}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Climb from "./visuals/Climb";
+import { visit } from "./nav";
 import { CodeField, useMail } from "./Account";
 import { resetPassword, sendReset, serverUp, signIn, signUp } from "./cloud";
 
@@ -18,15 +19,16 @@ export default function Auth({ onClose, reason, demo }: { onClose: () => void; r
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
   useEffect(() => { let on = true; void serverUp().then(up => { if (on) setOffline(!up); }); return () => { on = false; }; }, []);
-  const pushed = useRef(false);
+  const pushed = useRef(false), modeNow = useRef(mode), turnTo = useRef<(m: typeof mode) => void>(() => undefined); modeNow.current = mode;
   useEffect(() => {
     // Own address (#signin) so the browser Back button returns to where the user was.
     pushed.current = location.hash !== "#signin";
-    if (pushed.current) history.pushState(null, "", "#signin");
-    const back = () => onClose();
+    if (pushed.current) visit("#signin");
+    // From "create an account" or "forgot password", Back goes to the sign-in form first.
+    const back = () => { if (modeNow.current === "in") return onClose(); visit("#signin"); pushed.current = true; turnTo.current("in"); };
     window.addEventListener("popstate", back);
     const prev = document.title; document.title = "Sign in · BriefReady";
-    return () => { window.removeEventListener("popstate", back); document.title = prev; if (location.hash === "#signin") history.replaceState(null, "", location.pathname + location.search); };
+    return () => { window.removeEventListener("popstate", back); document.title = prev; if (location.hash === "#signin") history.replaceState(history.state, "", location.pathname + location.search); };
   }, [onClose]);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(""); if (busy) return;
@@ -49,7 +51,7 @@ export default function Auth({ onClose, reason, demo }: { onClose: () => void; r
     setBusy(false);
     if (r) setErr(r);
   };
-  const turn = (m: typeof mode) => { setMode(m); setErr(""); setBad({}); }, swap = () => turn(mode === "in" ? "up" : "in"), fresh = mode === "up" || mode === "code";
+  const turn = (m: typeof mode) => { setMode(m); setErr(""); setBad({}); }, swap = () => turn(mode === "in" ? "up" : "in"), fresh = mode === "up" || mode === "code"; turnTo.current = turn;
   return (<div className="authpage" role="main">
     <aside className="authart" aria-hidden="true">
       <span className="brand"><span className="mark">B</span>BriefReady</span>
@@ -57,11 +59,11 @@ export default function Auth({ onClose, reason, demo }: { onClose: () => void; r
       <p className="authfoot">Your projects, approved scopes and client replies, in one place.</p>
     </aside>
     <section className="authside">
-      <button type="button" className="authback" onClick={() => (pushed.current ? history.back() : onClose())}>← Back</button>
+      <button type="button" className="authback" onClick={() => (mode !== "in" ? turn("in") : pushed.current ? history.back() : onClose())}>← Back</button>
       {offline ? <div className="authform">
         <h1>The server is not running</h1>
         <p className="muted">Accounts need the BriefReady server. On this computer, run start.bat and reload this page. You can still review a message without an account.</p>
-        <button type="button" className="btn primary wide" onClick={() => (pushed.current ? history.back() : onClose())}>Continue without an account</button>
+        <button type="button" className="btn primary wide" onClick={() => { modeNow.current = "in"; if (pushed.current) history.back(); else onClose(); }}>Continue without an account</button>
       </div> : <form className="authform" onSubmit={submit} noValidate>
         <h1>{mode === "in" ? "Welcome back" : mode === "up" ? "Create your account" : mode === "forgot" ? "Forgot your password?" : "Choose a new password"}</h1>
         <p className="muted">{mode === "forgot" ? "We send a code to your email. With it you can choose a new password." : mode === "code" ? <>If <b>{to}</b> has an account, a code is on its way. It works for 15 minutes. Look in your spam folder too.</> : reason || (mode === "in" ? "Sign in to open your projects." : "Free. Your projects are private to you.")}</p>

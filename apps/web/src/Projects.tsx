@@ -9,7 +9,8 @@ import { analyze, questionsFor, TYPES } from "./analyze";
 const TYPE_LABEL: Record<string, string> = Object.fromEntries(TYPES.map(([k, l]) => [k, l]));
 import { contextOf } from "./when";
 import { clientText, guessMe, isChat, parseChat } from "./chat";
-import { Dots, Spark } from "./icons";
+import { openOver, toMessageBox } from "./nav";
+import { Dots, Eye, Spark } from "./icons";
 import Account, { useMail } from "./Account";
 import Backups from "./Backups";
 import Finances from "./Finances";
@@ -20,6 +21,11 @@ import { projectName, looksLikeSentence } from "./names";
 
 type Stage = "open" | "ready" | "approved";
 type Filter = "all" | Stage;
+/** Where to land in a project: a small tab, or one point. */
+export interface Place { part?: string; point?: string }
+/** The filter and the search stay as they were while someone goes into a project and back. Only in memory, and per list. */
+const kept = new Map<string, { f: Filter; q: string }>();
+let demoSeen = false;
 const stageOf = (p: Project): Stage => (p.signed ? "approved" : p.score >= 75 ? "ready" : "open");
 const TAB: Record<Filter, string> = { all: "All", open: "Waiting", ready: "Nearly ready", approved: "Approved" };
 
@@ -46,11 +52,15 @@ function read(p: Project): View {
 }
 
 /** Wraps the client's vague phrases in a highlight. */
-function Marked({ text, reqs }: { text: string; reqs: Requirement[] }) {
+function Marked({ text, reqs, pick }: { text: string; reqs: Requirement[]; pick?: (id: string) => void }) {
   const words = [...new Set(reqs.filter(r => r.status === "Unclear" && r.evidence && r.evidence.length < 40).map(r => r.evidence!.trim()))].sort((a, b) => b.length - a.length);
   if (!words.length) return <>{text}</>;
   const re = new RegExp("(" + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
-  return <>{text.split(re).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : <span key={i}>{part}</span>))}</>;
+  return <>{text.split(re).map((part, i) => {
+    if (i % 2 === 0) return <span key={i}>{part}</span>;
+    const r = pick && reqs.find(x => x.status === "Unclear" && x.evidence?.trim().toLowerCase() === part.toLowerCase());
+    return r ? <mark key={i} role="button" tabIndex={0} title="See what is unclear about it" onClick={() => pick(r.id)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r.id); } }}>{part}</mark> : <mark key={i}>{part}</mark>;
+  })}</>;
 }
 
 function ago(t: number) {
@@ -74,7 +84,8 @@ function Dialog({ label, onClose, children, side }: { label: string; onClose: ()
       if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     };
     window.addEventListener("keydown", k);
-    return () => { window.removeEventListener("keydown", k); back?.focus?.(); };
+    const gone = openOver(() => close.current());
+    return () => { window.removeEventListener("keydown", k); gone(); back?.focus?.({ preventScroll: true }); };
   }, []);
   return <div className={"cpanel" + (side ? " side2" : "")} role="dialog" aria-modal="true" aria-label={label} onMouseDown={e => e.target === e.currentTarget && onClose()}><div className="cbox" ref={box}>{children}</div></div>;
 }
@@ -92,7 +103,7 @@ function Row({ v, open, peek, answered, rename, save, remove }: { v: View; open:
       <strong className={price ? "" : "np"}>{price || "No price yet"}</strong>
       <span className="cre"><time>{ago(v.p.updated)}</time><span className={"crs " + (answered ? "new" : st)}>{tag}</span></span>
     </button>
-    <button className="rbtn" onClick={peek} aria-label={`Quick look at ${v.title}`}>Quick look</button>
+    <button className="rbtn qlook" onClick={peek} aria-label={`Quick look at ${v.title}`} title="Quick look"><Eye /><span>Quick look</span></button>
     <details className="exp more rowm" onToggle={e => e.currentTarget.open && e.currentTarget.querySelector(".menu")?.scrollIntoView({ block: "nearest" })}><summary aria-label={`Actions for ${v.title}`}><Dots /></summary><div className="menu" onClick={e => e.currentTarget.parentElement?.removeAttribute("open")}>
       <button onClick={open}>Open project</button><button onClick={peek}>Quick look</button><button onClick={rename}>Rename</button><button onClick={save}>Download a copy</button><button className="danger" onClick={remove}>Delete project</button></div></details>
   </li>);
@@ -103,12 +114,18 @@ const STEPS = ["Read", "Ask", "Approve", "Track"];
 
 export default function Projects({ page, go, demo, guest, temporary, answered, email, verified, restore, projects, load, retry, onTour, device, removeHere, addDevice, open, remove, rename, exportOne, signOut, exportAll, importFile, composer, theme, toggleTheme }: {
   /** The list of clients, or the money of all of them. */ page: "clients" | "money"; go: (p: "clients" | "money") => void; /** Set in the demo workspace, which has no account. */ demo?: { reset: () => void; exit: () => void }; /** Set for someone without an account: the projects of this browser. */ guest?: { signIn: () => void; home: () => void; demo: () => void };
-  /** The server may be cleared at a restart. */ temporary: boolean; answered: Set<string>; email: string; verified: boolean; restore: (id: string, day: string) => Promise<boolean>; projects: Project[]; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; removeHere: (id: string) => void; addDevice: (ids: string[]) => Promise<void>; open: (id: string, step?: string, /** Straight to the link for the client. Only the demo uses it. */ send?: boolean) => void; remove: (p: Project) => void; rename: (p: Project, name: string) => void; exportOne: (p: Project) => void;
+  /** The server may be cleared at a restart. */ temporary: boolean; answered: Set<string>; email: string; verified: boolean; restore: (id: string, day: string) => Promise<boolean>; projects: Project[]; onTour: () => void; load: "loading" | "ready" | "error"; retry: () => void; device: Project[]; removeHere: (id: string) => void; addDevice: (ids: string[]) => Promise<void>; open: (id: string, step?: string, to?: Place) => void; remove: (p: Project) => void; rename: (p: Project, name: string) => void; exportOne: (p: Project) => void;
   signOut: () => void; exportAll: () => void; importFile: (f?: File) => void; composer: ComposerProps;
   theme: "light" | "dark"; toggleTheme: () => void; 
 }) {
-  const [f, setF] = useState<Filter>("all");
-  const [q, setQ] = useState("");
+  const list0 = demo ? "demo" : guest ? "guest" : email, was = kept.get(list0);
+  const [f, setF] = useState<Filter>(was?.f ?? "all");
+  const [q, setQ] = useState(was?.q ?? "");
+  useEffect(() => { kept.set(list0, { f, q }); }, [list0, f, q]);
+  /** On a phone the four things to try come first only once. After that they are one tap away. */
+  const [brief, setBrief] = useState(() => !!demo && demoSeen && !matchMedia("(min-width:821px)").matches);
+  useEffect(() => (demo ? () => { demoSeen = true; } : undefined), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const again = () => { setF("all"); setQ(""); demo?.reset(); };
   const [sel, setSel] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
   const [pick, setPick] = useState<Set<string> | null>(null);
@@ -132,45 +149,45 @@ export default function Projects({ page, go, demo, guest, temporary, answered, e
         <span className="iav big" style={{ background: clientColor(cur.title) }}>{cur.title[0]?.toUpperCase()}</span>
         <div className="ipt"><h2>{cur.title}</h2><p>{cur.kind} · {isChat(cur.p.raw) ? `WhatsApp chat with ${cur.who}` : "Pasted message"} · {cur.bubbles.filter(b => !b.reply).length} message{cur.bubbles.filter(b => !b.reply).length === 1 ? "" : "s"}{cur.p.replies.length ? ` · ${cur.p.replies.length} repl${cur.p.replies.length > 1 ? "ies" : "y"} added` : ""} · updated {ago(cur.p.updated) === "now" ? "just now" : ago(cur.p.updated).match(/^\d+[mhd]$/) ? ago(cur.p.updated) + " ago" : ago(cur.p.updated)}</p></div>
         <div className="ipa">
-          {st === "open" && <button className="ib lime" onClick={() => open(cur.p.id)}>Ask the client</button>}
-          {st === "ready" && <button className="ib lime" onClick={() => open(cur.p.id)}>Get approval</button>}
+          {st === "open" && <button className="ib lime" onClick={() => open(cur.p.id, "2")}>Ask the client</button>}
+          {st === "ready" && <button className="ib lime" onClick={() => open(cur.p.id, "3")}>Get approval</button>}
           <button className="ib dark" onClick={() => open(cur.p.id)}>Open project</button>
           <details className="exp more" onClick={e => e.stopPropagation()}><summary aria-label="More options"><Dots /></summary>
             <div className="menu" onClick={e => e.currentTarget.parentElement?.removeAttribute("open")}><button className="danger" onClick={() => remove(cur.p)}>Delete project</button></div></details>
         </div>
       </header>
-      <ol className="track" aria-label="Project stage">{STEPS.map((s, i) => <li key={s} className={i < step ? "done" : i === step ? "now" : ""}><i />{s}</li>)}</ol>
+      <ol className="track" aria-label="Project stage">{STEPS.map((s, i) => <li key={s} className={i < step ? "done" : i === step ? "now" : ""}><button disabled={i === 3 && st !== "approved"} title={i === 3 && st !== "approved" ? "Opens after the client says yes" : undefined} aria-current={i === step ? "step" : undefined} onClick={() => (i === 3 ? open(cur.p.id, "3", { part: "list" }) : open(cur.p.id, String(i + 1)))}><i />{s}</button></li>)}</ol>
       <section className="chat2">
-        <div className="chl"><span>What the client said</span><span className="lg"><mark>vague</mark> words are highlighted</span></div>
-        {cur.bubbles.slice(-4).map((b, i) => <div key={i} className={"bub" + (b.reply ? " rep" : "")} style={{ ["--i" as string]: i }}><Marked text={b.text} reqs={cur.reqs} />{(b.at || b.reply) && <small>{b.reply ? "Client reply" : b.at}</small>}</div>)}
-        {cur.bubbles.length > 4 && <button className="more4" onClick={() => open(cur.p.id)}>+ {cur.bubbles.length - 4} earlier messages</button>}
+        <div className="chl"><span>What the client said</span><span className="lg"><mark>vague</mark> words are highlighted. Choose one to see why</span></div>
+        {cur.bubbles.slice(-4).map((b, i) => <div key={i} className={"bub" + (b.reply ? " rep" : "")} style={{ ["--i" as string]: i }}><Marked text={b.text} reqs={cur.reqs} pick={point => open(cur.p.id, "1", { part: "message", point })} />{(b.at || b.reply) && <small>{b.reply ? "Client reply" : b.at}</small>}</div>)}
+        {cur.bubbles.length > 4 && <button className="more4" onClick={() => open(cur.p.id, "1", { part: "message" })}>+ {cur.bubbles.length - 4} earlier messages</button>}
       </section>
       <div className="cols2">
         <section className="lc"><h3>Decided <b>{done.length}</b></h3>
-          {done.slice(0, 5).map(r => <div key={r.id} className="lr"><span className="ck on">✓</span><div>{fullText(r)}{r.evidence && <em>“{r.evidence.trim()}”</em>}</div></div>)}
+          {done.slice(0, 5).map(r => <button key={r.id} className="lr" onClick={() => open(cur.p.id, "1", { part: "agreed", point: r.id })}><span className="sti ok" aria-hidden="true">✓</span><span className="lrt">{fullText(r)}{r.evidence && <em>“{r.evidence.trim()}”</em>}</span></button>)}
           {done.length === 0 && <p className="none">Nothing confirmed yet.</p>}
-          {done.length > 5 && <button className="lmore" onClick={() => open(cur.p.id)}>+ {done.length - 5} more</button>}
+          {done.length > 5 && <button className="lmore" onClick={() => open(cur.p.id, "1", { part: "agreed" })}>+ {done.length - 5} more</button>}
         </section>
         <section className="lc"><h3>{st === "approved" ? "Left open at approval" : "Still open"} <b className="o">{openR.length}</b>{openR.length > 0 && <small>{[vagueN && `${vagueN} vague`, missN && `${missN} missing`].filter(Boolean).join(", ")}</small>}</h3>
-          {openR.slice(0, 5).map(r => { const q = isConflict(r) ? askFor(r) : r.weightKey && cur.ask.get(r.weightKey); return <div key={r.id} className="lr"><span className="ck" /><div>{r.text} <span className={"chip " + (isConflict(r) ? "c-x" : r.status === "Unclear" ? "c-v" : "c-m")}>{isConflict(r) ? "Conflict" : STATUS_WORD[r.status]}</span>{q && <em>Ask: {q}</em>}</div></div>; })}
+          {openR.slice(0, 5).map(r => { const q = isConflict(r) ? askFor(r) : r.weightKey && cur.ask.get(r.weightKey); return <button key={r.id} className="lr" onClick={() => open(cur.p.id, "1", { point: r.id })}><span className="sti" aria-hidden="true">?</span><span className="lrt">{r.text} <span className={"chip " + (isConflict(r) ? "c-x" : r.status === "Unclear" ? "c-v" : "c-m")}>{isConflict(r) ? "Conflict" : STATUS_WORD[r.status]}</span>{q && <em>Ask: {q}</em>}</span></button>; })}
           {openR.length === 0 && <p className="none">Every key decision is answered.</p>}
-          {openR.length > 5 && <button className="lmore" onClick={() => open(cur.p.id)}>+ {openR.length - 5} more open point{openR.length === 6 ? "" : "s"}</button>}
+          {openR.length > 0 && <button className="lmore" onClick={() => open(cur.p.id, "1")}>{openR.length === 1 ? "Review the open point" : `Review all ${openR.length} open points`}</button>}
         </section>
       </div>
     </div>);
   })();
 
   return (<div className="inbox">
-    <Rail onTour={onTour} active={page} onHome={demo?.exit ?? guest?.home} onClients={() => { setSel(null); go("clients"); }} onMoney={() => { setSel(null); go("money"); }} onNew={demo ? () => { demo.exit(); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); } : () => setComposing(true)} theme={theme} toggleTheme={toggleTheme} onSignIn={guest?.signIn} account={demo ? <span /> : guest ? undefined : <Account email={email} verified={verified} note={composer.note} onSignOut={signOut} compact />} />
+    <Rail onTour={onTour} active={page} onHome={demo?.exit ?? guest?.home} onClients={() => { setSel(null); go("clients"); }} onMoney={() => { setSel(null); go("money"); }} onNew={demo ? () => { demo.exit(); setTimeout(toMessageBox, 80); } : () => setComposing(true)} theme={theme} toggleTheme={toggleTheme} onSignIn={guest?.signIn} account={demo ? <span /> : guest ? undefined : <Account email={email} verified={verified} note={composer.note} onSignOut={signOut} compact />} />
     <main className="desk">
-      {demo && <aside className="dbar" aria-label="Demo"><span>Demo workspace. Every client here is made up. Change anything: it stays in this browser and starts again each day.</span><button onClick={demo.reset}>Start the demo again</button><button onClick={demo.exit}>Leave the demo</button></aside>}
+      {demo && <aside className="dbar" aria-label="Demo"><span>{brief ? `Demo workspace, ${projects.length} made-up client${projects.length === 1 ? "" : "s"}` : "Demo workspace. Every client here is made up. Change anything: it stays in this browser and starts again each day."}</span>{brief && page === "clients" && <button onClick={() => setBrief(false)}>Show things to try</button>}<button onClick={again}>Start the demo again</button><button onClick={demo.exit}>Leave the demo</button></aside>}
       {guest && <aside className="dbar" aria-label="Without an account"><span>You are not signed in. These projects are saved in this browser.</span><button onClick={guest.demo}>Open the demo</button><button onClick={guest.signIn}>Sign in to back up</button></aside>}
-      {demo && page === "clients" && <section className="dtry" aria-label="Things to try"><h2>Four things to try</h2><ul>{([
+      {demo && page === "clients" && !brief && <section className="dtry" aria-label="Things to try"><h2>Four things to try</h2><ul>{([
         ["priya", "2", "Ask what is missing", "Priya wrote in Hindi. Make a link and answer it as Priya."],
         ["meera", "3", "Get a yes", "Meera’s agreement is ready. Send it, then approve it as Meera."],
         ["ananya", "4", "Catch extra work", "Ananya wants subtitles too. Put a price on it and get a yes."],
         ["", "", "Follow the money", "What came in, what is late and what is still to come."],
-      ]).map(x => (x[0] === "meera" && projects.some(p => p.id === DEMO_TAG + "meera" && p.signed) ? ["meera", "3", "See the approved version", "Meera said yes here. “Start the demo again” brings the question back."] : x)).filter(([who]) => !who || projects.some(p => p.id === DEMO_TAG + who)).map(([who, step, title, text]) => <li key={title}><button onClick={() => (who ? open(DEMO_TAG + who, step, step !== "4" && !projects.some(p => p.id === DEMO_TAG + who && p.signed)) : go("money"))}><b>{title}</b><span>{text}</span></button></li>)}</ul></section>}
+      ]).map(x => (x[0] === "meera" && projects.some(p => p.id === DEMO_TAG + "meera" && p.signed) ? ["meera", "3", "See the approved version", "Meera said yes here. “Start the demo again” brings the question back."] : x)).filter(([who]) => !who || projects.some(p => p.id === DEMO_TAG + who)).map(([who, step, title, text]) => <li key={title}><button onClick={() => (who ? open(DEMO_TAG + who, step, step !== "4" && !projects.some(p => p.id === DEMO_TAG + who && p.signed) ? { part: "send" } : undefined) : go("money"))}><b>{title}</b><span>{text}</span></button></li>)}</ul></section>}
       {page === "money" ? <><header className="dkh"><div><h1>Finances</h1><p>What your clients agreed to, what came in, and what is still to come.</p></div></header>
         {loading ? <p role="status" className="muted">Loading your projects…</p> : <><Failed on={load === "error"} retry={retry} some={projects.length > 0} /><Finances items={money} open={open} /></>}</> : <>
       <header className="dkh"><div><h1>Clients</h1>{!loading && projects.length > 0 && <p>{counts.open ? `${counts.open} waiting for answers` : "Nothing is waiting for answers"}, {counts.ready} nearly ready, {counts.approved} approved</p>}</div>
@@ -179,7 +196,7 @@ export default function Projects({ page, go, demo, guest, temporary, answered, e
       {temporary && projects.length > 0 && <p className="gnote">This is a trial server, and a restart can clear accounts. Your projects also stay in this browser. <button className="link" onClick={exportAll}>Download a backup</button></p>}
       {!guest && mail && !verified && load === "ready" && <p className="gnote">Confirm your email, so you can get back in if you forget your password. <button className="link" onClick={() => document.querySelector<HTMLButtonElement>("[data-acct]")?.click()}>Confirm email</button></p>}
       <Failed on={load === "error"} retry={retry} some={projects.length > 0} />
-      {empty && demo ? <div className="ifirst"><h2>The demo is empty</h2><p>You deleted every demo client.</p><button className="btn primary" onClick={demo.reset}>Start the demo again</button></div> : empty ? <div className="ifirst"><span className="frb"><Spark /></span><h2>Your first client</h2><p>Paste what a client sent you, import a WhatsApp chat, or try the demo.</p><Composer {...composer} autoFocus /></div>
+      {empty && demo ? <div className="ifirst"><h2>The demo is empty</h2><p>You deleted every demo client.</p><button className="btn primary" onClick={again}>Start the demo again</button></div> : empty ? <div className="ifirst"><span className="frb"><Spark /></span><h2>Your first client</h2><p>Paste what a client sent you, import a WhatsApp chat, or try the demo.</p><Composer {...composer} autoFocus /></div>
       : <ul className="clist" aria-busy={loading}>
         {loading ? <><li className="vh" role="status">Loading your projects</li>{[0, 1, 2, 3].map(i => <li key={i} className="isk" />)}</>
           : list.length === 0 ? <li className="inone">{projects.length ? <><p>{q.trim() ? `Nothing matches “${q.trim()}”${f === "all" ? "" : ` in ${TAB[f]}`}.` : `No ${TAB[f].toLowerCase()} projects.`}</p><button className="rbtn" onClick={() => { setQ(""); setF("all"); }}>Show all projects</button></> : <p>{load === "error" ? "No copies on this device." : "No projects yet."}</p>}</li>

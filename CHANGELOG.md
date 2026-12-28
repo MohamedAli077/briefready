@@ -12,6 +12,11 @@ Online since 2026-12-25, with a permanent PostgreSQL database.
 - **The last clear order counts:** "remove chat keep search" and "మ్యాప్ తీసేయండి. కాదు మ్యాప్ ఉంచండి." are read the same way in three languages. "No gallery unless …" is one condition, "could do 29k maybe" is asked about, and "भेज दो" can give a delivery day.
 - **Taken out, then asked for again:** "Take out the map. Actually leave the map in." and "చాట్ తీసేయండి. కాదు చాట్ మళ్లీ పెట్టండి." keep the feature. "Remove chat and search. Put it back." asks which one.
 - **Two amounts in one message:** "ఇంకో కంపెనీ 46 వేలు అడిగింది మా బడ్జెట్ 34 వేలు" gives the client's 34,000. A book launch is an event, and "website by 13 May" next to it is the delivery day.
+- **Back goes to the screen before:** also from the small tabs inside a step, from a quick look, and from "create an account". The page is at the same height as before, and the list of clients keeps its filter and search.
+- **No empty message:** when there is nothing to ask, the Send tab says so and leads to the approval.
+- **Quick look:** every point, vague word and available step opens its place in the project.
+- **Phones:** whole project names, buttons in two even columns, a quick look button in the list, and the demo's tips only at the first visit. The Options menu fits a phone held sideways.
+- **The demo says before you make a link** that it opens only in this browser.
 - **The sentence that closes the matter counts:** "₹60k. Actually ₹55k. Keep it at ₹45k." gives ₹45k, and "Maybe 45k" is a question. Also in Hindi, Telugu and mixed typing.
 - **More from a teammate's report:** "thought about a chatbot, don't include it" leaves it out, "fix the broken login" is a repair and no new login, a dashboard is shown, "website ready Friday" is asked about, and "I paid 15 already" asks if that is rupees or thousands. When two people disagree and the client still has to check, that is an open point.
 - **One command for all checks:** `node verify.mjs`.

@@ -70,7 +70,7 @@ All at once, after the packages are installed: `node verify.mjs` in the main fol
 
 | Where | Command | Result |
 |---|---|---|
-| `apps/web` | `npm test` | 3733 tests pass |
+| `apps/web` | `npm test` | 3736 tests pass |
 | `apps/web` | `npm run eval` | 43/43 cases, 6/6 change cases, 11/11 WhatsApp cases |
 | `apps/web` | `npm run eval:chats` | Made-up chats, rules only. First run on 20 unseen chats: 90% of clear points right, 78% found, with an older way of counting. [Details](docs/round3/TESTING_REPORT.md) |
 | `apps/web` | `npm run eval:compare` | Rules, AI, both, and the full app on 89 made-up chats, from saved answers of 25 December. [Short version](docs/round3/AI_EVALUATION_SUMMARY.md), [counted again on 27 December](apps/web/eval/ai-comparison/REPLAY-2026-12-27.md) |

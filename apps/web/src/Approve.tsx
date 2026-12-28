@@ -78,7 +78,7 @@ export default function Approve({ reqs, who, project, kind, yourName, setYourNam
       <section className="amore"><h2 className="rph">Did {who} already say yes?</h2><div className="ahow"><label>They said it <select value={by} onChange={e => setBy(e.target.value as Method)}>{HOW.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label><button className="ayes" onClick={() => onLock(by)}>{Who} said yes</button></div>
         <p className="hint">This is saved as your own note, not as {who === "the client" ? "the client’s" : who + "’s"} click on a link.</p></section>
     </>}
-    {on === "brief" && briefView}
+    {on === "brief" && <><button className="link backto" onClick={() => setPart("card")}>← Back to the agreement</button>{briefView}</>}
     {on === "list" && checklist}
   </div>);
 }

@@ -30,6 +30,8 @@ export function OldLinks({ pid, shown }: { pid: string; /** Links that have thei
   return <p className="snote warn" role="alert">{open.length === 1 ? "One old link" : `${open.length} old links`} could not be closed yet, so the client may still open {open.length === 1 ? "it" : "them"}. <button className="link" onClick={() => open.forEach(c => void closeLink(c))}>Try again</button></p>;
 }
 
+export const demoText = (who: string) => `This is a demo, so you can play ${who} yourself in another tab of this browser. The link does not open on another phone or computer. For a link that does, make your own project.`;
+
 /** In the demo the visitor plays the client. The link opens in a new tab of this browser, and nothing is sent. */
 export function DemoLink({ token, url, cancel }: { token: string; url: string; cancel: () => void }) {
   return <><div className="apb"><a className="rbtn p" href={url} target="_blank" rel="noopener noreferrer">Open it as the client</a><CancelLink token={token} cancel={cancel} /></div>
@@ -47,8 +49,8 @@ export function LinkBox({ token, text, cancel, note }: { token: string; text: st
 }
 
 /** Step 3: make a link the client can open on a phone, and watch for the answer. */
-export default function LinkPanel({ lang, setLang, link, stale, who, project, yourName, create, withdraw, useNote, note }: {
-  lang: Lang; setLang: (l: Lang) => void; link?: ApprovalLink; stale: boolean; who: string; project: string; yourName: string;
+export default function LinkPanel({ demo, lang, setLang, link, stale, who, project, yourName, create, withdraw, useNote, note }: {
+  /** In the demo the visitor plays the client. */ demo?: boolean; lang: Lang; setLang: (l: Lang) => void; link?: ApprovalLink; stale: boolean; who: string; project: string; yourName: string;
   create: () => Promise<string>; withdraw: () => void; useNote: (text: string) => void; note: (s: string) => void;
 }) {
   const [busy, setBusy] = useState(false), [err, setErr] = useState("");
@@ -58,18 +60,18 @@ export default function LinkPanel({ lang, setLang, link, stale, who, project, yo
   const change = link?.status === "change" && !stale, some = link?.status === "partial" && !stale;
   const live = link && link.status === "pending" && !stale;
   return (<section className="apl" aria-label="Approval link">
-    <div className="apt"><b>{live ? `Waiting for ${who}` : change ? `${link.name} asked for a change` : some ? `${link.name} agreed to a part of it` : `Let ${who} approve on their phone`}</b>
+    <div className="apt"><b>{live ? `Waiting for ${who}` : change ? `${link.name} asked for a change` : some ? `${link.name} agreed to a part of it` : demo ? `Preview the approval as ${who}` : `Let ${who} approve on their phone`}</b>
       {some && link.shown && <Answered a={link.shown} parts={link.parts ?? []} />}
       <p>{live ? "This page updates by itself when the answer comes." : change ? <q>{link.note}</q> : some ? <>{link.note && <><q>{link.note}</q> </>}Change what is open, then send a new link with the whole agreement.</>
         : link?.gone ? "The server no longer knows the last link, so the client cannot open it. Make a new one."
         : stale ? "The project changed after you made the last link. Make a new one so the client sees the latest version."
-        : "They open a link, read the agreement and slide to say yes. No account needed."}</p></div>
+        : demo ? demoText(who) : "They open a link, read the agreement and slide to say yes. No account needed."}</p></div>
     {live ? <LinkBox token={link.token} text={text} cancel={withdraw} note={note} /> : <>
       <div className="askf"><span id="apll">{who === "the client" ? "The client" : who} reads</span><div className="lpick" role="group" aria-labelledby="apll">{LANGS.map(l => <button key={l.id} aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>{l.own}</button>)}</div></div>
       <div className="apb">
       {change && <button className="rbtn p" onClick={() => useNote(link.note ?? "")}>Read it as {who === "the client" ? "the client’s" : who + "’s"} reply</button>}
-      <button className={"rbtn" + (change ? "" : " p")} disabled={busy} onClick={make}>{busy ? "Making the link…" : link ? "Make a new link" : "Make an approval link"}</button>
-      {!link && <small>Anyone with the link can read this agreement and answer it, so send it only to your client. An approved page stays open for them{yourName ? "" : ". Add your name on the card first, so they know who sent it"}.</small>}
+      <button className={"rbtn" + (change ? "" : " p")} disabled={busy} onClick={make}>{busy ? "Making the link…" : link ? "Make a new link" : demo ? `Preview approval as ${who}` : "Make an approval link"}</button>
+      {!link && !demo && <small>Anyone with the link can read this agreement and answer it, so send it only to your client. An approved page stays open for them{yourName ? "" : ". Add your name on the card first, so they know who sent it"}.</small>}
     </div></>}
     {err && <p className="ferr" role="alert">{err === OFF ? "Approval links are not switched on for this copy of BriefReady yet. Use the message below instead." : err}</p>}
   </section>);

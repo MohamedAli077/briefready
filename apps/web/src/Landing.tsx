@@ -3,6 +3,7 @@ import Composer from "./Composer";
 import Reader from "./landing/Reader";
 import { useSeen } from "./landing/useSeen";
 import Fan from "./landing/Fan";
+import { toMessageBox } from "./nav";
 import { Moon, Sun, User } from "./icons";
 
 const WORDS: Record<string, string[]> = {
@@ -38,9 +39,9 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, dem
     <div className="land">
       <nav className="lnav">
         <span className="brand"><span className="mark">B</span>BriefReady</span>
-        <div className="links"><button onClick={() => go("try")}>Try it</button><button onClick={() => go("how")}>How it works</button><button onClick={() => go("why")}>Why it’s different</button>{onClients && <button onClick={onClients}>My clients</button>}</div>
+        <div className="links"><button onClick={toMessageBox}>Try it</button><button onClick={() => go("how")}>How it works</button><button onClick={() => go("why")}>Why it’s different</button>{onClients && <button onClick={onClients}>My clients</button>}</div>
         <div className="navact"><button className="ibtn" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"}>{theme === "dark" ? <Sun /> : <Moon />}</button>
-          <button className="btn primary" onClick={() => go("try")}>Review a request</button>
+          <button className="btn primary" onClick={toMessageBox}>Review a request</button>
           {account ?? <button className="btn ghost withi" onClick={onSignIn}><User />Sign in</button>}</div>
       </nav>
 
@@ -48,7 +49,7 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, dem
         <div className="wrap">
           <h1>Messy messages in.<br />A clear agreement out.</h1>
           <div className="hcta">
-            <button className="btn primary big" onClick={() => go("try")}>Review a request</button>
+            <button className="btn primary big" onClick={toMessageBox}>Review a request</button>
             <button className="tourbtn" onClick={tour}><span className="disc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg></span><span>Take the tour<small>About 90 seconds, with a demo project</small></span></button>
             <button className="dcard" onClick={demoSpace}><b>Judges: open the demo</b><span>9 made-up clients, no account, every screen filled in. It runs only in this browser. To try the AI, use Review a request</span></button>
           </div>

@@ -10,7 +10,7 @@ import { aiBeside, askedFrom, ownLines, replyFrom } from "./asks/reply";
 import { guessLang, known, say, type Lang } from "./lang";
 import { checkEvidence } from "./evidence";
 import { covers } from "./change";
-import { isConflict, SEP, STATUS_WORD } from "./details";
+import { fit, isConflict, SEP, STATUS_WORD } from "./details";
 import { applyCorrections, carryOver, corrections, diffReqs, mergeAi, steady, type StatusChange } from "./merge";
 import { parseChat, isChat, clientText, guessMe, type ChatMsg, type Span } from "./chat";
 import { LIMIT, DEVICE, DRAFTS, saveDraft, contentOf, listProjects, saveProject, replaceProjects, deleteProject, newId, getSettings, setSettings, exportProjects, importProjects, setScope, pendingIds, reconcile, rememberPerson, rescue, type Project, type Signed } from "./store";
@@ -27,7 +27,8 @@ import { bringBack, copyOf, flushSaves, onConflict, onKept, onSync, queueSave, r
 import { cloudCopy, cloudGone, cloudList, cloudSave, keepsData, refreshMe, seen as sawList, onSession, signedIn, signOut, type Session } from "./cloud";
 import Tabs from "./Tabs";
 import Auth from "./Auth";
-import Projects from "./Projects";
+import Projects, { type Place } from "./Projects";
+import { keepScroll, returned, returning, stepBack, toMessageBox, visit } from "./nav";
 import Account from "./Account";
 import Rail from "./Rail";
 import { still } from "./motion";
@@ -101,6 +102,8 @@ function backTo(now: Book, was: Book, label: string, shut: Set<string>): Book {
 }
 /** The findings as the user last saw them. Older projects only stored them once approved. */
 export const savedReqs = (p: Project) => p.reqs ?? (p.signed?.reqs?.length ? p.signed.reqs : undefined);
+/** Which small tabs belong to which step. */
+const PART_OF: Record<string, "read" | "ask" | "approve" | "extra"> = { 1: "read", 2: "ask", 3: "approve", 4: "extra" };
 const PARTS = { read: "open" as "open" | "agreed" | "message" | "map", ask: "pick" as "pick" | "own" | "send" | "reply", approve: "card" as "card" | "send" | "brief" | "list", extra: "new" as "new" | "story" | "history" };
 const tabOf = (step: string): Tab => (step === "score" ? "limits" : STEPS[+step - 1].tabs[0][0]);
 const stepOf = (t: Tab) => STEPS.findIndex(s => s.tabs.some(x => x[0] === t));
@@ -424,13 +427,15 @@ export default function App() {
   function myProjects() { goHome(session ? "home" : "clients"); }
 
   // The address follows the screen, and the screen follows the address when the user goes Back or Forward.
-  const here = started ? projectHash(pid, tab === "limits" ? "score" : String(stepOf(tab) + 1)) : view === "home" ? "" : "#" + view;
+  const here = started ? projectHash(pid, tab === "limits" ? "score" : String(stepOf(tab) + 1), tab === "limits" ? undefined : parts[PART_OF[String(stepOf(tab) + 1)]]) : view === "home" ? "" : "#" + view;
+  const showPart = (r: Route) => { const k = PART_OF[r.step]; if (k) setPart({ [k]: r.part ?? PARTS[k] } as Partial<typeof PARTS>); };
   const goTo = (hash: string) => {
     if (hash === "#signin") { if (!session) setAuthFor(""); return; }
     const r = parseRoute(hash);
     if (!r) { const v = viewOf(hash), to = v; if (started || view !== to) goHome(to); }
-    else if (started && r.id === pid) setTab(tabOf(r.step));
-    else if (!openProject(r.id, r.step)) { history.replaceState(null, "", location.pathname + location.search); goHome("home", true); }
+    else if (started && r.id === pid) { setTab(tabOf(r.step)); showPart(r); }
+    else if (openProject(r.id, r.step)) showPart(r);
+    else { history.replaceState(history.state, "", location.pathname + location.search); goHome("home", true); }
   };
   /** One yes, however it reached us: a new version, and the project shows exactly what was agreed. */
   function approve(id: string, v: { at: string; /** When the server saved the answer, so two devices write down the same thing. */ ts?: number; how: Method; by?: string; note?: string; reqs: Requirement[]; deal: Deal; agreement: Agreement }) {
@@ -683,7 +688,7 @@ export default function App() {
     clearInterval(typing.current); setTour(null); setTourPlay(false);
     if (own) goHome(session ? "about" : "home");
     if (own || !started) { setDraft(beforeTour.current); if (session && !own) goHome(); }
-    if (own) setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80);
+    if (own) setTimeout(toMessageBox, 80);
   }
   function moveTour(to: number) {
     if (tour === null) return;
@@ -700,21 +705,22 @@ export default function App() {
     else if (s.act === "extra") { try { sessionStorage.setItem("briefready.typing.extra." + pid, CHANGE_SAMPLES.ecommerce); } catch { /* the box stays empty */ } }
     setToast(null); setPart(s.part ?? {}); setTab(tabOf(String(s.step))); setTour(to);
   }
+  useEffect(keepScroll, []);
   const goToRef = useRef(goTo); goToRef.current = goTo;
-  useEffect(() => { const f = () => { clearInterval(typing.current); setTour(null); goToRef.current(location.hash); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []);
+  useEffect(() => { const f = () => { clearInterval(typing.current); setTour(null); returned(); goToRef.current(location.hash); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []);
   useEffect(() => {
     if (authFor !== null || wanted || appHash(location.hash) === here) return;
-    history.pushState(null, "", here || location.pathname + location.search);
+    visit(here || location.pathname + location.search);
   }, [here, authFor, wanted]);
   useEffect(() => {
     if (!wanted || (session && load === "loading")) return;
-    setWanted(null); goToRef.current(projectHash(wanted.id, wanted.step));
+    setWanted(null); goToRef.current(projectHash(wanted.id, wanted.step, wanted.part));
   }, [wanted, session, load]);
   useEffect(() => { setTyped(started ? "" : draft); }, [started, draft]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const score = useMemo(() => readiness(reqs, type, weights), [reqs, type, weights]);
   const stepNow = stepOf(tab);
-  useEffect(() => { if (started) window.scrollTo({ top: 0, behavior: "smooth" }); }, [stepNow, tab === "limits"]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (started && !returning()) window.scrollTo({ top: 0, behavior: "smooth" }); }, [stepNow, tab === "limits"]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!started || !pid) return;
     const p: Project = { id: pid, name: pname.trim() || "Untitled project", updated: Date.now(), score: score.value, raw, me: chat?.me ?? me, exclude, from, replies, typeOv, weights, signed, reqs, removed, done: [...done], asks: { extra: extraQs, gone: [...qGone], edits: qEdits, msg: msgEdit }, approval, ask, lang: langPick, book };
@@ -815,7 +821,19 @@ export default function App() {
   const stepWay = useRef({ at: 0, dir: 0 }), nowAt = tab === "limits" ? -1 : stepOf(tab);
   if (stepWay.current.at !== nowAt) stepWay.current = { at: nowAt, dir: Math.sign(nowAt - stepWay.current.at) };
   undoRef.current = undo; goneRef.current = removed; pidRef.current = pid;
-  const closeAuth = useCallback(() => { saveOnSignIn.current = false; setAuthFor(null); }, []);
+  const closeAuth = useCallback(() => {
+    saveOnSignIn.current = false; setAuthFor(null);
+    // Whoever was writing a message sees it again and can go on typing.
+    setTimeout(() => { const el = document.getElementById("req") as HTMLTextAreaElement | null; if (!el?.value.trim()) return; const b = el.getBoundingClientRect(); if (b.top < 60 || b.bottom > innerHeight) el.scrollIntoView({ block: "center", behavior: "instant" }); el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); }, 320);
+  }, []);
+  // A keyboard or a screen reader starts at the project, not at the button that opened it.
+  useEffect(() => { if (started && tour === null && authFor === null) document.getElementById("ptop")?.focus({ preventScroll: true }); }, [started, pid]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Opens a project at one place: a small tab, or one point. */
+  const openAt = (id: string, step?: string, to?: Place) => {
+    if (!openProject(id, step)) return;
+    const k = PART_OF[step ?? "1"]; if (to?.part && k) setPart({ [k]: to.part } as Partial<typeof PARTS>);
+    if (to?.point) { setActive(to.point); setTimeout(() => document.getElementById("f-" + to.point)?.scrollIntoView({ block: "center" }), 350); }
+  };
   setApart(started ? home === "demo" : view.startsWith("demo"));
   const authDlg = authFor !== null && <Auth reason={authFor || undefined} onClose={closeAuth} demo={() => { closeAuth(); goHome("demo"); }} />;
   const acct = session && <Account email={session.user.email ?? ""} verified={!!session.user.verified} note={note} onProjects={myProjects} onSignOut={leaveAccount} />;
@@ -826,10 +844,10 @@ export default function App() {
   const toggleTheme = () => { const next = theme === "dark" ? "light" : "dark"; switchTheme(next, () => setTheme(next)); };
   if (wanted && !started) return <div className="boot" role="status"><span className="mark">B</span>Opening your project…</div>;
   const page = view.endsWith("money") ? "money" as const : "clients" as const;
-  if (!started && view.startsWith("demo")) return (<><Projects key="demo" page={page} go={p => goHome(p === "money" ? "demo-money" : "demo")} demo={{ reset: () => { setDemoName(DEMO_ME); setDemoPs(openWorkspace(true)); note("The demo is as it was at the start"); }, exit: () => goHome("home") }} email="" verified answered={new Set()} projects={demoPs} temporary={false} load="ready" retry={() => undefined} onTour={startTour} open={(id, step, send) => { if (openProject(id, step) && send) setPart({ ask: "send", approve: "send" }); }} composer={composer} theme={theme} toggleTheme={toggleTheme}
+  if (!started && view.startsWith("demo")) return (<><Projects key="demo" page={page} go={p => goHome(p === "money" ? "demo-money" : "demo")} demo={{ reset: () => { setDemoName(DEMO_ME); setDemoPs(openWorkspace(true)); note("The demo is as it was at the start"); }, exit: () => goHome("home") }} email="" verified answered={new Set()} projects={demoPs} temporary={false} load="ready" retry={() => undefined} onTour={startTour} open={openAt} composer={composer} theme={theme} toggleTheme={toggleTheme}
     device={[]} removeHere={() => undefined} addDevice={async () => undefined} signOut={() => undefined} restore={async () => false} importFile={() => undefined} exportAll={() => undefined}
     remove={removeDemo} rename={(p, name) => { saveProject({ ...p, name, updated: Date.now() }, DEMO); setDemoPs(listProjects(DEMO)); note("Renamed"); }} exportOne={p => download("briefready-demo-project.json", exportProjects([p]), "application/json")} />{toastEl}</>);
-  if (!started && session && view !== "about") return (<><Projects page={page} go={p => goHome(p === "money" ? "money" : "home")} email={session.user.email ?? ""} verified={!!session.user.verified} answered={answered} projects={projects} temporary={temporary} load={load} retry={() => void loadCloud(uid.current)} onTour={startTour} open={(id, step) => void openProject(id, step)} composer={composer} theme={theme} toggleTheme={toggleTheme}
+  if (!started && session && view !== "about") return (<><Projects page={page} go={p => goHome(p === "money" ? "money" : "home")} email={session.user.email ?? ""} verified={!!session.user.verified} answered={answered} projects={projects} temporary={temporary} load={load} retry={() => void loadCloud(uid.current)} onTour={startTour} open={openAt} composer={composer} theme={theme} toggleTheme={toggleTheme}
     device={device} removeHere={removeHere} addDevice={addDevice}
     remove={removeAccount} rename={(p, name) => { const q = { ...p, name, updated: Date.now() }; if (!saveProject(q)) return note("This browser has no space left, so the name was not changed."); queueSave(q); setProjects(listProjects()); note("Renamed"); }}
     exportOne={p => download("briefready-project.json", exportProjects([p]), "application/json")}
@@ -838,7 +856,7 @@ export default function App() {
     exportAll={() => download("briefready-projects.json", exportProjects(), "application/json")}
     importFile={async f => { if (!f) return; const r = importProjects(await f.text()); if (!r) return note("That file is not a BriefReady backup."); if (r.demo && !r.restored.length) return note("That file holds demo projects. They are made up, so they are not added to your own."); r.restored.forEach(bringBack); setProjects(listProjects()); note(r.lost ? `${r.restored.length} restored, ${r.lost} not. This browser is full, or the list already has 200 projects. Delete some and try again.` : r.restored.length ? `${r.restored.length} project${r.restored.length === 1 ? "" : "s"} restored.${r.kept ? ` ${r.kept} already here and newer, so kept.` : ""}` : r.kept ? "Everything in that backup is already here." : "That backup has no projects in it."); }} />{toastEl}</>);
   // Without an account every page works too, with the projects of this browser.
-  if (!started && !session && !authDlg && (view === "clients" || view === "money")) return (<><Projects key="guest" page={page} go={goHome} guest={{ signIn: () => askSignIn(), home: () => goHome("home"), demo: () => goHome("demo") }} email="" verified answered={new Set()} projects={device} temporary={false} load="ready" retry={() => undefined} onTour={startTour} open={(id, step) => void openProject(id, step)} composer={composer} theme={theme} toggleTheme={toggleTheme}
+  if (!started && !session && !authDlg && (view === "clients" || view === "money")) return (<><Projects key="guest" page={page} go={goHome} guest={{ signIn: () => askSignIn(), home: () => goHome("home"), demo: () => goHome("demo") }} email="" verified answered={new Set()} projects={device} temporary={false} load="ready" retry={() => undefined} onTour={startTour} open={openAt} composer={composer} theme={theme} toggleTheme={toggleTheme}
     device={[]} removeHere={removeHere} addDevice={async () => undefined} signOut={() => undefined} restore={async () => false}
     remove={p => removeHere(p.id)} rename={(p, name) => { if (!saveProject({ ...p, name, updated: Date.now() }, DEVICE)) return note("This browser has no space left, so the name was not changed."); setDevice(listProjects(DEVICE)); note("Renamed"); }}
     exportOne={p => download("briefready-project.json", exportProjects([p]), "application/json")} exportAll={() => download("briefready-projects.json", exportProjects(listProjects(DEVICE)), "application/json")}
@@ -851,20 +869,20 @@ export default function App() {
       <main className="ws wsx" data-step={tab === "limits" ? undefined : stepOf(tab) + 1} style={authDlg ? { visibility: "hidden" } : undefined}>
         <Rail onTour={startTour} active={tab === "limits" ? "score" : "project"} theme={theme} toggleTheme={toggleTheme}
           onHome={() => goHome()} onClients={() => (home === "demo" || session ? goHome() : goHome("clients"))} onMoney={() => goHome(home === "demo" ? "demo-money" : "money")}
-          onNew={() => { goHome("home"); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }}
+          onNew={() => { goHome("home"); setTimeout(toMessageBox, 80); }}
           onScore={() => setTab(tab === "limits" ? "review" : "limits")}
           account={session ? <Account email={session.user.email ?? ""} verified={!!session.user.verified} note={note} onProjects={myProjects} onSignOut={leaveAccount} compact /> : undefined} onSignIn={() => askSignIn()} />
         <header className="ch">
           <div className="chtop">
             <span className="iav" aria-hidden="true">{(pname || "P")[0].toUpperCase()}</span>
-            <div className="phn"><label className="vh" htmlFor="pname">Project name</label><input id="pname" value={pname} onChange={e => setPname(e.target.value)} title="Click to rename" />
+            <div className="phn"><label className="vh" htmlFor="pname">Project name</label><NameBox value={pname} set={setPname} />
               <small aria-live="polite">{home === "demo" ? "Demo, only in this browser" : isExample(pid) ? "Example, not saved with your projects" : home === "none" ? "Tour, not saved" : home === "device" ? <span className="savd">Saved on this device</span> : sync === "saving" ? "Saving…" : sync === "failed" ? "Not saved to your account yet" : <span className="savd">Saved</span>}
                 {lifeOf(book) ? <>. {lifeOf(book)!.label}</> : null}{signed ? <>. Approved {signed.at.replace(/,.*$/, "")}</> : null}{!lifeOf(book) && original && !(signed && qs.length > 0 && state === "Some points are still open") ? <>. {state}</> : null}<span className="aist" title="The second look covers the clear points with a quote. Your goal, what you decided yourself and answers from a link are not part of it.">{busy ? ". Reading with AI…" : aiNote.startsWith("off") ? ". AI is offline" : aiNote.startsWith("ok") ? (unchecked ? `. Read by AI. ${unchecked} not double-checked` : checked === null ? ". Read by AI" : checked ? `. Double check: ${checked} to ask, ${twice} clear` : `. AI double-checked ${twice} of ${clear} clear points`) : ""}</span></small></div>
             <Ready value={score.value} reqs={reqs} pid={pid} open={() => setTab("limits")} left={signed && !drifted && !noJob ? qs.length : 0} ask={() => setTab(STEPS[1].tabs[0][0])} />
             {home === "device" && !session ? <button className="rbtn" onClick={() => askSignIn("Sign in and this project is added to your account.", true)}>Sign in to back up</button>
               : home !== "account" && home !== "demo" && !isExample(pid) ? <button className="rbtn" onClick={keepOpenProject}>{session ? "Save to my account" : "Save a copy"}</button>
               : sync === "failed" ? <button className="rbtn" onClick={() => void retrySaves(pendingIds())}>Try syncing again</button> : null}
-            <details className="exp opts"><summary>Options</summary><div className="menu" onClick={e => { if ((e.target as HTMLElement).closest("button")) e.currentTarget.parentElement?.removeAttribute("open"); }}>
+            <details className="exp opts" onToggle={e => { const m = e.currentTarget.querySelector<HTMLElement>(".menu"); if (e.currentTarget.open && m) m.style.setProperty("--room", Math.max(150, innerHeight - m.getBoundingClientRect().top - 10) + "px"); }}><summary>Options</summary><div className="menu" onClick={e => { if ((e.target as HTMLElement).closest("button")) e.currentTarget.parentElement?.removeAttribute("open"); }}>
               <button className="onsmall" onClick={() => setTab("limits")}>How the score works</button>
               <label className="optt" htmlFor="pt">Project type</label><select id="pt" value={type} onChange={e => changeType(e.target.value)}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
               {undos.length > 0 && <button onClick={undo} title="Ctrl + Z">Undo: {undos[undos.length - 1].label.toLowerCase()}</button>}
@@ -872,7 +890,7 @@ export default function App() {
               {aiNote.startsWith("off") && !busy && <p>AI is offline, so built-in rules were used. {aiNote.slice(4)}</p>}
               <hr />
               <button onClick={() => copy(brief, note)}>Copy brief</button>
-              <button onClick={() => copy(questionsText(qs.map(q => ({ ...q, text: qEdits[q.id] ?? q.text }))), note)}>Copy questions</button>
+              <button disabled={!qs.length} onClick={() => copy(questionsText(qs.map(q => ({ ...q, text: qEdits[q.id] ?? q.text }))), note)}>Copy questions</button>
               <button onClick={() => download("brief.md", brief, "text/markdown")}>Download brief</button>
               <button onClick={() => download("analysis.json", JSON.stringify({ projectType: type, readiness: score.value, requirements: reqs, questions: qs }, null, 2), "application/json")}>Download data</button>
               <button onClick={() => { setPaper("brief"); setTab("brief"); printPage(pname + " brief"); }}>Print the full brief or save it as PDF</button>
@@ -886,7 +904,8 @@ export default function App() {
           {home === "demo" && tab !== "limits" && <aside className="dbar" aria-label="Demo"><span>Made-up client. Nothing leaves this browser.</span><button onClick={() => goHome("demo")}>All demo clients</button><button onClick={() => goHome("home")}>Leave</button></aside>}
           {isExample(pid) && tab !== "limits" && <aside className="example" aria-label="Made-up example"><p><b>A made-up project.</b> Nobody here is real, and nothing is sent to anyone.</p>
             <div>{([["The agreement", () => { setPart({ approve: "card" }); setTab("brief"); }], ["The photos came late", () => { setPart({ approve: "list" }); setTab("brief"); }], ["She asks for more", () => { setPart({ extra: "new" }); setTab("scope"); }], ["Start again", openExample]] as [string, () => void][]).map(([t, f]) => <button key={t} className="link" onClick={f}>{t}</button>)}</div></aside>}
-          <h1 className={tab === "limits" ? "lh" : "vh"}>{tab === "limits" ? "How the score works" : STEPS[stepOf(tab)]?.label}</h1>
+          {tab === "limits" && <button className="link backto" onClick={() => stepBack(() => setTab("review"))}>← Back to the project</button>}
+          <h1 id="ptop" tabIndex={-1} className={tab === "limits" ? "lh" : "vh"}>{tab === "limits" ? "How the score works" : STEPS[stepOf(tab)]?.label}</h1>
           {!noJob && !busy && reqs.length > 0 && reqs.every(r => !r.evidence && r.manual === undefined) && <p className="snote warn" role="status">Nothing about a project was found in this message. Check that you pasted the right text, or ask the questions below.</p>}
           <OldLinks pid={pid} shown={[...(approval?.status === "pending" ? [approval.token] : []), ...(ask?.status === "pending" ? [ask.token] : []), ...sent.map(o => o.token!)]} />
           {injection && <p className="snote warn" role="alert">The message tried to give the tool instructions. They were ignored.</p>}
@@ -896,7 +915,7 @@ export default function App() {
           {tab === "review" && <Reading busy={busy} checking={checkingNow} points={reqs.filter(r => r.status !== "Missing").length} />}
           {tab === "review" && aiNote.startsWith("off") && !busy && tour === null && replies.length === 0 && <p className="airest">The AI could not be reached, so the built-in rules read this message. <button className="link" onClick={recheck}>Try the AI again</button></p>}
           {noJob && tab !== "limits" ? <section className="rpanel nojob" role="status"><h2 className="rph">This does not look like a project message</h2><p className="rsub">There is no work, price or feature in it, so there is nothing to ask or agree on yet. The message says: “{original.trim()}”</p>
-            <div className="rbar"><button className="btn primary" onClick={() => { goHome("home"); setTimeout(() => document.getElementById("try")?.scrollIntoView({ behavior: "smooth" }), 80); }}>Paste another message</button><button className="rbtn" onClick={() => { setAsJob(pid); recheck(); }}>It is about a project, read it anyway</button></div></section> :
+            <div className="rbar"><button className="btn primary" onClick={() => { goHome("home"); setTimeout(toMessageBox, 80); }}>Paste another message</button><button className="rbtn" onClick={() => { setAsJob(pid); recheck(); }}>It is about a project, read it anyway</button></div></section> :
           <div className="stepin" key={tab === "limits" ? "limits" : stepOf(tab)} data-dir={stepWay.current.dir}>
           {tab === "review" && <Tabs label="Read" on={parts.read} pick={read => { setActive(null); setPart({ read }); }} items={[["open", "Still open", reqs.filter(r => r.status !== "Confirmed").length], ["agreed", "Clear from message", reqs.filter(r => r.status === "Confirmed").length], ["message", "Message"], ["map", "Word map"]]} />}
           {tab === "review" && parts.read === "map" && <Threads full={full} originalLength={original.length} sep={SEP} spans={chat?.spans} who={clientWho} reqs={reqs} active={active} setActive={setActive} asked={inQuestions} ask={toggleQ} />}
@@ -909,9 +928,9 @@ export default function App() {
                 focus={id => { const el = document.getElementById("q-" + id); el?.scrollIntoView({ behavior: "smooth", block: "center" }); el?.querySelector("textarea")?.focus({ preventScroll: true }); }} />} isStandard={isStandard} kind={TYPES.find(t => t[0] === type)?.[1] ?? type} unasked={unasked} askAll={() => unasked.forEach(toggleQ)} allQs={allQs} qGone={qGone} setQGone={setQGone} qEdits={qEdits} setQEdits={setQEdits} who={clientWho}
                 addOwn={t => setExtraQs(x => [...x, { id: "O-" + Date.now().toString(36), text: t, priority: 2, reqId: "", impact: undefined }])}
                 removeOwn={id => setExtraQs(x => x.filter(q => q.id !== id))}
-                msg={msg} setMsg={setMsgEdit} resetMsg={() => setMsgEdit(null)} edited={msgEdit !== null}
+                waiting={ask?.status === "pending"} onApproval={() => { setPart({ approve: "card" }); setTab("brief"); }} msg={msg} setMsg={setMsgEdit} resetMsg={() => setMsgEdit(null)} edited={msgEdit !== null}
                 share={<Share text={msg} subject="A few questions about your project" note={note} />}
-                link={<AskPanel key={ask?.token ?? "none"} link={ask} count={qs.length} who={clientWho} note={note} lang={lang} setLang={setLangPick}
+                link={<AskPanel demo={home === "demo"} key={ask?.token ?? "none"} link={ask} count={qs.length} who={clientWho} note={note} lang={lang} setLang={setLangPick}
                   yourName={yourName} setYourName={nameMe}
                   stale={ask?.status === "pending" && (ask.lang !== lang || JSON.stringify(ask.asked.map(q => q.text)) !== JSON.stringify(askedFrom(qs, textOf, reqs).slice(0, 40).map(q => q.text)))}
                   create={makeAsk} withdraw={dropAsk} onSeeAnswers={() => setPart({ ask: "reply" })}
@@ -924,7 +943,7 @@ export default function App() {
             <Approve part={parts.approve} setPart={approve => setPart({ approve })} reqs={agreed} drifted={drifted} onAsk={() => setTab("questions")} onProof={() => { setPart({ read: "map" }); setTab("review"); }} who={clientWho} project={pname} kind={TYPES.find(t => t[0] === type)?.[1] ?? type} yourName={yourName} setYourName={nameMe}
               signedAt={signed?.at} signedBy={signed?.by} shown={signed?.agreement} deal={signed ? signed.deal ?? bookOf(undefined).deal : book.deal} edits={signed ? {} : book.assume} how={signed?.how} version={signed ? signed.n : (inForce(book)?.n ?? 0) + 1}
               terms={<TermsEdit key={pid} deal={book.deal} set={deal => setBook(b => ({ ...b, deal }))} lines={talk} reqs={reqs} edits={book.assume} setEdits={assume => setBook(b => ({ ...b, assume }))} who={clientWho === "the client" ? "The client" : clientWho} />}
-              link={<LinkPanel key={approval?.token ?? "none"} lang={lang} setLang={setLangPick} link={approval} stale={linkStale} who={clientWho} project={pname} yourName={yourName} create={makeLink} withdraw={dropLink} note={note}
+              link={<LinkPanel demo={home === "demo"} key={approval?.token ?? "none"} lang={lang} setLang={setLangPick} link={approval} stale={linkStale} who={clientWho} project={pname} yourName={yourName} create={makeLink} withdraw={dropLink} note={note}
                 useNote={t => { if (applyReply(t, "Applied the change request")) setTab("questions"); }} />}
               msg={smsg} setMsg={setSignEdit} resetMsg={() => setSignEdit(null)} edited={signEdit !== null}
               share={stop && !signed ? <p className="twarn" role="alert">{stop} <button className="link" onClick={moneyOk}>Go to the price</button></p> : <>{lang !== "en" && <p className="hint">This message is in English. The link opens in {lang === "hi" ? "Hindi" : "Telugu"} for the client.</p>}<Share text={smsg} subject="Please confirm the project scope" note={note} primary="Copy" /></>}
@@ -969,6 +988,13 @@ export default function App() {
   );
 }
 
+
+/** The project's name. A long one goes on in the next line, so two projects of one client can be told apart. */
+function NameBox({ value, set }: { value: string; set: (s: string) => void }) {
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { const f = () => fit(box.current); f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, [value]);
+  return <textarea id="pname" ref={box} rows={1} value={value} title="Click to rename" onChange={e => set(e.target.value.replace(/\n/g, " "))} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} />;
+}
 
 /** One row of ways to send a message: WhatsApp, Gmail, the default mail app, or copy. All open in a new tab. */
 function Share({ text, subject, note, primary = "Copy message" }: { text: string; subject: string; note: (s: string) => void; primary?: string }) {

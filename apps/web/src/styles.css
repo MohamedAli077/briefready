@@ -605,8 +605,8 @@ blockquote cite.when{display:block;margin-top:4px;font-style:normal;font-family:
 .wsx .irail{position:sticky;top:0;height:100vh}
 .ilogo{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:var(--t6)}
 .phn{min-width:0;flex:1;display:flex;flex-direction:column}
-.phn input{border:0;background:none;font:inherit;font-size:var(--t5);font-weight:700;color:var(--ink);padding:2px 4px;margin-left:-4px;border-radius:var(--r1);width:100%;text-overflow:ellipsis}
-.phn input:hover{background:var(--wall)}.phn input:focus{outline:none;background:var(--paper);box-shadow:0 0 0 2px color-mix(in srgb,var(--btn) 35%,transparent)}
+.phn textarea{border:0;background:none;font:inherit;font-size:var(--t5);font-weight:700;color:var(--ink);padding:2px 4px;margin-left:-4px;border-radius:var(--r1);width:100%;text-overflow:ellipsis}
+.phn textarea:hover{background:var(--wall)}.phn textarea:focus{outline:none;background:var(--paper);box-shadow:0 0 0 2px color-mix(in srgb,var(--btn) 35%,transparent)}
 .phn small{font-size:var(--t1);color:var(--ink2)}.phn .link{font-size:var(--t1);color:var(--btn);padding:0;text-decoration:none}
 .wsx .snote{margin:0 18px 16px}
 .wsx .main{padding:28px 40px 72px;max-width:1240px}

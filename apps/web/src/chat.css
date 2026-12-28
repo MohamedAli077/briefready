@@ -10,7 +10,7 @@
 .iav{background:var(--tint)!important;color:var(--accent)!important;width:40px;height:40px;font-size:var(--t5)}
 .ch{grid-column:2;grid-row:1;position:sticky;top:0;z-index:12;background:var(--white);border-bottom:1px solid var(--line);padding:12px 28px 0}
 .chtop{display:flex;align-items:center;gap:12px}
-.chtop .phn input{font-size:var(--t6)}.chtop .phn small{padding-left:0}
+.chtop .phn textarea{font-size:var(--t6)}.chtop .phn small{padding-left:0}
 .chscore{position:relative;font-variant-numeric:tabular-nums;border:0;background:none;color:var(--ink2);font:inherit;font-size:var(--t4);padding:8px 10px;border-radius:var(--r2);cursor:pointer;white-space:nowrap}
 /* What moved the score, under it, without pushing anything */
 .chmove{position:absolute;right:0;top:calc(100% + 2px);z-index:13;max-width:280px;overflow:hidden;text-overflow:ellipsis;padding:6px 10px;border-radius:var(--r2);background:var(--okbg);color:var(--ok);font-size:var(--t2);font-weight:550;box-shadow:var(--shadow);animation:paneIn var(--m3) var(--e-in) both}
@@ -25,7 +25,7 @@
 .airest{margin:0 0 20px;font-size:var(--t3);color:var(--ink2)}.airest .link{font-size:inherit}
 .chscore:hover{background:var(--wall)}.chscore b{color:var(--ink);font-size:var(--t6)}
 .ch .rbtn,.opts>summary{padding:8px 14px;font-size:var(--t3);font-weight:600;border-radius:var(--r2);white-space:nowrap}
-.opts .menu{width:270px;max-height:calc(100vh - 90px);overflow:auto}
+.opts .menu{width:270px;max-height:var(--room,calc(100vh - 90px));overflow:auto}
 .opts .menu button{font-size:var(--t4)}.opts .menu p{margin:4px 12px 8px;font-size:var(--t2);color:var(--ink2)}
 .opts hr{width:100%;border:0;border-top:1px solid var(--line);margin:6px 0}
 .optt{font-size:var(--t2);color:var(--ink2);padding:6px 12px 4px}

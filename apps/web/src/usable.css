@@ -1,0 +1,42 @@
+/* Small things that make the screens easier to use. Loaded last. */
+
+/* The bar at the bottom covers the whole width of the list, and nothing that gets the focus hides behind it. */
+.wsx .rbar{margin-inline:-10px;padding-inline:10px;z-index:5;box-shadow:0 -10px 14px -6px var(--white)}
+html:has(.rbar){scroll-padding-bottom:96px}
+
+/* A long project name goes on in the next line. */
+.phn textarea{display:block;resize:none;overflow:hidden;line-height:1.25;min-height:0;box-sizing:border-box;overflow-wrap:anywhere}
+.ipt h2{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#ptop:focus{outline:none}
+.backto{display:inline-block;margin:0 0 14px;text-decoration:none;font-size:var(--t4)}.backto:hover{text-decoration:underline}
+
+/* Nothing to send. */
+.nosend{padding:4px 0 8px}.nsb{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+/* Quick look: every line opens that point, and the marks are signs, not boxes to tick. */
+.lc .lr{width:100%;border:0;border-top:1px solid var(--ib-soft);background:none;color:inherit;font:inherit;font-size:var(--t3);text-align:left;cursor:pointer;padding:9px 6px;margin:0;border-radius:0}
+.lc h3+.lr{border-top:0}.lc .lr:hover{background:var(--wall)}.lrt{flex:1;min-width:0}
+.sti{flex:none;width:18px;text-align:center;font-weight:700;color:var(--mid)}.sti.ok{color:var(--ok)}
+.bub mark[role=button]{cursor:pointer;text-decoration:underline dashed;text-underline-offset:3px}.bub mark[role=button]:hover{background:var(--pick)}
+.track li button{display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:inherit;padding:8px 0;cursor:pointer;border-radius:var(--r1)}
+.track li button:disabled{cursor:default}.track li button:not(:disabled):hover{text-decoration:underline;text-underline-offset:4px}
+.exp .menu .danger{border-top:1px solid var(--line);border-radius:0;margin-top:6px;padding-top:12px}.exp .menu .danger:only-child{border-top:0;margin-top:0;padding-top:9px}
+.qlook svg{display:none}
+
+@media (max-width:820px){
+  .crow .rbtn.qlook{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;flex:none}.qlook svg{display:block}.qlook span{display:none}
+  .crow{gap:6px}.rowm>summary{border:1px solid var(--line)!important;border-radius:var(--r2)!important;width:44px!important;height:44px!important}
+}
+@media (max-width:480px){
+  .crow .crb{grid-template-columns:44px minmax(0,1fr);row-gap:2px}.crow .cre{grid-column:2;display:flex;gap:10px;align-items:baseline;text-align:left}.crow .cre time{order:2}
+  .track li{gap:4px;padding-right:4px}.track li button{gap:5px}
+}
+
+/* Tabs and tools stand in two even columns on a phone. */
+@media (max-width:520px){
+  .tabs:has(>button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs:has(>button:nth-child(4))>button{width:100%;margin:0;justify-content:center;text-align:center}
+  .tabs:has(>button:nth-child(4)),.tabs[data-more]{-webkit-mask-image:none!important;mask-image:none!important}
+  .cbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 12px}.cbar .sp{display:none}.cbar .voice.compact{display:contents}
+  .cbar .tbtn,.cbar .tsel{width:100%;box-sizing:border-box;justify-content:center;min-height:44px;margin:0;border:1px solid var(--line);border-radius:var(--r2);background:var(--white)}
+  .cbar .btn.primary{grid-column:1/-1;margin-top:0}.cbar:not(:has(.demo)) .tsel{grid-column:1/-1}
+}
