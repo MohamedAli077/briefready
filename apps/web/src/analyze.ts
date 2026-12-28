@@ -19,7 +19,7 @@ import { spelled, western } from "./lang";
 import { answeredBy } from "./tidy";
 import { doneText, isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
-import { THING_NAMES, approvals, eventAndDue, insidePrice, isOrder, onlyDetail, othersPrice, noBudget, plainPairs, ordered, otherWishes, plainWish, roundsSaid, takenOut, THEIR_SUM } from "./noticed";
+import { THING_NAMES, approvals, eventAndDue, insidePrice, isOrder, lastOrders, maybeSum, unlessNamed, onlyDetail, othersPrice, noBudget, plainPairs, ordered, otherWishes, plainWish, roundsSaid, takenOut, THEIR_SUM } from "./noticed";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
@@ -831,8 +831,14 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // "డబ్బులు మిగిలితేనే మ్యాప్ పెట్టండి": the same words, once as written and once by name, are one condition.
   const byName = (r: Requirement) => /^Only if: /.test(r.text) && (THING_NAMES.has(r.text.slice(9)) || FEATURES.some(([n]) => n === r.text.slice(9)));
   for (let i = reqs.length - 1; i >= 0; i--) { const r = reqs[i]; if (/^Only if: \S+(?: \S+){1,2}$/.test(r.text) && !byName(r) && r.start !== undefined && reqs.some(x => x !== r && x.start !== undefined && byName(x) && x.start >= r.start! && x.end! <= r.end! && x.end! - x.start < r.end! - r.start!)) reqs.splice(i, 1); }
+  // "No gallery unless the venue sends photos": one condition, not a no and a condition.
+  for (const r of reqs.filter(r => /^Only if: /.test(r.text) && r.start !== undefined && /(?<![\p{L}\p{M}])unless(?![\p{L}\p{M}])/iu.test(text.slice(...lineAt(text, r.start))))) for (const x of reqs.filter(x => x.text.toLowerCase() === "excluded: " + r.text.slice(9).toLowerCase() && x.start !== undefined && lineAt(text, x.start)[0] === lineAt(text, r.start!)[0])) reqs.splice(reqs.indexOf(x), 1);
+  for (const w of unlessNamed(text)) if (!reqs.some(r => r.text === "Only if: " + w.name)) {
+    for (const r of reqs.filter(r => r.start !== undefined && r.start < w.at + w.len && r.end! > w.at && r.category !== "objective")) reqs.splice(reqs.indexOf(r), 1);
+    add("feature", "Only if: " + w.name, "Unclear", { index: w.at, len: w.len }, "The client ties this to a condition. Ask before you include it.");
+  }
   // "Add a cart and a gallery wait remove just the cart": only the cart goes.
-  for (const w of [...takenOut(text), ...plainPairs(text)]) {
+  for (const w of [...takenOut(text), ...plainPairs(text), ...lastOrders(text)]) {
     const name = w.name.toLowerCase(), mine = reqs.filter(r => r.category !== "objective" && r.status !== "Missing" && !/^(?:Only if|Later|To settle|Client|Project|Included|Approv)/.test(r.text) && (r.text.toLowerCase().replace(/^excluded: /, "") === name || r.category === "feature" && w.re.test(r.text)));
     if (mine.length && mine.every(r => r.status === "Confirmed" && /^Excluded/.test(r.text) !== w.stays)) continue;
     for (const r of mine) reqs.splice(reqs.indexOf(r), 1);
@@ -849,7 +855,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   if (noPay && /\bno cash\b|\bcash (?:nahi+n?|vaddu)\b|\bwithout cash\b/i.test(text) && /\bpay(?:ments?|ing)?\s+(?:(?:only|online)\s+)?(?:by|through|via|with|using|on)\s+(?:upi|cards?|razorpay|paytm|phonepe|gpay|google pay)\b/i.test(text) && !/\b(?:no|without|skip|remove|drop|don['’]?t (?:need|want|add)) (?:any |the )?(?:online )?payments?\b|\bpayments? (?:nahi|vaddu)|\bif\b|\?/i.test(text)) { noPay.text = "Online payments"; noPay.why = "The client wants payments, and says no only to cash."; }
   // "We need a menu and table booking on the site"
   const menu = !["logo", "video", "marketing", "content"].includes(type) && !reqs.some(r => /menu/i.test(r.text + (r.category === "objective" ? "" : r.evidence ?? ""))) ? /\b(?:need|want|add|include)\s+(?:a|an|the|our)\s+(?:(?:food|digital|online)\s+)?menu\b(?!\s*(?:cards?|design|bar|photos?|items?|later|if|maybe|or not))/i.exec(text) : null;
-  const menuToo = menu || ["logo", "video", "marketing", "content"].includes(type) || reqs.some(r => /menu/i.test(r.text)) ? null : /\bmenu(?:\s+(?:page|section))?\s+(?:ke saath|ke sath|bhi|kuda|tho|cha+h?iy?ey?|chahie|chaiye|ka+[vw]a+li|pettandi|undali|laga do|add kar\w*)\b(?!\s+(?:nahi|vaddu|ho toh?))/i.exec(text);
+  const menuToo = menu || ["logo", "video", "marketing", "content"].includes(type) || reqs.some(r => /menu/i.test(r.text)) ? null : /\bmenu(?:\s+(?:page|section))?\s+(?:ke saath|ke sath|bhi|kuda|tho|cha+h?iy?ey?|chahie|chaiye|ka+[vw]a+li|pettandi|undali|laga do|add kar\w*)\b(?!\s+(?:nahi|vaddu|ho toh?))|\bwith an?\s+(?:online |digital |food )?menu\b(?!\s+(?:card|bar|board|design|print))/i.exec(text);
   if (menuToo && !/\b(?:nahi+n?|vad+h?u|if|agar|shayad|baad|later|not?|unte|tarvata|tha)\b/i.test(text.slice(...lineAt(text, menuToo.index)))) add("feature", "Menu", "Confirmed", { index: menuToo.index, len: menuToo[0].length }, "The capability is explicitly requested. Implementation details may remain open.");
   if (menu && plainWish(text, menu.index)) add("feature", "Menu", "Confirmed", { index: menu.index, len: menu[0].length }, "The capability is explicitly requested. Implementation details may remain open.");
   const inside = insidePrice(text); if (inside && !reqs.some(r => /^(?:Included in the price|Excluded): /.test(r.text) && r.text.toLowerCase().includes(inside.text))) add("deliverable", "Included in the price: " + inside.text, "Confirmed", { index: inside.at, len: inside.len }, "The client expects this inside the price. Who runs it is a separate decision.");
@@ -862,6 +868,9 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     else if (!reqs.some(r => r.status === "Unclear" && r.start !== undefined && r.category !== "design" && (r.start < a.at + a.len && r.end! > a.at || (r.category === "feature" || r.weightKey === "budget" || /^(?:Only if|Conflicting)/.test(r.text)) && lineAt(text, r.start)[0] === lineAt(text, a.at)[0]))) { add("decision", "Approval still pending" + (a.text ? ": " + a.text : ""), "Unclear", { index: a.at, len: a.len }, "Somebody on the client's side still has to say yes. Ask who decides, and start this part after the yes."); reqs[reqs.length - 1].doubt = true; }
   }
   // "Other studio quoted 37000, we haven't fixed our budget": an amount in a message without a budget is no budget.
+  const soft = reqs.some(r => r.weightKey === "budget" && r.status !== "Missing") ? undefined : maybeSum(text);
+  if (soft && !tricked(text, soft.at)) add("constraint", "Budget: " + text.slice(soft.at, soft.at + soft.len), "Unclear", { index: soft.at, len: soft.len }, "The amount is not firm yet. Ask for the most they can spend.", "budget");
+  for (const r of reqs) if (r.weightKey === "budget" && r.status === "Confirmed" && r.start !== undefined && /\bstill (?:checking|asking|talking|discussing|confirming)\b|\b(?:need|have|got) to (?:ask|check|confirm|talk)\b/i.test(text.slice(...lineAt(text, r.start))) && unsureSum(text, Math.max(r.start, text.slice(0, r.end).search(/\d[\d,.]*\s*k?[^\d]*$/i)), r.end!)) { r.status = "Unclear"; r.why = "The amount is not firm yet. Ask for the most they can spend."; }
   const none = noBudget(text); if (none >= 0) for (const r of reqs) if (r.weightKey === "budget" && r.status === "Confirmed" && r.start !== undefined && !(r.start > none && !THEIR_SUM.test(text.slice(...lineAt(text, r.start))) && /[.!?।\n]\s|(?<![\p{L}\p{M}])(?:now|actually|ab|ippudu|final|अब|ఇప్పుడు)(?![\p{L}\p{M}])/iu.test(text.slice(none, r.start)))) { r.status = "Unclear"; r.why = "The client says the budget is not decided yet. Ask what they can spend."; }
   // "Another agency quoted 40000": the amount is not the client's own.
   for (const r of reqs) if (r.weightKey === "budget" && r.status === "Unclear" && /^Budget: /.test(r.text) && r.start !== undefined && othersPrice(text, r.start, r.end! - r.start)) { r.text = "Somebody else's price: " + r.text.slice(8); r.why = "Another company named this amount. It is not the client's budget. Ask what they can spend."; }

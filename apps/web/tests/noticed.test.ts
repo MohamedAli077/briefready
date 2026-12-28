@@ -115,3 +115,29 @@ describe("a half answer gets the next question, not the same one", () => {
   test.each([["design", "I have brand colours", /Which brand colours/], ["design", "I like another website", /Which website/], ["goal", "More enquiries", /How many enquiries/], ["goal", "More sales", /How many more sales/], ["goal", "More followers", /How many followers/]])("%s: %s", (key, pick, next) => { const q = after(key, pick); expect(q?.text).toMatch(next); expect(askedFrom([q!], x => x.text, [])[0].options).toBeUndefined(); expect(known(q!.text, "hi")).toBeTruthy(); expect(known(q!.text, "te")).toBeTruthy(); });
   test("a full answer closes it", () => expect(after("design", "You suggest a design")).toBeUndefined());
 });
+
+describe("the last clear order about each feature", () => {
+  const read = (m: string) => analyze(m).reqs.filter(r => r.status !== "Missing").map(r => (r.status === "Confirmed" ? "C " : "U ") + r.text);
+  test.each<[string, string[], string[]]>([
+    ["చాట్ తీసేయండి సెర్చ్ ఉంచండి సైట్ లో", ["C Excluded: chat", "C Search"], ["C Excluded: search"]],
+    ["మ్యాప్ తీసేయండి. కాదు మ్యాప్ ఉంచండి.", ["C Map"], ["C Excluded: map"]],
+    ["मैप हटाओ। नहीं मैप रहने दो।", ["C Map"], ["C Excluded: map"]],
+    ["map hata do. nahi map rehne do", ["C Map"], ["C Excluded: map"]],
+    ["Remove chat keep search for our store", ["C Excluded: chat", "C Search"], []],
+    ["chat teeseyandi search unchandi", ["C Excluded: chat", "C Search"], ["C Excluded: search"]],
+    ["మ్యాప్ తీసేయకండి, ఫోరం తీసేయండి", ["C Map", "C Excluded: forum"], ["C Excluded: map"]],
+    ["फोरम मत रखो, मैप रखो", ["C Excluded: forum", "C Map"], ["C Forum"]],
+    ["Get rid of the chat, the gallery stays", ["C Excluded: chat", "C Gallery"], ["C Excluded: gallery"]],
+    ["Include a map. On second thought drop the map.", ["C Excluded: map"], ["C Map"]],
+    ["No gallery unless the venue sends photos", ["U Only if: Gallery"], ["C Excluded: gallery"]],
+    ["No map unless it is free", ["U Only if: Map"], ["C Excluded: map"]],
+    ["Could do 29k maybe still checking with dad", ["U Budget: 29k"], ["C Budget: 29k"]],
+    ["We can do 29k, still checking with dad", ["U Budget: 29k"], ["C Budget: 29k"]],
+    ["Craft show 20 July deliver the site by 12 July", ["C Event date: 20 July", "C Delivery date: 12 July"], ["U Two different dates in one message"]],
+    ["लोगो १७ मई तक भेज दो", ["C Delivery date: 17 May"], []],
+    ["फोटो मैं 8 अगस्त तक भेज दूँगा", [], ["C Delivery date: 8 August"]],
+    ["లోగోలో ఆరు సార్లు మార్పులు కావాలి", ["C Revisions: 6"], []],
+    ["logo mein saat baar changes chahiye", ["C Revisions: 7"], []],
+    ["Website for our bakery with a menu", ["C Menu"], []],
+  ])("%s", (m, yes, no) => { const got = read(m); for (const x of yes) expect(got).toContain(x); for (const x of no) expect(got).not.toContain(x); });
+});

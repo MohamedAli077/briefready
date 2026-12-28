@@ -1,0 +1,123 @@
+right	en	Scrap the FAQ and retain the map please
+	C Excluded: faq ; C Map
+right	en	Keep the blog. Wait, no, delete the blog.
+	C Excluded: blog
+right	en	We dont need a forum. Do keep the search bar.
+	C Excluded: forum ; C Search
+right	en	Skip the wishlist unless it costs nothing
+	U Only if: Wishlist
+right	en	Science fair 3 October and we need the website by 25 September
+	C Project objective: website ; C Event date: 3 October ; C Delivery date: 25 September
+right	en	Site must be up by 11 April, our marathon is 19 April
+	C Project objective: Site ; C Event date: 19 April ; C Delivery date: 11 April
+right	en	Might manage 26k but I still have to ask my brother
+	U Budget: 26k
+right	en	Dad approved the poster draft this morning
+	C Approved in the message: poster
+right	en	Get rid of the chat, the gallery stays
+	C Gallery ; C Excluded: chat
+missed	en	Please leave the map in and take the popup out
+	
+	missing: C Map ; C Excluded: pop
+right	en	Online shop for handmade soap with a wishlist and coupons, 55k total
+	C Project objective: Online shop ; C Budget: 55k ; C Wishlist ; C Coupon codes
+right	en	The designer before you charged 60k. We have 35k.
+	C Budget: 35k
+right	en	Seven rounds of edits on the logo should be included
+	C Project objective: logo ; C Revisions: Seven rounds of edits
+right	en	Remove reviews and FAQ, include a calendar
+	C Excluded: reviews ; C Excluded: faq ; C Calendar
+right	en	No checkout, only a gallery and a contact form
+	C Contact form ; C Gallery ; C Excluded: checkout
+right	hi	गैलरी हटा दें और सर्च रख लें
+	C Excluded: gallery ; C Search
+missed	hi	चैट नहीं चाहिए। रुको, चैट चाहिए।
+	C Chat
+	missing: C .*[^:] ?Chat
+right	hi	मैप रखो। नहीं नहीं, मैप हटा दो।
+	C Excluded: map
+right	hi	फोरम हटा दो, ब्लॉग वैसे ही रखो
+	C Blog ; C Excluded: forum
+right	hi	लोगो में आठ बार बदलाव मिलना चाहिए
+	C Project objective: logo ; C Revisions: 8
+right	hi	साइट ९ जुलाई तक दे दो
+	C Delivery date: 9 July
+right	hi	लोगो 21 मार्च तक भेजिए
+	C Project objective: logo ; C Delivery date: 21 March
+right	hi	लोगो मैं 21 मार्च तक भेज दूँगा
+	C Project objective: logo ; C Client responsibility: लोगो मैं 21 मार्च तक भेज दूँगा
+right	hi	नाटक 6 दिसंबर को है, पोस्टर 28 नवंबर तक चाहिए
+	C Event date: 6 December ; C Delivery date: 28 November
+right	hi	अभी पक्का नहीं पर 33 हजार तक दे सकते हैं
+	U Budget: ₹33 thousand
+right	hi	बॉस ने पोस्टर को हाँ कह दी
+	C Approved in the message: पोस्टर
+right	hi	बुकिंग मत हटाओ, रिव्यू हटा दो
+	C Online booking ; C Excluded: reviews
+right	hi	अगर समय मिले तो गैलरी जोड़ना
+	U Only if: Gallery
+right	hi	ब्लॉग और चैट मत डालो, मैप डालो
+	C Excluded: blog ; C Excluded: chat ; C Map
+right	hi	मिठाई की दुकान के लिए ऐप बनवाना है, बजट 90 हजार
+	C Project objective: app ; C Budget: ₹90 thousand
+right	te	సెర్చ్ తొలగించి బ్లాగ్ ఉంచండి
+	C Excluded: search ; C Blog
+right	te	గ్యాలరీ తీసేయండి. వద్దు వద్దు, గ్యాలరీ ఉండనివ్వండి.
+	C Gallery
+right	te	మ్యాప్ ఉంచండి. లేదు, మ్యాప్ తొలగించండి.
+	C Excluded: map
+right	te	చాట్ అక్కర్లేదు, ఫిల్టర్ పెట్టండి
+	C Excluded: chat ; C Filters
+right	te	డిజైన్ లో ఎనిమిది సార్లు మార్పులు కావాలి
+	C Revisions: 8
+right	te	సైట్ 12 సెప్టెంబర్ లోపు ఇవ్వండి
+	C Delivery date: 12 September
+right	te	పోస్టర్ నవంబర్ 4 లోపు పంపండి
+	C Delivery date: 4 November
+right	te	ఫోటోలు నేను మే 4 లోపు పంపిస్తాను
+	C Client responsibility: ఫోటోలు నేను మే 4 లోపు పంపిస్తాను
+right	te	నాటకం మార్చి 9న ఉంది, పోస్టర్ మార్చి 2 లోపు కావాలి
+	C Event date: 9 March ; C Delivery date: 2 March
+right	te	32 వేలు ఇవ్వగలం అనుకుంటున్నా, ఇంకా ఖరారు కాలేదు
+	U Budget: 32 వేలు
+right	te	మేనేజర్ పోస్టర్ ఆమోదించారు
+	C Approved in the message: పోస్టర్
+right	te	బ్లాగ్ తీసేయొద్దు, పాపప్ తీసేయండి
+	C Excluded: popup ; C Blog
+right	te	టైం ఉంటే మ్యాప్ పెట్టండి
+	U Only if: Map
+right	te	బ్లాగ్ మరియు ఫోరం వద్దు, గ్యాలరీ కావాలి
+	C Excluded: blog ; C Gallery ; C Excluded: forum
+right	te	మా స్వీట్ షాప్ కి యాప్ కావాలి, బడ్జెట్ 85 వేలు
+	C Project objective: app ; C Budget: ₹85 thousand
+right	mix	forum hatao aur gallery rakho
+	C Excluded: forum ; C Gallery
+right	mix	search vaddu. aagandi, search kavali
+	C Search
+right	mix	blog rakho. nahi, blog hata do
+	C Excluded: blog
+right	mix	popup teeseyandi, wishlist alage unchandi
+	C Excluded: popup ; C Wishlist
+right	mix	logo mein saat baar changes milne chahiye
+	C Project objective: logo ; C Revisions: 7
+right	mix	app 16 october tak bhej dijiye
+	C Project objective: app ; C Delivery date: 16 october
+right	mix	photos main 16 october tak bhej dunga
+	C Date along the way: photos main 16 october tak bhej dunga ; C Client responsibility: main 16 october tak bhej dunga ; C Client responsibility: photos main 16 october tak bhej dunga
+right	mix	natak 8 january ko hai poster 2 january tak chahiye
+	C Event date: 8 january ; C Delivery date: 2 january
+right	mix	shayad 27k de paun, abhi bhai se baat chal rahi hai
+	U Budget: 27k
+right	mix	manager garu logo ok chesaru
+	C Project objective: logo ; C Approved in the message: logo
+right	mix	map mat hatao, chat hatao
+	C Excluded: chat ; C Map
+right	mix	time milega to blog jod dena
+	U Only if: Blog
+right	mix	reviews aur forum mat daalo, search daalo
+	C Excluded: reviews ; C Excluded: forum ; C Search
+right	mix	mithai shop kosam app kavali, budget 72k
+	C Project objective: app ; C Budget: 72k
+right	mix	gallery teeseyakandi, blog teeseyandi
+	C Excluded: blog ; C Gallery
+{"en":{"right":14,"missed":1,"serious":0},"all":{"right":58,"missed":2,"serious":0},"hi":{"right":14,"missed":1,"serious":0},"te":{"right":15,"missed":0,"serious":0},"mix":{"right":15,"missed":0,"serious":0}}

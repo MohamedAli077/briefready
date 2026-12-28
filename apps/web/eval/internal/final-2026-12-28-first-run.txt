@@ -1,0 +1,171 @@
+right	en	Drop the forum but keep the wishlist on our shop site
+	C Project objective: site ; C Excluded: forum ; C Wishlist
+right	en	Take out the blog. Actually no, keep the blog.
+	C Blog
+right	en	Include a map. On second thought drop the map.
+	C Excluded: map
+right	en	Delete the popup and retain the gallery
+	C Excluded: popup ; C Gallery
+missed	en	No forum unless members ask for it
+	
+	missing: U Only if: Forum
+right	en	Dont add a blog unless my sister agrees to write
+	U Only if: Blog
+right	en	Book fair 9 August please deliver the site by 2 August
+	C Project objective: site ; C Event date: 9 August ; C Delivery date: 2 August
+right	en	Dog show 14 May website needed by 6 May
+	C Project objective: website ; C Event date: 14 May ; C Delivery date: 6 May
+right	en	We could pay 42k perhaps, need to ask my wife
+	U Budget: 42k
+right	en	Can spend 18000, still talking to my partner about it
+	U Budget: 18000
+right	en	Keep the gallery, remove the chat, keep the map
+	C Excluded: chat ; C Gallery ; C Map
+missed	en	Website for our bakery with a menu page. Budget is 31k.
+	C Project objective: Website ; U Page count ; C Budget: 31k
+	missing: C .*[Mm]enu
+right	en	Bring back the wishlist we removed and skip the forum
+	C Excluded: forum ; C Wishlist
+right	en	My boss approved the homepage layout yesterday
+	C Approved in the message: homepage layout
+right	en	We want eight rounds of changes on the logo
+	C Project objective: logo ; C Revisions: eight rounds of changes
+missed	en	Remove the login, add online booking, keep the reviews
+	C Online booking ; C Excluded: user accounts ; C Reviews
+	missing: C Excluded: .*login
+right	en	Need the poster by 22 June. The concert is on 30 June
+	C Event date: 30 June ; C Delivery date: 22 June.
+right	en	Do not keep the forum. Keep the FAQ.
+	C Excluded: forum ; C FAQ
+right	en	Skip search for now, keep filters
+	C Excluded: search ; C Filters
+right	en	No blog, no forum, keep the gallery
+	C Gallery ; C Excluded: blog ; C Excluded: forum
+serious	hi	चैट हटा दो सर्च रखो वेबसाइट में
+	C Project objective: website ; C Excluded: chat ; C Search
+	wrong: C .*Chat
+right	hi	ब्लॉग हटा दीजिए। नहीं, ब्लॉग रखिए।
+	C Blog
+right	hi	गैलरी डालो। अब गैलरी हटा दो।
+	C Excluded: gallery
+right	hi	मैप निकाल दो और गैलरी रहने दो
+	C Excluded: map ; C Gallery
+right	hi	लोगो में छह बार बदलाव चाहिए
+	C Project objective: logo ; C Revisions: 6
+right	hi	डिजाइन में सात राउंड बदलाव चाहिए
+	C Revisions: 7
+missed	hi	वेबसाइट २५ जून तक भेज दीजिए
+	C Project objective: website
+	missing: C Delivery date: 25 June
+missed	hi	पोस्टर 8 अगस्त तक भेज देना
+	
+	missing: C Delivery date: 8 August
+right	hi	शायद 28 हजार दे पाऊँगा, पापा से पूछना है
+	U Budget: 28 हजार
+right	hi	मेला 12 नवंबर को है, साइट 5 नवंबर तक चाहिए
+	C Project objective: website ; C Event date: 12 November ; C Delivery date: 5 November
+right	hi	लॉगिन हटाओ, बुकिंग रखो
+	C Online booking ; C Excluded: login
+right	hi	फोरम मत रखो, मैप रखो
+	C Excluded: forum ; C Map
+right	hi	दुकान की वेबसाइट चाहिए, बजट ४५ हजार
+	C Project objective: website ; C Budget: ₹45 thousand
+right	hi	अगर पैसे बचे तो ब्लॉग डालना
+	U Only if: Blog
+right	hi	गैलरी मत हटाओ, चैट हटाओ
+	C Excluded: chat ; C Gallery
+right	hi	मैनेजर ने लेआउट पास कर दिया
+	C Approved in the message: layout
+right	hi	चैट और फोरम हटा दो, सर्च रखो
+	C Excluded: chat ; C Excluded: forum ; C Search
+right	hi	हमें योग क्लास के लिए साइट चाहिए जिसमें बुकिंग हो
+	C Project objective: website ; C Online booking
+right	hi	सर्च हटाना मत
+	C Search
+right	hi	ब्लॉग नहीं चाहिए गैलरी चाहिए मैप नहीं चाहिए
+	C Excluded: blog ; C Gallery ; C Excluded: map
+right	te	బ్లాగ్ తీసేసి గ్యాలరీ ఉంచండి
+	C Gallery ; C Excluded: blog
+right	te	ఫోరం తొలగించండి, మ్యాప్ అలాగే ఉంచండి
+	C Excluded: forum ; C Map
+right	te	గ్యాలరీ వద్దు. లేదు, గ్యాలరీ కావాలి.
+	C Gallery
+right	te	చాట్ పెట్టండి. కాదు చాట్ తీసేయండి.
+	C Excluded: chat
+right	te	డిజైన్ కి ఏడు సార్లు మార్పులు కావాలి
+	C Revisions: 7
+right	te	లోగోకి ఆరు రౌండ్లు మార్పులు ఇవ్వాలి
+	C Project objective: logo ; C Revisions: 6
+right	te	వెబ్‌సైట్ ౧౫ జూన్ లోపు పంపండి
+	C Project objective: website ; C Delivery date: 15 June
+right	te	లోగో 9 మే లోపు పంపండి
+	C Project objective: logo ; C Delivery date: 9 May
+right	te	బహుశా 26 వేలు ఇవ్వగలను, నాన్నని అడగాలి
+	U Budget: 26 వేలు
+right	te	జాతర ఆగస్టు 20న, సైట్ ఆగస్టు 10 లోపు కావాలి
+	C Project objective: website ; C Event date: 20 August ; C Delivery date: 10 August
+right	te	సెర్చ్ ఉంచండి చాట్ తీసేయండి
+	C Excluded: chat ; C Search
+right	te	మ్యాప్ తీసేయకండి, ఫోరం తీసేయండి
+	C Map ; C Excluded: forum
+right	te	డబ్బు ఉంటేనే బ్లాగ్ పెట్టండి
+	U Only if: Blog
+right	te	మా హోటల్ కోసం వెబ్‌సైట్ కావాలి బడ్జెట్ 40 వేలు
+	C Project objective: website ; C Budget: ₹40 thousand
+right	te	చాట్, ఫోరం తీసేయండి. సెర్చ్ మాత్రం ఉంచండి
+	C Excluded: forum ; C Excluded: chat ; C Search
+missed	te	బుకింగ్ ఉండాలి, లాగిన్ ఉండకూడదు
+	C Online booking ; C Excluded: user accounts
+	missing: C Excluded: .*login
+right	te	యజమాని లోగో ఓకే చేశారు
+	C Project objective: logo ; C Approved in the message: logo
+right	te	గ్యాలరీ ఉంచొద్దు, బ్లాగ్ ఉంచండి
+	C Blog ; C Excluded: gallery
+right	te	మ్యాప్ కావాలి. తర్వాత ఆలోచించాం, మ్యాప్ వద్దు.
+	C Excluded: map
+right	te	సెర్చ్ తీసేయొద్దు
+	C Search
+missed	mix	chat teeseyandi search unchandi
+	C Excluded: chat
+	missing: C Search
+right	mix	blog hatao. nahi nahi blog rakho
+	C Blog
+right	mix	map teeseyandi. kaadu map unchandi
+	C Map
+right	mix	gallery rehne do chat hata do
+	C Excluded: chat ; C Gallery
+right	mix	logo 14 may tak bhej do
+	C Project objective: logo ; C Delivery date: 14 may
+right	mix	website 3 june lopu pampandi
+	C Project objective: website ; C Delivery date: 3 june
+missed	mix	logo mein chhe baar changes chahiye
+	C Project objective: logo
+	missing: C .*(6|chhe)
+missed	mix	design ki aaru sarlu marpulu kavali
+	
+	missing: C .*(6|aaru)
+right	mix	35k de sakta hoon shayad papa se puchna hai
+	U Budget: 35k
+right	mix	30k ivvagalanu emo nanna ni adagali
+	U Budget: 30k
+right	mix	mela 18 july ko hai website 10 july tak ready chahiye
+	C Project objective: website ; C Event date: 18 july ; C Delivery date: 10 july
+right	mix	forum mat rakho, map rakho
+	C Excluded: forum ; C Map
+right	mix	agar budget bacha to wishlist daal dena
+	U Only if: Wishlist
+right	mix	blog aur forum hata do, gallery rakhna
+	C Gallery ; C Excluded: blog ; C Excluded: forum
+right	mix	chat unchandi forum teeseyandi
+	C Chat ; C Excluded: forum
+right	mix	gallery hatana mat, popup hata do
+	C Excluded: popup ; C Gallery
+right	mix	boss ne logo pass kar diya
+	C Project objective: logo ; C Approved in the message: logo
+right	mix	coaching centre ke liye site banani hai, budget 38k
+	C Project objective: site ; C Budget: 38k
+right	mix	map undali kani chat undakudadu
+	C Map ; C Excluded: chat
+right	mix	search add karo. chhodo search nahi chahiye
+	C Excluded: search
+{"en":{"right":17,"missed":3,"serious":0},"all":{"right":70,"missed":9,"serious":1},"hi":{"right":17,"missed":2,"serious":1},"te":{"right":19,"missed":1,"serious":0},"mix":{"right":17,"missed":3,"serious":0}}

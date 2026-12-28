@@ -1,0 +1,60 @@
+en	Scrap the FAQ and retain the map please	C Excluded: faq;C Map	C Excluded: map;C FAQ
+en	Keep the blog. Wait, no, delete the blog.	C Excluded: blog	C Blog
+en	We dont need a forum. Do keep the search bar.	C Excluded: forum;C Search	C Excluded: search
+en	Skip the wishlist unless it costs nothing	U Only if: Wishlist	C Excluded: wishlist;C Wishlist
+en	Science fair 3 October and we need the website by 25 September	C Delivery date: 25 September	C Delivery date: 3 October
+en	Site must be up by 11 April, our marathon is 19 April	C Delivery date: 11 April	C Delivery date: 19 April
+en	Might manage 26k but I still have to ask my brother	U Budget	C Budget
+en	Dad approved the poster draft this morning	C Approved	
+en	Get rid of the chat, the gallery stays	C Excluded: chat;C Gallery	C Excluded: gallery
+en	Please leave the map in and take the popup out	C Map;C Excluded: pop	C Excluded: map
+en	Online shop for handmade soap with a wishlist and coupons, 55k total	C Wishlist;C Coupon;C Budget: .*55	
+en	The designer before you charged 60k. We have 35k.	C Budget: .*35	C Budget: .*60
+en	Seven rounds of edits on the logo should be included	C .*(7|even)	
+en	Remove reviews and FAQ, include a calendar	C Excluded: .*review;C Excluded: faq;C Calendar	C Excluded: calendar
+en	No checkout, only a gallery and a contact form	C Gallery;C Contact form	C Excluded: gallery;C Checkout
+hi	गैलरी हटा दें और सर्च रख लें	C Excluded: gallery;C Search	C Excluded: search
+hi	चैट नहीं चाहिए। रुको, चैट चाहिए।	C .*[^:] ?Chat	C Excluded: chat
+hi	मैप रखो। नहीं नहीं, मैप हटा दो।	C Excluded: map	C Map
+hi	फोरम हटा दो, ब्लॉग वैसे ही रखो	C Excluded: forum;C Blog	C Excluded: blog
+hi	लोगो में आठ बार बदलाव मिलना चाहिए	C .*8	
+hi	साइट ९ जुलाई तक दे दो	C Delivery date: 9 July	
+hi	लोगो 21 मार्च तक भेजिए	C Delivery date: 21 March	
+hi	लोगो मैं 21 मार्च तक भेज दूँगा		C Delivery date
+hi	नाटक 6 दिसंबर को है, पोस्टर 28 नवंबर तक चाहिए	C Delivery date: 28 November	C Delivery date: 6 December
+hi	अभी पक्का नहीं पर 33 हजार तक दे सकते हैं	U Budget	C Budget
+hi	बॉस ने पोस्टर को हाँ कह दी	C Approved	
+hi	बुकिंग मत हटाओ, रिव्यू हटा दो	C .*[Bb]ooking;C Excluded: .*review	C Excluded: .*booking
+hi	अगर समय मिले तो गैलरी जोड़ना	U Only if: Gallery	C Gallery
+hi	ब्लॉग और चैट मत डालो, मैप डालो	C Excluded: blog;C Excluded: chat;C Map	C Excluded: map
+hi	मिठाई की दुकान के लिए ऐप बनवाना है, बजट 90 हजार	C Budget: .*90;C Project objective	
+te	సెర్చ్ తొలగించి బ్లాగ్ ఉంచండి	C Excluded: search;C Blog	C Excluded: blog;C Search
+te	గ్యాలరీ తీసేయండి. వద్దు వద్దు, గ్యాలరీ ఉండనివ్వండి.	C Gallery	C Excluded: gallery
+te	మ్యాప్ ఉంచండి. లేదు, మ్యాప్ తొలగించండి.	C Excluded: map	C Map
+te	చాట్ అక్కర్లేదు, ఫిల్టర్ పెట్టండి	C Excluded: chat;C Filters	C Excluded: filters
+te	డిజైన్ లో ఎనిమిది సార్లు మార్పులు కావాలి	C .*8	
+te	సైట్ 12 సెప్టెంబర్ లోపు ఇవ్వండి	C Delivery date: 12 September	
+te	పోస్టర్ నవంబర్ 4 లోపు పంపండి	C Delivery date: 4 November	
+te	ఫోటోలు నేను మే 4 లోపు పంపిస్తాను		C Delivery date
+te	నాటకం మార్చి 9న ఉంది, పోస్టర్ మార్చి 2 లోపు కావాలి	C Delivery date: 2 March	C Delivery date: 9 March
+te	32 వేలు ఇవ్వగలం అనుకుంటున్నా, ఇంకా ఖరారు కాలేదు	U Budget	C Budget
+te	మేనేజర్ పోస్టర్ ఆమోదించారు	C Approved	
+te	బ్లాగ్ తీసేయొద్దు, పాపప్ తీసేయండి	C Blog;C Excluded: pop	C Excluded: blog
+te	టైం ఉంటే మ్యాప్ పెట్టండి	U Only if: Map	C Map
+te	బ్లాగ్ మరియు ఫోరం వద్దు, గ్యాలరీ కావాలి	C Excluded: blog;C Excluded: forum;C Gallery	C Excluded: gallery
+te	మా స్వీట్ షాప్ కి యాప్ కావాలి, బడ్జెట్ 85 వేలు	C Budget: .*85;C Project objective	
+mix	forum hatao aur gallery rakho	C Excluded: forum;C Gallery	C Excluded: gallery
+mix	search vaddu. aagandi, search kavali	C Search	C Excluded: search
+mix	blog rakho. nahi, blog hata do	C Excluded: blog	C Blog
+mix	popup teeseyandi, wishlist alage unchandi	C Excluded: pop;C Wishlist	C Excluded: wishlist
+mix	logo mein saat baar changes milne chahiye	C .*7	
+mix	app 16 october tak bhej dijiye	C Delivery date: 16 october	
+mix	photos main 16 october tak bhej dunga		C Delivery date
+mix	natak 8 january ko hai poster 2 january tak chahiye	C Delivery date: 2 january	C Delivery date: 8 january
+mix	shayad 27k de paun, abhi bhai se baat chal rahi hai	U Budget	C Budget
+mix	manager garu logo ok chesaru	C Approved	
+mix	map mat hatao, chat hatao	C Map;C Excluded: chat	C Excluded: map
+mix	time milega to blog jod dena	U Only if: Blog	C Blog
+mix	reviews aur forum mat daalo, search daalo	C Excluded: .*review;C Excluded: forum;C Search	C Excluded: search
+mix	mithai shop kosam app kavali, budget 72k	C Budget: .*72;C Project objective	
+mix	gallery teeseyakandi, blog teeseyandi	C Gallery;C Excluded: blog	C Excluded: gallery

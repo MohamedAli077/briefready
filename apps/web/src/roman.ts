@@ -20,7 +20,7 @@ const THINGS: [string, string][] = [
   ["(?:product\\s+)?catalog(?:ue)?", "Product catalogue"], ["dark\\s+mode", "Dark mode"], ["newsletter", "Newsletter"], ["social\\s+media\\s+(?:links?|icons?|buttons?)", "Social media links"], ["(?:image\\s+)?slider", "Image slider"], ["menu\\s+page|(?:food\\s+|digital\\s+)menu", "Menu page"], ["faq", "FAQ"],
 ];
 export const ROMAN_THINGS = new Set(THINGS.map(x => x[1]));
-const N: Record<string, number> = { ek: 1, do: 2, teen: 3, char: 4, chaar: 4, panch: 5, paanch: 5, oka: 1, okati: 1, rendu: 2, moodu: 3, mudu: 3, naalugu: 4, nalugu: 4, aidu: 5, one: 1, two: 2, three: 3, four: 4, five: 5 };
+const N: Record<string, number> = { ek: 1, do: 2, teen: 3, char: 4, chaar: 4, panch: 5, paanch: 5, oka: 1, okati: 1, rendu: 2, moodu: 3, mudu: 3, naalugu: 4, nalugu: 4, aidu: 5, chhe: 6, chhah: 6, saat: 7, aath: 8, aaru: 6, yedu: 7, one: 1, two: 2, three: 3, four: 4, five: 5 };
 const NUM = `(?:\\d{1,2}|${Object.keys(N).join("|")})`;
 const toN = (s: string) => (/^\d/.test(s) ? Number(s) : Object.entries(N).find(([k]) => new RegExp(`^(?:${k})$`, "i").test(s))?.[1] ?? 0);
 const LANGS = "english|hindi|telugu|tamil|kannada|malayalam|marathi|bengali|gujarati|punjabi|urdu";

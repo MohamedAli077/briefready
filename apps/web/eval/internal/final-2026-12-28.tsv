@@ -1,0 +1,80 @@
+en	Drop the forum but keep the wishlist on our shop site	C Excluded: forum;C Wishlist	C Excluded: wishlist;C Forum
+en	Take out the blog. Actually no, keep the blog.	C Blog	C Excluded: blog
+en	Include a map. On second thought drop the map.	C Excluded: map	C Map
+en	Delete the popup and retain the gallery	C Excluded: pop;C Gallery	C Excluded: gallery
+en	No forum unless members ask for it	U Only if: Forum	C Excluded: forum;C Forum
+en	Dont add a blog unless my sister agrees to write	U Only if: Blog	C Excluded: blog;C Blog
+en	Book fair 9 August please deliver the site by 2 August	C Delivery date: 2 August	C Delivery date: 9 August
+en	Dog show 14 May website needed by 6 May	C Delivery date: 6 May	C Delivery date: 14 May
+en	We could pay 42k perhaps, need to ask my wife	U Budget	C Budget
+en	Can spend 18000, still talking to my partner about it	U Budget	C Budget
+en	Keep the gallery, remove the chat, keep the map	C Gallery;C Excluded: chat;C Map	C Excluded: gallery;C Excluded: map
+en	Website for our bakery with a menu page. Budget is 31k.	C Budget: .*31;C .*[Mm]enu	
+en	Bring back the wishlist we removed and skip the forum	C Wishlist;C Excluded: forum	C Excluded: wishlist
+en	My boss approved the homepage layout yesterday	C Approved.*layout	
+en	We want eight rounds of changes on the logo	[CU] .*(8|eight)	
+en	Remove the login, add online booking, keep the reviews	C Excluded: .*login;C Online booking;C .*[Rr]eview	C Excluded: .*review;C Excluded: .*booking
+en	Need the poster by 22 June. The concert is on 30 June	C Delivery date: 22 June	C Delivery date: 30 June
+en	Do not keep the forum. Keep the FAQ.	C Excluded: forum;C FAQ	C Forum;C Excluded: faq
+en	Skip search for now, keep filters	C Filters	C Excluded: filters;C Search
+en	No blog, no forum, keep the gallery	C Excluded: blog;C Excluded: forum;C Gallery	C Excluded: gallery
+hi	चैट हटा दो सर्च रखो वेबसाइट में	C Excluded: chat;C Search	C Excluded: search;C .*Chat
+hi	ब्लॉग हटा दीजिए। नहीं, ब्लॉग रखिए।	C Blog	C Excluded: blog
+hi	गैलरी डालो। अब गैलरी हटा दो।	C Excluded: gallery	C Gallery
+hi	मैप निकाल दो और गैलरी रहने दो	C Excluded: map;C Gallery	C Excluded: gallery;C Map
+hi	लोगो में छह बार बदलाव चाहिए	C .*6	
+hi	डिजाइन में सात राउंड बदलाव चाहिए	C .*7	
+hi	वेबसाइट २५ जून तक भेज दीजिए	C Delivery date: 25 June	
+hi	पोस्टर 8 अगस्त तक भेज देना	C Delivery date: 8 August	
+hi	शायद 28 हजार दे पाऊँगा, पापा से पूछना है	U Budget	C Budget
+hi	मेला 12 नवंबर को है, साइट 5 नवंबर तक चाहिए	C Delivery date: 5 November	C Delivery date: 12 November
+hi	लॉगिन हटाओ, बुकिंग रखो	C Excluded: .*login;C .*[Bb]ooking	C Excluded: .*booking
+hi	फोरम मत रखो, मैप रखो	C Excluded: forum;C Map	C Excluded: map;C Forum
+hi	दुकान की वेबसाइट चाहिए, बजट ४५ हजार	C Budget: .*45;C Project objective	
+hi	अगर पैसे बचे तो ब्लॉग डालना	U Only if: Blog	C Blog;C Excluded: blog
+hi	गैलरी मत हटाओ, चैट हटाओ	C Gallery;C Excluded: chat	C Excluded: gallery
+hi	मैनेजर ने लेआउट पास कर दिया	C Approved	
+hi	चैट और फोरम हटा दो, सर्च रखो	C Excluded: chat;C Excluded: forum;C Search	C Excluded: search
+hi	हमें योग क्लास के लिए साइट चाहिए जिसमें बुकिंग हो	C .*[Bb]ooking;C Project objective	
+hi	सर्च हटाना मत	C Search	C Excluded: search
+hi	ब्लॉग नहीं चाहिए गैलरी चाहिए मैप नहीं चाहिए	C Excluded: blog;C Gallery;C Excluded: map	C Excluded: gallery;C Map
+te	బ్లాగ్ తీసేసి గ్యాలరీ ఉంచండి	C Excluded: blog;C Gallery	C Excluded: gallery;C Blog
+te	ఫోరం తొలగించండి, మ్యాప్ అలాగే ఉంచండి	C Excluded: forum;C Map	C Excluded: map
+te	గ్యాలరీ వద్దు. లేదు, గ్యాలరీ కావాలి.	C Gallery	C Excluded: gallery
+te	చాట్ పెట్టండి. కాదు చాట్ తీసేయండి.	C Excluded: chat	C .*[^:] Chat;C Chat
+te	డిజైన్ కి ఏడు సార్లు మార్పులు కావాలి	C .*7	
+te	లోగోకి ఆరు రౌండ్లు మార్పులు ఇవ్వాలి	C .*6	
+te	వెబ్‌సైట్ ౧౫ జూన్ లోపు పంపండి	C Delivery date: 15 June	
+te	లోగో 9 మే లోపు పంపండి	C Delivery date: 9 May	
+te	బహుశా 26 వేలు ఇవ్వగలను, నాన్నని అడగాలి	U Budget	C Budget
+te	జాతర ఆగస్టు 20న, సైట్ ఆగస్టు 10 లోపు కావాలి	C Delivery date: 10 August	C Delivery date: 20 August
+te	సెర్చ్ ఉంచండి చాట్ తీసేయండి	C Search;C Excluded: chat	C Excluded: search
+te	మ్యాప్ తీసేయకండి, ఫోరం తీసేయండి	C Map;C Excluded: forum	C Excluded: map;C Forum
+te	డబ్బు ఉంటేనే బ్లాగ్ పెట్టండి	U Only if: Blog	C Blog;C Excluded: blog
+te	మా హోటల్ కోసం వెబ్‌సైట్ కావాలి బడ్జెట్ 40 వేలు	C Budget: .*40;C Project objective	
+te	చాట్, ఫోరం తీసేయండి. సెర్చ్ మాత్రం ఉంచండి	C Excluded: chat;C Excluded: forum;C Search	C Excluded: search
+te	బుకింగ్ ఉండాలి, లాగిన్ ఉండకూడదు	C .*[Bb]ooking;C Excluded: .*login	C Excluded: .*booking
+te	యజమాని లోగో ఓకే చేశారు	C Approved	
+te	గ్యాలరీ ఉంచొద్దు, బ్లాగ్ ఉంచండి	C Excluded: gallery;C Blog	C Gallery;C Excluded: blog
+te	మ్యాప్ కావాలి. తర్వాత ఆలోచించాం, మ్యాప్ వద్దు.	C Excluded: map	C Map
+te	సెర్చ్ తీసేయొద్దు	C Search	C Excluded: search
+mix	chat teeseyandi search unchandi	C Excluded: chat;C Search	C Excluded: search
+mix	blog hatao. nahi nahi blog rakho	C Blog	C Excluded: blog
+mix	map teeseyandi. kaadu map unchandi	C Map	C Excluded: map
+mix	gallery rehne do chat hata do	C Gallery;C Excluded: chat	C Excluded: gallery
+mix	logo 14 may tak bhej do	C Delivery date: 14 may	
+mix	website 3 june lopu pampandi	C Delivery date: 3 june	
+mix	logo mein chhe baar changes chahiye	C .*(6|chhe)	
+mix	design ki aaru sarlu marpulu kavali	C .*(6|aaru)	
+mix	35k de sakta hoon shayad papa se puchna hai	U Budget	C Budget
+mix	30k ivvagalanu emo nanna ni adagali	U Budget	C Budget
+mix	mela 18 july ko hai website 10 july tak ready chahiye	C Delivery date: 10 july	C Delivery date: 18 july
+mix	forum mat rakho, map rakho	C Excluded: forum;C Map	C Excluded: map;C Forum
+mix	agar budget bacha to wishlist daal dena	U Only if: Wishlist	C Wishlist;C Excluded: wishlist
+mix	blog aur forum hata do, gallery rakhna	C Excluded: blog;C Excluded: forum;C Gallery	C Excluded: gallery
+mix	chat unchandi forum teeseyandi	C .*[Cc]hat;C Excluded: forum	C Excluded: chat;C Forum
+mix	gallery hatana mat, popup hata do	C Gallery;C Excluded: pop	C Excluded: gallery
+mix	boss ne logo pass kar diya	C Approved	
+mix	coaching centre ke liye site banani hai, budget 38k	C Budget: .*38;C Project objective	
+mix	map undali kani chat undakudadu	C Map;C Excluded: chat	C Excluded: map
+mix	search add karo. chhodo search nahi chahiye	C Excluded: search	C Search

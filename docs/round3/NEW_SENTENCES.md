@@ -99,6 +99,21 @@ The serious one: "చాట్ వద్దు సెర్చ్ కావా�
 
 The version with these fixes is `4f4ff1d`. We had aimed for 95% and no serious mistake. **Neither first run reached that.** The last column is no measurement, because the messages were known by then. In the first set, 3 of the 13 that did not count were only written differently ("₹6,500" for 6500). The one serious row that is left is an amount another freelancer named. It is not agreed, but it is shown as an unsure budget.
 
+## The last round, 28 December
+
+ChatGPT then sent 60 more new messages to that version, on purpose with unfamiliar wording around the things we had just fixed: 50 right (83%; English 11 of 15, Hindi 13, Telugu 12, mixed typing 14). Two were serious: "చాట్ తీసేయండి సెర్చ్ ఉంచండి" (remove chat, keep search) left out both, and "మ్యాప్ తీసేయండి. కాదు మ్యాప్ ఉంచండి." (remove the map. No, keep it) left out the map.
+
+Until then most rules looked for one wording. Now one rule reads the last clear order about every feature, in the common wordings of the three languages. We also corrected "no … unless", an uncertain amount, an event day next to a delivery day, "send it by", and counts above five.
+
+Two new sets of our own, with the answers saved before the first run ([files](../../apps/web/eval/internal)), rules only:
+
+| Set | First run | Serious | After fixing what it showed |
+|---|---|---|---|
+| 80 messages, after the new rule | 70 right (88%) | 1 | 77 right |
+| 60 messages, after the fixes from the 80 | 54 right (90%) | 0 | 58 right |
+
+The answer list was not changed after the run. In the 80, the serious row and two misses are mistakes in our list: its pattern against "Chat" also hit "Excluded: chat", and it wanted "login" where the app writes "user accounts". These are our own messages, made with an AI coding assistant, and no outside review. The last column is no measurement.
+
 What it still gets wrong:
 - **A "no" about a detail in an unusual wording** can still remove the whole thing. Read "Not included" before you send the agreement.
 - **An approval or a number of revisions in unusual Hindi, Telugu or mixed wording** can still be missed.

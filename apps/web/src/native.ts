@@ -80,6 +80,8 @@ export function nativeFinds(t: string): NativeFind[] {
   const SIDE_MONEY = words("विज्ञापन", "होस्टिंग", "डोमेन", "एडवांस", "मेंटेनेंस", "रखरखाव", "हर महीने", "पुराना", "ప్రకటన", "హోస్టింగ్", "డొమైన్", "అడ్వాన్స్", "మెయింటెనెన్స్", "ప్రతి నెల", "పాత");
   const THEIR_DAY = words("भेज", "दे दूं", "दे दूँ", "दूंगा", "दूंगी", "दूँगा", "दूँगी", "देंगे", "ड्राफ्ट", "मीटिंग", "పంపి", "పంపు", "ఇస్తాను", "ఇస్తాం", "డ్రాఫ్ట్", "మీటింగ్");
 
+  /** "लोगो 17 मई तक भेज दो" asks the freelancer. "भेज दूँगा" is the client. */
+  const SEND_US = /भेज(?:\s*(?:दो|दें|दीजिए|दीजिये|दीजिएगा|देना)|िए|िएगा|ो)(?![\p{L}\p{M}])/u;
   // "साइट 23 सितंबर तक बना दो": the short word counts when something is asked for. "मेरी साइट पहले से बनी है" and "लोगो भेज दूँगा" are things the client has.
   const SHORT = new RegExp("^" + any("साइट|साईट", "సైట్|సైటు")), ASKED = words("चाहिए", "चाहिये", "बना", "बनवा", "तैयार", "डिजाइन कर", "కావాలి", "చేయ", "చేసి", "తయారు", "కట్ట"), NOT_OURS = words("पुरानी", "दोस्त", "भाई", "పాత", "స్నేహితు", "ఫ్రెండ్"), HAVE = words("पहले से", "पहले ही", "ఇప్పటికే", "ఆల్రెడీ"), SENT = new RegExp("^" + REST + "\\s*(?:(?:मैं|हम|को|నేను|మేము)\\s+)?(?:" + ["भेज", "పంపి", "పంపు"].map(flex).join("|") + ")");
   const goal = all(any("ऑनलाइन स्टोर|ऑनलाइन दुकान|वेबसाइट|वेब साइट|वैबसाइट|ऐप|एप|लोगो|वेबसाईट|वेब साईट|एप्लिकेशन|साइट|साईट", "ఆన్లైన్ స్టోర్|ఆన్లైన్ షాప్|వెబ్సైట్|వెబ్ సైట్|యాప్|లోగో|అప్లికేషన్|సైట్|సైటు")).find(m => {
@@ -121,7 +123,7 @@ export function nativeFinds(t: string): NativeFind[] {
     return DUE.test(own) ? "due" : OCCASION.test(own) ? "event" : "";
   };
   const days = all(`(?:(?<![\\d.,₹])\\d{1,2}\\s*${MONTH}${REST}|${MONTH}${END}\\s*\\d{1,2}(?!\\d))(?:,?\\s*\\d{4})?`), named = (m: RegExpMatchArray) => { const w = m[0].match(new RegExp(MONTH))![0]; return `${m[0].replace(/\d{4}/, "").match(/\d{1,2}/)![0]} ${monthOf(w) ?? w}${m[0].match(/\d{4}/) ? " " + m[0].match(/\d{4}/)![0] : ""}`; };
-  const open = dayOpen(t), aside = (m: RegExpMatchArray) => { const { front, back } = bit(m); return aroundWork(front, back); }, ours = days.filter(m => !THEIR_DAY.test(part(m.index! + m[0].length - 1)) && !aside(m)), event = ours.filter(m => role(m) === "event").pop(), date = ours.filter(m => role(m) === "due").pop() ?? (open ? undefined : ours.filter(m => !role(m)).pop());
+  const open = dayOpen(t), aside = (m: RegExpMatchArray) => { const { front, back } = bit(m); return aroundWork(front, back); }, ours = days.filter(m => !THEIR_DAY.test(part(m.index! + m[0].length - 1).replace(SEND_US, " ")) && !aside(m)), event = ours.filter(m => role(m) === "event").pop(), date = ours.filter(m => role(m) === "due").pop() ?? (open ? undefined : ours.filter(m => !role(m)).pop());
   if (event) add("date", "Event date: " + named(event), "Confirmed", at(event), "This is the day of the event. Ask by when the work has to be ready.", "event");
   if (date) {
     const w = date[0].match(new RegExp(MONTH))![0], day = date[0].replace(/\d{4}/, "").match(/\d{1,2}/)![0], year = date[0].match(/\d{4}/)?.[0];

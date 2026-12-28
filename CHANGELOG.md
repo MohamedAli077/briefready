@@ -9,6 +9,7 @@ Online since 2026-12-25, with a permanent PostgreSQL database.
 - **"No text on the gallery" keeps the gallery.** An event day and a delivery day in one sentence are told apart, and another agency's price is marked as somebody else's.
 - **A yes with a day in it** ("డిజైన్ నిన్న ఆమోదించారు") is shown, and three Hindi and Telugu lines about ad money, approving posts and working days now say the same as the English.
 - **A "no" stays with its own word:** "చాట్ వద్దు సెర్చ్ కావాలి", "no chat just search" and "chat hata do gallery jod do" leave out one thing and keep the other. "One round with three edits" is one round, a booking website is not asked about booking again, and "the director approved the brochure design" is shown.
+- **The last clear order counts:** "remove chat keep search" and "మ్యాప్ తీసేయండి. కాదు మ్యాప్ ఉంచండి." are read the same way in three languages. "No gallery unless …" is one condition, "could do 29k maybe" is asked about, and "भेज दो" can give a delivery day.
 - **A half answer gets the next question:** after "I have brand colours" the client is asked which ones. The score says what a complete answer can add.
 - **Forwarded approval links show less:** the client's name and note are only for the freelancer and the client. Four more Hindi and Telugu lines now say the same as the English.
 - **Phone screens:** all tabs are visible, the account menu opens fully and the menu words are larger. Money totals show at once.
