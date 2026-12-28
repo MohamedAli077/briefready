@@ -111,7 +111,7 @@ export function nativeFinds(t: string): NativeFind[] {
   const role = (m: RegExpMatchArray) => {
     const { front, back } = bit(m), own = front + m[0] + back, is = /^\s*(?:(?:को|से)\s*)?(?:(?!(?:तक|पहले|चाहिए|तैयार|लाइव|चालू|साइट|वेबसाइट)(?=\s))\S+\s+){0,2}?(?:है|हैं|होगी|होगा|होंगे|होनी|होना|हो रही|हो रहा|शुरू)/.test(back) || (/^\s*(?:తేదీ\S*\s*)?(?:న\s*)?(?:(?!(?:లోపు|లోగా|నాటికి|కల్లా|కావాలి|రెడీ|లైవ్|సిద్ధం|సైట్|పూర్తి)(?=\s))\S+\s+){0,2}?(?:ఉంది|ఉన్నాయి|ఉంటుంది|జరుగు\S*|అవుతుంది|అవుతోంది|మొదల\S*|వస్తుంది)/.test(back) || (/^\s*న?\s*$/.test(back) && /న\s*$/.test(m[0] + back)));
     if (WORK.test(front) && !OCCASION.test(front)) return DUE.test(own) || is ? "due" : "";
-    if (is && front.trim()) return "event";
+    if ((is || /^\s*(?:న|को|ని)\s/.test(back) && OCCASION.test(front) && !WORK.test(front)) && front.trim()) return "event";
     return DUE.test(own) ? "due" : OCCASION.test(own) ? "event" : "";
   };
   const days = all(`(?:(?<![\\d.,₹])\\d{1,2}\\s*${MONTH}${REST}|${MONTH}${END}\\s*\\d{1,2}(?!\\d))(?:,?\\s*\\d{4})?`), named = (m: RegExpMatchArray) => { const w = m[0].match(new RegExp(MONTH))![0]; return `${m[0].replace(/\d{4}/, "").match(/\d{1,2}/)![0]} ${monthOf(w) ?? w}${m[0].match(/\d{4}/) ? " " + m[0].match(/\d{4}/)![0] : ""}`; };

@@ -10,6 +10,7 @@ export function askFor(r: Requirement): string {
   if (sides) return `${sides[1]} wrote “${sides[2]}”, and ${sides[3]} wrote “${sides[4]}”. Which one should I follow?`;
   const only = r.text.match(/^Only if: ([^]+)$/)?.[1];
   if (only && r.evidence) return `You wrote “${r.evidence.replace(/\s+/g, " ").trim().slice(0, 160)}”. Should I plan for this: ${only}?`;
+  if (/^Approval still pending/.test(r.text)) return `You wrote “${(r.evidence ?? "").replace(/\s+/g, " ").trim().slice(0, 160)}”. Who has to approve this, and by when can I have the yes?`;
   if (r.doubt && r.evidence) return `You wrote “${r.evidence.replace(/\s+/g, " ").trim().slice(0, 160)}”. Should I plan for this: ${r.text}?`;
   const dates = r.why.match(/^The message gives (.+)\. Ask which/)?.[1];
   if (dates) return `You gave two dates: ${dates}. Which one is the delivery date?`;

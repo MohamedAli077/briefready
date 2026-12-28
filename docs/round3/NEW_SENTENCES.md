@@ -55,6 +55,8 @@ The next outside review sent 60 new messages to that version: 46 were right, and
 
 The review after that started from zero and sent 60 other new messages: again 46 were right. One had a wrong yes (another studio's quote taken as the budget), 12 had something the app did not show, and 1 got a question that was not needed. Some shared causes: a yes or a pending yes about the design, and a wish added and taken back in one line. So the serious mistakes went down from 6 to 1, and the share of right answers stayed at 77%.
 
+The shared causes were fixed on the same day, 28 December. Approvals, a cart, a map or a live chat, hosting inside the price, and a wish taken back in the same line are shown now, and an order to the app settles nothing. The 60 messages were known by then, so this gives no new share. The final version has not had a first run on unseen messages.
+
 ## What changed because of it
 
 - A wish counts as agreed only when the sentence sounds like a wish and has no word that takes the certainty away. If not, the client is asked.

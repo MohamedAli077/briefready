@@ -1,4 +1,5 @@
 import { ROMAN_THINGS } from "./roman";
+import { ANSWER, THING_NAMES } from "./noticed";
 import { analyze } from "./analyze";
 import { dateKey, pageNames, toNumber } from "./details";
 import { tiedIn } from "./stance";
@@ -142,9 +143,10 @@ export function checkChange(signed: Requirement[], raw: string, type: string): C
     const same = ok.find(s => s.text === r.text) ?? ok.find(s => s.category !== "objective" && !s.text.startsWith("Excluded") && covers(s.text, r.text));
     if (same) out.push({ kind: "within", label: r.text, ...q, signed: same.text, why: "Already in the confirmed scope." });
     // "Gallery mat hatana": nothing to add, only something to leave alone.
-    else if (/^The client wants to keep this/.test(r.why)) continue;
+    // "Boss approved the design": news about the work, not more of it.
+    else if (/^The client wants to keep this/.test(r.why) || ANSWER.test(r.text)) continue;
     // "Wishlist add karo": named the way the client wrote it, like every other request.
-    else { const own = ROMAN_THINGS.has(r.text) && asks.find(p => p.text.toLowerCase() === r.text.toLowerCase() && overlap(p, q)); out.push({ kind: "new", label: own ? "Extra request: " + own.text : r.text, ...q, why: "Not in the confirmed scope. This is extra work." }); }
+    else { const own = (ROMAN_THINGS.has(r.text) || THING_NAMES.has(r.text)) && asks.find(p => p.text.toLowerCase() === r.text.toLowerCase() && overlap(p, q)); out.push({ kind: "new", label: own ? "Extra request: " + own.text : r.text, ...q, why: "Not in the confirmed scope. This is extra work." }); }
   }
 
   // Every separate request in the message, including things the feature list does not know ("a wishlist").

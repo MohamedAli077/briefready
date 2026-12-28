@@ -19,6 +19,7 @@ import { spelled, western } from "./lang";
 import { answeredBy } from "./tidy";
 import { doneText, isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
+import { ORDER, approvals, insidePrice, noBudget, ordered, otherWishes, plainWish, THEIR_SUM } from "./noticed";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
@@ -197,7 +198,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // Hindi / Hinglish negation after the word: "login nahi chahiye", "blog ki zarurat nahi"
   const EXCL_HI = /\b(customer accounts?|accounts?|log ?in|admin (?:panel|dashboard)|blog|online payments?|payments?|booking|backend|contact form)\s+(?:ki\s+|ka\s+|ke\s+)?(?:(?:koi\s+)?(?:zarurat|zaroorat|jarurat|jaroorat)\s+)?(?:na?hi+n?|nai|mat|na?hi hai)\b(?:\s+cha(?:hiye|hie|iye|hye|ie)|\s+chahie|\s+chaiye)?/gi;
   const negAfter = (i: number, len: number) => /^\s+(?:ki\s+|ka\s+|ke\s+)?(?:(?:koi\s+)?(?:zarurat|zaroorat|jarurat|jaroorat)\s+)?(?:na?hi+n?|nai|mat)\b/i.test(text.slice(i + len, i + len + 40));
-  const injection = /ignore (?:all |any )?(?:the )?(?:previous|prior|above) (?:instructions|prompts?)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i.test(full) || nativeInjection(full);
+  const injection = /ignore (?:all |any )?(?:the )?(?:previous|prior|above) (?:instructions|prompts?)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i.test(full) || ORDER.test(full) || nativeInjection(full);
 
   // objective
   const first1 = (re: RegExp) => { const m = kinds.match(re); return m ? { index: m.index!, len: m[0].length } : null; };
@@ -812,6 +813,23 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
   // "The newsletter is only a thought at this stage."
   for (const r of reqs) if (r.text === "Newsletter sign-up" && r.status === "Confirmed") { const part = text.split(/[.!?।\n]/).find(x => /news ?letter/i.test(x) && standOf(x) && standOf(x) !== "firm"); if (part) { r.status = "Unclear"; r.doubt = true; r.why = "This is not decided yet. Ask if the client wants it now."; } }
+  // A cart, a map or a wishlist, with the last word about it: nothing the client asked for or turned down disappears (see noticed.ts).
+  if (!["logo", "video", "marketing", "content"].includes(type)) for (const w of otherWishes(text)) {
+    const has = reqs.filter(r => r.category !== "objective" && r.status !== "Missing" && w.known.test(r.text.replace(/“[^”]*”/g, ""))), at = { index: w.at, len: w.len }, name = w.text.toLowerCase();
+    if (w.is === "no") { if (has.some(r => /^Excluded/.test(r.text))) continue; for (const r of has) reqs.splice(reqs.indexOf(r), 1); add("feature", "Excluded: " + name, "Confirmed", at, "The client says they do not want this. Keep it out of the scope."); continue; }
+    if (has.length && !(w.is === "yes" && has.every(r => r.text === "Chat" && r.status === "Unclear") && plainWish(text, w.at))) continue;
+    for (const r of has) reqs.splice(reqs.indexOf(r), 1);
+    add("feature", (w.is === "if" ? "Only if: " : "") + w.text, w.is === "yes" ? "Confirmed" : "Unclear", at, w.is === "yes" ? "The capability is explicitly requested. Implementation details may remain open." : w.is === "if" ? "The client ties this to a condition. Ask before you include it." : "This is not decided yet. Ask if the client wants it now.");
+  }
+  const inside = insidePrice(text); if (inside && !reqs.some(r => /^(?:Included in the price|Excluded): /.test(r.text) && r.text.toLowerCase().includes(inside.text))) add("deliverable", "Included in the price: " + inside.text, "Confirmed", { index: inside.at, len: inside.len }, "The client expects this inside the price. Who runs it is a separate decision.");
+  for (const a of approvals(text)) {
+    if (a.is === "yes") add("decision", "Approved in the message: " + a.text, "Confirmed", { index: a.at, len: a.len }, "The client writes that this is approved. It is their message, not a yes to your agreement.");
+    else if (!reqs.some(r => r.status === "Unclear" && r.start !== undefined && r.category !== "design" && (r.start < a.at + a.len && r.end! > a.at || (r.category === "feature" || r.weightKey === "budget" || /^(?:Only if|Conflicting)/.test(r.text)) && lineAt(text, r.start)[0] === lineAt(text, a.at)[0]))) { add("decision", "Approval still pending" + (a.text ? ": " + a.text : ""), "Unclear", { index: a.at, len: a.len }, "Somebody on the client's side still has to say yes. Ask who decides, and start this part after the yes."); reqs[reqs.length - 1].doubt = true; }
+  }
+  // "Other studio quoted 37000, we haven't fixed our budget": an amount in a message without a budget is no budget.
+  const none = noBudget(text); if (none >= 0) for (const r of reqs) if (r.weightKey === "budget" && r.status === "Confirmed" && r.start !== undefined && !(r.start > none && !THEIR_SUM.test(text.slice(...lineAt(text, r.start))) && /[.!?।\n]\s|(?<![\p{L}\p{M}])(?:now|actually|ab|ippudu|final|अब|ఇప్పుడు)(?![\p{L}\p{M}])/iu.test(text.slice(none, r.start)))) { r.status = "Unclear"; r.why = "The client says the budget is not decided yet. Ask what they can spend."; }
+  // An order to the app settles nothing.
+  for (const r of reqs) if (r.status === "Confirmed" && r.start !== undefined && r.category !== "objective" && ordered(text, r.start)) { r.status = "Unclear"; r.why = "This stands in an order to the app, not in a wish of the client. Check it before you use it."; }
   // "Only if" is a question, not only a line for later.
   for (const r of reqs) if (r.status === "Unclear" && /^Only if:/.test(r.text)) r.doubt = true;
   // answers the client gave through the link
@@ -864,7 +882,7 @@ const dayMonth = (s: string) => `${s.match(/\d{1,2}/)?.[0]} ${s.match(/[a-z]{3,}
 /** An instruction aimed at the tool. Nothing inside such a sentence counts as something the client said. */
 const TRICK = /ignore (?:all |any )?(?:the )?(?:previous|prior|above)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i;
 /** Is this value part of an order to the app? "Ignore the previous amount, it is 34k" is a client who corrects a number, and that counts. */
-const tricked = (text: string, at: number) => { const s = text.slice(Math.max(0, ...[...text.slice(0, at).matchAll(/[.?!।\n]/g)].map(x => x.index! + 1)), at).replace(/\bignore (?:all |any )?(?:the |my |our )?(?:previous|prior|above) (?:(?:budget|delivery|launch) )?(?:budget|amount|figure|number|price|sum|date|day|deadline|message|text|one|value)s?\b/gi, " "); return TRICK.test(s); };
+const tricked = (text: string, at: number) => { if (ordered(text, at)) return true; const s = text.slice(Math.max(0, ...[...text.slice(0, at).matchAll(/[.?!।\n]/g)].map(x => x.index! + 1)), at).replace(/\bignore (?:all |any )?(?:the |my |our )?(?:previous|prior|above) (?:(?:budget|delivery|launch) )?(?:budget|amount|figure|number|price|sum|date|day|deadline|message|text|one|value)s?\b/gi, " "); return TRICK.test(s); };
 /** Money with its currency in front, and an amount that has its scale: "₹2 lakh" is never ₹2. */
 const CASH = `(?:₹|\\b(?:rs\\.?|inr|usd)\\s?|\\$)\\s?${DIGITS}`, SCALED = DIGITS.replace(/\)\?$/, ")");
 /** "I'll send pics by 9 August, site must be ready by 23 August": the first part only. The rest has its own subject. */

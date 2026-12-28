@@ -4,6 +4,7 @@ import { dateIn, known, type Lang } from "../lang";
 import { baseTotal, longDate, moneyOf, NO_DEAL, paySum, priced, priceText, totalOf, type Deal } from "../deal/book";
 import { show } from "../deal/money";
 import { veilAll } from "../privacy";
+import { ANSWER } from "../noticed";
 import type { Requirement } from "../types";
 
 /** "when" is a condition, "due" is a day. A payment can have both, and neither of them replaces the other. Agreements from before had the day in "when". */
@@ -63,7 +64,7 @@ export function agreementOf(all0: Requirement[], from: string, who: string, proj
   // Points with no standard assumption still need to be visible to the client. With a price set, the budget is no longer a question.
   const unsaid = reqs.filter(r => r.status === "Missing" && !all.some(a => a.id === r.id) && !edits[r.weightKey ?? ""]?.off && !(r.weightKey === "budget" && priced(deal.price)) && !(r.weightKey === "hosting" && paidHost));
   const clash = (f: (r: Requirement) => boolean) => conflicts.some(f);
-  const main = ok.filter(r => !["budget", "deadline"].includes(r.weightKey ?? "") && !provides(r) && !isExcluded(r) && !isLater(r));
+  const main = ok.filter(r => !["budget", "deadline"].includes(r.weightKey ?? "") && !provides(r) && !isExcluded(r) && !isLater(r) && !ANSWER.test(r.text));
   const uniq = (xs: string[]) => [...new Set(xs)];
   const p = paySum(deal), t = totalOf(deal), cur = moneyOf(deal), money = (n?: number) => (n === undefined ? "" : show(n, cur));
   // A password or an account number in the chat never reaches the agreement, the link or the PDF.

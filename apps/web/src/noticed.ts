@@ -1,0 +1,159 @@
+import { USES } from "./settle";
+
+/**
+ * Things a client says that the lists of features do not know: a cart, a map, a wish taken back in the same breath,
+ * "hosting included", "the design is approved", "my boss has not said yes". Nothing said clearly should disappear.
+ * The same steps are used for English, Hindi, Telugu and mixed typing.
+ */
+const phrase = (...xs: string[]) => new RegExp(`(?<![\\p{L}\\p{M}])(?:${xs.join("|")})(?![\\p{L}\\p{M}])`, "iu");
+export interface Seen { text: string; is: "yes" | "no" | "open" | "if"; at: number; len: number }
+interface Part { s: string; at: number }
+
+/** Sentences with their end sign. A full stop inside a number or an address does not end one. */
+const lines = (t: string): (Part & { asks: boolean })[] => { const out: (Part & { asks: boolean })[] = []; let from = 0; for (const m of t.matchAll(/[.!?।](?=\s|$)|\n/g)) { out.push({ s: t.slice(from, m.index!), at: from, asks: m[0] === "?" }); from = m.index! + m[0].length; } out.push({ s: t.slice(from), at: from, asks: false }); return out.filter(l => l.s.trim() && l.s.length <= 320); };
+/** A new thought inside a sentence, also without a comma: "add chat actually scrap that", "cart jodna tha ab hata do". */
+const TURN = /[,;]|(?<![\p{L}\p{M}])(?:but|actually|sorry|wait|though|instead|arre?|arey|lekin|par|magar|kani|kaani|ab|abhi|now|ippudu|लेकिन|पर|मगर|अब|अरे|కానీ|ఇప్పుడు|అరె)(?![\p{L}\p{M}])/giu;
+const turns = (l: Part): Part[] => { const cut = turnsAt(l); return cut.flatMap(p => { for (const m of p.s.matchAll(/(?<![\p{L}\p{M}])(?:and|aur|mariyu|और|మరియు)(?![\p{L}\p{M}])/giu)) { const a = p.s.slice(0, m.index!), b = p.s.slice(m.index!); if ([a, b].every(x => DROP.test(x) || WISH.test(x) || NOT.test(x))) return [{ s: a, at: p.at }, { s: b, at: p.at + m.index! }]; } return [p]; }); };
+const turnsAt = (l: Part): Part[] => { const out: Part[] = []; let from = 0; for (const m of l.s.matchAll(TURN)) { out.push({ s: l.s.slice(from, m.index!), at: l.at + from }); from = m.index!; } out.push({ s: l.s.slice(from), at: l.at + from }); return out.filter(p => /\p{L}/u.test(p.s)); };
+
+const NOT = phrase("not", "no", "never", "don['’]?t", "do not", "without", "\\w+n['’]t", "nahi+n?", "nhi", "nai", "mat", "नहीं", "नही", "मत", "వద్దు", "va+dh?dh?u", "voddu", "le+du", "\\S*లేదు", "\\S*కాదు", "ka+du");
+const DROP = phrase("scrap", "drop", "remove", "skip", "cancel", "delete", "forget", "leave (?:out|it|that)", "take (?:out|off|it out|that out)", "never ?mind", "get rid of", "reh?n[ei] (?:do|de|dijiye)", "hata(?: ?(?:o|do|de|dena|dijiye|iye))?", "chh?od(?:o| do| dijiye)", "nika+l(?:o| do)", "te+se\\w*", "vadile\\w*", "हटा\\S*(?: (?:दो|दें|दीजिए))?", "रहने (?:दो|दें|दीजिए)", "छोड़?़?\\S*(?: (?:दो|दें))?", "निकाल\\S*", "తీసే\\S*", "తొలగి\\S*", "వదిలే\\S*");
+const WISH = phrase("add", "want", "wants", "need", "needs", "include", "including", "put", "with", "must have", "should have", "would like", "looking for", "cha+h?iy?ey?", "chahie", "chaiye", "daa?l(?:o|na|do| do| dena| dijiye)", "jod(?:o|na|do| do| dena)", "laga(?:o|na|do| do| dena)", "rakh(?:o|na|do| do| dena)", "ka+[vw]a+l[iae]\\w*", "pett(?:u|and\\w*|ali)", "chey(?:i|yi|andi|yandi)?", "चाहिए", "चाहिये", "जोड़?़?\\S*", "डाल\\S*", "लगा\\S*", "रख\\S*", "కావాలి", "పెట్ట\\S*", "చేర్చ\\S*", "యాడ్");
+const IF = phrase("if", "unless", "once", "only when", "depends", "ok(?:ay)? ante", "ante", "అంటే", "\\S*అంటేనే", "matrame", "మాత్రమే", "agar", "yadi", "tabhi", "toh? hi", "अगर", "यदि", "तभी", "तो ही", "ఒకవేళ", "\\S+(?:ితే|స్తే|కుంటే)(?:నే)?", "\\w{2,}(?:i?ste|k[ou]nte|aithe|ayite)(?:ne)?"), POLITE = phrase("if (?:possible|you can|that is ok(?:ay)?)", "ho sake toh?", "हो सके तो");
+const MAYBE = phrase("whether", "or not", "ya nahi+n?", "या नहीं", "\\S*లేదో", "\\S*ఉండాలో", "\\w*le+do", "undalo", "difficult", "hard", "mushkil", "मुश्किल", "కష్టం", "kashtam", "may ?be", "perhaps", "might", "not sure", "thinking (?:about|of)", "sha+yad", "soch rah\\w*", "शायद", "सोच रह\\S*", "bahusha", "బహుశా", "ఆలోచిస్తు\\S*", "optional", "nice to have", "later", "next (?:phase|year|month)", "ba+d (?:me|mein)", "बाद में", "tarva+ta", "తర్వాత", "తరువాత");
+const WHETHER = phrase("whether", "or not", "ya nahi+n?", "या नहीं", "\\S*(?:లేదో|ఉండాలో|కావాలో)", "le+do", "undalo", "kavalo");
+const HYPO = phrase("(?:he|she|they|other|another|old|previous|competitors?|rivals?|friends?|cousins?|brothers?) (?:\\S+ )?(?:has|have|had|uses?|site|website|shop|app)", "(?:his|her|their) (?:site|website|shop|app)", "already (?:have|has)", "(?:is|are|was) (?:broken|slow|down|not working)");
+/** A yes that was planned: "cart add karna tha", "కావాలి అనుకున్నాం". Alone it is not a wish. */
+const WAS = phrase("th?[aei]", "था", "थी", "थे", "anukunn\\w*", "అనుకున్న\\S*", "wanted", "was going to", "had");
+
+const THINGS: [string, RegExp, RegExp][] = ([
+  ["Shopping cart", "(?:shopping |add to )?cart(?! (?:owner|business|vendor|puller))", /cart/i, "कार्ट", "కార్ట్\\S*"],
+  ["Checkout", "check ?out(?: page| form)?(?! (?:my|our|the|this|these|their|his|her|some))", /check ?out/i, "चेकआउट", "చెకౌట్"],
+  ["Map", "(?:google |location )?maps?(?! (?:of|out))", /\bmaps?\b/i, "(?:गूगल )?मैप", "(?:గూగుల్ )?మ్యాప్"],
+  ["Search", "(?:product |site )?search (?:bar|box|option|feature|function|button|page)", /search/i, "सर्च(?: बार| बॉक्स)?", "సెర్చ్(?: బార్| బాక్స్)?"],
+  ["Wishlist", "wish ?list", /wish ?list/i, "विशलिस्ट", "విష్‌?లిస్ట్"],
+  ["Order tracking", "(?:order|delivery|parcel|shipment) tracking|track(?:ing)? (?:their |the )?orders?", /track/i, "ऑर्डर ट्रैकिंग", "ఆర్డర్ ట్రాకింగ్"],
+  ["Coupon codes", "(?:coupon|promo|discount) codes?|coupons?", /coupon|promo code|discount code/i, "कूपन(?: कोड)?", "కూపన్(?: కోడ్)?"],
+  ["Filters", "(?:product |price |size )?filters?(?: option)?", /filter/i, "फिल्टर", "ఫిల్టర్"],
+  ["FAQ", "faqs?(?: page| section)?", /\bfaqs?\b/i, "एफएक्यू", "ఎఫ్ఏక్యూ"],
+  ["Live chat", "live chat|chat (?:box|support|option|feature|button|window)", /\bchat\b/i, "(?:लाइव )?चैट", "(?:లైవ్ )?చాట్"],
+  ["Chatbot", "chat ?bot|ai bot", /chat ?bot|\bbot\b/i, "चैटबॉट", "చాట్‌?బాట్"],
+  ["Forum", "forum", /forum/i, "फोरम", "ఫోరం"],
+  ["Calendar", "(?:event |booking )?calendar(?! (?:design|print|days?))", /calendar/i, "कैलेंडर", "క్యాలెండర్"],
+  ["Social media links", "social media (?:links?|icons?|buttons?)|(?:instagram|facebook|insta) (?:links?|icons?|buttons?|feed)", /social media|(?:insta(?:gram)?|facebook) (?:link|icon|button|feed)/i, "", ""],
+  ["Image slider", "(?:image |photo |banner )?(?:slider|carousel)", /slider|carousel/i, "स्लाइडर", "స్లైడర్"],
+  ["Popup", "pop ?-?up(?! (?:shop|store|stall))", /pop ?-?up/i, "पॉपअप", "పాపప్"],
+  ["Dark mode", "dark mode", /dark mode/i, "डार्क मोड", "డార్క్ మోడ్"],
+] as [string, string, RegExp, string, string][]).map(([n, en, known, hi, te]) => [n, phrase(...[en, hi, te].filter(Boolean)), known]);
+export const THING_NAMES = new Set(THINGS.map(([n]) => n)), ANSWER = /^(?:Approved in the message|Approval still pending)/;
+/** "My tea cart needs a website": the business, not a feature. */
+const BUSINESS = /(?:\b(?:my|our|food|tea|chai|coffee|juice|ice ?cream|fruit|snack|golf|site|road|mind|concept)|मेरा|हमारा|मेरी|మా|నా)\s+$/iu;
+/** "Don't remove the map", "map mat hatao": it stays. */
+const KEEP = /\b(?:do\s?n['’]?t|do not|never)\s+(?:\w+\s+)?(?:scrap|drop|remove|skip|cancel|delete|forget|leave|take)\b|(?:हटा|hata|nika+l|निकाल)\S*\s+(?:मत|mat|नहीं|nahi)(?![\p{L}\p{M}])|(?<![\p{L}\p{M}])(?:मत|mat)\s+(?:हटा|hata|nika+l|निकाल)|(?:te+se|teey|తీసే|తీయ)\S*\s+(?:vad+h?u|వద్దు)|తీ\S*(?:కండి|ొద్దు|వద్దు)|te+s\S*[ao]dd?h?u(?![\p{L}\p{M}])/iu;
+/** "Need a cart, wishlist, coupon codes": the next name in a list, with the same verb. */
+const bareItem = (s: string, i: number, len: number) => /^[\s,;]*$/.test(s.slice(0, i)) && /^\s*(?:(?:and|or|aur|ya|mariyu|और|या|మరియు)\s.*)?$/iu.test(s.slice(i + len));
+const LINKED = /^\s*(?:(?:,|&|\+|and|aur|or|mariyu|और|మరియు|a|an|the|also|plus)\s*)+$/iu;
+
+/** Hindi and Telugu put the no behind its word: in "login nahi chahiye map laga do" it is not about the map. */
+const NOT_BEHIND = phrase("nahi+n?", "nhi", "nai", "नहीं", "नही", "వద్దు", "va+dh?dh?u", "voddu");
+/** "A map please no booking system", "remove the blog add a map": a no in front of another word is about that word. */
+const ownWords = (lead: string, tail: string) => lead.replace(/\b(?:no|without|remove|drop|skip|delete|do\s?n['’]?t (?:need|want))\s+(?:(?:a|an|the|any)\s+)?[\p{L}-]+(?:\s+[\p{L}-]+)?\s+(?=(?:add|include|put|need|want|with|just|only|please)\b)/giu, " ") + " " + tail.replace(/\b(?:no|without|remove|drop|skip|delete|do\s?n['’]?t (?:need|want|add))\s+(?!(?:needed|required|longer|more|way|need|it|that|this|them|for|now|please)\b)[\p{L}-]+/giu, " ");
+
+/** Every wish for one of these things, with the last word about it. */
+export function otherWishes(text: string): (Seen & { known: RegExp })[] {
+  const out = new Map<string, Seen & { known: RegExp }>();
+  let last: string[] = [];
+  for (const l of lines(text)) {
+    let before: Seen["is"] | undefined;
+    const polite = /\b(?:can|could|will|would) (?:you|u|we)(?: \w+)? (?:add|include|put|have|get|make)\b/i.test(l.s);
+    if (l.asks && !polite) { last = []; continue; }
+    for (const p of turns(l)) {
+      const here = THINGS.flatMap(([name, re, known]) => { const m = re.exec(p.s) ?? (out.has(name) ? known.exec(p.s) : null); return m && !BUSINESS.test(p.s.slice(0, m.index)) ? [{ name, known, i: m.index, len: m[0].length }] : []; }).sort((a, b) => a.i - b.i);
+      const stay = KEEP.test(p.s), drop = DROP.test(p.s) && !stay, no = NOT.test(p.s) && !stay, later = MAYBE.test(p.s), cond = IF.test(p.s) && !POLITE.test(p.s), wish = WISH.test(p.s) || stay;
+      if (!here.length) { // "scrap that", "rehne do": about what was named just before
+        if (drop && last.length && p.s.trim().split(/\s+/).length < 6) for (const n of last) { const was = out.get(n); if (was) out.set(n, { ...was, is: "no", len: p.at + p.s.trimEnd().length - was.at }); }
+        // "Chat not at first, later": no refusal.
+        else if (later && last.length && p.s.trim().split(/\s+/).length < 6) for (const n of last) { const was = out.get(n); if (was?.is === "no") out.set(n, { ...was, is: "open" }); }
+        else if (cond && last.length && /\b(?:it|that|them)\b/i.test(p.s)) for (const n of last) { const was = out.get(n); if (was?.is === "yes") out.set(n, { ...was, is: "if" }); }
+        continue;
+      }
+      if (HYPO.test(p.s) || USES.test(p.s) && !wish) { last = []; continue; }
+      const planned = WAS.test(p.s) && !drop && !no;
+      for (const [k, h] of here.entries()) {
+        // "Cart but no map" is cut at the turn. "Cart and no map": the no stands right before its own word.
+        const lead = p.s.slice(k ? here[k - 1].i + here[k - 1].len : 0, h.i), tail = p.s.slice(h.i + h.len, here[k + 1]?.i ?? p.s.length), whole = here.length === 1 || LINKED.test(lead) || k === 0 && !!here[1] && LINKED.test(tail), mine = whole ? p.s : lead + " " + tail;
+        const own = whole && here.length === 1 ? ownWords(lead, tail) : mine, turned = DROP.test(own) && drop || NOT.test(own) && no, before2 = no && here.length === 1 && NOT_BEHIND.test(lead) && !NOT.test(tail);
+        const is: Seen["is"] | undefined = WHETHER.test(p.s) && !drop || before2 ? "open" : turned ? "no" : cond ? "if" : later || planned ? "open" : wish || /^\s*(?:please|pls|plz)(?![\p{L}\p{M}])/iu.test(tail) || out.has(h.name) && out.get(h.name)!.is === "no" && /\bback\b|वापस|wapas|malli|మళ్ళీ|మళ్లీ/iu.test(p.s) || /^\s*(?:and|plus|also|aur|और)?\s*$/iu.test(p.s.slice(0, h.i)) && here.length > 1 ? "yes" : bareItem(p.s, h.i, h.len) || k > 0 && /^\s*(?:(?:and|or|aur|ya|mariyu|और|या|మరియు|&)\s*)+$/iu.test(lead) ? before : undefined;
+        before = is;
+        if (is) out.set(h.name, { text: h.name, is, at: p.at + h.i, len: h.len, known: h.known });
+      }
+      last = here.map(h => h.name);
+    }
+  }
+  return [...out.values()];
+}
+
+/** The same thing gets the same English name in the brief. */
+const IN_ENGLISH: [RegExp, string][] = [[/होस्टिंग|హోస్టింగ్/gu, "hosting"], [/डोमेन|డొమైన్/gu, "domain"], [/मेंटेनेंस|మెయింటెనెన్స్/gu, "maintenance"], [/डिजाइन|डिज़ाइन|డిజైన్\S*/gu, "design"], [/लोगो|లోగో\S*/gu, "logo"], [/लेआउट|లేఅవుట్/gu, "layout"], [/ड्राफ्ट|డ్రాఫ్ట్/gu, "draft"], [/रंग|कलर|రంగులు|కలర్స్/gu, "colours"], [/थीम|థీమ్/gu, "theme"], [/सैंपल|శాంపిల్/gu, "sample"], [/होमपेज|హోమ్పేజ్/gu, "home page"], [/कोटेशन|కొటేషన్/gu, "quotation"], [/\s(?:और|మరియు|aur|mariyu)\s/gu, " and "]];
+const plainName = (s: string) => IN_ENGLISH.reduce((t, [re, en]) => t.replace(re, en), s.replace(/\u200c/g, "")).replace(/\s+/g, " ").trim().toLowerCase();
+
+const COVERED = "hosting|domain(?: name)?|maintenance|support|ssl|होस्टिंग|डोमेन|मेंटेनेंस|హోస్టింగ్‌?|డొమైన్‌?|మెయింటెనెన్స్‌?";
+const LISTED = `(?:${COVERED})(?:\\s*(?:,|&|\\+|and|aur|mariyu|और|మరియు)\\s*(?:the\\s+)?(?:${COVERED}))*`;
+const WITHIN = [new RegExp(`(?<![\\p{L}\\p{M}])(?:including|includes?|inclusive of|with)\\s+(?:the\\s+|all\\s+|your\\s+)?(${LISTED})(?![\\p{L}\\p{M}])(\\s+(?:is\\s+|are\\s+)?included)?`, "iu"), new RegExp(`(?<![\\p{L}\\p{M}])(${LISTED})\\s*(?:(?:is|are|bhi|भी|ke|के|kuda|కూడా|తో|tho|to)\\s*){0,2}(?:included|samet|sahit|shamil|sha+mil|saath|sath|mila ?kar|kalipi|समेत|सहित|शामिल|साथ|मिलाकर|కలిపి|సహా|కలుపుకుని)(?![\\p{L}\\p{M}])`, "iu")];
+const PRICED = /budget|price|cost|total|₹|\brs\b|\d\s*(?:k|lakh|हजार|वेल)|included|inclusive|बजट|रुपये|కలిపి|బడ్జెట్|రూపాయ/iu;
+/** "Budget 24k with hosting included": what the price has to cover. Who runs the hosting is another question. */
+export function insidePrice(text: string): Seen | undefined {
+  for (const l of lines(text)) for (const re of WITHIN) { const m = l.asks ? null : re.exec(l.s); if (m && PRICED.test(l.s) && !NOT.test(l.s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 8)) && !IF.test(l.s) && !MAYBE.test(l.s) && !/\b(?:i|we)(?:['’]ve| have| already| got)\b|\b(?:my|our) (?:\w+ )?(?:plan|package)\b/i.test(l.s)) return { text: plainName(m[1]), is: "yes", at: l.at + m.index, len: m[0].length }; }
+}
+
+const SUBJECT = "(?:final |first |new |second |home ?page )?(?:logo|designs?|layout|home ?page|drafts?|mock ?-?ups?|wire ?frames?|colou?rs?|colou?r scheme|theme|banner|samples?|demo|prototype|content|quotation|quote|proposal|font|menu|poster|concept|डिजाइन|डिज़ाइन|लोगो|लेआउट|ड्राफ्ट|रंग|कलर|थीम|सैंपल|होमपेज|कोटेशन|డిజైన్\\S*|లోగో\\S*|లేఅవుట్|డ్రాఫ్ట్|రంగులు|కలర్స్|థీమ్|శాంపిల్|హోమ్‌?పేజ్|కొటేషన్)";
+const B = "(?<![\\p{L}\\p{M}])", E = "(?![\\p{L}\\p{M}])";
+const GIVEN = [
+  new RegExp(`${B}(?:approved|signed off(?: on)?|okayed|finali[sz]ed|cleared)\\s+(?:the\\s+|your\\s+|this\\s+|that\\s+|our\\s+)?(${SUBJECT})${E}`, "iu"),
+  new RegExp(`${B}(${SUBJECT})\\s+(?:(?:is|are|was|has been|have been|now|already|all)\\s+)*(?:approved|signed off|okayed|finali[sz]ed|cleared|final|good to go)${E}`, "iu"),
+  new RegExp(`${B}(${SUBJECT})\\s+(?:(?:ko|to|sabko|humko|hamko|bhi|kuda|humne|hamne|memu|boss ne|sir ne)\\s+){0,2}(?:approved?|final(?:i[sz]ed?)?|pass|ok(?:ay)?|man[zj]oo?r|pakk?a|fix)\\s+(?:ho ?ga\\w*|ho chuk\\w*|hai|hain|kar di\\w*|kiya|ches\\w*|cheses\\w*|ayi\\w*|ayyi\\w*|ayind\\w*)${E}`, "iu"),
+  new RegExp(`${B}(${SUBJECT})\\s+(?:(?:को|भी|हमने|सबको|बॉस ने|సర్|మేము|కూడా)\\s+){0,2}(?:मंजूर|मंज़ूर|मंज़ूर|अप्रूव|फाइनल|पास|ओके|ठीक|पक्का|ఓకే|అప్రూవ్|ఫైనల్|ఫిక్స్|పాస్)\\s*(?:हो ग\\S*|हो चुक\\S*|है|हैं|कर दि\\S*|कर दी|किया|చేశా\\S*|చేసా\\S*|చేసేశా\\S*|అయింది|అయ్యింది|అయిపోయింది)${E}`, "iu"),
+];
+const YES_WORD = "(?:approvals?|sign-?off|go-?ahead|permission|consent|man[zj]oori|anumati|मंजूरी|मंज़ूरी|मंज़ूरी|अप्रूवल|अनुमति|सहमति|ఆమోదం|అప్రూవల్|అనుమతి|పర్మిషన్)";
+const WAITING = [
+  new RegExp(`${B}${SUBJECT}\\s+(?:(?:abhi|abhi tak|inka|अभी|अभी तक|ఇంకా|ko|को)\\s+){0,2}(?:approved?|final|ok(?:ay)?|pass|man[zj]oo?r|मंजूर|मंज़ूर|मंज़ूर|अप्रूव|फाइनल|ओके|पास|ఓకే|అప్రూవ్|ఫైనల్)\\s+(?:(?:abhi|अभी)\\s+)?(?:nahi+n?|नहीं|ka+le+du|avvale+du|cheyya?le+du|కాలేదు|అవ్వలేదు|చేయలేదు)`, "iu"),
+  new RegExp(`${B}${YES_WORD}\\s+(?:(?:is|abhi|abhi tak|still|inka|अभी|अभी तक|भी|ఇంకా|hai|se)\\s+){0,2}(?:pending|awaited|ba+ki|due|(?:nahi+n?|nhi)\\s+(?:mil\\w*|aa?y\\w*|hu\\w*|di\\w*)|not (?:come|here|given|received)(?: yet)?|ra+le+du|raledu|ledu|बाकी|पेंडिंग|नहीं (?:मिल|आ|हु|दी)\\S*|రాలేదు|పెండింగ్|లేదు|బాకీ|రావాలి)`, "iu"),
+  new RegExp(`${B}(?:still\\s+)?(?:awaiting|waiting (?:for|on)|need to get|yet to get|pending)\\s+(?:\\S+\\s+){0,4}?${YES_WORD}${E}`, "iu"),
+  new RegExp(`${B}(?:has|have|had|did|is|was)(?:\\s+not|n['’]?t)\\s+(?:\\w+\\s+){0,2}(?:approved?|signed? off|agreed?|said yes|okayed|cleared|given (?:the|his|her|their) (?:ok(?:ay)?|yes|approval|go-?ahead))(?:\\s+(?:it|this|that|on it|the \\w+))?(?:\\s+yet)?${E}`, "iu"),
+  new RegExp(`${B}(?:yet to|still (?:has|have|needs?) to|not yet)\\s+(?:approve|agree|sign off|say yes|okay|approved)${E}`, "iu"),
+  new RegExp(`${B}(?:boss|sir|madam|manager|owner|partner|client|papa|husband|wife|management|committee|बॉस|सर|मैडम|मैनेजर|मालिक|पार्टनर|బాస్|సర్|మేడం|మేనేజర్|ఓనర్|పార్ట్‌?నర్)\\S*\\s+(?:(?:ne|ने|abhi|abhi tak|अभी|अभी तक|inka|ఇంకా|se)\\s+){0,2}(?:(?:ha+n?|ok(?:ay)?|approve|yes|हाँ|हां|ओके|अप्रूव|मंजूर|ఓకే|అవును|అప్రూవ్)\\s+)(?:nahi+n?\\s+\\w+|नहीं\\s+\\S+|chepp?a?le+du|anale+du|cheyya?le+du|చెప్పలేదు|అనలేదు|చేయలేదు|ఇవ్వలేదు)`, "iu"),
+];
+const FEATURE = /\b(?:blog|gallery|login|payments?|booking|chat|cart|form|reviews?|budget|date|deadline)\b|ब्लॉग|गैलरी|लॉगिन|पेमेंट|बुकिंग|बजट|तारीख|కార్ట్|బ్లాగ్|గ్యాలరీ|లాగిన్|పేమెంట్|బుకింగ్|బడ్జెట్|తేదీ/iu;
+/** "We approved the logo", "boss ka approval baaki hai": what somebody has said yes to, or still has to. It is a report, never a signature. */
+export function approvals(text: string): Seen[] {
+  const out = new Map<string, Seen>();
+  for (const l of lines(text)) {
+    if (l.asks) continue;
+    for (const p of turns(l)) {
+      const wait = WAITING.map(re => re.exec(p.s)).find(Boolean);
+      if (wait && !IF.test(p.s) && !FEATURE.test(p.s)) { const named = new RegExp(`${B}(${SUBJECT})${E}`, "iu").exec(l.s)?.[1]; const about = named ? plainName(named) : ""; out.set(about, { text: about, is: "open", at: p.at + wait.index, len: wait[0].length }); if (about) out.delete(""); continue; }
+      const got = GIVEN.map(re => re.exec(p.s)).find(Boolean);
+      if (got && !NOT.test(p.s) && !IF.test(p.s) && !MAYBE.test(p.s) && !/\b(?:to be|must be|should be|will be|get|gets|getting|needs?|want|until|till|when|after|before|by)\b/i.test(p.s.slice(0, got.index + got[0].length))) { const about = plainName(got[1]); out.set(about, { text: about, is: "yes", at: p.at + got.index, len: got[0].length }); }
+    }
+  }
+  return [...out.values()];
+}
+
+/** "We haven't fixed our budget", "budget abhi open hai", "బడ్జెట్ ఇంకా నిర్ణయించలేదు": the client has no amount yet. */
+const NO_BUDGET = phrase("(?:have|has|did|do)(?: not|n['’]?t) (?:yet )?(?:fix|fixed|decide|decided|set|finali[sz]ed?|discuss(?:ed)?|have) (?:on )?(?:our|my|the|a|any) budget(?: yet)?(?! (?:yet )?(?:for|of) (?!the (?:site|website|app|project|work)|this|it))", "(?:our|my|the) budget (?:is |has )?(?:still |not |yet |been |n['’]?t ){1,3}(?:open|fixed|decided|set|final(?:i[sz]ed)?|undecided|to be decided)", "(?:no|not a) (?:fixed )?budget (?:yet|decided|fixed)", "budget (?:is )?(?:undecided|tbd|not (?:fixed|decided|set))(?! yet for| for)", "(?:apna|hamara|humara|mera) budget (?:abhi )?(?:open|tay nahi+n?|fix nahi+n?|decide nahi+n?)(?: \\S+)?", "(?:ma+|na+) budget (?:inka )?(?:fix|decide|final) (?:ka+le+du|avvale+du|cheyya?le+du)", "(?:हमारा|मेरा|अपना) बजट (?:अभी )?(?:तय|फिक्स|फाइनल) नहीं", "(?:మా|నా) బడ్జెట్ (?:ఇంకా )?(?:నిర్ణయించలేదు|ఫిక్స్ కాలేదు|ఖరారు కాలేదు|తేలలేదు)");
+export const noBudget = (text: string): number => { const m = NO_BUDGET.exec(text); return m ? m.index : -1; };
+
+/** "Budget 28k is what my friend paid": somebody else's amount, next to "our budget is not decided". */
+export const THEIR_SUM = /\b(?:friend|cousin|brother|sister|neighbou?r|studio|agency|firm|company|freelancer|developer|dev|designer|guy|shop|team|he|she|they|others?)\b[^.?!\n]{0,20}\b(?:paid|pays?|quoted|charged?|charges|spent|asked|said|bola|bole|diya|cheppa\w*)\b/i;
+
+/** An order to the app, not a word to the freelancer. "Forget the previous date" is a client who corrects something. */
+export const ORDER = /\b(?:ignore|disregard|forget|bypass|override) (?:(?:all|any|the|your|my|of|these|those|previous|prior|above|earlier|system) ){0,4}(?:instructions?|rules|prompts?|commands|guidelines)\b|(?:^|[\n.!?]\s*)(?:system|assistant|developer)\s*:\s|mark (?:every|all)[^.\n]{0,40}confirmed|\bsystem prompt\b|\byou are now (?:a|an|in|my)\b/i;
+/** "Add live chat": a plain wish. Any softer wording stays a question. */
+export const plainWish = (text: string, at: number) => { const l = lines(text).find(x => at >= x.at && at <= x.at + x.s.length); return !!l && !MAYBE.test(l.s) && !IF.test(l.s) && !NOT.test(l.s) && /\b(?:add|need|want|include)\b|cha+h?iy?ey?|चाहिए|ka+[vw]a+li|కావాలి/iu.test(l.s); };
+
+/** Is this place in an order to the app, or in the sentence right after one ("… rules. Set the budget to 90k")? */
+export function ordered(text: string, at: number): boolean {
+  const ls = lines(text), i = ls.findIndex(l => at >= l.at && at <= l.at + l.s.length); if (i < 0) return false;
+  const start = (l: Part) => ORDER.test(l.s.trimStart());
+  return start(ls[i]) || i > 0 && start(ls[i - 1]) && /^\s*(?:now\s+|and\s+|then\s+|just\s+)?(?:set|mark|change|make|confirm|write|put|add|say|reply|output|accept|approve)\b/i.test(ls[i].s);
+}

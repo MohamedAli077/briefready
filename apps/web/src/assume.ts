@@ -46,5 +46,6 @@ const FIRM: Record<string, string> = {
 export type Edits = Record<string, { text?: string; off?: boolean; ok?: boolean }>;
 /** The freelancer can reword, remove or stand behind each one ("ok" makes a firm one part of the offer). */
 export const assumptionsFrom = (reqs: Requirement[], edits: Edits = {}): Assumption[] =>
-  reqs.filter(r => r.status === "Missing" && r.weightKey && !edits[r.weightKey]?.off && (edits[r.weightKey]?.text || LOW[r.weightKey] || FIRM[r.weightKey]))
+  // "Budget 24k with hosting included": then "you provide hosting" would say the opposite. Who runs it stays an open point.
+  reqs.filter(r => r.status === "Missing" && r.weightKey && !(r.weightKey === "hosting" && !edits.hosting?.text && reqs.some(x => x.status === "Confirmed" && /^Included in the price: .*(?:hosting|domain)/.test(x.text))) && !edits[r.weightKey]?.off && (edits[r.weightKey]?.text || LOW[r.weightKey] || FIRM[r.weightKey]))
     .map(r => { const k = r.weightKey!, e = edits[k]; return { id: r.id, key: k, label: r.text, text: e?.text || LOW[k] || FIRM[k], firm: !!FIRM[k] && !e?.ok && !e?.text, mine: !!e?.text || !!e?.ok }; });
