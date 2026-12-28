@@ -271,3 +271,40 @@ export function takenOut(text: string): { name: string; re: RegExp; stays: boole
   }
   return out;
 }
+
+/* "Add a gallery, no text on the gallery": the no is about a detail, and the gallery stays. */
+const DETAIL = "(?:text|captions?|titles?|video|videos|music|sound|audio|comments?|ads?|adverts?|prices?|dates?|names?|pop-?ups?|animations?|sliders?|watermarks?|logos?|borders?|filters?|people|faces|stock (?:photos|images)|autoplay)";
+const PLACE = "(?:home ?page|front page|first page|landing page|main page|top|header|footer|side ?bar|menu|navigation)";
+const ON_IT = new RegExp(`(?<![\\p{L}\\p{M}])(?:no|without|don['’]?t (?:want|need|put|add|show)(?: any)?|do not (?:want|need|put|add|show)(?: any)?)\\s+(?:any\\s+)?${DETAIL}(?:\\s+(?:or|and)\\s+${DETAIL})?\\s+(?:on|in|inside|under|for|over|with)\\s+(?:the\\s+|our\\s+|my\\s+)?$`, "iu");
+const PUT = /(?:don['’]?t|do not|not)\s+(?:put|place|show|keep|have)\s+(?:the\s+|our\s+|my\s+)?$/iu, THERE = new RegExp(`^\\s+(?:section\\s+)?(?:on|in|at)\\s+(?:the\\s+)?${PLACE}(?![\\p{L}\\p{M}])`, "iu");
+const REMAINS = /^\s+(?:section\s+)?(?:should|must|has to|will|can)\s+(?:stay|remain|be kept)(?![\p{L}\p{M}])/iu;
+/** The feature that stays, and the words about its detail when there are any. */
+export function onlyDetail(text: string): { name: string; re: RegExp; at: number; len: number; said?: { at: number; len: number } }[] {
+  const seen = new Map<string, Mention>(), out: ReturnType<typeof onlyDetail> = [];
+  for (const l of lines(text)) for (const m of l.asks || IF.test(l.s) || MAYBE.test(l.s) || HYPO.test(l.s) ? [] : mentions(l.s)) {
+    const front = l.s.slice(0, m.at), tail = l.s.slice(m.end), first = seen.get(m.name), on = ON_IT.exec(front), put = THERE.exec(tail) && PUT.exec(front);
+    if (!first) { if (!NOT.test(front.slice(-25)) && WISH.test(front) && !DROP.test(front)) seen.set(m.name, { ...m, at: l.at + m.at, end: l.at + m.end }); continue; }
+    if (on || put || REMAINS.test(tail) && !DROP.test(l.s)) {
+      const start = on ? on.index : put ? put.index : 0, end = put ? m.end + THERE.exec(tail)![0].length : m.end;
+      out.push({ name: m.name, re: NAMED.find(([n]) => n === m.name)![1], at: first.at, len: first.end - first.at, said: on || put ? { at: l.at + start, len: end - start } : undefined });
+    } else { // said again in another way: the other rules decide
+      for (let i = out.length - 1; i >= 0; i--) if (out[i].name === m.name) out.splice(i, 1);
+      if (NOT.test(l.s) || DROP.test(l.s)) seen.delete(m.name);
+    }
+  }
+  return out;
+}
+
+const MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)", A_DAY = `(?:\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH}|${MONTH}\\s+\\d{1,2}(?:st|nd|rd|th)?)(?![\\p{L}\\d])`;
+const TWO_DAYS = new RegExp(`(?<![\\p{L}])(?:opening|inauguration|launch party|ceremony|event|function|wedding|shaadi|shadi|pelli|party|festival|fair|mela|exhibition|birthday|puja|pooja)(?:\\s+(?:ceremony|is|on|day|date|party|hai)){0,2}\\s+(${A_DAY})([^.?!\\n]{3,45}?)(${A_DAY})([^.?!\\n]{0,25})`, "iu");
+/** "Opening ceremony 12 March need the site live by 8 March": one day is the event, the other one the delivery. */
+export function eventAndDue(text: string): { event: { at: number; len: number }; due: { at: number; len: number } } | undefined {
+  const m = TWO_DAYS.exec(text); if (!m || [...text.matchAll(new RegExp(A_DAY, "giu"))].length !== 2) return;
+  const said = m[2] + " | " + m[4]; if (!/\b(?:web ?site|site|app|logo|store|work|design|poster|everything)\b/i.test(m[2]) || !/\b(?:by|before|ready|live|deliver\w*|deadline|tak|lopu|lope|ki kavali|complete|done)\b/i.test(said) || NOT.test(said) || IF.test(said) || MAYBE.test(said) || /\b(?:or|to|ya|leda)\s*$/i.test(m[2])) return;
+  const due = m.index + m[0].length - m[4].length - m[3].length;
+  return { event: { at: due - m[2].length - m[1].length, len: m[1].length }, due: { at: due, len: m[3].length } };
+}
+
+/** "The studio next door asked ₹55,000, our budget is not decided": whose amount it is. */
+const OTHERS = /(?<![\p{L}\p{M}])(?:other|another|different|dusr[aei]|doosr[aei]|vere|inko|next door|old|previous|दूसर\S*|पास वाले|बगल\S*|और एक|వేరే|ఇంకో|పక్క\S*|మరో)\s+(?:\S+\s+)?(?:studio|agency|company|freelancer|developer|designer|shop|team|firm|स्टूडियो|एजेंसी|कंपनी|फ्रीलांसर|डेवलपर|डिजाइनर|दुकान|స్టూడియో|ఏజెన్సీ|కంపెనీ|ఫ్రీలాన్సర్|డెవలపర్|డిజైనర్|షాప్)(?:\s+(?:ne|vallu|wale|वाले|ने|వాళ్ళు|వాళ్లు|వారు))*\s+(?:₹|rs\.?\s*)?[\d,.]*\s*$/iu, ASKED = /^\s*(?:k|lakh|hazaa?r|हजार|हज़ार|వేలు|rs|rupees|रुपये|రూపాయలు)?\s*(?:\S+\s+)?(?:asked|quoted|said|charg\w*|maang\w*|mang\w*|bola|bole|diya|adig\w*|chepp\w*|मांग\S*|माँग\S*|बोल\S*|बता\S*|कहा|అడిగ\S*|చెప్ప\S*|అన్నారు)/iu;
+export const othersPrice = (text: string, start: number, len: number) => { const digit = text.slice(start, start + len).search(/\d/), at = start + Math.max(0, digit), from = Math.max(text.lastIndexOf("\n", at - 1), text.lastIndexOf(". ", at - 1)) + 1; return OTHERS.test(text.slice(from, at)) && ASKED.test(text.slice(at).replace(/^\s*(?:₹|rs\.?)?\s*[\d,.]+/i, "")); };

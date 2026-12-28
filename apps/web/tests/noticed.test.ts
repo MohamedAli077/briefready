@@ -57,3 +57,19 @@ describe("approvals and rounds of changes in Hindi, Telugu and mixed typing", ()
   ])("%s", (m, want) => expect(analyze(m).reqs.map(r => r.text)).toContain(want));
   test.each(["लोगो की मंजूरी मिल गई तो पेमेंट करूंगा", "हमें अप्रूवल सिस्टम चाहिए", "डिजाइन की मंजूरी नहीं चाहिए", "हमने तीन बार बदलाव किए", "हर महीने दो बार बदलाव चाहिए", "मालिक ने डिजाइन को मंजूरी दे दी है क्या?"])("says nothing of the kind: %s", m => expect(analyze(m).reqs.some(r => /^Appro|^Revisions/.test(r.text))).toBe(false));
 });
+
+describe("what the no, the day and the price are about", () => {
+  const of = (m: string) => analyze(m).reqs.filter(r => r.status !== "Missing").map(r => r.status[0] + " " + r.text);
+  test.each([
+    ["Add blog and gallery, no text on the gallery", ["C Gallery", "C No text on the gallery"], "C Excluded: gallery"],
+    ["Need a blog, don't put the blog on the home page", ["C Blog"], "C Excluded: blog"],
+    ["Add a gallery. No gallery please, no text on the gallery", ["C Excluded: gallery"], "C Gallery"],
+    ["Website with payments, no cash, payments by UPI", ["C Online payments"], "C Excluded: online payments"],
+    ["opening ceremony 12 March need the site live by 8 March", ["C Event date: 12 March", "C Delivery date: 8 March"], "U Two different dates in one message"],
+    ["event 5 May site ready by 5 June or 6 June", ["U Two different dates in one message"], "C Delivery date: 5 June"],
+    ["पास वाले स्टूडियो ने ₹55000 मांगे हमारा बजट अभी तय नहीं हुआ", ["U Somebody else's price: ₹55000"], "U Budget: ₹55000"],
+    ["ఇంకో ఏజెన్సీ ₹61000 అడిగింది మా బడ్జెట్ ఇంకా తేలలేదు", ["U Somebody else's price: ₹61000"], "U Budget: ₹61000"],
+    ["Another agency asked 40000. Our budget is 30000", ["C Budget: 30000"], "U Budget: 30000"],
+    ["we need a menu and table booking on the site", ["C Menu", "C Online booking"], "C Excluded: menu"],
+  ])("%s", (m, want, never) => { const got = of(m); expect(got).toEqual(expect.arrayContaining(want)); expect(got).not.toContain(never); });
+});

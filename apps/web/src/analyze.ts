@@ -19,7 +19,7 @@ import { spelled, western } from "./lang";
 import { answeredBy } from "./tidy";
 import { doneText, isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
-import { approvals, insidePrice, isOrder, noBudget, ordered, otherWishes, plainWish, roundsSaid, takenOut, THEIR_SUM } from "./noticed";
+import { approvals, eventAndDue, insidePrice, isOrder, onlyDetail, othersPrice, noBudget, ordered, otherWishes, plainWish, roundsSaid, takenOut, THEIR_SUM } from "./noticed";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
@@ -828,6 +828,18 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     for (const r of mine) reqs.splice(reqs.indexOf(r), 1);
     add("feature", w.stays ? w.name : "Excluded: " + name, "Confirmed", { index: w.at, len: w.len }, w.stays ? "The client asks for this, and takes back only the other thing they name again." : "The client asked for this first, and then took it back.");
   }
+  // "Add a gallery, no text on the gallery": the no is about the text.
+  for (const w of onlyDetail(text)) {
+    const mine = reqs.filter(r => r.category === "feature" && r.status !== "Missing" && !/^(?:Only if|Later)/.test(r.text) && (r.text.toLowerCase().replace(/^excluded: /, "") === w.name.toLowerCase() || w.re.test(r.text)));
+    if (!mine.some(r => r.status === "Confirmed" && !/^Excluded/.test(r.text))) { for (const r of mine) reqs.splice(reqs.indexOf(r), 1); add("feature", w.name, "Confirmed", { index: w.at, len: w.len }, "The client asks for this. The no in the message is about a detail of it."); }
+    if (w.said) { const words = text.slice(w.said.at, w.said.at + w.said.len); add("decision", words.charAt(0).toUpperCase() + words.slice(1), "Confirmed", { index: w.said.at, len: w.said.len }, "A detail the client asks for."); }
+  }
+  // "Payments by UPI, no cash": the no is about the cash.
+  const noPay = reqs.find(r => r.text === "Excluded: online payments" && r.status === "Confirmed");
+  if (noPay && /\bno cash\b|\bcash (?:nahi+n?|vaddu)\b|\bwithout cash\b/i.test(text) && /\bpay(?:ments?|ing)?\s+(?:(?:only|online)\s+)?(?:by|through|via|with|using|on)\s+(?:upi|cards?|razorpay|paytm|phonepe|gpay|google pay)\b/i.test(text) && !/\b(?:no|without|skip|remove|drop|don['’]?t (?:need|want|add)) (?:any |the )?(?:online )?payments?\b|\bpayments? (?:nahi|vaddu)|\bif\b|\?/i.test(text)) { noPay.text = "Online payments"; noPay.why = "The client wants payments, and says no only to cash."; }
+  // "We need a menu and table booking on the site"
+  const menu = !["logo", "video", "marketing", "content"].includes(type) && !reqs.some(r => /menu/i.test(r.text + (r.category === "objective" ? "" : r.evidence ?? ""))) ? /\b(?:need|want|add|include)\s+(?:a|an|the|our)\s+(?:(?:food|digital|online)\s+)?menu\b(?!\s*(?:cards?|design|bar|photos?|items?|later|if|maybe|or not))/i.exec(text) : null;
+  if (menu && plainWish(text, menu.index)) add("feature", "Menu", "Confirmed", { index: menu.index, len: menu[0].length }, "The capability is explicitly requested. Implementation details may remain open.");
   const inside = insidePrice(text); if (inside && !reqs.some(r => /^(?:Included in the price|Excluded): /.test(r.text) && r.text.toLowerCase().includes(inside.text))) add("deliverable", "Included in the price: " + inside.text, "Confirmed", { index: inside.at, len: inside.len }, "The client expects this inside the price. Who runs it is a separate decision.");
   const rounds = reqs.some(r => /^Revisions: /.test(r.text)) ? undefined : roundsSaid(text);
   if (rounds && !ordered(text, rounds.at)) add("deliverable", "Revisions: " + rounds.n, "Confirmed", { index: rounds.at, len: rounds.len }, "The number of revisions is stated.", "revisions");
@@ -838,6 +850,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
   // "Other studio quoted 37000, we haven't fixed our budget": an amount in a message without a budget is no budget.
   const none = noBudget(text); if (none >= 0) for (const r of reqs) if (r.weightKey === "budget" && r.status === "Confirmed" && r.start !== undefined && !(r.start > none && !THEIR_SUM.test(text.slice(...lineAt(text, r.start))) && /[.!?।\n]\s|(?<![\p{L}\p{M}])(?:now|actually|ab|ippudu|final|अब|ఇప్పుడు)(?![\p{L}\p{M}])/iu.test(text.slice(none, r.start)))) { r.status = "Unclear"; r.why = "The client says the budget is not decided yet. Ask what they can spend."; }
+  // "Another agency quoted 40000": the amount is not the client's own.
+  for (const r of reqs) if (r.weightKey === "budget" && r.status === "Unclear" && /^Budget: /.test(r.text) && r.start !== undefined && othersPrice(text, r.start, r.end! - r.start)) { r.text = "Somebody else's price: " + r.text.slice(8); r.why = "Another company named this amount. It is not the client's budget. Ask what they can spend."; }
   // An order to the app settles nothing.
   for (const r of reqs) if (r.status === "Confirmed" && r.start !== undefined && r.category !== "objective" && ordered(text, r.start)) { r.status = "Unclear"; r.why = "This stands in an order to the app, not in a wish of the client. Check it before you use it."; }
   // "Only if" is a question, not only a line for later.
@@ -851,6 +865,14 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   }
   for (const d of from.doubts ?? []) { if (reqs.some(r => r.start !== undefined && r.start > d.start && r.status === "Confirmed" && d.about.some(k => k === r.weightKey))) continue; add("decision", `Short answer: “${d.said}” to “${d.question}”`, "Unclear", { index: d.start, len: d.end - d.start }, d.why); reqs[reqs.length - 1].doubt = true; }
   // "By 10 March or 20 March": as long as the days clash, neither of them is the agreed one.
+  // "Opening ceremony 12 March need the site live by 8 March" gives two days, and says what each one is for.
+  const pair = reqs.some(r => r.text === "Two different dates in one message") ? eventAndDue(text) : undefined;
+  if (pair) {
+    for (const r of reqs.filter(r => /^Two different dates/.test(r.text) || r.weightKey === "deadline" || r.weightKey === "event")) reqs.splice(reqs.indexOf(r), 1);
+    const day = (d: { at: number; len: number }) => text.slice(d.at, d.at + d.len), at = (d: { at: number; len: number }) => ({ index: d.at, len: d.len });
+    add("date", "Event date: " + day(pair.event), "Confirmed", at(pair.event), "This is the day of the event. Ask by when the work has to be ready.", "event");
+    add("date", "Delivery date: " + day(pair.due), "Confirmed", at(pair.due), "The client names this day for the work, and another day for the event.", "deadline");
+  }
   if (reqs.some(r => r.text === "Two different dates in one message")) for (const r of reqs) if (r.weightKey === "deadline" && r.status === "Confirmed") { r.status = "Unclear"; r.why = "The message gives more than one day. Ask which one is the delivery date."; }
   for (const w of watchoutsIn(text)) { add("decision", "To settle: " + w.label.toLowerCase(), "Unclear", w, w.why); reqs[reqs.length - 1].doubt = true; }
   // Two people on the client's side want different things: neither side is agreed until somebody decides.
