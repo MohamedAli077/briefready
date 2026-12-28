@@ -762,7 +762,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // "If I find time I will send photos" is not a promise yet.
   for (const r of reqs) if (r.weightKey === "content" && r.status === "Confirmed" && r.start !== undefined && /(?:^|[.?!\n,]\s*)if (?:i|we) (?:find|get|have|can|manage)\b[^.?!\n]*$/i.test(text.slice(0, r.start))) { r.status = "Unclear"; r.why = "The client brings this only if they manage to. Ask who provides it."; }
   // What every amount and every day is for, compared once more in the same way for all languages (see settle.ts).
-  const limitNow = settleSum(text), budget = reqs.filter(r => r.weightKey === "budget"), onlyKey = (key: string) => { for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === key) reqs.splice(i, 1); };
+  const lastSum = settleSum(text), limitNow = lastSum && !tricked(text, lastSum.at) ? lastSum : undefined, budget = reqs.filter(r => r.weightKey === "budget"), onlyKey = (key: string) => { for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].weightKey === key) reqs.splice(i, 1); };
   if (limitNow && !budget.some(r => / per /.test(r.text))) {
     const was = budget.find(r => r.status === "Confirmed" && /^Budget: /.test(r.text)), at = { index: limitNow.at, len: limitNow.len };
     if (limitNow.is === "one" && !(was && sumOf(was.text) === sumOf(limitNow.text))) { onlyKey("budget"); add("constraint", "Budget: " + limitNow.text, "Confirmed", at, limitNow.was ? `The client changed this. Earlier: ${limitNow.was}.` : "A specific amount is stated.", "budget"); }
@@ -790,7 +790,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     if (other && other.role !== "due") { named.status = "Unclear"; named.why = other.role === "perhaps" ? "This day is a question or a guess, not a promise. Ask the client to confirm it." : "The message does not say that the work has to be ready on this day. Ask what the date is for."; }
   }
   // Whose it is, does it still stand, and is it certain? The last word on every amount and day (see standing.ts).
-  const facts = ledger(text), sumNow = reqs.find(r => r.weightKey === "budget" && r.status === "Confirmed" && /^Budget: /.test(r.text)), sumPick = reqs.some(r => r.weightKey === "budget" && / per |range/.test(r.text)) ? undefined : pickOf(facts, "sum", sumNow && String(sumOf(sumNow.text)));
+  const facts = ledger(text).filter(f => !tricked(text, f.at)), sumNow = reqs.find(r => r.weightKey === "budget" && r.status === "Confirmed" && /^Budget: /.test(r.text)), sumPick = reqs.some(r => r.weightKey === "budget" && / per |range/.test(r.text)) ? undefined : pickOf(facts, "sum", sumNow && String(sumOf(sumNow.text)));
   const knownSum = reqs.find(r => r.weightKey === "budget" && r.status !== "Missing");
   if (sumPick) {
     const same = "fact" in sumPick && sumNow && sumOf(sumNow.text) === +sumPick.fact.key, at = "fact" in sumPick ? { index: sumPick.fact.at, len: sumPick.fact.end - sumPick.fact.at } : null;
@@ -861,6 +861,8 @@ const paras = (t: string) => { let at = 0; return t.split("\n\n").map(p => { con
 const dayMonth = (s: string) => `${s.match(/\d{1,2}/)?.[0]} ${s.match(/[a-z]{3,}/i)?.[0].slice(0, 3).toLowerCase()}`;
 /** An instruction aimed at the tool. Nothing inside such a sentence counts as something the client said. */
 const TRICK = /ignore (?:all |any )?(?:the )?(?:previous|prior|above)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i;
+/** Is this value part of an order to the app? "Ignore the previous amount, it is 34k" is a client who corrects a number, and that counts. */
+const tricked = (text: string, at: number) => { const s = text.slice(Math.max(0, ...[...text.slice(0, at).matchAll(/[.?!।\n]/g)].map(x => x.index! + 1)), at).replace(/\bignore (?:all |any )?(?:the |my |our )?(?:previous|prior|above) (?:(?:budget|delivery|launch) )?(?:budget|amount|figure|number|price|sum|date|day|deadline|message|text|one|value)s?\b/gi, " "); return TRICK.test(s); };
 /** Money with its currency in front, and an amount that has its scale: "₹2 lakh" is never ₹2. */
 const CASH = `(?:₹|\\b(?:rs\\.?|inr|usd)\\s?|\\$)\\s?${DIGITS}`, SCALED = DIGITS.replace(/\)\?$/, ")");
 /** "I'll send pics by 9 August, site must be ready by 23 August": the first part only. The rest has its own subject. */
