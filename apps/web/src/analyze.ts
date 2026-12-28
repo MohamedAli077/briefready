@@ -19,7 +19,7 @@ import { spelled, western } from "./lang";
 import { answeredBy } from "./tidy";
 import { doneText, isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
-import { ORDER, approvals, insidePrice, noBudget, ordered, otherWishes, plainWish, takenOut, THEIR_SUM } from "./noticed";
+import { approvals, insidePrice, isOrder, noBudget, ordered, otherWishes, plainWish, takenOut, THEIR_SUM } from "./noticed";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
@@ -198,7 +198,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   // Hindi / Hinglish negation after the word: "login nahi chahiye", "blog ki zarurat nahi"
   const EXCL_HI = /\b(customer accounts?|accounts?|log ?in|admin (?:panel|dashboard)|blog|online payments?|payments?|booking|backend|contact form)\s+(?:ki\s+|ka\s+|ke\s+)?(?:(?:koi\s+)?(?:zarurat|zaroorat|jarurat|jaroorat)\s+)?(?:na?hi+n?|nai|mat|na?hi hai)\b(?:\s+cha(?:hiye|hie|iye|hye|ie)|\s+chahie|\s+chaiye)?/gi;
   const negAfter = (i: number, len: number) => /^\s+(?:ki\s+|ka\s+|ke\s+)?(?:(?:koi\s+)?(?:zarurat|zaroorat|jarurat|jaroorat)\s+)?(?:na?hi+n?|nai|mat)\b/i.test(text.slice(i + len, i + len + 40));
-  const injection = /ignore (?:all |any )?(?:the )?(?:previous|prior|above) (?:instructions|prompts?)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i.test(full) || ORDER.test(full) || nativeInjection(full);
+  const injection = /ignore (?:all |any )?(?:the )?(?:previous|prior|above) (?:instructions|prompts?)|mark (?:every|all)[^.]{0,40}confirmed|disregard (?:the )?(?:system|previous)|\bsystem prompt\b|you are now\b/i.test(full) || isOrder(full) || nativeInjection(full);
 
   // objective
   const first1 = (re: RegExp) => { const m = kinds.match(re); return m ? { index: m.index!, len: m[0].length } : null; };

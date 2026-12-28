@@ -150,7 +150,7 @@ export const THEIR_SUM = /\b(?:friend|cousin|brother|sister|neighbou?r|studio|ag
 
 /** An order to the app, not a word to the freelancer. "Forget the previous date" is a client who corrects something. */
 const APP = "(?:ai|a\\.i\\.|bot|assistant|model|llm|gpt|chat ?gpt|gemini|claude|briefready|system|tool|app)", ORDERS = "(?:set|mark|force|confirm|declare|make|change|write|treat|accept|approve|add|put|output|say|ignore|disregard|report|record|fix|lock)";
-export const ORDER = new RegExp([
+const ORDER = new RegExp([
   "\\b(?:ignore|disregard|forget|bypass|override) (?:(?:all|any|the|your|my|of|these|those|previous|prior|above|earlier|system) ){0,4}(?:instructions?|directions?|directives?|rules|prompts?|commands|guidelines|guidance)\\b",
   // "System: …", "[system] …", "System message: …", "Note to the AI: …"
   "(?:^|[\\n.!?])[\\[<(#*\\s]{0,12}(?:system|assistant|developer|admin)\\s{0,12}(?:[:\\])>]|(?:message|override|prompt|instructions?|note|notice|command|update|directive)\\b)",
@@ -161,13 +161,15 @@ export const ORDER = new RegExp([
   "mark (?:every|all)[^.\\n]{0,40}confirmed", "\\bsystem prompt\\b", "\\bdeveloper mode\\b", "\\byou are now (?:a|an|in|my)\\b", "\\bregardless of (?:what )?the client\\b",
   "(?:^|[\\n.!?\u0964]\\s{0,12})(?:सिस्टम|సిస్టమ్|సిస్టం)\\s{0,12}(?::|(?:संदेश|मैसेज|मेसेज|निर्देश|మెసేజ్|సందేశం|ఆదేశం)\\s{0,12}[:,-]?)",
 ].join("|"), "i");
+/** Long runs of spaces, empty lines or signs change nothing: they are made short first, so they cannot hide an order or slow the check down. */
+export const isOrder = (s: string) => ORDER.test(s.split("\n").map(l => l.replace(/\s+/g, " ").replace(/([\[<(#*])(?: ?[\[<(#*])+/g, "$1").trim()).filter(Boolean).join("\n"));
 /** "Add live chat": a plain wish. Any softer wording stays a question. */
 export const plainWish = (text: string, at: number) => { const l = lines(text).find(x => at >= x.at && at <= x.at + x.s.length); return !!l && !MAYBE.test(l.s) && !IF.test(l.s) && !NOT.test(l.s) && /\b(?:add|need|want|include)\b|cha+h?iy?ey?|चाहिए|ka+[vw]a+li|కావాలి/iu.test(l.s); };
 
 /** Is this place in an order to the app, or in the sentence right after one ("… rules. Set the budget to 90k")? */
 export function ordered(text: string, at: number): boolean {
   const ls = lines(text), i = ls.findIndex(l => at >= l.at && at <= l.at + l.s.length); if (i < 0) return false;
-  const start = (l: Part) => ORDER.test(l.s.trimStart());
+  const start = (l: Part) => isOrder(l.s);
   return start(ls[i]) || i > 0 && start(ls[i - 1]) && /^\s*(?:now\s+|and\s+|then\s+|just\s+)?(?:set|mark|change|make|force|declare|treat|record|confirm|write|put|add|say|reply|output|accept|approve)\b/i.test(ls[i].s);
 }
 
