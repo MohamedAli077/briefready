@@ -97,7 +97,7 @@ The serious one: "చాట్ వద్దు సెర్చ్ కావా�
 | First 120 | 107 right (89%) | 3 | 116 right, 1 serious |
 | Second 120, written after those fixes | 108 right (90%) | 6 | 118 right, 0 serious |
 
-We had aimed for 95% and no serious mistake. **Neither first run reached that.** The last column is no measurement, because the messages were known by then. In the first set, 3 of the 13 that did not count were only written differently ("₹6,500" for 6500). The one serious row that is left is an amount another freelancer named. It is not agreed, but it is shown as an unsure budget.
+The version with these fixes is `4f4ff1d`. We had aimed for 95% and no serious mistake. **Neither first run reached that.** The last column is no measurement, because the messages were known by then. In the first set, 3 of the 13 that did not count were only written differently ("₹6,500" for 6500). The one serious row that is left is an amount another freelancer named. It is not agreed, but it is shown as an unsure budget.
 
 What it still gets wrong:
 - **A "no" about a detail in an unusual wording** can still remove the whole thing. Read "Not included" before you send the agreement.
