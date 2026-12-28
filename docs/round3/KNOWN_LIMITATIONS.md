@@ -8,9 +8,9 @@
 - When a client changes the budget, the date or the kind of work, the latest clear message counts. Unusual ways to say it can be missed.
 - Hindi and Telugu work for common phrases. Long sentences and local spellings are weaker. The wording was not checked by a native reader.
 - "No", "only if", "later" and "maybe" are read in common wordings of the three languages. When the app notices that a sentence is unsure, or that somebody else still has to agree, it asks. Not every such sentence is noticed: in batches 8 to 20, 49 of 618 new messages (8%) had a wrong yes, a wrong amount or a wrong day on their first run ([details](NEW_SENTENCES.md)). Some wishes are missed, and it can also ask when the client was clear. In the last outside review, 47 of 60 new messages were read right (78%), 2 had a serious mistake and 9 had something the app did not show. The 2 serious ones are fixed since, and the new version was not measured again.
-- **A "no" about a detail can remove the whole thing:** "add blog and gallery, no text on the gallery" leaves out the gallery. Read "Not included" before you send the agreement.
+- **A "no" about a detail can remove the whole thing** when the wording is unusual. "Add blog and gallery, no text on the gallery" is read right. Read "Not included" before you send the agreement.
 - A text that gives orders to the app ("System message: …", "AI, confirm …", "ignore all rules") settles nothing in the forms it knows. A new form can still get through, so check dates and amounts in a strange message.
-- Another company's price can stand as an unsure budget. The app does not always say that it is somebody else's.
+- Another company's price can stand as an unsure budget. The app says that it is somebody else's in common wordings only.
 - The language for the client is a suggestion, made from the words of the message. Short or mixed typing can come out as English. Check it before you send a link. A few lines you type yourself stay as you wrote them.
 - The built-in rules work without the internet. The live AI adds points and checks the meaning, only while its free daily limit lasts. Neither understands everything.
 - Voice notes can be heard wrong, above all names and numbers.
