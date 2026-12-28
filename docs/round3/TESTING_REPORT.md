@@ -1,6 +1,6 @@
 # Testing report
 
-> **Test counts by date.** 25 December: 583 app tests and 111 server tests. 26 December: 1,421 and 218. 27 December, morning: 1,799 and 221. 27 December, afternoon: 2,219 and 230. 27 December, evening: 2,468 and 230, later that evening 2,689 and 230, at night 3,303 and 230. 28 December: 3,361 and 230. The rest of this page is the report of 25 December. Later results: [RELEASE_REPORT.md](RELEASE_REPORT.md), [MEANING_CHECK.md](MEANING_CHECK.md), [NEW_SENTENCES.md](NEW_SENTENCES.md).
+> **Test counts by date.** 25 December: 583 app tests and 111 server tests. 26 December: 1,421 and 218. 27 December, morning: 1,799 and 221. 27 December, afternoon: 2,219 and 230. 27 December, evening: 2,468 and 230, later that evening 2,689 and 230, at night 3,303 and 230. 28 December: 3,361 and 231, run one after the other. One website test measures time and can fail when the computer is busy with something else. The rest of this page is the report of 25 December. Later results: [RELEASE_REPORT.md](RELEASE_REPORT.md), [MEANING_CHECK.md](MEANING_CHECK.md), [NEW_SENTENCES.md](NEW_SENTENCES.md).
 
 Run on 25 December 2026, on Windows 11, on the code in this folder: commit `9897d94` and the two corrections after it (extra days against a chosen date, and an old price on a changed request). Nothing here was tested on the live site.
 

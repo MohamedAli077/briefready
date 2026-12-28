@@ -1,11 +1,11 @@
 # Round 3: what is done and what is not
 
-Last change: 27 December 2026. Submission window: 26 December 2026, 23:59 to 29 December 2026, 23:59 IST.
+Last change: 28 December 2026. Submission window: 26 December 2026, 23:59 to 29 December 2026, 23:59 IST.
 
 | Where | What is there |
 |---|---|
 | On GitHub, branches `main` and `round-3` | All of Round 3, with the corrections of the [engineering audit](ENGINEERING_AUDIT.md), the AI comparison and the new home page |
-| Live site | Round 3, first put online on 25 December 2026 and updated on 27 December. On 25 December we tried there with made-up data: reading a message with the AI, an approval link on a phone-sized screen, deleting the project. It keeps its data in a PostgreSQL database, and an approval link still opened after a restart. Accounts were not tried there |
+| Live site | Round 3, first put online on 25 December 2026 and updated on 27 and 28 December. On 25 December we tried there with made-up data: reading a message with the AI, an approval link on a phone-sized screen, deleting the project. It keeps its data in a PostgreSQL database, and an approval link still opened after a restart. Accounts were not tried there |
 
 "Verified" means automatic tests pass, or it was tried in a real browser on this computer with **made-up** data. Nobody outside the team has used it yet. The numbers are in [TESTING_REPORT.md](TESTING_REPORT.md).
 
@@ -13,7 +13,7 @@ Last change: 27 December 2026. Submission window: 26 December 2026, 23:59 to 29 
 
 | Promise | State | What is left |
 |---|---|---|
-| 1. The client answers by link | COMPLETED AND VERIFIED | Nothing |
+| 1. The client answers by link | COMPLETED AND VERIFIED | Use by real clients, on their own phones |
 | 2. Meaning check, and a test on 80 chats | COMPLETED AND TESTED. It helps with one kind of mistake | The comparison was run with the real AI on 72 + 17 made-up chats ([short version](AI_EVALUATION_SUMMARY.md)). The check did not improve that result. The check was improved on 27 December and [tested again on 30 new chats](MEANING_CHECK.md) |
 | 3. Hindi and Telugu for the client | IMPLEMENTED BUT NOT FULLY VERIFIED | A native reader has to check the wording |
 

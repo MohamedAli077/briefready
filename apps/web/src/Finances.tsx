@@ -1,20 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { longDate } from "./deal/book";
 import { finances, months, percents, type Item, type Purse } from "./deal/finance";
 import { show } from "./deal/money";
-import { still } from "./motion";
 
-/** Counts up once when the page opens or the currency changes. The last frame is always the exact amount. */
-function Amount({ minor, cur }: { minor: number; cur: string }) {
-  const [k, setK] = useState(() => (still() ? 1 : 0));
-  useEffect(() => {
-    if (still() || document.hidden) return setK(1);
-    let f = 0; const t0 = performance.now(), tick = (t: number) => { const x = Math.min(1, (t - t0) / 800); setK(1 - Math.pow(1 - x, 3)); if (x < 1) f = requestAnimationFrame(tick); };
-    f = requestAnimationFrame(tick); const sure = setTimeout(() => setK(1), 1000);
-    return () => { cancelAnimationFrame(f); clearTimeout(sure); };
-  }, [minor, cur]);
-  return <><span aria-hidden="true">{show(k >= 1 ? minor : Math.round((minor * k) / 100) * 100, cur)}</span><span className="vh">{show(minor, cur)}</span></>;
-}
+const Amount = ({ minor, cur }: { minor: number; cur: string }) => <>{show(minor, cur)}</>;
 const short = (minor: number, cur: string) => { const v = minor / 100, s = show(0, cur).replace(/0.*$/, ""), f = (n: number) => String(Math.round(n * 10) / 10); return s + (cur === "INR" ? (v >= 1e7 ? f(v / 1e7) + "Cr" : v >= 1e5 ? f(v / 1e5) + "L" : v >= 1000 ? f(v / 1000) + "k" : f(v)) : v >= 1e6 ? f(v / 1e6) + "M" : v >= 1000 ? f(v / 1000) + "k" : f(v)); };
 const many = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 

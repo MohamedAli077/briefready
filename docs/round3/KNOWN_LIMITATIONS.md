@@ -7,7 +7,7 @@
 - The step that hides names works by pattern. It can still hide a normal word, or miss a name. The rules read the full text either way.
 - When a client changes the budget, the date or the kind of work, the latest clear message counts. Unusual ways to say it can be missed.
 - Hindi and Telugu work for common phrases. Long sentences and local spellings are weaker. The wording was not checked by a native reader.
-- "No", "only if", "later" and "maybe" are read in common wordings of the three languages. When the app notices that a sentence is unsure, or that somebody else still has to agree, it asks. Not every such sentence is noticed: in our last ten unseen batches, 46 of 476 messages had a wrong yes or a wrong amount ([details](NEW_SENTENCES.md)). Some wishes are missed, and it can also ask when the client was clear.
+- "No", "only if", "later" and "maybe" are read in common wordings of the three languages. When the app notices that a sentence is unsure, or that somebody else still has to agree, it asks. Not every such sentence is noticed: in our last ten unseen batches, 46 of 476 messages had a wrong yes or a wrong amount ([details](NEW_SENTENCES.md)). Some wishes are missed, and it can also ask when the client was clear. In the last outside review, 12 of 60 new messages had something the app did not show, such as "the design is approved" or a wish taken back in the same line.
 - The language for the client is a suggestion, made from the words of the message. Short or mixed typing can come out as English. Check it before you send a link. A few lines you type yourself stay as you wrote them.
 - The built-in rules work without the internet. The live AI adds points and checks the meaning, only while its free daily limit lasts. Neither understands everything.
 - Voice notes can be heard wrong, above all names and numbers.
@@ -19,7 +19,8 @@
 
 **Agreements**
 - An approval link shows that somebody with the link said yes and typed a name. It does not prove who they are. It is a clear record, not a digital signature and not legal advice.
-- An agreement the client approved stays open on their link, also after the freelancer deletes the project, so the client keeps what they agreed to. Only deleting the account removes it. Without an account it cannot be removed.
+- An agreement the client approved stays open on their link, also after the freelancer deletes the project, so the client keeps what they agreed to. Only deleting the account removes it. Without an account it cannot be removed. Links without a yes can be removed after 60 days.
+- Everyone who has an approval link can read the agreement, and also the name and the note the client left there. So a forwarded link shares them too.
 - "Approved on a call" or "in a message" is written down by the freelancer. BriefReady says so and does not check it.
 - Payments are typed in by hand. BriefReady never sees a bank account.
 - **Finances** adds up what you noted. "Approved extra work" is what the client said yes to, and the received part stands next to it.

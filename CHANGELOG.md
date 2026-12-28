@@ -1,7 +1,10 @@
 # Changelog
 
-## [Unreleased] - Round 3, worked on until 2026-12-27
+## [Unreleased] - Round 3, worked on until 2026-12-28
 Online since 2026-12-25, with a permanent PostgreSQL database.
+- **After the yes it is clear what is fixed:** the project shows how many points are still open and says that the agreed price and date stay the same. An approved link is not removed after 60 days any more.
+- **Phone screens:** all tabs are visible, the account menu opens fully and the menu words are larger. Money totals show at once.
+- **Whose amount it is, what was taken back and what is not certain** is kept for each amount and day ([results](docs/round3/NEW_SENTENCES.md)).
 - **The day of an event is not the delivery day, in Hindi and Telugu too:** "शादी 3 मई को है" and "పెళ్లి మే 3న" are event days, and the app asks when the work has to be ready.
 - **Money can be noted without a payment plan.** It counts as received, stays after an approved change, and never changes what the client agreed to.
 - **"Put it back":** a wish that was turned down and then asked for again is in the plan. More missing yeses ("సరే అన్నాకే", "हाँ के बाद ही", "has not approved it yet") are questions.

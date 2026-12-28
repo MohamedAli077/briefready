@@ -27,7 +27,7 @@ flowchart LR
 - **Meaning check:** it looks at the clear points that have a quote, up to 60 at a time, while the free AI limit lasts. It prefers Groq when Gemini read the message, but can fall back to the same provider.
 - **Server:** FastAPI. It holds the AI keys, accounts, projects and links.
 - **Database:** one file on your computer, or PostgreSQL online.
-- **One yes for each version:** the database itself refuses a second one, also when two arrive together.
+- **One yes for each offer:** a link can be answered once. When two offers for the same version are open, the database lets only one of them get a yes, also when two answers arrive together. An offer made after that yes is a new one.
 - **One source for the agreement:** the card, the client's page, the message and the PDF come from the same data. The client's page is in three languages. The message and the PDF are in English. The client's budget is shown only to the freelancer, also when the client says it twice, as long as the app recognises the line as a budget. The freelancer should look at the client's view before sending.
 
 ## Next steps
@@ -37,5 +37,6 @@ flowchart LR
 | First week | The database is online since 25 December. Watch it, restore a test backup, and let 5 freelancers try the app | No link is lost for 7 days |
 | First month | 30 real chats, with permission, labelled by two people | Publish the result, good or bad |
 | First month | Native readers check all Hindi and Telugu lines | Every line has a name next to it |
-| Second month | Reads pictures inside a chat export, separate say in price and design | Tried on 10 real projects |
+| Second month | Reads pictures inside a chat export, separate say in price and design, hosting that does not sleep | Tried on 10 real projects |
 | Third month | One more language as a pilot, once Hindi and Telugu are checked by native readers | It passes the same tests, also for "only if" and "not now" |
+| Third month | Ready-made agreements for more kinds of work, and asking our first users what a paid plan should cost | Used in real projects, and a price only after those talks |

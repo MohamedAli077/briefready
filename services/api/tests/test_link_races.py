@@ -109,3 +109,16 @@ def test_a_part_must_be_in_the_agreement():
     r = say(a["token"], "partial", parts=["confirmed:0", "costs:0", "price"], note="Dashboard later")
     assert r["status"] == "partial" and r["parts"] == ["confirmed:0", "costs:0", "price"]
     assert say(a["token"])["status"] == "partial"  # a part never becomes a yes later
+
+
+def test_an_approved_agreement_stays_readable_after_the_other_links_are_cleaned_up(monkeypatch):
+    from app import db
+    yes, part, open_, no = link(), link(), link(), link()
+    say(yes["token"]); say(no["token"], "no")
+    with db.connect() as con:
+        con.execute("update approvals set status = 'partial' where token = ?", (part["token"],))
+    now = db.time.time()
+    monkeypatch.setattr(db.time, "time", lambda: now + 61 * 86400)
+    link()  # making a new link cleans up the old ones
+    assert [c.get(f"/approvals/{x['token']}").status_code for x in (yes, part, open_, no)] == [200, 200, 404, 404]
+    assert c.get(f"/approvals/{yes['token']}").json()["status"] == "yes"

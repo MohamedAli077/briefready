@@ -25,6 +25,8 @@
 | True, but under the wrong decision: noticed | 1 of 7 (asked again) | **7 of 7** (6 moved, 1 asked again) |
 | Right points doubted by mistake | 0 of 100 | **0 of 100** |
 
+Counted again on 28 December with the same saved answers and the newer app: still 7 of 7 noticed, now 4 moved and 3 asked again. "Moved" means the point is no longer used for the wrong decision. The other rows are the same.
+
 **What this shows.** The new check is clearly better at one thing: a true sentence under the wrong decision. In the other rows the two are the same, or one point apart. The old check did better here than in the first test, so a good part of this result comes from the chats and not from the change.
 
 **What it missed.** What a sign maker charges was read as the budget, "I sell on Instagram" as a place to publish, and "I ship with Delhivery" as a wish to connect it.

@@ -11,6 +11,7 @@ export function nameIn(text: string): string | undefined {
   return m && !NO_NAME.test(m[1]) ? m[1] : undefined;
 }
 
+const PLAIN = /^(?:new|old|simple|nice|good|great|best|better|small|big|large|full|basic|complete|modern|clean|cool|professional|proper|normal|static|dynamic|single|multi|page|pages|web|mobile|android|ios|iphone|hybrid|responsive|personal|business|company|official|own|first|second|other|another|current|existing|cheap|quick|fast|beautiful|attractive|premium|custom|working|live|demo|test|similar|same|whole|entire|decent|short|long|few|online)$/i;
 /** A short, human project name: "Clothing store · online store", "Bakery · logo". Falls back to the project type. */
 export function projectName(text: string, type: string, client: string | undefined = nameIn(text)): string {
   const what = WHAT[type] ?? "project";
@@ -22,6 +23,9 @@ export function projectName(text: string, type: string, client: string | undefin
   if (client && subject) return `${client} · ${subject.toLowerCase()}`;
   if (client) return `${client} · ${what}`;
   if (subject) return `${subject} · ${what}`;
+  // "Need a pottery website": the word before it tells two new projects apart.
+  const word = text.match(/\b(?:a|an|my|our)\s+([a-z]{3,14})\s+(?:website|web ?site|site|app|logo|online store)\b/i)?.[1] ?? text.match(/\b(cafe|bakery|salon|clinic|gym|hotel|restaurant|boutique|school|shop|store|pottery|jewellery|saree|temple|yoga|dance|travel|wedding)\s+(?:ka\s+|ki\s+|ke liye\s+)?(?:website|site|app|logo)\b/i)?.[1];
+  if (word && !PLAIN.test(word)) return `${cap(word.toLowerCase())} · ${what}`;
   return `New ${TYPE_LABEL[type]?.toLowerCase() ?? "project"}`;
 }
 

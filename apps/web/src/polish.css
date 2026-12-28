@@ -80,3 +80,7 @@ input[aria-invalid=true]{border-color:var(--bad)!important}
 }
 @media (min-width:390px) and (max-width:480px){.irail .ir small{font-size:11px}}
 @media (max-width:480px){.clist .crow .crt b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}}
+/* Small phones: the score page moves into Options, so the other menu words can be larger. */
+.opts .menu .onsmall{display:none}
+@media (max-width:480px){nav.irail .ir.rscore{display:none}.opts .menu .onsmall{display:block}nav.irail .ir small{font-size:11px}}
+@media (min-width:390px) and (max-width:480px){nav.irail .ir small{font-size:12px}}

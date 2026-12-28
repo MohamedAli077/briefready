@@ -301,7 +301,7 @@ def create_link(payload: str, replaces: tuple[str, str] | None = None, group: st
     token, key = secrets.token_hex(16), secrets.token_hex(16)
     with connect() as con:
         old = time.time() - LINK_DAYS * 86400
-        con.execute("delete from approvals where created < ?", (old,))
+        con.execute("delete from approvals where created < ? and status not in ('yes', 'partial')", (old,))  # what the client agreed to stays readable
         con.execute("delete from translations where created < ?", (old,))
         if replaces and not con.execute("update approvals set status = 'withdrawn' where token = ? and key_hash = ? and status = 'pending'", (replaces[0], _sha(replaces[1]))).rowcount:
             r = con.execute("select status from approvals where token = ? and key_hash = ?", (replaces[0], _sha(replaces[1]))).fetchone()
