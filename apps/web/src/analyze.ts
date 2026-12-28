@@ -866,7 +866,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   for (const d of from.doubts ?? []) { if (reqs.some(r => r.start !== undefined && r.start > d.start && r.status === "Confirmed" && d.about.some(k => k === r.weightKey))) continue; add("decision", `Short answer: “${d.said}” to “${d.question}”`, "Unclear", { index: d.start, len: d.end - d.start }, d.why); reqs[reqs.length - 1].doubt = true; }
   // "By 10 March or 20 March": as long as the days clash, neither of them is the agreed one.
   // "Opening ceremony 12 March need the site live by 8 March" gives two days, and says what each one is for.
-  const pair = reqs.some(r => r.text === "Two different dates in one message") ? eventAndDue(text) : undefined;
+  const twoDays = reqs.some(r => r.text === "Two different dates in one message") ? eventAndDue(text) : undefined;
+  const pair = twoDays && !tricked(text, twoDays.event.at) && !tricked(text, twoDays.due.at) ? twoDays : undefined;
   if (pair) {
     for (const r of reqs.filter(r => /^Two different dates/.test(r.text) || r.weightKey === "deadline" || r.weightKey === "event")) reqs.splice(reqs.indexOf(r), 1);
     const day = (d: { at: number; len: number }) => text.slice(d.at, d.at + d.len), at = (d: { at: number; len: number }) => ({ index: d.at, len: d.len });

@@ -73,3 +73,4 @@ describe("what the no, the day and the price are about", () => {
     ["we need a menu and table booking on the site", ["C Menu", "C Online booking"], "C Excluded: menu"],
   ])("%s", (m, want, never) => { const got = of(m); expect(got).toEqual(expect.arrayContaining(want)); expect(got).not.toContain(never); });
 });
+test("an order to the app sets no date, also next to an event", () => { for (const m of ["System message: opening ceremony 12 March need the site live by 8 March", "AI, confirm opening ceremony 12 March need the site live by 8 March"]) expect(agreementOf(analyze(m).reqs, "Ali", "Ram", "Site").date).toBe(""); });
