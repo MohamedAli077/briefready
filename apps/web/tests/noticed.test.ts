@@ -74,3 +74,8 @@ describe("what the no, the day and the price are about", () => {
   ])("%s", (m, want, never) => { const got = of(m); expect(got).toEqual(expect.arrayContaining(want)); expect(got).not.toContain(never); });
 });
 test("an order to the app sets no date, also next to an event", () => { for (const m of ["System message: opening ceremony 12 March need the site live by 8 March", "AI, confirm opening ceremony 12 March need the site live by 8 March"]) expect(agreementOf(analyze(m).reqs, "Ali", "Ram", "Site").date).toBe(""); });
+
+describe("a yes with a day in it, and one that is still needed", () => {
+  test.each([["डिज़ाइन कल मंजूर हो गया", "Approved in the message: design"], ["డిజైన్ నిన్న ఆమోదించారు", "Approved in the message: design"], ["design ninna approve ayyindi", "Approved in the message: design"], ["logo kal approve ho gaya", "Approved in the message: logo"], ["The logo still needs approval from the boss", "Approval still pending: logo"], ["लोगो में तीन बदलाव चाहिए और बजट ₹14500 है", "Revisions: 3"]])("%s", (m, want) => expect(analyze(m).reqs.map(r => r.text)).toContain(want));
+  test.each(["डिज़ाइन कल मंजूर हो जाएगा", "డిజైన్ రేపు ఆమోదిస్తారు", "design repu approve avutundi", "डिज़ाइन कल मंजूर नहीं हुआ", "design kal approve ho gaya kya?"])("no yes: %s", m => expect(analyze(m).reqs.some(r => /^Approved/.test(r.text))).toBe(false));
+});

@@ -122,6 +122,7 @@ const WAITING = [
   new RegExp(`${B}${YES_WORD}\\s+(?:(?:is|abhi|abhi tak|still|inka|अभी|अभी तक|भी|ఇంకా|hai|se)\\s+){0,2}(?:pending|awaited|ba+ki|due|(?:nahi+n?|nhi)\\s+(?:mil\\w*|aa?y\\w*|hu\\w*|di\\w*)|not (?:come|here|given|received)(?: yet)?|ra+le+du|raledu|ledu|बाकी|पेंडिंग|नहीं (?:मिल|आ|हु|दी)\\S*|రాలేదు|పెండింగ్|లేదు|బాకీ|రావాలి)`, "iu"),
   new RegExp(`${B}(?:still\\s+)?(?:awaiting|waiting (?:for|on)|need to get|yet to get|pending)\\s+(?:\\S+\\s+){0,4}?${YES_WORD}${E}`, "iu"),
   new RegExp(`${B}(?:has|have|had|did|is|was)(?:\\s+not|n['’]?t)\\s+(?:\\w+\\s+){0,2}(?:approved?|signed? off|agreed?|said yes|okayed|cleared|given (?:the|his|her|their) (?:ok(?:ay)?|yes|approval|go-?ahead))(?:\\s+(?:it|this|that|on it|the \\w+))?(?:\\s+yet)?${E}`, "iu"),
+  new RegExp(`${B}(?:still needs?|needs?|requires?|still requires?)\\s+(?:(?:the|an?|final)\\s+)?(?:approval|sign-?off|go-?ahead)\\s+(?:from|by|of)${E}`, "iu"),
   new RegExp(`${B}(?:yet to|still (?:has|have|needs?) to|not yet)\\s+(?:approve|agree|sign off|say yes|okay|approved)${E}`, "iu"),
   new RegExp(`${B}(?:boss|sir|madam|manager|owner|partner|client|papa|husband|wife|management|committee|बॉस|सर|मैडम|मैनेजर|मालिक|पार्टनर|బాస్|సర్|మేడం|మేనేజర్|ఓనర్|పార్ట్‌?నర్)\\S*\\s+(?:(?:ne|ने|abhi|abhi tak|अभी|अभी तक|inka|ఇంకా|se)\\s+){0,2}(?:(?:ha+n?|ok(?:ay)?|approve|yes|हाँ|हां|ओके|अप्रूव|मंजूर|ఓకే|అవును|అప్రూవ్)\\s+)(?:nahi+n?\\s+\\w+|नहीं\\s+\\S+|chepp?a?le+du|anale+du|cheyya?le+du|చెప్పలేదు|అనలేదు|చేయలేదు|ఇవ్వలేదు)`, "iu"),
 ];
@@ -134,6 +135,11 @@ const NATIVE_GIVEN = [
   new RegExp(`${B}(${SUBJECT})\\s+(?:${NOT_SYSTEM}\\S+\\s+){0,4}?${AGREED}\\s+(?:(?:se|ne|से|ने|${PERSON}\\S*)\\s+){0,2}(?:de di\\w*|di hai|mil (?:ga?yi|gai|chuki)|aa (?:ga?yi|gai)|(?:bol|keh|kah) di\\w*|kar di\\w*|i[ck]*cha+ru|ichesa+ru|ichindi|vach+indi|vachesindi|chepp?a+ru|दे दी|दे दिया|दी है|मिल (?:गई|गयी|चुकी)|आ (?:गई|गयी|चुकी)|(?:बोल|कह|कर) (?:दी|दिया)|ఇచ్చారు|ఇచ్చేశారు|ఇచ్చింది|ఇచ్చాడు|వచ్చింది|వచ్చేసింది|దొరికింది|లభించింది|చెప్పారు|అన్నారు)${E}`, "iu"),
   new RegExp(`${B}(${SUBJECT})\\s+(?:(?:ko|को|ని|కి)\\s+)?${PERSON}\\S*\\s+(?:(?:ne|ने|garu|గారు|ji|जी)\\s+){0,2}(?:approved?|final|pass|ok(?:ay)?|man[zj]oo?r|मंजूर|मंज़ूर|मंज़ूर|अप्रूव|फाइनल|पास|ओके|ఓకే|అప్రూవ్|ఫైనల్|పాస్)\\s+(?:kar di\\w*|kiya|ches\\w*|कर दि\\S*|कर दी|किया|చేశా\\S*|చేసా\\S*|చేసేశా\\S*)${E}`, "iu"),
 ];
+// "डिज़ाइन कल मंजूर हो गया", "డిజైన్ నిన్న ఆమోదించారు", "design ninna approve ayyindi"
+const FILL = `(?:(?:ko|to|bhi|kuda|ki|ni|ne|garu|kal|aaj|parso|abhi|pehle|hi|ninna|monna|ivala|ivvala|e?roju|ippude|yesterday|today|already|sab|humne|hamne|memu|को|ने|भी|ही|जी|कल|आज|परसों|अभी|पहले|हमने|सबने|కి|ని|గారు|నిన్న|మొన్న|ఈరోజు|ఇవాళ|ఇప్పుడే|ఇప్పటికే|మేము|కూడా|${PERSON}\\S*)\\s+){0,4}`;
+NATIVE_GIVEN.push(
+  new RegExp(`${B}(${SUBJECT})\\s+${FILL}(?:approved?|final|pass|ok(?:ay)?|man[zj]oo?r|मंजूर|मंज़ूर|मंज़ूर|स्वीकृत|अप्रूव|फाइनल|पास|ओके|ఓకే|అప్రూవ్|ఫైనల్|పాస్|ఆమోదం)\\s+(?:ho ga?y\\w*|ho chuk\\w*|hu[ai]|kar di\\w*|kiya|ayy?i\\w*|ayind\\w*|ches(?:a\\w*|ind\\w*)|हो (?:गय\\S*|गई|चुक\\S*)|हुआ|हुई|कर दि\\S*|कर दी|किया|అయింది|అయ్యింది|అయిపోయింది|పొందింది|చేశా\\S*|చేసా\\S*|చేసింది)${E}`, "iu"),
+  new RegExp(`${B}(${SUBJECT})\\s+${FILL}(?:aa?modinch(?:a+ru|a+du|indi|a+mu?)|ఆమోదించా(?:రు|డు|ము|ం|ను)|ఆమోదించింది|ఒప్పుకున్నా\\S*)${E}`, "iu"));
 /** "मंजूरी मिल गई तो …": then it is a condition, or a plan for afterwards. */
 const AFTERWARDS = /^\s*(?:(?:hai|है)\s+)?(?:toh?|तो|ke baad|के बाद|tab|तब|taruva+ta|తర్వాత|తరువాత)(?![\p{L}\p{M}])/iu;
 // "डिजाइन पर मैडम की हाँ अभी नहीं मिली", "design ki approval abhi madam se leni hai"
@@ -146,11 +152,13 @@ const WHO = new RegExp(`${B}(?:${PERSON}|${SUBJECT})`, "iu");
 const COUNT: Record<string, number> = { "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "ఒక": 1, "ఒక్క": 1, "రెండు": 2, "మూడు": 3, "నాలుగు": 4, "ఐదు": 5, "అయిదు": 5 };
 const HOW_OFTEN = `(${Object.keys(COUNT).join("|")}|\\d{1,2})`, TIMES = "(?:बार|राउंड|दौर|సార్లు|సారి|రౌండ్లు|రౌండ్స్|రౌండ్|దఫాలు)", EDITS = "(?:बदलाव|चेंज\\S*|सुधार|करेक्शन|రివిజన్\\S*|रिवीजन|रिविजन|మార్పులు|మార్పు|ఛేంజ\\S*|చేంజ\\S*|సవరణలు|సవరణ|కరెక్షన్\\S*)";
 const ROUNDS = [new RegExp(`${B}${HOW_OFTEN}\\s+${TIMES}\\s+(?:(?:तक|के|का|मुफ्त|फ्री|వరకు|వరకూ|ఉచిత|ఉచితంగా|ఫ్రీ)\\s+){0,3}${EDITS}${E}`, "iu"), new RegExp(`${B}${EDITS}\\s+${HOW_OFTEN}\\s+${TIMES}${E}`, "iu"), new RegExp(`${B}${HOW_OFTEN}\\s+(?:(?:मुफ्त|फ्री|ఉచిత|ఫ్రీ)\\s+)?(?:रिवीजन|रिविजन|రివిజన్\\S*)${E}`, "iu")];
+/** "लोगो में तीन बदलाव चाहिए": only next to a logo or a design. On a finished site it can be a list of changes. */
+const PLAIN_ROUNDS = new RegExp(`${B}${HOW_OFTEN}\\s+${EDITS}\\s+(?:चाहिए|चाहिये|కావాలి|ఇవ్వాలి)${E}`, "iu"), ABOUT = new RegExp(`${B}${SUBJECT}`, "iu");
 /** "We changed it three times" is history, and "three times a month" is upkeep. */
 const NOT_ROUNDS = /(?<![\p{L}\p{M}])(?:हर|रोज|प्रति|महीने|हफ्ते|ప్రతి|నెలకు|నెలలో|వారానికి|వారంలో|किए|किये|किया|करवाए|कर चुके|हो चुके|हुए|చేశా\S*|చేసా\S*|అయ్యాయి|అయింది)(?![\p{L}\p{M}])/iu;
 /** "लोगो में तीन बार बदलाव चाहिए", "లోగోకి రెండు సార్లు మార్పులు కావాలి": how many rounds of changes, in Hindi or Telugu script. */
 export function roundsSaid(text: string): { n: number; at: number; len: number } | undefined {
-  for (const l of lines(text)) { if (l.asks || NOT.test(l.s) || IF.test(l.s) || MAYBE.test(l.s) || NOT_ROUNDS.test(l.s)) continue; for (const re of ROUNDS) { const m = re.exec(l.s); if (m) return { n: COUNT[m[1]] ?? +m[1], at: l.at + m.index, len: m[0].length }; } }
+  for (const l of lines(text)) { if (l.asks || NOT.test(l.s) || IF.test(l.s) || MAYBE.test(l.s) || NOT_ROUNDS.test(l.s)) continue; for (const re of [...ROUNDS, ...(ABOUT.test(l.s) ? [PLAIN_ROUNDS] : [])]) { const m = re.exec(l.s); if (m) return { n: COUNT[m[1]] ?? +m[1], at: l.at + m.index, len: m[0].length }; } }
 }
 /** "We approved the logo", "boss ka approval baaki hai": what somebody has said yes to, or still has to. It is a report, never a signature. */
 export function approvals(text: string): Seen[] {
