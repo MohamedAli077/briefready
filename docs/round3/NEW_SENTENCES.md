@@ -137,7 +137,7 @@ In the 120, 8 rows count as missed only because our list says "Photo gallery" or
 
 A teammate wrote a report with 15 difficult messages and what they expect. Rules only, 5 were read as expected, 5 left something out or asked, and 5 were wrong. The worst one: "₹60k. Actually ₹55k. Keep it at ₹45k." confirmed ₹55k. Those 5 are fixed. Three of the 15 still say less than expected: "I sent ₹10,000" is not shown as a payment, "you upload them after you receive them" is not shown, and a clear "online payment nahi" next to a condition is asked about.
 
-Then we wrote 28 messages around the same causes ([files](../../apps/web/eval/internal), `report-2026-12-28`). The version before read 6 of them right, with 7 serious mistakes. The first run of the new one: 23 right, 1 serious. After fixing what it showed: 26 right, 0 serious. This is a small set, made on purpose around what had just been fixed, so it says nothing about other messages. The last number is no measurement.
+Then we wrote 28 messages around the same causes ([files](../../apps/web/eval/internal), `report-2026-12-28`). The version before read 6 of them right, with 7 serious mistakes. The first run of the new one: 23 right, 1 serious. After fixing what it showed: 26 right, 0 serious. The version with all these fixes is `8ecfced`. This is a small set, made on purpose around what had just been fixed, so it says nothing about other messages. The last number is no measurement.
 
 What it still gets wrong:
 - **A "no" about a detail in an unusual wording** can still remove the whole thing. Read "Not included" before you send the agreement.
