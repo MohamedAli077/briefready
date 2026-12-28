@@ -122,3 +122,6 @@ def test_an_approved_agreement_stays_readable_after_the_other_links_are_cleaned_
     link()  # making a new link cleans up the old ones
     assert [c.get(f"/approvals/{x['token']}").status_code for x in (yes, part, open_, no)] == [200, 200, 404, 404]
     assert c.get(f"/approvals/{yes['token']}").json()["status"] == "yes"
+    monkeypatch.setattr(db.time, "time", lambda: now + 731 * 86400)
+    link()  # nothing is kept for ever
+    assert [c.get(f"/approvals/{x['token']}").status_code for x in (yes, part)] == [404, 404]

@@ -2,7 +2,7 @@
 
 ## [Unreleased] - Round 3, worked on until 2026-12-28
 Online since 2026-12-25, with a permanent PostgreSQL database.
-- **After the yes it is clear what is fixed:** the project shows how many points are still open and says that the agreed price and date stay the same. An approved link is not removed after 60 days any more.
+- **After the yes it is clear what is fixed:** the project shows how many points are still open and says that the agreed price and date stay the same. An approved link is kept for two years instead of 60 days.
 - **Phone screens:** all tabs are visible, the account menu opens fully and the menu words are larger. Money totals show at once.
 - **Whose amount it is, what was taken back and what is not certain** is kept for each amount and day ([results](docs/round3/NEW_SENTENCES.md)).
 - **The day of an event is not the delivery day, in Hindi and Telugu too:** "शादी 3 मई को है" and "పెళ్లి మే 3న" are event days, and the app asks when the work has to be ready.
