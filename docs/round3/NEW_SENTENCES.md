@@ -103,7 +103,7 @@ The version with these fixes is `4f4ff1d`. We had aimed for 95% and no serious m
 
 ChatGPT then sent 60 more new messages to that version, on purpose with unfamiliar wording around the things we had just fixed: 50 right (83%; English 11 of 15, Hindi 13, Telugu 12, mixed typing 14). Two were serious: "చాట్ తీసేయండి సెర్చ్ ఉంచండి" (remove chat, keep search) left out both, and "మ్యాప్ తీసేయండి. కాదు మ్యాప్ ఉంచండి." (remove the map. No, keep it) left out the map.
 
-Until then most rules looked for one wording. Now one rule reads the last clear order about every feature, in the common wordings of the three languages. We also corrected "no … unless", an uncertain amount, an event day next to a delivery day, "send it by", and counts above five.
+The version with these fixes is `f449a30`. Until then most rules looked for one wording. Now one rule reads the last clear order about every feature, in the common wordings of the three languages. We also corrected "no … unless", an uncertain amount, an event day next to a delivery day, "send it by", and counts above five.
 
 Two new sets of our own, with the answers saved before the first run ([files](../../apps/web/eval/internal)), rules only:
 
