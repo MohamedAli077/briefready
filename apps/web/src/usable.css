@@ -1,8 +1,8 @@
 /* Small things that make the screens easier to use. Loaded last. */
 
 /* The bar at the bottom covers the whole width of the list, and nothing that gets the focus hides behind it. */
-.wsx .rbar{margin-inline:-10px;padding-inline:10px;z-index:5;box-shadow:0 -10px 14px -6px var(--white)}
-html:has(.rbar){scroll-padding-bottom:96px}
+.wsx .rbar{margin-inline:-10px;padding-inline:10px;z-index:5}
+@media (max-width:820px){html:has(.rbar){scroll-padding-bottom:90px}}
 
 /* A long project name goes on in the next line. */
 .phn textarea{display:block;resize:none;overflow:hidden;line-height:1.25;min-height:0;box-sizing:border-box;overflow-wrap:anywhere}
@@ -40,3 +40,31 @@ html:has(.rbar){scroll-padding-bottom:96px}
   .cbar .tbtn,.cbar .tsel{width:100%;box-sizing:border-box;justify-content:center;min-height:44px;margin:0;border:1px solid var(--line);border-radius:var(--r2);background:var(--white)}
   .cbar .btn.primary{grid-column:1/-1;margin-top:0}.cbar:not(:has(.demo)) .tsel{grid-column:1/-1}
 }
+
+/* On a wide screen the next button stands beside the heading, always in the same place, so it never covers a line of the list. */
+@media (min-width:821px){
+  .rpanel:not(:has(.fixes,.lockn)):has(>.rbar),.apanel:has(>section):has(>.rbar){position:relative}
+  .rpanel:not(:has(.fixes,.lockn))>.rbar,.apanel:has(>section)>.rbar{position:absolute;top:0;right:0;bottom:auto;margin:0;padding:0;border:0;background:none}
+  .rpanel:has(>.rbar)>.rph,.apanel:has(>.rbar)>section:first-child>.aqh{min-height:44px;box-sizing:border-box;padding-right:250px}
+  .rpanel:has(.fixes,.lockn)>.rbar,.apanel:not(:has(>section))>.rbar{position:static}
+}
+
+.hsay{margin:18px 0 0;max-width:34em;font-size:var(--t6);line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.dbar em{font-style:normal}.phn small i{font-style:normal}
+/* A shade at the edge says that a menu goes on. */
+.opts .menu{background:linear-gradient(var(--white) 40%,transparent) top/100% 36px no-repeat local,linear-gradient(transparent,var(--white) 60%) bottom/100% 36px no-repeat local,linear-gradient(color-mix(in srgb,var(--ink) 16%,transparent),transparent) top/100% 12px no-repeat scroll,linear-gradient(transparent,color-mix(in srgb,var(--ink) 16%,transparent)) bottom/100% 12px no-repeat scroll,var(--white)}
+
+/* A phone shows the points first: the header, the demo note and the tabs take less room. */
+@media (max-width:640px){
+  .wsx .ch{padding-top:6px}.wsx .chtop{gap:2px 10px}.wsx .chtop>.iav,.dsay,.dsay+i,.dbar.strip em{display:none}
+  .wsx .chtop>.chscore{padding:4px 0;min-height:32px}.wsx .csteps{margin-top:0}
+  .wsx .main{padding-top:10px}
+  .dbar.strip{flex-wrap:nowrap;padding:0 12px;margin:0 0 10px;gap:14px}.dbar.strip span{min-width:0}.dbar.strip button{white-space:nowrap}
+  .wsx .tabs{margin-bottom:16px}.wsx .tabs:has(>button:nth-child(4)){gap:6px}.wsx .tabs>button{padding-block:7px}
+  .wsx .rph{font-size:21px!important;margin-bottom:6px}.wsx .rsub{margin:0 0 6px;font-size:var(--t4)}
+  .wsx .rbar{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .hsay{margin-top:12px;font-size:var(--t5)}
+  .clist .crow .crt>span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+}
+@media (min-width:360px) and (max-width:480px){nav.irail .ir small{font-size:12px;letter-spacing:-.01em}}
+@media (max-width:359px){.wsx .tabs:has(>button:nth-child(4)){grid-template-columns:auto auto}.wsx .tabs>button{padding-inline:6px;font-size:var(--t3)}.wsx .tabs b{margin-left:5px}.wsx .csteps{gap:12px}.cstep em{margin-right:4px}.cstep span{margin-left:4px}.dbar.strip{gap:10px;font-size:var(--t2)}.dbar.strip span{white-space:nowrap}}

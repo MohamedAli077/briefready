@@ -12,7 +12,7 @@ export function StepBar({ steps, at, go, asks, signed }: { signed?: boolean; ste
 }
 
 /** The score. When it moves it counts to the new value and says what moved it, also when it goes down. */
-export function Ready({ value, reqs, pid, open, left, ask }: { value: number; reqs: Requirement[]; pid: string; open: () => void; /** After the yes: how many points are still open. The score would look like the yes was only half a yes. */ left?: number; ask: () => void }) {
+export function Ready({ approved, value, reqs, pid, open, left, ask }: { /** The client said yes. */ approved: boolean; value: number; reqs: Requirement[]; pid: string; open: () => void; /** After the yes: how many points are still open. The score would look like the yes was only half a yes. */ left?: number; ask: () => void }) {
   const shown = useCount(value), was = useRef({ value, reqs, pid }), [move, setMove] = useState<{ by: number; why: string } | null>(null);
   useEffect(() => {
     const old = was.current; was.current = { value, reqs, pid };
@@ -22,8 +22,10 @@ export function Ready({ value, reqs, pid, open, left, ask }: { value: number; re
     setMove({ by: value - old.value, why: all.length === 1 ? all[0].label : all.length ? `${all.length} points changed` : gone > 0 ? "A point was removed" : "The weights or the type changed" });
   }, [value, pid]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!move) return; const t = setTimeout(() => setMove(null), 5000); return () => clearTimeout(t); }, [move]);
+  // A clear brief is not a yes. Close to the end the two are easily mixed up, so it is said.
+  const wait = !approved && value >= 75 ? ", not approved yet" : "";
   if (left) return <button className="chscore" onClick={ask} title="See the open points"><b>{left}</b> {left === 1 ? "point" : "points"} still open</button>;
-  return (<button className="chscore" onClick={open} title="How the score works"><span aria-hidden="true"><b>{shown}%</b> of the brief clear</span><span className="vh">{value}% of the brief is clear</span>
+  return (<button className="chscore" onClick={open} title="How the score works"><span aria-hidden="true"><b>{shown}%</b> of the brief clear{wait}</span><span className="vh">{value}% of the brief is clear{wait}</span>
     {move && <small className={"chmove" + (move.by < 0 ? " down" : "")}><b>{move.by > 0 ? "+" : "−"}{Math.abs(move.by)}</b> {move.why}</small>}</button>);
 }
 

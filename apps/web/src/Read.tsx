@@ -119,7 +119,7 @@ export default function ReadView({ full, originalLength, sep, chatSpans, who, re
       {locked && <p className="lockn">This scope is approved. Edits here do not change the approved version until the client says yes again.</p>}
       {view === "open" ? <>
         <h2 className="rph">{open.length ? `${open.length} point${open.length === 1 ? "" : "s"} still open` : "Nothing left to ask"}</h2>
-        <p className="rsub">{open.length ? `Choose one if you already know the answer.${questions > 0 && questions < open.length ? ` ${questions === 1 ? "One question covers" : `${questions} questions cover`} them all, because some points are asked together.` : ""}` : "Every point is clear. Get the client’s yes next."}</p>
+        <p className="rsub">{open.length ? `Choose one if you already know the answer.${questions > 0 && questions < open.length ? ` ${questions === 1 ? "One question covers" : `${questions} questions cover`} all ${open.length}.` : ""}` : "Every point is clear. Get the client’s yes next."}</p>
         {todo.map(row)}
         <button className="radd" onClick={() => { const id = "U" + Date.now().toString(36); change("Added a point", rs => [...rs, { id, category: "decision", text: "New point", status: "Missing", why: "Added by you.", source: "user_added", manual: "|new point " + id }]); setActive(id); setEdit(id); }}>Add a point</button>
         <div className="rbar">{questions > 0 ? <button className="btn primary" onClick={onAsk}>Next: ask {questions} question{questions === 1 ? "" : "s"}</button> : <button className="btn primary" onClick={onAgreement}>Next: get approval</button>}</div>

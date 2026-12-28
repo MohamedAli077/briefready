@@ -48,6 +48,7 @@ export default function Landing({ tour, draft, setDraft, start, demo, whole, dem
       <header className="hero2">
         <div className="wrap">
           <h1>Messy messages in.<br />A clear agreement out.</h1>
+          <p className="hsay">Turn a client’s messages into a clear project brief, get their yes, and stop doing extra work for free. In English, Hindi and Telugu.</p>
           <div className="hcta">
             <button className="btn primary big" onClick={toMessageBox}>Review a request</button>
             <button className="tourbtn" onClick={tour}><span className="disc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg></span><span>Take the tour<small>About 90 seconds, with a demo project</small></span></button>

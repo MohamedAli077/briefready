@@ -9,7 +9,7 @@ import { analyze, questionsFor, TYPES } from "./analyze";
 const TYPE_LABEL: Record<string, string> = Object.fromEntries(TYPES.map(([k, l]) => [k, l]));
 import { contextOf } from "./when";
 import { clientText, guessMe, isChat, parseChat } from "./chat";
-import { openOver, toMessageBox } from "./nav";
+import { openOver, returning, toMessageBox } from "./nav";
 import { Dots, Eye, Spark } from "./icons";
 import Account, { useMail } from "./Account";
 import Backups from "./Backups";
@@ -25,7 +25,7 @@ type Filter = "all" | Stage;
 export interface Place { part?: string; point?: string }
 /** The filter and the search stay as they were while someone goes into a project and back. Only in memory, and per list. */
 const kept = new Map<string, { f: Filter; q: string }>();
-let demoSeen = false;
+let demoSeen = false, demoFolded = false;
 const stageOf = (p: Project): Stage => (p.signed ? "approved" : p.score >= 75 ? "ready" : "open");
 const TAB: Record<Filter, string> = { all: "All", open: "Waiting", ready: "Nearly ready", approved: "Approved" };
 
@@ -123,7 +123,8 @@ export default function Projects({ page, go, demo, guest, temporary, answered, e
   const [q, setQ] = useState(was?.q ?? "");
   useEffect(() => { kept.set(list0, { f, q }); }, [list0, f, q]);
   /** On a phone the four things to try come first only once. After that they are one tap away. */
-  const [brief, setBrief] = useState(() => !!demo && demoSeen && !matchMedia("(min-width:821px)").matches);
+  const [brief, setBrief] = useState(() => !!demo && (returning() ? demoFolded : demoSeen && !matchMedia("(min-width:821px)").matches));
+  useEffect(() => { if (demo) demoFolded = brief; }, [brief]); // eslint-disable-line react-hooks/exhaustive-deps -- after Back the list must stand where it stood
   useEffect(() => (demo ? () => { demoSeen = true; } : undefined), []); // eslint-disable-line react-hooks/exhaustive-deps
   const again = () => { setF("all"); setQ(""); demo?.reset(); };
   const [sel, setSel] = useState<string | null>(null);

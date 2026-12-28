@@ -16,6 +16,10 @@ Online since 2026-12-25, with a permanent PostgreSQL database.
 - **No empty message:** when there is nothing to ask, the Send tab says so and leads to the approval.
 - **Quick look:** every point, vague word and available step opens its place in the project.
 - **Phones:** whole project names, buttons in two even columns, a quick look button in the list, and the demo's tips only at the first visit. The Options menu fits a phone held sideways.
+- **The points come first on a phone:** the project header, the demo note and the tabs take less room, so four open points are in view at 360 pixels, where it was one.
+- **On a computer the next button stands beside the heading** and covers no line of the list.
+- **Clear is not approved:** from 75% the score also says "not approved yet" until the client says yes.
+- The start page says in one sentence what BriefReady is for.
 - **The demo says before you make a link** that it opens only in this browser.
 - **The sentence that closes the matter counts:** "₹60k. Actually ₹55k. Keep it at ₹45k." gives ₹45k, and "Maybe 45k" is a question. Also in Hindi, Telugu and mixed typing.
 - **More from a teammate's report:** "thought about a chatbot, don't include it" leaves it out, "fix the broken login" is a repair and no new login, a dashboard is shown, "website ready Friday" is asked about, and "I paid 15 already" asks if that is rupees or thousands. When two people disagree and the client still has to check, that is an open point.
