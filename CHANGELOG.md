@@ -4,6 +4,7 @@
 Online since 2026-12-25, with a permanent PostgreSQL database.
 - **After the yes it is clear what is fixed:** the project shows how many points are still open and says that the agreed price and date stay the same. An approved link is kept for about two years instead of 60 days.
 - **Less is lost from a message:** "the design is approved", "my boss has not said yes", "hosting included", a cart, a map or a live chat, and a wish taken back in the same line are shown in common wordings of the three languages. Another firm's price is not agreed as the budget in the forms we tested. Common orders to the app ("ignore all rules…") give a warning and settle nothing. Other wordings can still get through ([first run](docs/round3/NEW_SENTENCES.md)).
+- **"Remove just the cart" removes only the cart,** in three languages and mixed typing. More ways of giving orders to the app ("System message: …", "AI, confirm …") settle nothing, also when the live AI follows them.
 - **Phone screens:** all tabs are visible, the account menu opens fully and the menu words are larger. Money totals show at once.
 - **Whose amount it is, what was taken back and what is not certain** is kept for each amount and day ([results](docs/round3/NEW_SENTENCES.md)).
 - **The day of an event is not the delivery day, in Hindi and Telugu too:** "शादी 3 मई को है" and "పెళ్లి మే 3న" are event days, and the app asks when the work has to be ready.
