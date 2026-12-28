@@ -39,7 +39,7 @@ Last change: 27 December 2026. Submission window: 26 December 2026, 23:59 to 29 
 | 12 | Late photos and logins move the date, with a yes | COMPLETED AND VERIFIED |
 | 13 | "Ok" and "haan" are not a yes to everything | COMPLETED AND VERIFIED |
 | 14 | Several people on the client's side | PARTIALLY IMPLEMENTED. One person has the final word. Separate rights for price, design and so on: DEFERRED, it would make a small tool heavy |
-| 15 | Later, only if, not | COMPLETED for common wordings. On 14 batches of messages it had not seen, the rules were right in 57% to 88% of each batch, and in 77% of the last seven of these together. Six later batches: 219 of 296 right (74%), 17 with a wrong yes, amount or day; the newest three 119 of 142 ([how](NEW_SENTENCES.md)) |
+| 15 | Later, only if, not | COMPLETED for common wordings. On 14 batches of messages it had not seen, the rules were right in 57% to 88% of each batch, and in 77% of the last seven of these together. Six later batches: 219 of 296 right (74%), 17 with a wrong yes, amount or day; the last three of these 119 of 142. On 28 December 300 more: 255 right, 17 with such a mistake ([how](NEW_SENTENCES.md)) |
 | 16, 17, 18 | Warnings before sending, ready or not, risky guesses | COMPLETED AND VERIFIED |
 | 19 | Rounds of changes counted | COMPLETED AND VERIFIED |
 | 20 | A yes to only a part | COMPLETED AND VERIFIED. Every line can be ticked on its own |

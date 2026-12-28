@@ -15,10 +15,12 @@ const made = new Map<string, RegExp>();
 const pattern = (source: string, flags: string) => { const k = flags + source, old = made.get(k); if (old) { old.lastIndex = 0; return old; } const re = new RegExp(source, flags); made.set(k, re); return re; };
 interface Part { at: number; s: string }
 /** Sentences, with a point inside a number left alone. */
-const sentences = (t: string): Part[] => [...t.matchAll(/[^.?!।\n]+(?:\.(?=\d)[^.?!।\n]*)*/g)].map(m => ({ at: m.index!, s: m[0] })).filter(x => /[\p{L}\p{N}]/u.test(x.s));
+/** Several steps look at the same message one after the other. The work is done once. */
+function lastOne<T>(read: (text: string) => T): (text: string) => T { let of: string | undefined, had: T; return text => { if (text !== of) { had = read(text); of = text; } return had; }; }
+export const sentences = (t: string): Part[] => [...t.matchAll(/[^.?!।\n]+(?:\.(?=\d)[^.?!।\n]*)*/g)].map(m => ({ at: m.index!, s: m[0] })).filter(x => /[\p{L}\p{N}]/u.test(x.s));
 const BUT = "but|however|while|whereas|lekin|magar|par|kani|kaani|kaanee|लेकिन|मगर|पर|परंतु|కానీ|కాని";
 /** Parts of a sentence between commas and words like "but". A comma inside a number does not count. */
-const clauses = (p: Part): Part[] => { const out: Part[] = []; let from = 0; for (const m of p.s.matchAll(pattern(`(?<!\\d),|,(?!\\d)|[;–—]|${S}(?:${BUT})${E}`, "giu"))) { out.push({ at: p.at + from, s: p.s.slice(from, m.index) }); from = m.index! + m[0].length; } out.push({ at: p.at + from, s: p.s.slice(from) }); return out.filter(x => x.s.trim()); };
+export const clauses = (p: Part): Part[] => { const out: Part[] = []; let from = 0; for (const m of p.s.matchAll(pattern(`(?<!\\d),|,(?!\\d)|[;–—]|${S}(?:${BUT})${E}`, "giu"))) { out.push({ at: p.at + from, s: p.s.slice(from, m.index) }); from = m.index! + m[0].length; } out.push({ at: p.at + from, s: p.s.slice(from) }); return out.filter(x => x.s.trim()); };
 
 /* ---------------------------------------------------------------- amounts */
 
@@ -40,7 +42,7 @@ const ASIDE = words("advance", "deposit", "token", "up ?front", "maintenance", "
 const WHOLE = words("budget", "total", "in all", "altogether", "limit", "ceiling", "max(?:imum)?", "spend", "up ?to", "afford", "kul", "mottam", "varaku", "tak", "बजट", "कुल", "तक", `బడ్జెట్${T}`, "మొత్తం", "వరకు");
 /** "15k now and the rest after the work": a part of the whole. */
 const REST = words("rest", "balance", "remaining", "remainder", "baa?[kq]i", "migata\\w*", "migilina\\w*", "शेष", "बाकी", "बाक़ी", `మిగతా${T}`, `మిగిలిన${T}`);
-const PERSON = "(?:brother|sister|wife|husband|father|mother|dad|mom|uncle|aunt|partner|boss|manager|friend|son|daughter|bhai|bhaiya|didi|behen|papa|mummy|chacha|dost|anna|akka|nanna|amma|tammudu|chelli|mama|भाई|भैया|दीदी|बहन|पापा|पिताजी|मम्मी|चाचा|दोस्त|पार्टनर|पत्नी|पति|అన్న|అక్క|నాన్న|అమ్మ|తమ్ముడు|చెల్లి|మామ|పార్ట్‌?నర్|భార్య|భర్త)";
+export const PERSON = "(?:brother|sister|wife|husband|father|mother|dad|mom|uncle|aunt|partner|boss|manager|friend|son|daughter|bhai|bhaiya|didi|behen|papa|mummy|chacha|dost|anna|akka|nanna|amma|tammudu|chelli|mama|भाई|भैया|दीदी|बहन|पापा|पिताजी|मम्मी|चाचा|दोस्त|पार्टनर|पत्नी|पति|అన్న|అక్క|నాన్న|అమ్మ|తమ్ముడు|చెల్లి|మామ|పార్ట్‌?నర్|భార్య|భర్త)";
 const SAYS = new RegExp(`${S}${PERSON}${T}(?:\\s+${T}){0,2}?\\s*${S}(?:says?|said|thinks?|wants?|suggests?|insists?|feels?|keh?[tr]\\w*|kah\\w*|bol\\w*|antu\\w*|annadu|annaru|andi|chep\\w*|कह\\S*|बोल\\S*|चाहत\\S*|అంటు${T}|అన్నా${T}|అంది|చెప్పా${T})|${S}(?:says?|according to) (?:my|our) ${PERSON}`, "iu");
 /** Said right with an amount: this one is the newest. */
 const NEWER = words("go(?:ing)? with", "let['’]?s (?:do|say|go)", "reduced?", "brought (?:it |this )?(?:down|up)", "lowered", "trimmed", "slashed", "cut", "raised?", "increased?", "revised", "final(?:ly|ised|ized)?", "now", "actually", "correction", "changed?", "instead", "ghata\\w*", "kam kar\\w*", "badha\\w*", "ab", "abhi", "taggin\\w*", "pench\\w*", "ippudu", "घटा\\S*", "कम कर\\S*", "बढ़ा\\S*", "बढ़ा\\S*", "अब", "अभी", `తగ్గి${T}`, `పెంచ${T}`, "ఇప్పుడు");
@@ -57,8 +59,8 @@ const PART_NOW = /(?<![\p{L}\p{M}])(?:now|today|first|abhi|aaj|pehle|ippudu|mund
 const ONLY = /(?<![\p{L}\p{M}])(?:only|just|max(?:imum)?|sirf|bas|matrame|matram|सिर्फ|केवल|बस|మాత్రమే|మాత్రం)(?![\p{L}\p{M}])/iu;
 /** "My accountant says that is too much." */
 const TOO_MUCH = new RegExp(`(?<![\\p{L}\\p{M}])(?:says?|said|thinks?|feels?|keh?[tr]\\w*|bol\\w*|antu\\w*|annadu|annaru|andi|कह\\S*|बोल\\S*|అంటు\\S*|అన్నా\\S*|అంది)(?![\\p{L}\\p{M}])`, "iu"), MUCH = /\btoo (?:much|high|expensive)\b|\b(?:bahut|zyada|jyada|ekkuva)\b|ज़?ज?़?्यादा|बहुत|ఎక్కువ/iu;
-/** What the budget is after every amount got its role. Nothing comes back when the message gives no reason to doubt the rules before. */
-export function settleSum(text: string): SumSaid | undefined {
+const amountsIn = lastOne(readAmounts);
+function readAmounts(text: string): { sums: Sum[]; takenAt: number[] } | undefined {
   const lines = sentences(text), sums: Sum[] = [], takenAt: number[] = [];
   if (lines.some(l => rangeIn(l.s) || /\b(?:instead of|rather than|not)\s+(?:₹|rs\.?\s*|inr\s*)?\d/i.test(l.s) || /^\s*(?:that|this|it)(?:['’]s| is| was)\s+(?:only |just )?(?:the |an? |my )?(?:deposit|advance|first|part|half)/i.test(l.s))) return;
   lines.forEach((l, i) => {
@@ -85,6 +87,13 @@ export function settleSum(text: string): SumSaid | undefined {
   });
   // A smaller amount that is paid now, next to a whole one, is a part of it.
   for (const s of sums) { const c = clauses({ at: lines[s.line].at, s: lines[s.line].s }).find(x => s.at >= x.at && s.at < x.at + x.s.length); if (s.role === "budget" && !s.named && c && PART_NOW.test(c.s) && PAYS.test(c.s) && sums.some(o => o !== s && o.role === "budget" && o.asBudget && o.n >= 2 * s.n) && !ONLY.test(c.s)) s.role = "aside"; }
+  return { sums, takenAt };
+}
+/** Every amount with what it is for. */
+export const sumsSaid = (text: string) => amountsIn(text)?.sums ?? [];
+/** What the budget is after every amount got its role. Nothing comes back when the message gives no reason to doubt the rules before. */
+export function settleSum(text: string): SumSaid | undefined {
+  const found = amountsIn(text); if (!found) return; const { sums, takenAt } = found;
   const live = sums.filter(s => s.role === "budget"), kinds = new Set(live.map(s => s.n)), last = live[live.length - 1], taken = sums.filter(s => s.role === "taken");
   if (taken.length) {
     const later = live.filter(s => s.at > takenAt[takenAt.length - 1] || s.asBudget), ns = new Set(later.map(s => s.n)), one = later[later.length - 1];
@@ -104,9 +113,9 @@ export function settleSum(text: string): SumSaid | undefined {
 
 const MONTH: [string, string][] = [["January", "jan(?:uary)?|जनवरी|జనవరి"], ["February", "feb(?:ruary)?|फरवरी|फ़रवरी|ఫిబ్రవరి"], ["March", "mar(?:ch)?|मार्च|మార్చి|మార్చ్"], ["April", "apr(?:il)?|अप्रैल|ఏప్రిల్"], ["May", "may|मई|మే"], ["June", "june?|जून|జూన్"], ["July", "july?|जुलाई|జూలై|జులై"], ["August", "aug(?:ust)?|अगस्त|ఆగస్టు|ఆగస్ట్"], ["September", "sept?(?:ember)?|सितंबर|सितम्बर|సెప్టెంబర్|సెప్టెంబరు"], ["October", "oct(?:ober)?|अक्टूबर|अक्तूबर|అక్టోబర్|అక్టోబరు"], ["November", "nov(?:ember)?|नवंबर|नवम्बर|నవంబర్|నవంబరు"], ["December", "dec(?:ember)?|दिसंबर|दिसम्बर|డిసెంబర్|డిసెంబరు"]];
 const NAME = MONTH.map(([, m]) => m).join("|"), DAY = "(?<![\\d.,/])(?:0?[1-9]|[12]\\d|3[01])(?!\\d|[.,/]\\d)";
-const DATE = new RegExp(`(?<d1>${DAY})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${S}(?<m1>${NAME})${E}(?:,?\\s+20\\d\\d)?|${S}(?<m2>${NAME})${E}\\.?\\s+(?<d2>${DAY})(?:st|nd|rd|th)?(?:,?\\s+20\\d\\d)?`, "giu");
+export const DATE = new RegExp(`(?<d1>${DAY})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${S}(?<m1>${NAME})${E}(?:,?\\s+20\\d\\d)?|${S}(?<m2>${NAME})${E}\\.?\\s+(?<d2>${DAY})(?:st|nd|rd|th)?(?:,?\\s+20\\d\\d)?`, "giu");
 const BY = words("by", "before", "until", "till", "latest", "due", "deadline", "within", "need(?:ed)?", "want(?:ed)?", "ready", "live", "finish\\w*", "deliver\\w*", "complet\\w*", "done", "final", "tak", "se pehle", "se pahle", "lopu", "lopala", "loga", "kalla", "nataki", "varaku", "तक", "से पहले", "फाइनल", "డెలివరీ", "లోపు", "లోపల", "లోగా", "కల్లా", "నాటికి", "వరకు", "ఫైనల్", "ముందు");
-const STEP = words("(?:first |rough |1st )?drafts?", "mock ?ups?", "samples?", "photos?", "pictures?", "text", "content", "rates?", "price", "opening", "inauguration", "expir\\w*", "ड्राफ्ट", "ड्राफ़्ट", "फोटो", "रेट", "कीमत", "सैंपल", "उद्घाटन", `డ్రాఫ్ట్${T}`, `ఫోటో${T}`, `రేటు${T}`, `ధర${T}`, `ప్రారంభోత్సవ${T}`, `శాంపిల్${T}`);
+const STEP = words("(?:first |rough |1st )?drafts?", "mock ?ups?", "samples?", "photos?", "pictures?", "text", "content", "rates?", "price", "opening", "inauguration", "(?:shop|store|dukaan|dukan|cafe|office|branch) (?:khul\\w*|opens?|will open|terustu\\w*)", "(?:दुकान|शॉप|कैफे|ऑफिस) खुल\\S*", "expir\\w*", "ड्राफ्ट", "ड्राफ़्ट", "फोटो", "रेट", "कीमत", "सैंपल", "उद्घाटन", `డ్రాఫ్ట్${T}`, `ఫోటో${T}`, `రేటు${T}`, `ధర${T}`, `ప్రారంభోత్సవ${T}`, `శాంపిల్${T}`);
 const WORK = words("web ?sites?", "sites?", "app", "logo", "store", "shop", "project", "work", "everything", "it", "launch\\w*", "deliver\\w*", "final", "kaam", "pani", "वेबसाइट", "साइट", "ऐप", "लोगो", "काम", "फाइनल", `వెబ్${Z}\\s?సైట్${T}`, `సైట్${T}`, `యాప్${T}`, `లోగో${T}`, "పని", "ఫైనల్");
 const PERHAPS = words("may ?be", "perhaps", "probably", "possibly", "might", "tentative\\w*", "not (?:yet )?(?:sure|certain|fixed|final|confirmed|decided)", "roughly", "shayad", "pakka nahi+n?", "bahusha", "confirm (?:kaa?du|kaaledu|kaledu|nahi+n?)", "शायद", "पक्का नहीं", "तय नहीं", "బహుశా", `ఖచ్చితంగా తెలి${T}`, "ఖరారు కాలేదు");
 const MOVED = words("instead", "make it", "make that", "chang\\w*", "mov(?:e|ed)", "shift\\w*", "push\\w*", "postpon\\w*", "prepon\\w*", "extend\\w*", "earlier", "now", "actually", "sorry", "correction", "rather", "revised?", "new (?:date|day|deadline|one)", "(?:nay[ai]|nai|kotha|kottha) (?:date|tare?e?kh|tedi|thedi|deadline)", "(?:नई|नयी) (?:तारीख|डेट|डेडलाइन)", "కొత్త (?:తేదీ|డేట్|డెడ్‌?లైన్)", "scratch", "forget", "ignore",
@@ -134,7 +143,8 @@ const keyOf = (m: RegExpMatchArray) => { const g = m.groups!, name = (g.m1 ?? g.
 export const dayKey = (s: string) => { const m = [...s.matchAll(DATE)][0]; return m && keyOf(m); };
 export type DayPicked = { is: "one"; day: DaySaid; all: DaySaid[]; /** It replaced an earlier one. */ corrected?: boolean } | { is: "two"; days: DaySaid[] } | undefined;
 /** Every day with what it is for. */
-export function settledDays(text: string): DaySaid[] {
+export const settledDays = lastOne(readDays);
+function readDays(text: string): DaySaid[] {
   const all: DaySaid[] = [];
   for (const l of sentences(text)) for (const c of clauses(l)) {
     const here = [...c.s.matchAll(DATE)];
@@ -198,12 +208,12 @@ const GIVEN = new RegExp(`${S}(?:(?:gave|given|give|got|have|has|received)\\b[^.
 const NOT_YET = words("not", "n['’]t", "yet to", "nahi+n?", "inka", "abhi tak", "नहीं", "अभी तक", "ఇంకా", "కాలేదు", "లేదు");
 const THINKS = new RegExp(`${S}(?:jaldi\\s+nahi+n?|जल्दी\\s+नहीं|తొందర\\s+లేదు|optional|soch\\s*(?:kar|ke|rahe?|raha)?\\s*(?:bata\\w*|hai\\w*)?|alochin\\w*|alochis\\w*|सोच(?:कर|\\s+रहे|\\s+के)?|ఆలోచి${T})${E}`, "giu");
 const INDIC = new RegExp(`[\\u0900-\\u0d7f]|${S}(?:${AFTER.map(([, r]) => r).join("|")}|hai|hain|aur|lekin|mein|ki|ka|ke|ne|ko|ho|ab|andi|bhai|kani|kuda|mariyu|lo|abhi)${E}`, "iu");
-const USES = words("customers?", "users?", "members?", "visitors?", "guests?", "patients?", "students?", "people", "they", "ग्राहक", "लोग", "कस्टमर", "यूज़र", "यूजर", `కస్టమర్${T}`, `యూజర్${T}`, `మెంబర్${T}`);
+export const USES = words("customers?", "users?", "members?", "visitors?", "guests?", "patients?", "students?", "people", "they", "ग्राहक", "लोग", "कस्टमर", "यूज़र", "यूजर", `కస్టమర్${T}`, `యూజర్${T}`, `మెంబర్${T}`);
 const THEIRS = words("competitors?", "cousin", "friend['’]?s?", "neighbou?r['’]?s?", "old (?:site|website|app)", "other (?:sites?|shops?|websites?)", "जैसा", "जैसी", "jaisa", "jaisi", "like");
 const AGAIN = words("back(?! and forth)", "again", "restore", "reinstate", "undo", "wapas", "vapas", "waapas", "phir\\s*(?:se)?", "fir\\s*se", "dobara", "malli", "mall[iy]?", "malla", "tirigi", "वापस", "वापिस", "फिर\\s*से", "दोबारा", "మళ్లీ", "మళ్ళీ", "తిరిగి");
 const EVERY = words("both", "all", "them", "these", "those", "everything", "dono", "dono ko", "sab", "rendu", "rendoo", "anni", "दोनों", "सब", "రెండూ", "రెండు", "అన్నీ"), ONLY_ONE = words("one(?: of)?", "ek", "oka\\w*", "एक", `ఒక${T}`);
 interface Bit { at: number; end: number; kind: "F" | "S" | "H" | "G" | "C"; label?: string; is?: Is }
-const LABELS = NAMES.filter(([n]) => n !== "Admin dashboard" && n !== "Chat" && n !== "Notifications");
+export const LABELS = NAMES.filter(([n]) => n !== "Admin dashboard" && n !== "Chat" && n !== "Notifications");
 const WHOLE_NAME = LABELS.map(([n, re]) => [n, new RegExp(`${S}(?:${re.source})(?![a-z0-9])`, "iu")] as const);
 /** Each feature with the decision from its own part of the sentence. */
 export function settleWork(text: string, sure: Decision[]): Decision[] {

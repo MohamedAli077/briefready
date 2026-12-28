@@ -1,6 +1,9 @@
 import { FRAMEWORK } from "../data";
-import { english, known, western } from "../lang";
+import { english, known, spelled, western } from "../lang";
 import { askFor } from "../questions";
+import { dayKey } from "../settle";
+import { standing } from "../standing";
+import { sumOf } from "../sums";
 import type { Question, Requirement } from "../types";
 import { ANSWERS, type Kind } from "./options";
 
@@ -85,8 +88,14 @@ export const dateInEnglish = (s: string) => { const m = western(s).match(/^(\d{1
  * The AI reads the link answers too, but the answers are already settled word for word. So from inside them it may
  * only add an extra wish ("and also a blog"), and it cannot bring back a point the client has just cleared up.
  */
-export function aiBeside(ai: Requirement[], text: string): Requirement[] {
-  const { answers, blocks } = linkAnswers(text);
+export function aiBeside(found: Requirement[], text: string): Requirement[] {
+  const { answers, blocks } = linkAnswers(text), stands = standing(spelled(western(withoutLinks(text, blocks))));
+  const inBlock = (r: Requirement) => blocks.some(b => r.start !== undefined && r.start < b.end && r.end! > b.start);
+  const ai = found.flatMap(r => {
+    if (r.status === "Missing" || r.category === "objective" || inBlock(r)) return [r];
+    const day = dayKey(r.text), sum = sumOf(r.text), at = day && stands("day", day) || sum && stands("sum", String(sum));
+    return at === "out" ? [] : at === "open" && r.status === "Confirmed" ? [{ ...r, status: "Unclear" as const, why: "The client did not say this for certain. Ask before you count on it." }] : [r];
+  });
   if (!blocks.length) return ai;
   const inside = (r: Requirement, b: { start: number; end: number }) => r.start !== undefined && r.start < b.end && r.end! > b.start;
   return ai.filter(r => {

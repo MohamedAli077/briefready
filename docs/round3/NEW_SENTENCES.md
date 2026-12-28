@@ -1,6 +1,6 @@
 # "Only if", "not any more" and "maybe": tested on new sentences
 
-27 December 2026. Built-in rules only, no AI.
+27 and 28 December 2026. Built-in rules only, no AI.
 
 **Why.** Three outside reviews with AI tools sent short, hard messages. In the first, 12 of 64 were agreed to although the client had not agreed, for example "Include a blog unless our editor quits". In the second, 11 of 60 were a wrong yes, most of them in Hindi and Telugu, for example "लॉगिन की बात वापस लेता हूँ" (I take the login back). The third found old budgets that came back ("30k bola tha par 24k hai budget") and wishes that wait for somebody's yes ("Booking tab lagana jab madam permission de"). So we looked at this kind of sentence on its own.
 
@@ -32,13 +32,24 @@
 | 19 | the same kinds, other words | 38 of 50 |
 | 20 | the same kinds, other words | 38 of 44 |
 
-**Batches 8 to 20 together: 466 of 618 right (75%). 49 of the 618 (8%) had a wrong yes, a wrong amount or a wrong day.** Batches 15 to 17: 100 of 154 (65%), 14 serious. The newest three, 18 to 20: 119 of 142 (84%), 3 serious. These three are about the kinds of mistakes the fourth review found, and the same assistant wrote the rules and the messages, so other wording may do worse. Batches 8 to 14 were counted with a slightly kinder rule, which is explained in the [first runs](../../apps/web/eval/first-runs/README.md).
+**Batches 8 to 20 together: 466 of 618 right (75%). 49 of the 618 (8%) had a wrong yes, a wrong amount or a wrong day.** Batches 15 to 17: 100 of 154 (65%), 14 serious. The last three, 18 to 20: 119 of 142 (84%), 3 serious. These three are about the kinds of mistakes the fourth review found, and the same assistant wrote the rules and the messages, so other wording may do worse. Batches 8 to 14 were counted with a slightly kinder rule, which is explained in the [first runs](../../apps/web/eval/first-runs/README.md).
 
  The other mistakes were a question too many or a wish that was missed. In a longer message everything has to be right, so one missed gallery makes the whole message count as wrong.
 
 For batches 15 to 17, 19 and 20, the messages and the expected answers were committed before the first run. Batch 18 was run once and committed together with the code it ran on. For all six, every first output is kept, the right ones too: [eval/first-runs](../../apps/web/eval/first-runs/README.md). The failed outputs and the totals of batches 8 to 14 are in [first-runs-2026-12-27.md](../../apps/web/eval/first-runs-2026-12-27.md). Their successful outputs were not kept. For the first set and batches 1 to 7 we only wrote down the totals, so those rows are the team's own log and cannot be counted again. The groups of batches 1 and 3 in the file have two and three sentences more than the first run had.
 
 Some expected answers were changed after a run. Those of batches 15 to 20 are named in their file. Before that there were two. "Sumaru 30 velu" (around 30 thousand, batch 11) was expected to be a question, and is now an approximate budget, as it already was in English. It still counts as a mistake in the table. One "not now" about online payments from the second outside review now passes as "later", because the reviewer only asked that it is not agreed.
+
+## 28 December: whose value, taken back, not certain
+
+A later outside review found three more kinds of mistakes: an amount for another shop taken as the budget, a day that was taken back but stayed, and an amount the client called not final. The app now keeps, for each amount and day, whose it is, whether it still stands and whether it is certain.
+
+| New messages, first run | Version before | New version |
+|---|---|---|
+| 240, written and locked before the run | 138 right, 75 with a wrong yes, amount or day | 205 right (85%), 10 |
+| 60, written after more fixes | 42 right, 15 | 50 right (83%), 7 |
+
+We had aimed for 95% and no such mistake, and did not reach it. The mistakes were fixed afterwards, so the final version has no first run of its own. The same assistant wrote the code and the messages. These 300 are not in the batches above or in `conditions.json`.
 
 ## What changed because of it
 

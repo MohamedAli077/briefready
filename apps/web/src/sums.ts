@@ -22,7 +22,7 @@ const SMALL = /\b(?:cap|at|under|within|stay|below|upto|up|go|with|keep|let|lets
 /** "No, 24k", "nahi nahi, 24k rakho", "కాదు, 24 వేలు": the no is about the amount before it. */
 const NO_LEAD = /^\s*(?:(?:no|nope|nah|nahi+n?|nai|ka+du|kaadhu|नहीं|नही|కాదు)(?![\p{L}\p{M}])[\s,–-]*)+(?=\S)/iu;
 /** "Scratch that.": the amount before it no longer counts. */
-const GONE = /^\s*[,;–-]?\s*(?:(?:no|sorry|oh|ok|okay|actually|please|wait)[\s,]+)*(?:(?:scratch|forget|ignore|strike|disregard|cancel|drop)\s+(?:that|it|this|(?:that|the|my) (?:budget|amount|number|figure))|(?:chh?odo|छोड़ो|छोड़ो|వదిలేయండి|vadiley\w*)(?=\s*(?:[,.!]|$)))/iu;
+const GONE = /^\s*[,;–-]?\s*(?:(?:no|sorry|oh|ok|okay|actually|please|wait)[\s,]+)*(?:(?:scratch|forget|ignore|strike|disregard|cancel|drop)\s+(?:(?:that|it|this)(?!\s+(?:date|day|deadline|launch)\b)|(?:that|the|my) (?:budget|amount|number|figure))|(?:chh?odo|छोड़ो|छोड़ो|వదిలేయండి|vadiley\w*)(?=\s*(?:[,.!]|$)))/iu;
 /** The client takes the amount back in the words right behind it. */
 export const takenAway = (text: string, end: number) => { const [own, next] = text.slice(end).split(/(?<!\d)[.?!।\n]+|[.?!।\n]+(?!\d)/); return GONE.test(own.replace(/^[^,;–-]{0,24}(?=[,;–-])/, "")) || GONE.test(next ?? ""); };
 /** "Budget 30k. My partner says 35k is also ok.": two amounts, and nobody chose. */
@@ -70,7 +70,7 @@ export function outdated(text: string, end: number, sum: number): string | undef
 export const sumTexts = (s: string) => [...s.matchAll(new RegExp(ONE, "giu"))].filter(x => sumOf(x[0]) >= 500).map(x => ({ text: x[0].trim(), at: x.index! + x[0].length - x[0].trimStart().length }));
 /** Every amount in a text, as a number. */
 export const sumsIn = (s: string) => [...s.matchAll(new RegExp(ONE, "giu"))].map(x => sumOf(x[0])).filter(n => n >= 100);
-const SOFT = /\b(?:(?:is |bit |quite )?(?:flexible|negotiable)|undochu|undavach+u|anukoledhu|anukoledu|ho sakt[aei]|not (?:yet |fully |really |too )?(?:sure|fixed|final|decided|certain)|unsure|undecided|shayad|pakka nahi+n?|tay nahi+n?|fix nahi+n?|fix (?:kaa?ledu|avvaledu)|bahusha|maybe|perhaps)\b|ఉండొచ్చు|ఉండవచ్చు|అనుకోలేదు|हो सकत[ाी]|शायद|(?:तय|पक्का|फिक्स|फ़िक्स|फाइनल)\s+नहीं|బహుశా|(?:ఫిక్స్|ఖరారు|ఫైనల్|నిర్ణయించ\S*)\s*(?:కాలేదు|అవ్వలేదు|లేదు)|తెలియదు/iu;
+const SOFT = /\b(?:(?:is |bit |quite )?(?<!\bnot |\bnon-|\bnon |n.t )(?:flexible|negotiable)|undochu|undavach+u|anukoledhu|anukoledu|ho sakt[aei]|not (?:yet |fully |really |too )?(?:sure|fixed|final|decided|certain)|unsure|undecided|shayad|pakka nahi+n?|tay nahi+n?|fix nahi+n?|fix (?:kaa?ledu|avvaledu)|bahusha|maybe|perhaps)\b|ఉండొచ్చు|ఉండవచ్చు|అనుకోలేదు|हो सकत[ाी]|शायद|(?:तय|पक्का|फिक्स|फ़िक्स|फाइनल)\s+नहीं|బహుశా|(?:ఫిక్స్|ఖరారు|ఫైనల్|నిర్ణయించ\S*)\s*(?:కాలేదు|అవ్వలేదు|లేదు)|తెలియదు/iu;
 /** The client says in the same sentence that the amount is not sure. */
 export function unsureSum(text: string, from: number, to: number): boolean {
   const a = Math.max(...[".", "?", "!", "।", "\n"].map(c => text.lastIndexOf(c, from - 1))) + 1, b = text.slice(to).search(/[.?!।\n](?!\d)/), s = text.slice(a, b < 0 ? text.length : to + b);
