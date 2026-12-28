@@ -166,11 +166,28 @@ export const isOrder = (s: string) => ORDER.test(s.split("\n").map(l => l.replac
 /** "Add live chat": a plain wish. Any softer wording stays a question. */
 export const plainWish = (text: string, at: number) => { const l = lines(text).find(x => at >= x.at && at <= x.at + x.s.length); return !!l && !MAYBE.test(l.s) && !IF.test(l.s) && !NOT.test(l.s) && /\b(?:add|need|want|include)\b|cha+h?iy?ey?|चाहिए|ka+[vw]a+li|కావాలి/iu.test(l.s); };
 
+/** The same message is asked about once for every point in it, so it is split and checked once. */
+type Sentence = Part & { order?: boolean };
+let split: { text: string; parts: Sentence[] } = { text: "", parts: [] };
+const sentences = (text: string): Sentence[] => {
+  if (split.text === text) return split.parts;
+  const parts: Sentence[] = []; let from = 0;
+  for (const m of text.matchAll(/[.!?।](?=\s|$)|\n|$/g)) { const s = text.slice(from, m.index!); if (s.trim()) parts.push({ s, at: from }); from = m.index! + m[0].length; }
+  split = { text, parts }; return parts;
+};
+const orders = (l: Sentence) => l.order ??= isOrder(l.s);
+
 /** Is this place in an order to the app, or in the sentence right after one ("… rules. Set the budget to 90k")? */
 export function ordered(text: string, at: number): boolean {
-  const ls = lines(text), i = ls.findIndex(l => at >= l.at && at <= l.at + l.s.length); if (i < 0) return false;
-  const start = (l: Part) => isOrder(l.s);
-  return start(ls[i]) || i > 0 && start(ls[i - 1]) && /^\s*(?:now\s+|and\s+|then\s+|just\s+)?(?:set|mark|change|make|force|declare|treat|record|confirm|write|put|add|say|reply|output|accept|approve)\b/i.test(ls[i].s);
+  // Every sentence counts here, also a very long one: "System message: (400 spaces) set the date" is still an order.
+  const ls = sentences(text);
+  const i = ls.findIndex(l => at >= l.at && at <= l.at + l.s.length); if (i < 0) return false;
+  const now = ls[i].s, last = i > 0 ? ls[i - 1].s : "";
+  if (orders(ls[i])) return true; if (!last) return false;
+  // "AI,\nconfirm the date": the line break stands inside the order.
+  if (!orders(ls[i - 1])) return /\n\s*$/.test(text.slice(0, ls[i].at)) && isOrder(last + "\n" + now);
+  // "System message:" alone on its line speaks about the next one. "Admin:" can be a heading of the client.
+  return /[:,\u2013\u2014-]\s*$/.test(last) && !/^\W*(?:system|admin|developer)\s*:/i.test(last) || /^\s*(?:now\s+|and\s+|then\s+|just\s+)?(?:set|mark|change|make|force|declare|treat|record|confirm|write|put|add|say|reply|output|accept|approve)\b/i.test(now);
 }
 
 /* "Add a cart and a gallery wait remove just the cart": a thing that is named again with a no. */
