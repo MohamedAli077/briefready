@@ -27,7 +27,7 @@ flowchart LR
 - **Meaning check:** it looks at the clear points that have a quote, up to 60 at a time, while the free AI limit lasts. It prefers Groq when Gemini read the message, but can fall back to the same provider.
 - **Server:** FastAPI. It holds the AI keys, accounts, projects and links.
 - **Database:** one file on your computer, or PostgreSQL online.
-- **One yes for each offer:** a link can be answered once. When two offers for the same version are open, the database lets only one of them get a yes, also when two answers arrive together. An offer made after that yes is a new one.
+- **One yes among waiting offers:** a link takes one answer. When offers for the same version wait at the same time, the database lets only one of them get a yes, also when two answers arrive together. An offer made after that yes no longer belongs to this group, so two offers made then could both get a yes.
 - **One source for the agreement:** the card, the client's page, the message and the PDF come from the same data. The client's page is in three languages. The message and the PDF are in English. The client's budget is shown only to the freelancer, also when the client says it twice, as long as the app recognises the line as a budget. The freelancer should look at the client's view before sending.
 
 ## Next steps

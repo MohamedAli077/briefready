@@ -1,5 +1,7 @@
 # 40 new chats, read by the real AI
 
+> **Note of 28 December 2026.** This page describes the run of 25 December. Two sentences below say too much. "Fixed" means the reported examples: another company's price can still stand as an unsure budget. And "every point shows its source" is true for points from a message. Open points and assumptions of the freelancer may have no quote. Newer results: [new sentences](NEW_SENTENCES.md).
+
 Run on 25 December 2026. **Not finished:** the second AI check has been run for 6 of the 40 chats.
 
 All chats are made up and were written with an AI coding assistant, some of them on purpose to be hard. This is not accuracy on real client chats. The answers were written down before the run (sha256 `3c9df93c5d74`), the scorer was not changed, and neither was the app during the run. Nobody else has checked the answers yet, and no Hindi or Telugu reader has.

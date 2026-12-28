@@ -1,5 +1,7 @@
 # Release report, Round 3
 
+> **Note of 28 December 2026.** This page describes 26 December. Points from a message can show the client's words. Open points and assumptions may have no quote. For today see the [known limitations](KNOWN_LIMITATIONS.md) and the [newest results](NEW_SENTENCES.md).
+
 Written on 26 December 2026, before the Round 3 window opened. These changes were made on a local copy and were not online at that time. They went online on 27 December. The numbers below are those of 26 December.
 
 ## Changed in this last correction round

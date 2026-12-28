@@ -15,7 +15,7 @@ Round 3 is online since 25 December 2026 (part 4). The permanent database (part 
 4. Open `/health`. It must say `"mail": true`. With a free address like Gmail, Brevo sends from an address of its own, and the email can land in the spam folder.
 
 ## 2. Database changes
-Nothing to do by hand. The server runs its numbered steps (`services/api/app/storage.py`) when it starts, each once and in one go. They add the tables `asks` and `translations`, rebuild `approvals` with its rows copied over, so a client can also say no or yes to a part, and make sure that only one of the open offers for a version can get a yes. Step 4 adds `copies`, `gone` and `codes`, and a column to `users`. After it, the older program no longer starts on this database. A database file is copied first.
+Nothing to do by hand. The server runs its numbered steps (`services/api/app/storage.py`) when it starts, each once and in one go. They add the tables `asks` and `translations`, rebuild `approvals` with its rows copied over, so a client can also say no or yes to a part, and make sure that only one of the offers waiting for the same version can get a yes. An offer made after that yes is a new one. Step 4 adds `copies`, `gone` and `codes`, and a column to `users`. After it, the older program no longer starts on this database. A database file is copied first.
 
 ## 3. Backup
 From `services/api`:

@@ -76,6 +76,7 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 
 ## Notes
 
+- **Read the agreement before you send it.** In the newest outside test 47 of 60 new messages were read right. The mistakes and the open problems are listed in [the results](docs/round3/NEW_SENTENCES.md) and the [known limitations](docs/round3/KNOWN_LIMITATIONS.md).
 - Sign-in is optional. On your own computer, accounts, projects and approval links live in a SQLite file, `services/api/data/briefready.db`. The live site uses PostgreSQL. Guests keep projects in the browser. To back up, run `python backup.py save my-backup.json` in `services/api`.
 - The live site sleeps when idle, so the first visit is slow. It keeps accounts, projects saved to them and client links in a PostgreSQL database. Your own copy on a free Render plan needs one too, or they are cleared when the service restarts: set `DATABASE_URL` ([how](docs/round3/DEPLOYMENT_CHECKLIST.md)), or add a disk and set `DATABASE_PATH` to a file on it. Guest projects stay in the visitor's own browser.
 - API keys stay on the server. On your own computer they come from the environment or from `services/api/.env`, which is never committed. On Render they are set in the service settings. Never share yours.
