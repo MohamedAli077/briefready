@@ -126,15 +126,43 @@ const WAITING = [
   new RegExp(`${B}(?:boss|sir|madam|manager|owner|partner|client|papa|husband|wife|management|committee|बॉस|सर|मैडम|मैनेजर|मालिक|पार्टनर|బాస్|సర్|మేడం|మేనేజర్|ఓనర్|పార్ట్‌?నర్)\\S*\\s+(?:(?:ne|ने|abhi|abhi tak|अभी|अभी तक|inka|ఇంకా|se)\\s+){0,2}(?:(?:ha+n?|ok(?:ay)?|approve|yes|हाँ|हां|ओके|अप्रूव|मंजूर|ఓకే|అవును|అప్రూవ్)\\s+)(?:nahi+n?\\s+\\w+|नहीं\\s+\\S+|chepp?a?le+du|anale+du|cheyya?le+du|చెప్పలేదు|అనలేదు|చేయలేదు|ఇవ్వలేదు)`, "iu"),
 ];
 const FEATURE = /\b(?:blog|gallery|login|payments?|booking|chat|cart|form|reviews?|budget|date|deadline)\b|ब्लॉग|गैलरी|लॉगिन|पेमेंट|बुकिंग|बजट|तारीख|కార్ట్|బ్లాగ్|గ్యాలరీ|లాగిన్|పేమెంట్|బుకింగ్|బడ్జెట్|తేదీ/iu;
+const PERSON = "(?:boss|sir|mada?m|manager|owner|partner|client|papa|husband|wife|ma+lik|management|committee|बॉस|सर|मैडम|मैनेजर|मालिक|मालकिन|पार्टनर|पापा|क्लाइंट|బాస్|సర్|మేడం|మేడమ్|మేనేజర్|ఓనర్|యజమాని|పార్ట్‌?నర్|క్లయింట్)";
+const AGREED = `(?:${YES_WORD}|ha+n|ok(?:ay)?|हाँ|हां|ओके|ఓకే|ఒప్పుకోలు)`;
+const NOT_SYSTEM = "(?!system|feature|page|button|form|flow|सिस्टम|फीचर|पेज|बटन|फॉर्म|సిస్టమ్|ఫీచర్|పేజీ|బటన్)";
+// "मालिक ने डिजाइन को मंजूरी दे दी है", "డిజైన్ కి ఓనర్ ఆమోదం ఇచ్చారు", "logo madam ne approve kar diya"
+const NATIVE_GIVEN = [
+  new RegExp(`${B}(${SUBJECT})\\s+(?:${NOT_SYSTEM}\\S+\\s+){0,4}?${AGREED}\\s+(?:(?:se|ne|से|ने|${PERSON}\\S*)\\s+){0,2}(?:de di\\w*|di hai|mil (?:ga?yi|gai|chuki)|aa (?:ga?yi|gai)|(?:bol|keh|kah) di\\w*|kar di\\w*|i[ck]*cha+ru|ichesa+ru|ichindi|vach+indi|vachesindi|chepp?a+ru|दे दी|दे दिया|दी है|मिल (?:गई|गयी|चुकी)|आ (?:गई|गयी|चुकी)|(?:बोल|कह|कर) (?:दी|दिया)|ఇచ్చారు|ఇచ్చేశారు|ఇచ్చింది|ఇచ్చాడు|వచ్చింది|వచ్చేసింది|దొరికింది|లభించింది|చెప్పారు|అన్నారు)${E}`, "iu"),
+  new RegExp(`${B}(${SUBJECT})\\s+(?:(?:ko|को|ని|కి)\\s+)?${PERSON}\\S*\\s+(?:(?:ne|ने|garu|గారు|ji|जी)\\s+){0,2}(?:approved?|final|pass|ok(?:ay)?|man[zj]oo?r|मंजूर|मंज़ूर|मंज़ूर|अप्रूव|फाइनल|पास|ओके|ఓకే|అప్రూవ్|ఫైనల్|పాస్)\\s+(?:kar di\\w*|kiya|ches\\w*|कर दि\\S*|कर दी|किया|చేశా\\S*|చేసా\\S*|చేసేశా\\S*)${E}`, "iu"),
+];
+/** "मंजूरी मिल गई तो …": then it is a condition, or a plan for afterwards. */
+const AFTERWARDS = /^\s*(?:(?:hai|है)\s+)?(?:toh?|तो|ke baad|के बाद|tab|तब|taruva+ta|తర్వాత|తరువాత)(?![\p{L}\p{M}])/iu;
+// "डिजाइन पर मैडम की हाँ अभी नहीं मिली", "design ki approval abhi madam se leni hai"
+const NATIVE_WAITING = [
+  new RegExp(`${B}${AGREED}\\s+(?:(?:abhi|tak|bhi|inka|अभी|तक|भी|ఇంకా)\\s+){0,3}(?:(?:nahi+n?|nhi)\\s+(?:mil\\w*|aa?y\\w*|hu\\w*|di\\w*|bol\\w*)|नहीं (?:मिल|आ|हु|दी|दि|बोल|कह)\\S*|ra+le+du|ivva?le+du|chepp?a?le+du|రాలేదు|ఇవ్వలేదు|చెప్పలేదు|దొరకలేదు)`, "iu"),
+];
+const NATIVE_NEEDED = new RegExp(`${B}${YES_WORD}\\s+(?:${NOT_SYSTEM}\\S+\\s+){0,3}?(?:leni|lena|milni|milna|aani|aana|deni|cha+hiye|ravali|ra+va+li|ka+va+li|tisuko\\w*li|teesuko\\w*li|theesuko\\w*li|ivva+li|लेनी|लेना|मिलनी|मिलना|आनी|आना|देनी|चाहिए|రావాలి|కావాలి|తీసుకోవాలి|ఇవ్వాలి)${E}`, "iu");
+const WHO = new RegExp(`${B}(?:${PERSON}|${SUBJECT})`, "iu");
+
+const COUNT: Record<string, number> = { "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "ఒక": 1, "ఒక్క": 1, "రెండు": 2, "మూడు": 3, "నాలుగు": 4, "ఐదు": 5, "అయిదు": 5 };
+const HOW_OFTEN = `(${Object.keys(COUNT).join("|")}|\\d{1,2})`, TIMES = "(?:बार|राउंड|दौर|సార్లు|సారి|రౌండ్లు|రౌండ్స్|రౌండ్|దఫాలు)", EDITS = "(?:बदलाव|चेंज\\S*|सुधार|करेक्शन|రివిజన్\\S*|रिवीजन|रिविजन|మార్పులు|మార్పు|ఛేంజ\\S*|చేంజ\\S*|సవరణలు|సవరణ|కరెక్షన్\\S*)";
+const ROUNDS = [new RegExp(`${B}${HOW_OFTEN}\\s+${TIMES}\\s+(?:(?:तक|के|का|मुफ्त|फ्री|వరకు|వరకూ|ఉచిత|ఉచితంగా|ఫ్రీ)\\s+){0,3}${EDITS}${E}`, "iu"), new RegExp(`${B}${EDITS}\\s+${HOW_OFTEN}\\s+${TIMES}${E}`, "iu"), new RegExp(`${B}${HOW_OFTEN}\\s+(?:(?:मुफ्त|फ्री|ఉచిత|ఫ్రీ)\\s+)?(?:रिवीजन|रिविजन|రివిజన్\\S*)${E}`, "iu")];
+/** "We changed it three times" is history, and "three times a month" is upkeep. */
+const NOT_ROUNDS = /(?<![\p{L}\p{M}])(?:हर|रोज|प्रति|महीने|हफ्ते|ప్రతి|నెలకు|నెలలో|వారానికి|వారంలో|किए|किये|किया|करवाए|कर चुके|हो चुके|हुए|చేశా\S*|చేసా\S*|అయ్యాయి|అయింది)(?![\p{L}\p{M}])/iu;
+/** "लोगो में तीन बार बदलाव चाहिए", "లోగోకి రెండు సార్లు మార్పులు కావాలి": how many rounds of changes, in Hindi or Telugu script. */
+export function roundsSaid(text: string): { n: number; at: number; len: number } | undefined {
+  for (const l of lines(text)) { if (l.asks || NOT.test(l.s) || IF.test(l.s) || MAYBE.test(l.s) || NOT_ROUNDS.test(l.s)) continue; for (const re of ROUNDS) { const m = re.exec(l.s); if (m) return { n: COUNT[m[1]] ?? +m[1], at: l.at + m.index, len: m[0].length }; } }
+}
 /** "We approved the logo", "boss ka approval baaki hai": what somebody has said yes to, or still has to. It is a report, never a signature. */
 export function approvals(text: string): Seen[] {
   const out = new Map<string, Seen>();
   for (const l of lines(text)) {
     if (l.asks) continue;
-    for (const p of turns(l)) {
-      const wait = WAITING.map(re => re.exec(p.s)).find(Boolean);
+    // "abhi" can start a new thought, but not in "design ki approval abhi madam se leni hai".
+    const cut = turns(l), whole = cut.length > 1 && !NOT.test(l.s) && WHO.test(l.s) && !cut.some(p => [...WAITING, ...GIVEN, ...NATIVE_GIVEN].some(re => re.test(p.s))) && NATIVE_NEEDED.test(l.s);
+    for (const p of whole ? [l] : cut) {
+      const wait = WAITING.map(re => re.exec(p.s)).find(Boolean) ?? (WHO.test(p.s) ? NATIVE_WAITING.map(re => re.exec(p.s)).find(Boolean) ?? (NOT.test(p.s) ? null : NATIVE_NEEDED.exec(p.s)) : null);
       if (wait && !IF.test(p.s) && !FEATURE.test(p.s)) { const named = new RegExp(`${B}(${SUBJECT})${E}`, "iu").exec(l.s)?.[1]; const about = named ? plainName(named) : ""; out.set(about, { text: about, is: "open", at: p.at + wait.index, len: wait[0].length }); if (about) out.delete(""); continue; }
-      const got = GIVEN.map(re => re.exec(p.s)).find(Boolean);
+      const got = GIVEN.map(re => re.exec(p.s)).find(Boolean) ?? NATIVE_GIVEN.map(re => re.exec(p.s)).find(m => m && !AFTERWARDS.test(p.s.slice(m.index + m[0].length)));
       if (got && !NOT.test(p.s) && !IF.test(p.s) && !MAYBE.test(p.s) && !/\b(?:to be|must be|should be|will be|get|gets|getting|needs?|want|until|till|when|after|before|by)\b/i.test(p.s.slice(0, got.index + got[0].length))) { const about = plainName(got[1]); out.set(about, { text: about, is: "yes", at: p.at + got.index, len: got[0].length }); }
     }
   }

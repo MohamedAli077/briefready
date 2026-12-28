@@ -19,7 +19,7 @@ import { spelled, western } from "./lang";
 import { answeredBy } from "./tidy";
 import { doneText, isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
-import { approvals, insidePrice, isOrder, noBudget, ordered, otherWishes, plainWish, takenOut, THEIR_SUM } from "./noticed";
+import { approvals, insidePrice, isOrder, noBudget, ordered, otherWishes, plainWish, roundsSaid, takenOut, THEIR_SUM } from "./noticed";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
@@ -829,6 +829,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     add("feature", w.stays ? w.name : "Excluded: " + name, "Confirmed", { index: w.at, len: w.len }, w.stays ? "The client asks for this, and takes back only the other thing they name again." : "The client asked for this first, and then took it back.");
   }
   const inside = insidePrice(text); if (inside && !reqs.some(r => /^(?:Included in the price|Excluded): /.test(r.text) && r.text.toLowerCase().includes(inside.text))) add("deliverable", "Included in the price: " + inside.text, "Confirmed", { index: inside.at, len: inside.len }, "The client expects this inside the price. Who runs it is a separate decision.");
+  const rounds = reqs.some(r => /^Revisions: /.test(r.text)) ? undefined : roundsSaid(text);
+  if (rounds && !ordered(text, rounds.at)) add("deliverable", "Revisions: " + rounds.n, "Confirmed", { index: rounds.at, len: rounds.len }, "The number of revisions is stated.", "revisions");
   for (const a of approvals(text)) {
     if (ordered(text, a.at)) continue;
     if (a.is === "yes") add("decision", "Approved in the message: " + a.text, "Confirmed", { index: a.at, len: a.len }, "The client writes that this is approved. It is their message, not a yes to your agreement.");
