@@ -34,6 +34,8 @@ export default function Reader() {
       setFound(f => [...f, k]);
       const root = box.current, a = root?.querySelector<HTMLElement>(`[data-said="${k}"]`), b = root?.querySelector<HTMLElement>(`[data-out="${k}"]`);
       if (!root || !a || !b) return setLanded(l => [...l, k]);
+      // On a phone the words would fly across the message while it is being read. There the answer simply appears.
+      if (window.innerWidth <= 640) return at(300, () => setLanded(l => l.includes(k) ? l : [...l, k]));
       const o = root.getBoundingClientRect(), from = a.getClientRects()[0], to = b.getBoundingClientRect(), fly = document.createElement("span");
       fly.className = "rfly"; fly.textContent = a.textContent; fly.style.setProperty("--h", `var(--h${k})`);
       const size = parseFloat(getComputedStyle(a).fontSize), end = parseFloat(getComputedStyle(b).fontSize);

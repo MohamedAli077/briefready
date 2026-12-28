@@ -18,7 +18,7 @@ interface Part { at: number; s: string }
 /** Several steps look at the same message one after the other. The work is done once. */
 function lastOne<T>(read: (text: string) => T): (text: string) => T { let of: string | undefined, had: T; return text => { if (text !== of) { had = read(text); of = text; } return had; }; }
 export const sentences = (t: string): Part[] => [...t.matchAll(/[^.?!।\n]+(?:\.(?=\d)[^.?!।\n]*)*/g)].map(m => ({ at: m.index!, s: m[0] })).filter(x => /[\p{L}\p{N}]/u.test(x.s));
-const BUT = "but|however|while|whereas|lekin|magar|par|kani|kaani|kaanee|लेकिन|मगर|पर|परंतु|కానీ|కాని";
+const BUT = "but|however|while|whereas|lekin|magar|(?<!(?:web ?site|site|app|page|permission|approval|manzoori|anumati|milne|aane|hone|वेबसाइट|साइट|ऐप|पेज|सहमति|अनुमति|मंजूरी|परमिशन|मिलने|आने|होने) )(?:par|पर)(?! (?:hi|ही) )|kani|kaani|kaanee|लेकिन|मगर|परंतु|కానీ|కాని";
 /** Parts of a sentence between commas and words like "but". A comma inside a number does not count. */
 export const clauses = (p: Part): Part[] => { const out: Part[] = []; let from = 0; for (const m of p.s.matchAll(pattern(`(?<!\\d),|,(?!\\d)|[;–—]|${S}(?:${BUT})${E}`, "giu"))) { out.push({ at: p.at + from, s: p.s.slice(from, m.index) }); from = m.index! + m[0].length; } out.push({ at: p.at + from, s: p.s.slice(from) }); return out.filter(x => x.s.trim()); };
 
@@ -142,19 +142,26 @@ interface DaySaid { key: string; at: number; len: number; role: "due" | "step" |
 const keyOf = (m: RegExpMatchArray) => { const g = m.groups!, name = (g.m1 ?? g.m2).toLowerCase(); return `${+(g.d1 ?? g.d2)} ${MONTH.find(([, r]) => new RegExp(`^(?:${r})$`, "iu").test(name))![0]}`; };
 export const dayKey = (s: string) => { const m = [...s.matchAll(DATE)][0]; return m && keyOf(m); };
 export type DayPicked = { is: "one"; day: DaySaid; all: DaySaid[]; /** It replaced an earlier one. */ corrected?: boolean } | { is: "two"; days: DaySaid[] } | undefined;
+const EARLY = words("(?:first |rough |1st )?drafts?", "mock ?ups?", "samples?", "wire ?frames?", "previews?", "demos?", "prototypes?", "ड्राफ्ट", "ड्राफ़्ट", "सैंपल", "डेमो", `డ్రాఫ్ట్${T}`, `శాంపిల్${T}`, `డెమో${T}`), FINISHED = words("final", "finished", "complete[d]?", "full", "whole", "delivery", "deliver", "launch", "live", "फाइनल", "पूर[ाी]", "లైవ్", "ఫైనల్", "పూర్తి");
+/** "Show the website sample on 4 July, final website by 19 July": the first day of two in one sentence is only for a step. Its place in the sentence comes back. */
+export function stepFirst(line: string): number | undefined {
+  const ds = [...line.matchAll(DATE)]; if (ds.length !== 2 || keyOf(ds[0]) === keyOf(ds[1])) return;
+  const first = line.slice(0, ds[1].index), between = line.slice(ds[0].index! + ds[0][0].length, ds[1].index), end = line.slice(ds[1].index! + ds[1][0].length);
+  return EARLY.test(first) && !EARLY.test(end) && !FINISHED.test(line.slice(0, ds[0].index)) && FINISHED.test(between + " " + end) ? ds[0].index : undefined;
+}
 /** Every day with what it is for. */
 export const settledDays = lastOne(readDays);
 function readDays(text: string): DaySaid[] {
   const all: DaySaid[] = [];
-  for (const l of sentences(text)) for (const c of clauses(l)) {
+  for (const l of sentences(text)) { const early = stepFirst(l.s); for (const c of clauses(l)) {
     const here = [...c.s.matchAll(DATE)];
     here.forEach((m, k) => {
       const from = k ? here[k - 1].index! + here[k - 1][0].length : 0, to = k + 1 < here.length ? here[k + 1].index! : c.s.length, before = c.s.slice(from, m.index).split(AND).pop()!, after = c.s.slice(m.index! + m[0].length, to).split(AND)[0], own = before + " " + after;
-      const work = WORK.test(own), step = aroundWork(before, after) || STEP.test(own) && !WORK.test(own) && !MADE.test(own) || GIVES.test(own) || OLD_SITE.test(own) || AWAY.test(own) && !/web ?site|\bsite\b|\bapp\b|launch|deliver|project|वेबसाइट|साइट|వెబ్|సైట్/iu.test(own), due = BY.test(own) || all.some(d => d.role === "due") && !/\p{L}/u.test(before) && MAKE_IT.test(after) || all.some(d => d.role === "due") && (NO_DAY.test(l.s) || MOVED.test(own));
+      const work = WORK.test(own), step = early !== undefined && l.at + early === c.at + m.index! || aroundWork(before, after) || STEP.test(own) && !WORK.test(own) && !MADE.test(own) || GIVES.test(own) || OLD_SITE.test(own) || AWAY.test(own) && !/web ?site|\bsite\b|\bapp\b|launch|deliver|project|वेबसाइट|साइट|వెబ్|సైట్/iu.test(own), due = BY.test(own) || all.some(d => d.role === "due") && !/\p{L}/u.test(before) && MAKE_IT.test(after) || all.some(d => d.role === "due") && (NO_DAY.test(l.s) || MOVED.test(own));
       if (!due && !step || INSTEAD.test(c.s.slice(0, m.index))) return;
       all.push({ key: keyOf(m), at: c.at + m.index!, len: m[0].length, set: !/\p{L}/u.test(before) && MAKE_IT.test(after), moved: NEW_DAY.test(own), role: step ? "step" : PERHAPS.test(l.s) ? "perhaps" : "due", work, block: text.slice(0, c.at).split("\n\n").length });
     });
-  }
+  } }
   return all;
 }
 /**

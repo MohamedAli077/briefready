@@ -6,9 +6,9 @@
 import { waiting, asksSomebody, cleared } from "./gate";
 import { alsoFine, takenAway, corrected as newSum, moved, notBut, onlyNow, outdated, sumOf, sumTexts, unsureSum } from "./sums";
 import { NAMES as FEATURES, verdicts } from "./verdict";
-import { decisions, MORE } from "./decided";
-import { elsewhere, bareList, ledger, otherPurpose, pickOf, standOf, wishes } from "./standing";
-import { dayKey, bringsContent, settledDays, settleDay, settleSum, settleWork } from "./settle";
+import { decisions, MORE, type Decision } from "./decided";
+import { elsewhere, bareList, ledger, otherPurpose, pickOf, standOf, together, wishes } from "./standing";
+import { dayKey, bringsContent, settledDays, settleDay, settleSum, settleWork, stepFirst } from "./settle";
 import { aroundWork, dayOpen, MOVES, plainlyDue } from "./dayfor";
 import { FRAMEWORK, VAGUE } from "./data";
 import type { Analysis, Category, Question, Requirement, Status } from "./types";
@@ -92,7 +92,7 @@ const dateless = (s: string) => s.replace(new RegExp(`\\b(?:by|before|until|till
 function unclearDay(t: string, at: number, len: number): boolean {
   const { part, line } = dayWords(t, at, len), about = dateless(part) ? part : line;
   if (THIRD.test(about)) return true;
-  const due = /\b(?:by|before|until|till|within|tak|se pehle|se pahle|lopu|kalla)\b|तक|से पहले|లోపు|కల్లా|నాటికి/i.test(about) || DUE_WORD.test(about) || /\b(?:date|new one|instead|actually|sorry|rather|make it|change|make that|move\w*|push\w*|postpone\w*|prepone\w*|extend\w*|website|site|app|project|work|logo|it|want|deliver\w*|ki)\b/i.test(about);
+  const due = /\b(?:by|before|until|till|within|tak|se pehle|se pahle|lopu|kalla)\b|तक|से पहले|లోపు|కల్లా|నాటికి/i.test(about) || DUE_WORD.test(about) || /\b(?:date|new one|instead|actually|sorry|rather|make it|due|change|make that|move\w*|push\w*|postpone\w*|prepone\w*|extend\w*|website|site|app|project|work|logo|it|want|deliver\w*|ki)\b/i.test(about);
   return !!dateless(about) && !due;
 }
 /** "Photos by 7 March, deliver by 22 March": the first day is for what the client sends. "The photographer delivers the photos by 7 March" is work. */
@@ -119,6 +119,7 @@ const around = (t: string, at: number, len: number) => { const [a, b] = lineAt(t
 /** "By March 10 I will send the photos": a date for one step, not the day the whole work has to be ready. */
 function otherDay(t: string, at: number, len: number): boolean {
   const i = at + len - 1, [a, b] = lineAt(t, i), line = t.slice(a, b), here = Math.max(0, i - a);
+  if (stepFirst(line) === here - len + 1) return true;
   let from = 0; const parts: [number, number][] = [];
   for (const m of line.matchAll(/[,;](?!\s*(?:19|20)\d\d\b)\s*|(?<!\s)\s+(?:and|but)\s+/gi)) { parts.push([from, m.index!]); from = m.index! + m[0].length; }
   parts.push([from, line.length]);
@@ -740,6 +741,7 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   const settled = new Set<string>();
   for (const e of elsewhere(text)) for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].category === "feature" && reqs[i].status === "Confirmed" && !NOT_NOW.test(reqs[i].text) && reqs[i].start !== undefined && reqs[i].start! >= e.at && reqs[i].end! <= e.end) reqs.splice(i, 1);
   const decided = settleWork(text, decisions(text)); for (const w of wishes(text)) { const i = decided.findIndex(d => d.label === w.label); if (i < 0) decided.push(w); else if (decided[i].is === "yes" && decided[i].mention < w.mention || decided[i].is === "yes" && decided[i].mention === w.mention && decided[i].by === "alone" || decided[i].is === "open" && w.is === "no" && decided[i].mention <= w.mention || w.by === "pending" && w.is !== "yes" && decided[i].by === "alone" && decided[i].mention <= w.mention) decided[i] = { ...w, by: "pending" }; }
+  for (const w of together(text)) { const i = decided.findIndex(d => d.label === w.label), d: Decision = { ...w, mention: w.at, by: "pending" }; if (i < 0) decided.push(d); else if (decided[i].mention < w.at + w.len) decided[i] = d; }
   for (const d of decided) {
     const t = d.label.toLowerCase(), same = (r: Requirement) => { const x = r.text.replace(NOT_NOW, "").toLowerCase(); return r.category !== "objective" && r.weightKey !== "gateway" && (x === t || (d.label === "User accounts" && /^(?:user accounts|login|customer accounts?)$/.test(x)) || (d.label === "Online payments" && /^(?:online )?payments?$/.test(x)) || (d.label === "Online booking" && /^(?:online )?(?:booking|appointments?)$/.test(x)) || (d.label === "Admin dashboard" && x === "admin panel") || (MORE.includes(d.label) && x.includes(t))); };
     const mine = reqs.filter(same), at = { index: d.at, len: d.len }, key = d.label === "User accounts" ? "accounts" : d.label === "Online booking" ? "bookreq" : d.label === "Online payments" ? "pay" : undefined, drop = () => { for (let i = reqs.length - 1; i >= 0; i--) if (same(reqs[i])) reqs.splice(i, 1); };

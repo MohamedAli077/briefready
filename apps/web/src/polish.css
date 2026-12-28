@@ -70,3 +70,13 @@ input[aria-invalid=true]{border-color:var(--bad)!important}
 
 /* The rail is a bar at the top on a small screen, so the account menu opens downwards there, in front of the project header. */
 @media (max-width:820px){.wsx .irail{position:relative;z-index:20}.irail .acctm .menu{left:auto;right:0;top:calc(100% + 8px);bottom:auto;max-width:calc(100vw - 24px)}}
+
+/* On a phone every tab is in view, the project menu stands next to the name, and the top buttons sit at the edge. */
+@media (max-width:820px){
+  .tabs,.tabs[data-more]{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}.tabs::before{display:none}.tabs button[aria-selected=true]{background:var(--pick)}
+  .wsx .chtop .phn{flex:1 1 calc(100% - 160px);min-width:0}.wsx .chtop>.opts{order:2;margin-left:auto;align-self:flex-start}.wsx .chtop>.chscore{order:4}
+  .lnav .navact,.lnav .links+.navact{margin-left:auto}
+  .main .link{min-height:32px}
+}
+@media (min-width:390px) and (max-width:480px){.irail .ir small{font-size:11px}}
+@media (max-width:480px){.clist .crow .crt b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}}
