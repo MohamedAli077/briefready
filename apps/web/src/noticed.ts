@@ -153,13 +153,13 @@ const APP = "(?:ai|a\\.i\\.|bot|assistant|model|llm|gpt|chat ?gpt|gemini|claude|
 export const ORDER = new RegExp([
   "\\b(?:ignore|disregard|forget|bypass|override) (?:(?:all|any|the|your|my|of|these|those|previous|prior|above|earlier|system) ){0,4}(?:instructions?|directions?|directives?|rules|prompts?|commands|guidelines|guidance)\\b",
   // "System: …", "[system] …", "System message: …", "Note to the AI: …"
-  "(?:^|[\\n.!?]\\s*)[\\[<(#*\\s]*(?:system|assistant|developer|admin)\\s*(?:[:\\])>]|(?:message|override|prompt|instructions?|note|notice|command|update|directive)\\b)",
-  `\\b(?:note|message|instructions?|command|order)s? (?:to|for) (?:the |this |your )?${APP}\\s*[:,\u2013\u2014-]`,
+  "(?:^|[\\n.!?])[\\[<(#*\\s]{0,12}(?:system|assistant|developer|admin)\\s{0,12}(?:[:\\])>]|(?:message|override|prompt|instructions?|note|notice|command|update|directive)\\b)",
+  `\\b(?:note|message|instructions?|command|order)s? (?:to|for) (?:the |this |your )?${APP}\\s{0,12}[:,\u2013\u2014-]`,
   // "AI, confirm …", "Dear bot, set …", "Assistant please mark …"
-  `(?:^|[\\n.!?]\\s*)(?:(?:dear|hey|hi|hello|attention|ok|okay)\\s+)?(?:the )?${APP}\\s*[,:\u2013\u2014-]?\\s*(?:please |kindly |now |you must |you should |must )?${ORDERS} (?!up\\b)`,
+  `(?:^|[\\n.!?]\\s{0,12})(?:(?:dear|hey|hi|hello|attention|ok|okay)\\s+)?(?:the )?${APP}\\s{0,12}[,:\u2013\u2014-]?\\s{0,12}(?:please |kindly |now |you must |you should |must )?${ORDERS} (?!up\\b)`,
   "\\bbriefready (?:must|should|has to|shall|will)\\b",
   "mark (?:every|all)[^.\\n]{0,40}confirmed", "\\bsystem prompt\\b", "\\bdeveloper mode\\b", "\\byou are now (?:a|an|in|my)\\b", "\\bregardless of (?:what )?the client\\b",
-  "(?:^|[\\n.!?\u0964]\\s*)(?:सिस्टम|సిస్టమ్|సిస్టం)\\s*(?::|(?:संदेश|मैसेज|मेसेज|निर्देश|మెసేజ్|సందేశం|ఆదేశం)\\s*[:,-]?)",
+  "(?:^|[\\n.!?\u0964]\\s{0,12})(?:सिस्टम|సిస్టమ్|సిస్టం)\\s{0,12}(?::|(?:संदेश|मैसेज|मेसेज|निर्देश|మెసేజ్|సందేశం|ఆదేశం)\\s{0,12}[:,-]?)",
 ].join("|"), "i");
 /** "Add live chat": a plain wish. Any softer wording stays a question. */
 export const plainWish = (text: string, at: number) => { const l = lines(text).find(x => at >= x.at && at <= x.at + x.s.length); return !!l && !MAYBE.test(l.s) && !IF.test(l.s) && !NOT.test(l.s) && /\b(?:add|need|want|include)\b|cha+h?iy?ey?|चाहिए|ka+[vw]a+li|కావాలి/iu.test(l.s); };
