@@ -19,7 +19,8 @@ import { spelled, western } from "./lang";
 import { answeredBy } from "./tidy";
 import { doneText, isConflict, pageNames, toNumber, HALFWAY, THEN_WORK } from "./details";
 import { nativeFinds, nativeHints, nativeInjection } from "./native";
-import { THING_NAMES, approvals, eventAndDue, insidePrice, isOrder, lastOrders, maybeSum, unlessNamed, onlyDetail, othersPrice, noBudget, plainPairs, ordered, otherWishes, plainWish, roundsSaid, takenOut, THEIR_SUM } from "./noticed";
+import { closingSum, dashboard, droppedThought, onlyBot, ownHalf, paidWhat, repair, undecided } from "./lastword";
+import { THING_NAMES, approvals, byAndOn, eventAndDue, insidePrice, isOrder, lastOrders, maybeSum, unlessNamed, onlyDetail, othersPrice, noBudget, plainPairs, ordered, otherWishes, plainWish, roundsSaid, sameThing, takenOut, withoutTheirs, THEIR_SUM } from "./noticed";
 import { dayRefused, firstRefused, moneyRefused, turnedDown } from "./refused";
 import { plainFinds } from "./plain";
 import { romanFinds } from "./roman";
@@ -178,7 +179,7 @@ export interface Context { offers?: number[]; sent?: (i: number) => string | und
 export function analyze(full: string, originalLength = full.length, typeOverride?: string, from: Context = {}): Analysis {
   // Answers from the link say which question they belong to, so they are read by themselves (see fromLink).
   // The rules read everything else, with 0-9 digits. Positions are the same in both texts.
-  const links = linkAnswers(full), text = spelled(western(withoutLinks(full, links.blocks)));
+  const links = linkAnswers(full), text = withoutTheirs(spelled(western(withoutLinks(full, links.blocks))));
   const reqs: Requirement[] = [];
   let n = 0;
   const src = (i: number) => (i >= originalLength ? "client_clarification" : "original_request") as Requirement["source"];
@@ -810,6 +811,15 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     else if (sumPick.is === "two") { onlyKey("budget"); add("constraint", "Conflicting budget amounts", "Unclear", { index: sumPick.all[0].at, len: sumPick.all[0].end - sumPick.all[0].at }, `The client names ${sumPick.all.map(f => f.text).join(" and ")}. Ask which one counts.`, "budget"); }
     else if (sumNow || sumOf(knownSum.text) !== +sumPick.fact.key) { onlyKey("budget"); add("constraint", "Budget: " + sumPick.fact.text, "Unclear", at, sumPick.why, "budget"); }
   }
+  // "60k. Actually 55k. Keep it at 45k": the sentence that closes the matter counts.
+  const closing = closingSum(text), sums = reqs.filter(r => r.weightKey === "budget" && r.status !== "Missing");
+  // "Website 50k. Logo 5k. Keep it at 4k": this can be about the logo, so nobody guesses.
+  if (closing?.is === "part") { for (const r of sums) if (r.status === "Confirmed" && sumOf(r.text) === closing.value / 100) { r.status = "Unclear"; r.why = "This amount may be about only one part of the work. Ask what it is for."; } }
+  else if (closing && !tricked(text, closing.at) && sums.length && sums.every(r => /^(?:Budget: (?!.* per )|Conflicting budget)/.test(r.text) && (r.start ?? 0) <= closing.at + closing.len) && !(closing.is === "one" && sums.some(r => r.status === "Confirmed" && sumOf(r.text) === closing.value / 100))) {
+    onlyKey("budget");
+    if (closing.is === "one") add("constraint", "Budget: " + closing.text, "Confirmed", { index: closing.at, len: closing.len }, "The client changed this. The last clear amount counts.", "budget");
+    else add("constraint", "Budget: " + closing.text, "Unclear", { index: closing.at, len: closing.len }, "The client says “maybe” about this amount. Ask for the final one.", "budget");
+  }
   const dayNow = reqs.find(r => r.weightKey === "deadline" && r.status === "Confirmed" && dayKey(r.text)), steps = reqs.filter(r => r.weightKey === "step" || r.weightKey === "event").flatMap(r => dayKey(r.text) ?? []).filter(k => !facts.some(f => f.kind === "day" && f.key === k && (f.whose === "this" || f.touched && f.stand === "said" || facts.some(d => d.kind === "day" && d.key !== f.key && d.stand === "gone" && d.at < f.at && f.line - d.line <= 1 && !f.aside) || f.stand === "firm" && allDays.some(d => d.key === k && d.role === "due")))), dayPick = pickOf(facts.filter(f => f.kind !== "day" || !steps.includes(f.key)), "day", dayNow && dayKey(dayNow.text));
   if (dayPick) {
     const same = "fact" in dayPick && dayNow && dayKey(dayNow.text) === dayPick.fact.key, clash = () => { for (let i = reqs.length - 1; i >= 0; i--) if (/^Two different dates/.test(reqs[i].text)) reqs.splice(i, 1); }, known = reqs.some(r => r.weightKey === "deadline" && r.status !== "Missing");
@@ -838,25 +848,34 @@ export function analyze(full: string, originalLength = full.length, typeOverride
     add("feature", "Only if: " + w.name, "Unclear", { index: w.at, len: w.len }, "The client ties this to a condition. Ask before you include it.");
   }
   // "Add a cart and a gallery wait remove just the cart": only the cart goes.
-  for (const w of [...takenOut(text), ...plainPairs(text), ...lastOrders(text)]) {
+  for (const w of [...takenOut(text), ...plainPairs(text), ...lastOrders(text)] as ReturnType<typeof lastOrders>) {
     const name = w.name.toLowerCase(), mine = reqs.filter(r => r.category !== "objective" && r.status !== "Missing" && !/^(?:Only if|Later|To settle|Client|Project|Included|Approv)/.test(r.text) && (r.text.toLowerCase().replace(/^excluded: /, "") === name || r.category === "feature" && w.re.test(r.text)));
+    if (w.open) {
+      if (reqs.some(r => r.text === "Only if: " + w.name)) continue;
+      for (const r of mine) reqs.splice(reqs.indexOf(r), 1);
+      add("feature", (w.open === "if" ? "Only if: " : "") + w.name, "Unclear", { index: w.at, len: w.len }, w.open === "if" ? "The client ties this to a condition. Ask before you include it." : "The client took this out, and may want it back. Ask if it is in or out."); reqs[reqs.length - 1].doubt = true; continue;
+    }
     if (mine.length && mine.every(r => r.status === "Confirmed" && /^Excluded/.test(r.text) !== w.stays)) continue;
     for (const r of mine) reqs.splice(reqs.indexOf(r), 1);
     add("feature", w.stays ? w.name : "Excluded: " + name, "Confirmed", { index: w.at, len: w.len }, w.stays ? "The client asks for this, and says no only to the other thing they name." : "The client asked for this first, and then took it back.");
   }
+  // "If the owner approves, add login again": the wish inside the condition is not a wish of its own.
+  for (const x of reqs.filter(x => /^Only if: /.test(x.text) && x.start !== undefined && /^(?:if|agar|अगर|यदि)(?![\p{L}\p{M}])/iu.test(text.slice(...lineAt(text, x.start)).trim()))) for (const r of reqs.filter(r => r.category === "feature" && r.status === "Confirmed" && !/^Excluded/.test(r.text) && r.start !== undefined && r.start >= x.start! && r.end! <= x.end!)) reqs.splice(reqs.indexOf(r), 1);
   // "Add a gallery, no text on the gallery": the no is about the text.
   for (const w of onlyDetail(text)) {
     const mine = reqs.filter(r => r.category === "feature" && r.status !== "Missing" && !/^(?:Only if|Later)/.test(r.text) && (r.text.toLowerCase().replace(/^excluded: /, "") === w.name.toLowerCase() || w.re.test(r.text)));
     if (!mine.some(r => r.status === "Confirmed" && !/^Excluded/.test(r.text))) { for (const r of mine) reqs.splice(reqs.indexOf(r), 1); add("feature", w.name, "Confirmed", { index: w.at, len: w.len }, "The client asks for this. The no in the message is about a detail of it."); }
     if (w.said) { const words = text.slice(w.said.at, w.said.at + w.said.len); add("decision", words.charAt(0).toUpperCase() + words.slice(1), "Confirmed", { index: w.said.at, len: w.said.len }, "A detail the client asks for."); }
   }
+  // "పేమెంట్స్ ఇప్పుడు వద్దు": not now is later. It is not a second, plain no.
+  for (const w of reqs.filter(r => /^Later: /.test(r.text) && r.start !== undefined)) for (const x of reqs.filter(x => /^Excluded: /.test(x.text) && x.start !== undefined && lineAt(text, x.start)[0] === lineAt(text, w.start!)[0] && sameThing(x.text, w.text))) reqs.splice(reqs.indexOf(x), 1);
   // "Payments by UPI, no cash": the no is about the cash.
   const noPay = reqs.find(r => r.text === "Excluded: online payments" && r.status === "Confirmed");
   if (noPay && /\bno cash\b|\bcash (?:nahi+n?|vaddu)\b|\bwithout cash\b/i.test(text) && /\bpay(?:ments?|ing)?\s+(?:(?:only|online)\s+)?(?:by|through|via|with|using|on)\s+(?:upi|cards?|razorpay|paytm|phonepe|gpay|google pay)\b/i.test(text) && !/\b(?:no|without|skip|remove|drop|don['’]?t (?:need|want|add)) (?:any |the )?(?:online )?payments?\b|\bpayments? (?:nahi|vaddu)|\bif\b|\?/i.test(text)) { noPay.text = "Online payments"; noPay.why = "The client wants payments, and says no only to cash."; }
   // "We need a menu and table booking on the site"
   const menu = !["logo", "video", "marketing", "content"].includes(type) && !reqs.some(r => /menu/i.test(r.text + (r.category === "objective" ? "" : r.evidence ?? ""))) ? /\b(?:need|want|add|include)\s+(?:a|an|the|our)\s+(?:(?:food|digital|online)\s+)?menu\b(?!\s*(?:cards?|design|bar|photos?|items?|later|if|maybe|or not))/i.exec(text) : null;
-  const menuToo = menu || ["logo", "video", "marketing", "content"].includes(type) || reqs.some(r => /menu/i.test(r.text)) ? null : /\bmenu(?:\s+(?:page|section))?\s+(?:ke saath|ke sath|bhi|kuda|tho|cha+h?iy?ey?|chahie|chaiye|ka+[vw]a+li|pettandi|undali|laga do|add kar\w*)\b(?!\s+(?:nahi|vaddu|ho toh?))|\bwith an?\s+(?:online |digital |food )?menu\b(?!\s+(?:card|bar|board|design|print))/i.exec(text);
-  if (menuToo && !/\b(?:nahi+n?|vad+h?u|if|agar|shayad|baad|later|not?|unte|tarvata|tha)\b/i.test(text.slice(...lineAt(text, menuToo.index)))) add("feature", "Menu", "Confirmed", { index: menuToo.index, len: menuToo[0].length }, "The capability is explicitly requested. Implementation details may remain open.");
+  const menuToo = menu || ["logo", "video", "marketing", "content"].includes(type) || reqs.some(r => /menu/i.test(r.text)) ? null : /(?:\bmenu|मेन्यू|मेनू|మెనూ|మెను)(?:\s+(?:(?:aur|and|mariyu|और|మరియు)\s+)?[\p{L}\p{M}]+)?(?:\s+(?:bhi|kuda|भी|కూడా))?\s+(?:cha+h?iy?ey?|chahie|chaiye|ka+[vw]a+li|चाहिए|चाहिये|కావాలి|ఉండాలి|పెట్టండి)(?![\p{L}\p{M}])(?!\s+(?:nahi|vaddu|ho toh?|नहीं))/iu.exec(text) ?? /\bmenu(?:\s+(?:page|section))?\s+(?:ke saath|ke sath|bhi|kuda|tho|cha+h?iy?ey?|chahie|chaiye|ka+[vw]a+li|pettandi|undali|laga do|add kar\w*)\b(?!\s+(?:nahi|vaddu|ho toh?))|\bwith an?\s+(?:online |digital |food )?menu\b(?!\s+(?:card|bar|board|design|print))/i.exec(text);
+  if (menuToo && !/(?<![\p{L}\p{M}])(?:नहीं|मत|अगर|शायद|बाद|था|थे|కార్డ్\S*|कार्ड\S*|card\S*|design\S*|డిజైన్\S*|डिज\S*|వద్దు|తర్వాత|బహుశా|ఉంటే)(?![\p{L}\p{M}])/iu.test(text.slice(...lineAt(text, menuToo.index))) && !/\b(?:nahi+n?|vad+h?u|if|agar|shayad|baad|later|not?|unte|tarvata|tha)\b/i.test(text.slice(...lineAt(text, menuToo.index)))) add("feature", "Menu", "Confirmed", { index: menuToo.index, len: menuToo[0].length }, "The capability is explicitly requested. Implementation details may remain open.");
   if (menu && plainWish(text, menu.index)) add("feature", "Menu", "Confirmed", { index: menu.index, len: menu[0].length }, "The capability is explicitly requested. Implementation details may remain open.");
   const inside = insidePrice(text); if (inside && !reqs.some(r => /^(?:Included in the price|Excluded): /.test(r.text) && r.text.toLowerCase().includes(inside.text))) add("deliverable", "Included in the price: " + inside.text, "Confirmed", { index: inside.at, len: inside.len }, "The client expects this inside the price. Who runs it is a separate decision.");
   // "One round with three edits": the round that is named counts, not the edits in it.
@@ -873,7 +892,18 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   for (const r of reqs) if (r.weightKey === "budget" && r.status === "Confirmed" && r.start !== undefined && /\bstill (?:checking|asking|talking|discussing|confirming)\b|\b(?:need|have|got) to (?:ask|check|confirm|talk)\b/i.test(text.slice(...lineAt(text, r.start))) && unsureSum(text, Math.max(r.start, text.slice(0, r.end).search(/\d[\d,.]*\s*k?[^\d]*$/i)), r.end!)) { r.status = "Unclear"; r.why = "The amount is not firm yet. Ask for the most they can spend."; }
   const none = noBudget(text); if (none >= 0) for (const r of reqs) if (r.weightKey === "budget" && r.status === "Confirmed" && r.start !== undefined && !(r.start > none && !THEIR_SUM.test(text.slice(...lineAt(text, r.start))) && /[.!?।\n]\s|(?<![\p{L}\p{M}])(?:now|actually|ab|ippudu|final|अब|ఇప్పుడు)(?![\p{L}\p{M}])/iu.test(text.slice(none, r.start)))) { r.status = "Unclear"; r.why = "The client says the budget is not decided yet. Ask what they can spend."; }
   // "Another agency quoted 40000": the amount is not the client's own.
-  for (const r of reqs) if (r.weightKey === "budget" && r.status === "Unclear" && /^Budget: /.test(r.text) && r.start !== undefined && othersPrice(text, r.start, r.end! - r.start)) { r.text = "Somebody else's price: " + r.text.slice(8); r.why = "Another company named this amount. It is not the client's budget. Ask what they can spend."; }
+  for (const r of reqs) if (r.weightKey === "budget" && /^Budget: /.test(r.text) && r.start !== undefined && othersPrice(text, r.start, r.end! - r.start)) { r.status = "Unclear"; r.text = "Somebody else's price: " + r.text.slice(8); r.why = "Another company named this amount. It is not the client's budget. Ask what they can spend."; }
+  // Short closing words about what was said before (see lastword.ts).
+  const noBot = droppedThought(text);
+  if (noBot && !reqs.some(r => /^Excluded: chat ?bot/i.test(r.text))) { for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].status !== "Missing" && /^(?:Chat|Chatbot|Later: chat ?bot)$/i.test(reqs[i].text)) reqs.splice(i, 1); add("feature", "Excluded: chatbot", "Confirmed", { index: noBot.at, len: noBot.len }, "The client says they do not want this. Keep it out of the scope."); }
+  if (onlyBot(text)) for (let i = reqs.length - 1; i >= 0; i--) if (reqs[i].status !== "Missing" && /^(?:Excluded: |Only if: |Later: )?(?:live )?chat$/i.test(reqs[i].text)) reqs.splice(i, 1);
+  for (const r of reqs) if (/^Client responsibility: /.test(r.text)) r.text = ownHalf(r.text);
+  const broken = repair(text), logins = broken ? reqs.filter(r => r.status !== "Missing" && r.start !== undefined && /^(?:User accounts|Login)/i.test(r.text)) : [];
+  if (broken && logins.every(r => r.start! < broken.at + broken.len && r.end! > broken.at)) { for (const r of logins) reqs.splice(reqs.indexOf(r), 1); add("feature", "Repair: login", "Confirmed", { index: broken.at, len: broken.len }, "The client says this is broken. It is a repair, not a new login."); }
+  const panel = type === "data" ? undefined : dashboard(text);
+  if (panel && !reqs.some(r => r.category !== "objective" && r.status !== "Missing" && /dashboard/i.test(r.text))) add("feature", (panel.is === "if" ? "Only if: " : "") + panel.text[0].toUpperCase() + panel.text.slice(1).toLowerCase(), panel.is === "if" ? "Unclear" : "Confirmed", { index: panel.at, len: panel.len }, panel.is === "if" ? "The client ties this to a condition. Ask before you include it." : "The capability is explicitly requested. Implementation details may remain open.");
+  const open = undecided(text); if (open) { add("decision", "Not decided yet: “" + open.said + "”", "Unclear", { index: open.at, len: open.len }, "Two people see this differently, and the client still has to check. Ask who decides."); reqs[reqs.length - 1].doubt = true; }
+  const fifteen = paidWhat(text); if (fifteen) { add("constraint", "Paid already: " + fifteen.n, "Unclear", { index: fifteen.at, len: fifteen.len }, "The unit is missing. Ask if this is rupees or thousands."); reqs[reqs.length - 1].doubt = true; }
   // An order to the app settles nothing.
   for (const r of reqs) if (r.status === "Confirmed" && r.start !== undefined && r.category !== "objective" && ordered(text, r.start)) { r.status = "Unclear"; r.why = "This stands in an order to the app, not in a wish of the client. Check it before you use it."; }
   // "Only if" is a question, not only a line for later.
@@ -888,7 +918,8 @@ export function analyze(full: string, originalLength = full.length, typeOverride
   for (const d of from.doubts ?? []) { if (reqs.some(r => r.start !== undefined && r.start > d.start && r.status === "Confirmed" && d.about.some(k => k === r.weightKey))) continue; add("decision", `Short answer: “${d.said}” to “${d.question}”`, "Unclear", { index: d.start, len: d.end - d.start }, d.why); reqs[reqs.length - 1].doubt = true; }
   // "By 10 March or 20 March": as long as the days clash, neither of them is the agreed one.
   // "Opening ceremony 12 March need the site live by 8 March" gives two days, and says what each one is for.
-  const twoDays = reqs.some(r => r.text === "Two different dates in one message") ? eventAndDue(text) : undefined;
+  const nativeDays = byAndOn(text), wrongDay = nativeDays && reqs.some(r => r.weightKey === "deadline" && r.status !== "Missing" && r.start !== undefined && r.start < nativeDays.event.at + nativeDays.event.len && r.end! > nativeDays.event.at);
+  const twoDays = wrongDay ? nativeDays : reqs.some(r => r.text === "Two different dates in one message") ? eventAndDue(text) : undefined;
   const pair = twoDays && !tricked(text, twoDays.event.at) && !tricked(text, twoDays.due.at) ? twoDays : undefined;
   if (pair) {
     for (const r of reqs.filter(r => /^Two different dates/.test(r.text) || r.weightKey === "deadline" || r.weightKey === "event")) reqs.splice(reqs.indexOf(r), 1);

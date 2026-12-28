@@ -1,4 +1,5 @@
 import type { Decision } from "./decided";
+import { namesThing } from "./noticed";
 import { DATE, LABELS, PERSON, USES, clauses, dayKey, sentences, settledDays, sumsSaid } from "./settle";
 
 /**
@@ -141,7 +142,9 @@ export function ledger(text: string): Fact[] {
     parts.forEach((c, nth) => {
       // Nothing was named yet and nothing is named here: there is nothing to say something about.
       if (!facts.length && !/\d/.test(l.s)) { before = undefined; return; }
-      const s = plain(c.s), ts = tokens(s), inside = (x: { at: number }) => x.at >= c.at && x.at < c.at + c.s.length, stand = asked ? undefined : standOf(c.s), feature = names(c.s).length > 0;
+      const s = plain(c.s), ts = tokens(s), inside = (x: { at: number }) => x.at >= c.at && x.at < c.at + c.s.length, stand = asked ? undefined : standOf(c.s),
+        // "Our budget is 38k. Remove chat.": the no is about the chat, not about the amount before it.
+        feature = names(c.s).length > 0 || namesThing(c.s);
       const here: Fact[] = [];
       for (const x of sums.filter(inside)) here.push({ kind: "sum", key: String(x.n), text: x.text, at: x.at, end: x.end, line, aside: x.role === "aside" && !NOW_IS.test(s), whose: "plain", stand: "said", touched: false });
       for (const x of allDays.filter(inside)) { const d = days.find(y => y.at === x.at); here.push({ kind: "day", key: x.key, text: x.text, at: x.at, end: x.end, line, aside: d?.role === "step", whose: "plain", stand: "said", touched: false }); }

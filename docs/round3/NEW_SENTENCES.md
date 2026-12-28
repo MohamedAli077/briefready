@@ -114,6 +114,31 @@ Two new sets of our own, with the answers saved before the first run ([files](..
 
 The answer list was not changed after the run. In the 80, the serious row and two misses are mistakes in our list: its pattern against "Chat" also hit "Excluded: chat", and it wanted "login" where the app writes "user accounts". These are our own messages, made with an AI coding assistant, and no outside review. The last column is no measurement.
 
+## After the sixth outside review, 28 December
+
+An outside review of that version used 60 more made-up messages. The built-in rules read 55 correctly (92%; English 13 of 15, Hindi 15, Telugu 13, mixed typing 14), with 4 serious mistakes and 1 question that was not needed. Three mistakes involved restoring a feature that had been removed, one used another company's amount as the client budget, and one unnecessarily questioned a delivery date. We corrected the identified causes and added regression tests. The 60 messages of the review before it are all right in this version. That is a replay of known messages, not a new measurement.
+
+The causes:
+- **Taken out, then asked for again:** words like "again", "back" and "మళ్లీ" behind the name made the rule give up, so the first "remove" stayed.
+- **Whose amount:** without a full stop between them, two amounts were not told apart. Now each amount gets an owner from the words around it.
+- **Event and delivery:** a book or album launch was not known as an event.
+- **Found on the way:** "Our budget is 38k. Remove chat." made the budget unsure. It is clear now.
+
+Two new sets of our own, answers saved before the only first run ([files](../../apps/web/eval/internal)), rules only:
+
+| Set | First run | Serious | After fixing what it showed |
+|---|---|---|---|
+| 120 messages (`restored-2026-12-28`) | 109 right (91%) by the script | 0 | 111 right |
+| 60 other messages (`unseen-2026-12-28`), after one more correction | 53 right (88%) | 4 | 58 right, 0 serious |
+
+In the 120, 8 rows count as missed only because our list says "Photo gallery" or "Revisions: 2" where the app writes "Gallery" or "Two revisions". Reading every row by hand we also found 4 that the script calls right although something is missing. Counted by hand it is 113 of 120 (94%). The list and the first results were not changed. The 4 serious ones in the 60 were other wordings of the same three causes ("kisi ne 65k bataya", "the wishlist is needed", "by" one day and "on" the other in Telugu). **So we did not reach 95% without a serious mistake on new messages**, and the final version was not measured on new ones again.
+
+## Fifteen messages from a teammate's report, 28 December
+
+A teammate wrote a report with 15 difficult messages and what they expect. Rules only, 5 were read as expected, 5 left something out or asked, and 5 were wrong. The worst one: "₹60k. Actually ₹55k. Keep it at ₹45k." confirmed ₹55k. Those 5 are fixed. Three of the 15 still say less than expected: "I sent ₹10,000" is not shown as a payment, "you upload them after you receive them" is not shown, and a clear "online payment nahi" next to a condition is asked about.
+
+Then we wrote 28 messages around the same causes ([files](../../apps/web/eval/internal), `report-2026-12-28`). The version before read 6 of them right, with 7 serious mistakes. The first run of the new one: 23 right, 1 serious. After fixing what it showed: 26 right, 0 serious. This is a small set, made on purpose around what had just been fixed, so it says nothing about other messages. The last number is no measurement.
+
 What it still gets wrong:
 - **A "no" about a detail in an unusual wording** can still remove the whole thing. Read "Not included" before you send the agreement.
 - **An approval or a number of revisions in unusual Hindi, Telugu or mixed wording** can still be missed.

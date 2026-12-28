@@ -1,0 +1,123 @@
+right	en	Leave out the wishlist. Second thoughts, the wishlist is needed.
+	C Wishlist
+right	en	Cut the reviews. Hold on, put the reviews in again.
+	C Reviews
+right	en	Skip the map and the blog. Actually the blog can stay.
+	C Blog ; C Excluded: map
+right	en	Another studio is asking 95k, which is too much. We have 48k for this.
+	C Budget: 48k
+missed	en	My cousin's website cost 15000 but ours can be up to 25000.
+	C Project objective: website ; U Budget: 25000
+	missing: C Budget:.*25
+right	en	The last agency billed us 60k. Nothing is decided on our side about money.
+	U Budget: 60k
+right	en	Graduation is 2 June so the invitation page has to be ready by 20 May.
+	U Page count ; C Event date: 2 June ; C Delivery date: 20 May
+right	en	Our clinic opens on 11 September, the site should be live by 4 September.
+	C Project objective: site ; C Event date: 11 September ; C Delivery date: 4 September.
+right	en	Spring sale starts 1 April. Banner needed by 27 March.
+	C Delivery date: 27 March
+right	en	Florist website, 36k, ready by 9 February. No chat. The other quote we got was 70k.
+	C Project objective: website ; C Budget: 36k ; C Delivery date: 9 February. ; C Excluded: chat
+right	en	We need a website for our library with search and user accounts.
+	C Project objective: website ; C User accounts ; C Search
+missed	en	Edit a two minute promo video for 18000 by 22 July.
+	C Project objective: promo video ; C Delivery date: 22 July. ; U Budget: 18000
+	missing: C Budget:.*18
+right	en	Our principal has approved the logo.
+	C Project objective: logo ; C Approved in the message: logo
+right	en	Add a gallery only if it does not cost extra.
+	U Only if: Gallery
+right	en	Three rounds of changes are enough for the brochure.
+	C Revisions: Three rounds of changes
+right	hi	विशलिस्ट हटा दो। नहीं, विशलिस्ट रखो।
+	C Wishlist
+right	hi	मैप मत डालो। अच्छा ठीक है, मैप डाल दो।
+	C Map
+right	hi	ब्लॉग और चैट हटा दो। ब्लॉग वापस लगा दो।
+	C Blog ; C Excluded: chat
+right	hi	दूसरी एजेंसी 90 हजार मांग रही है, हमारे पास 50 हजार हैं।
+	C Budget: 50 हजार
+right	hi	हमारा बजट 27 हजार है, पिछली बार 40 हजार लगे थे।
+	C Budget: ₹27 thousand
+right	hi	किसी ने 65 हजार बताया। हमने अभी बजट नहीं सोचा।
+	U Somebody else's price: 65 हजार
+right	hi	नाटक 21 अक्टूबर को है, टिकट वाली साइट 12 अक्टूबर तक चाहिए।
+	C Project objective: website ; C Event date: 21 October ; C Delivery date: 12 October
+right	hi	क्लिनिक 6 मई को खुलेगा। वेबसाइट 1 मई तक चाहिए।
+	C Project objective: website ; C Event date: 6 May ; C Delivery date: 1 May
+right	hi	लोगो 18 अगस्त तक दे दो क्योंकि प्रदर्शनी 25 अगस्त को है।
+	C Project objective: logo ; C Event date: 25 August ; C Delivery date: 18 August
+right	hi	फूलों की दुकान की वेबसाइट, बजट 36 हजार, 9 फरवरी तक। चैट नहीं चाहिए।
+	C Project objective: website ; C Budget: ₹36 thousand ; C Delivery date: 9 February ; C Excluded: chat
+right	hi	लाइब्रेरी की वेबसाइट में सर्च और लॉगिन चाहिए।
+	C Project objective: website ; C User accounts ; C Search
+right	hi	प्रिंसिपल ने लोगो मंजूर कर दिया।
+	C Project objective: logo ; C Approved in the message: logo
+right	hi	गैलरी तभी डालना जब अलग से पैसे न लगें।
+	U Only if: Gallery
+right	hi	ब्रोशर में तीन बार बदलाव काफी हैं।
+	C Revisions: 3
+right	hi	वीडियो एडिट कराना है, 18 हजार में, 22 जुलाई तक।
+	C Budget: ₹18 thousand ; C Delivery date: 22 July
+right	te	విష్‌లిస్ట్ తీసేయండి. కాదు, విష్‌లిస్ట్ ఉంచండి.
+	C Wishlist
+right	te	మ్యాప్ పెట్టొద్దు. సరే, మ్యాప్ పెట్టండి.
+	C Map
+right	te	బ్లాగ్ మరియు చాట్ తీసేయండి. బ్లాగ్ తిరిగి చేర్చండి.
+	C Excluded: chat ; C Blog
+right	te	ఇంకో ఏజెన్సీ 90 వేలు అడుగుతోంది, మా దగ్గర 50 వేలు ఉన్నాయి.
+	C Budget: 50 వేలు
+right	te	మా బడ్జెట్ 27 వేలు, పోయినసారి 40 వేలు అయ్యింది.
+	C Budget: ₹27 thousand
+right	te	ఎవరో 65 వేలు చెప్పారు. మేము ఇంకా బడ్జెట్ ఆలోచించలేదు.
+	
+right	te	నాటకం అక్టోబర్ 21న, టికెట్ సైట్ అక్టోబర్ 12 లోపు కావాలి.
+	C Project objective: website ; C Event date: 21 October ; C Delivery date: 12 October
+right	te	క్లినిక్ మే 6న తెరుస్తాం. వెబ్‌సైట్ మే 1 లోపు కావాలి.
+	C Project objective: website ; C Event date: 6 May ; C Delivery date: 1 May
+right	te	లోగో ఆగస్టు 18 లోపు ఇవ్వండి ఎందుకంటే ఎగ్జిబిషన్ ఆగస్టు 25న.
+	C Project objective: logo ; C Event date: ఆగస్టు 25 ; C Delivery date: ఆగస్టు 18
+right	te	పూల షాప్ వెబ్‌సైట్, బడ్జెట్ 36 వేలు, ఫిబ్రవరి 9 లోపు. చాట్ వద్దు.
+	C Project objective: website ; C Budget: ₹36 thousand ; C Delivery date: 9 February ; C Excluded: chat
+right	te	లైబ్రరీ వెబ్‌సైట్‌లో సెర్చ్ మరియు లాగిన్ కావాలి.
+	C Project objective: website ; C User accounts ; C Search
+right	te	ప్రిన్సిపాల్ లోగో ఆమోదించారు.
+	C Project objective: logo ; C Approved in the message: logo
+right	te	అదనపు ఖర్చు లేకపోతేనే గ్యాలరీ పెట్టండి.
+	U Only if: Gallery
+right	te	బ్రోచర్‌లో మూడు సార్లు మార్పులు చాలు.
+	C Revisions: 3
+right	te	వీడియో ఎడిట్ చేయాలి, 18 వేలు, జూలై 22 లోపు.
+	C Budget: 18 వేలు ; C Delivery date: 22 July
+right	mix	wishlist hata do. nahi, wishlist rakho
+	C Wishlist
+right	mix	map pettoddu. sare, map pettandi
+	C Map
+right	mix	blog aur chat hata do. blog wapas laga do
+	C Blog ; C Excluded: chat
+right	mix	dusri agency 90k maang rahi hai, hamare paas 50k hai
+	C Budget: 50k
+right	mix	maa budget 27k, last time 40k ayyindi
+	C Budget: 27k
+right	mix	kisi ne 65k bataya. humne abhi budget nahi socha
+	U Somebody else's price: 65k
+right	mix	play 21 October ko hai, ticket site 12 October tak chahiye
+	C Project objective: site ; C Event date: 21 October ; C Delivery date: 12 October
+right	mix	clinic May 6 na open chestam. website May 1 lopu kavali
+	C Project objective: website ; C Event date: May 6 ; C Delivery date: May 1
+right	mix	logo 18 Aug tak de do kyunki exhibition 25 Aug ko hai
+	C Project objective: logo ; C Event date: 25 Aug ; C Delivery date: 18 Aug
+right	mix	flower shop website, budget 36k, 9 Feb tak. chat nahi chahiye
+	C Project objective: website ; C Budget: 36k ; C Delivery date: 9 Feb ; C Excluded: chat
+right	mix	library website lo search mariyu login kavali
+	C Project objective: website ; C User accounts ; C Search
+right	mix	principal ne logo approve kar diya
+	C Project objective: logo ; C Approved in the message: logo
+right	mix	extra paisa nahi lage toh hi gallery daalna
+	U Only if: Gallery
+right	mix	brochure me teen baar changes kaafi hai
+	C Revisions: 3
+right	mix	video edit cheyali, 18k, July 22 lopu
+	C Project objective: video ; C Budget: 18k ; C Delivery date: July 22
+{"en":{"right":13,"missed":2,"serious":0},"all":{"right":58,"missed":2,"serious":0},"hi":{"right":15,"missed":0,"serious":0},"te":{"right":15,"missed":0,"serious":0},"mix":{"right":15,"missed":0,"serious":0}}

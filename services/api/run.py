@@ -19,7 +19,10 @@ def load_env(path: Path) -> None:
         if not line or line.startswith("#") or "=" not in line:
             continue
         k, v = line.split("=", 1)
-        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+        k, v = k.strip(), v.strip().strip('"').strip("'")
+        if v.startswith("paste-your"):  # the example text is no key
+            continue
+        os.environ.setdefault(k, v)
 
 
 def main() -> None:

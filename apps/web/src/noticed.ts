@@ -30,7 +30,7 @@ const WAS = phrase("t[aei]", "th[ai]", /* the English "the" is not the Hindi one
 const bare = (w: string, not: string) => {
   const near = `(?:(?:the|also|a|an|any)\\s+)?`, named = "(?:search|chat|cart|filters?|maps?|gallery|blog|login|booking|reviews?|wishlist|checkout|payments?)", kar = "(?!\\s+(?:kar|che[sy]))";
   const front = `(?<=(?<![\\p{L}\\p{M}])(?:just|only|(?:must|should) have|add|include|including|needs?|wants?|with|without|no|remove|drop|skip|keep|get rid of|sirf|bas|neither|nor|required|${named}\\s*(?:,|and|or|nor|aur|mariyu|&))\\s+${near})${w}`;
-  const behind = `${w}${kar}(?=\\s+(?:(?:and|or|aur|mariyu|&)\\s+\\w+\\s+)?(?:(?:is|are|both|dono|rendu|should|must|be|only)\\s+){0,3}(?:required|needed|added|included|later)(?![\\p{L}\\p{M}])|\\s+(?:(?!${named}(?!\\p{L})|kar|che[sy])[\\p{L}\\d]+\\s+){0,2}?(?:(?:aur|mariyu|and)\\s+${named}\\s+(?:(?:dono|rendu|bhi|kuda)\\s+)?)?(?:cha+h?iy?ey?|chahie|chaiye|laga\\w*|jod\\w*|daa?l\\w*|rakh\\w*|hata\\w*|ka+[vw]a+li|pett(?:u|and\\w*|ali)|nahi+n?|nhi|va+dh?dh?u|voddu)(?![\\p{L}\\p{M}]))`;
+  const behind = `${w}${kar}(?=\\s+(?:(?:and|or|aur|mariyu|&)\\s+\\w+\\s+)?(?:(?:is|are|both|dono|rendu|should|must|be|only)\\s+){0,3}(?:required|needed|added|included|later|stays?|remains?)(?![\\p{L}\\p{M}])|\\s+(?:(?!${named}(?!\\p{L})|kar|che[sy])[\\p{L}\\d]+\\s+){0,2}?(?:(?:aur|mariyu|and)\\s+${named}\\s+(?:(?:dono|rendu|bhi|kuda)\\s+)?)?(?:cha+h?iy?ey?|chahie|chaiye|laga\\w*|jod\\w*|daa?l\\w*|rakh\\w*|hata\\w*|ka+[vw]a+li|pett(?:u|and\\w*|ali)|nahi+n?|nhi|va+dh?dh?u|voddu)(?![\\p{L}\\p{M}]))`;
   return `(?:${front}|${behind}|${w}(?=\\s+(?:unch|undan|undal)\\w*))(?!\\s+(?:${not}))|(?<=(?<![\\p{L}\\p{M}])(?:remove|drop|skip|keep|retain|add|include)\\s+${near})${w}(?=\\s+for\\s+(?:our|my|the)\\s+(?:store|shop|site|website|app|page|products?))`;
 };
 const THINGS: [string, RegExp, RegExp][] = ([
@@ -169,7 +169,7 @@ NATIVE_GIVEN.push(
 const AFTERWARDS = /^\s*(?:(?:hai|है)\s+)?(?:toh?|तो|ke baad|के बाद|tab|तब|taruva+ta|తర్వాత|తరువాత)(?![\p{L}\p{M}])/iu;
 // "डिजाइन पर मैडम की हाँ अभी नहीं मिली", "design ki approval abhi madam se leni hai"
 const NATIVE_WAITING = [
-  new RegExp(`${B}(?:${SUBJECT})\\s+(?:\\S+\\s+){0,2}?(?:aa?modincha?le+du|ఆమోదించలేదు|ఒప్పుకోలేదు)${E}`, "iu"),
+  new RegExp(`${B}(?:${SUBJECT})\\s+(?:\\S+\\s+){0,3}?(?:aa?modincha?le+du|ఆమోదించలేదు|ఒప్పుకోలేదు|(?:ఓకే|అప్రూవ్)\\s+చే(?:య|యన)లేదు|(?:ok(?:ay)?|approve)\\s+chey+a?le+du)${E}`, "iu"),
   new RegExp(`${B}${AGREED}\\s+(?:(?:abhi|tak|bhi|inka|अभी|तक|भी|ఇంకా)\\s+){0,3}(?:(?:nahi+n?|nhi)\\s+(?:mil\\w*|aa?y\\w*|hu\\w*|di\\w*|bol\\w*)|नहीं (?:मिल|आ|हु|दी|दि|बोल|कह)\\S*|ra+le+du|ivva?le+du|chepp?a?le+du|రాలేదు|ఇవ్వలేదు|చెప్పలేదు|దొరకలేదు)`, "iu"),
 ];
 const NATIVE_NEEDED = new RegExp(`${B}${YES_WORD}\\s+(?:${NOT_SYSTEM}\\S+\\s+){0,3}?(?:leni|lena|milni|milna|aani|aana|deni|cha+hiye|ravali|ra+va+li|ka+va+li|tisuko\\w*li|teesuko\\w*li|theesuko\\w*li|ivva+li|लेनी|लेना|मिलनी|मिलना|आनी|आना|देनी|चाहिए|రావాలి|కావాలి|తీసుకోవాలి|ఇవ్వాలి)${E}`, "iu");
@@ -268,6 +268,8 @@ const mentions = (s: string): Mention[] => {
   const all = NAMED.flatMap(([name, re]) => [...s.matchAll(new RegExp(re.source, re.flags.replace("g", "") + "g"))].filter(m => m[0]).map(m => ({ name, at: m.index!, end: m.index! + m[0].length })));
   return all.filter((x, i) => !all.some((o, k) => k !== i && o.at <= x.at && o.end >= x.end && (o.end - o.at > x.end - x.at || k < i))).sort((a, b) => a.at - b.at);
 };
+/** Does this part name a feature that the client can want or drop? */
+export const namesThing = (s: string) => mentions(s).length > 0;
 /** "Cart" and "Excluded: shopping cart" are about the same thing. */
 export const sameThing = (a: string, b: string) => { const x = mentions(a).map(m => m.name); return x.length > 0 && mentions(b).some(m => x.includes(m.name)); };
 const JUST = "(?:just|only|the|a|an|that|this|our|my|out|off|sirf|bas|kewal|keval|सिर्फ|केवल|बस|kevalam|కేవలం)";
@@ -314,47 +316,77 @@ export function unlessNamed(text: string): { name: string; at: number; len: numb
 /** "Could do 29k maybe": an amount that is only a maybe is still worth a question. */
 export function maybeSum(text: string): { at: number; len: number } | undefined {
   for (const l of lines(text)) { const m = l.asks || HYPO.test(l.s) ? null : /\b(?:i|we)?\s*(?:can|could|might|may)\s+(?:(?:maybe|perhaps|probably|possibly|only|just|be able to)\s+)*(?:do|spend|pay|afford|manage|give|stretch to|go (?:up )?to)\s+(?:(?:about|around|maybe|perhaps|up to|like)\s+)*((?:₹|rs\.?\s*)?\d[\d,.]*\s?(?:k|lakhs?|thousand)\b|(?:₹|rs\.?\s*)?\d{1,2},?\d{3}\b)(?!\s*(?:\w+\s+)?(?:followers?|views?|words?|copies|pieces|units?|orders?|users?|per|a month|each)\b)/i.exec(l.s); if (m && MAYBE.test(l.s)) return { at: l.at + m.index + m[0].length - m[1].length, len: m[1].length }; }
+  // "Build a bakery site for 40000 by 3 May": a bare number behind "for" is worth a question too.
+  for (const l of lines(text)) { const m = l.asks || HYPO.test(l.s) || NOT.test(l.s) ? null : /\b(?:build|make|need|want|design|edit|create|write|develop)\b[^.?!\n]*?\s(?:for|in)\s+(?!(?:19|20)\d\d\b)(\d{1,2},?\d{3}|\d,?\d{2},\d{3})(?=\s*(?:$|[.,;!]|(?:by|before|in total|total|max|only|and)\b))/i.exec(l.s); if (m) return { at: l.at + m.index + m[0].length - m[1].length, len: m[1].length }; }
 }
 
 /* The last clear order about each feature, whatever the verb: "చాట్ తీసేయండి సెర్చ్ ఉంచండి", "remove chat keep search", "map hata do. nahi, map rakho". */
-const ALSO = "(?:(?:ko|को|ni|nu|ని|ను|hi|ही|bhi|भी|ka|का|matram|మాత్రం|kuda|కూడా|alage|అలాగే|waise|वैसे|section|page|to|तो|abhi|अभी|also|please|,)\\s*)*", STOP = "(?![\\p{L}\\p{M}])";
-const TAKE_FRONT = /(?<![\p{L}\p{M}])(?<neg>(?:do\s?n['’]?t|do not|never)\s+)?(?<verb>remove|drop|delete|skip|scrap|cancel|cut|omit|exclude|ditch|get rid of|take out|leave out|keep|retain|add|include|put|bring back|restore|save|need|want|leave(?=[^.]*\bin\b)|take(?=[^.]*\bout\b)|no|without)\s+(?:back\s+)?(?:(?:the|a|an|any|our|my|that|this|only|just|in|both|online|live)\s+)*$/iu;
-const GOES = /^(?:remove|drop|delete|skip|scrap|cancel|cut|omit|exclude|ditch|get rid|take|leave out|no$|without)/i;
+const ALSO = "(?:(?:ko|को|ni|nu|ని|ను|hi|ही|bhi|भी|ka|का|matram|మాత్రం|kuda|కూడా|alage|అలాగే|waise|वैसे|section|page|to|तो|abhi|अभी|also|please|,|" + "wapas|vapas|wapis|वापस|वापिस|(?:phir|fir) ?(?:se)?|फिर(?: से)?|dobara|दोबारा|mall?[iy]+|mallee|మళ్[లళ]ీ|th?irigi|తిరిగి|ippudu|ఇప్పుడు)\\s*)*", STOP = "(?![\\p{L}\\p{M}])";
+const TAKE_FRONT = /(?<![\p{L}\p{M}])(?<neg>(?:do\s?n['’]?t|do not|never)\s+)?(?<verb>remove|drop|delete|skip|scrap|cancel|cut|omit|exclude|ditch|get rid of|take out|leave out|keep|retain|add|include|put|bring back|restore|save|need|want|leave|take|bring|(?:decided |voted )?against|no|without)\s+(?:back\s+)?(?:(?:the|a|an|any|our|my|that|this|only|just|in|both|online|live)\s+)*$/iu;
+const GOES = /^(?:remove|drop|delete|skip|scrap|cancel|cut|omit|exclude|ditch|get rid|take|leave out|no$|without|.*against)/i;
+/** "Leave the map in", "take the popup out", "bring the blog back": the small word behind the name says which way. */
+const PARTICLE: [RegExp, RegExp, "yes" | "no"][] = [[/^leave$/i, /^\s+(?:(?:section|page|option|button|bar)\s+)?(?:in|there|on|as (?:it|they) (?:is|was|are|were))(?![\p{L}\p{M}])/iu, "yes"], [/^(?:leave|take)$/i, /^\s+(?:(?:section|page|option|button|bar)\s+)?(?:out|off|away|down)(?![\p{L}\p{M}])/iu, "no"], [/^bring$/i, /^\s+(?:(?:section|page|option|button|bar)\s+)?(?:back|in)(?![\p{L}\p{M}])/iu, "yes"]];
 const BEHIND: [RegExp, "no" | "yes" | "let"][] = ([
+  ["(?:add|include|ऐड|एड|యాడ్)\\s+(?:mat|मत|nahi+n?|नहीं)(?:\\s+(?:kar|कर)\\S*)?|(?:add|include|యాడ్)\\s+(?:chey+(?:akandi|[ao]d+h?u|a ?va+d+h?u)|చేయ(?:కండి|ొద్దు|వద్దు))", "no"],
+  ["(?:remove|delete|cancel|drop|skip|hide|रिमूव|डिलीट|రిమూవ్|డిలీట్|క్యాన్సిల్)\\s+(?:kar|kijiye|chey|chesey|ches|कर|चे|చేయ|చేసే|చెయ్)\\S*(?!\\s+(?:mat|मत))", "no"],
+  ["(?:add|include|keep|ऐड|एड|యాడ్)\\s+(?:kar|kijiye|chey|ches|कर|చేయ|చెయ్|చేసి)\\S*", "yes"],
   // The no inside or behind the verb first: "తీసేయకండి", "hatao mat", "mat hatao", "ఉంచొద్దు", "mat rakho".
   ["(?:mat|मत|na|न)\\s+(?:hata|हटा|nika+l|निकाल)\\S*|(?:hata|हटा|nika+l|निकाल)\\S*\\s+(?:mat|मत|nahi+n?|नहीं)|(?:తీసే|తీయ|తొలగించ)\\S*(?:కండి|కు|ొద్దు|వద్దు)|(?:తీసే|తొలగి)\\S*\\s+వద్దు|(?:te+s|tolagi)\\w*(?:kandi|[ao]d+h?u)|te+s\\w*\\s+va+d+h?u", "yes"],
   ["(?:mat|मत|na)\\s+(?:rakh|रख|daal|dal|डाल|laga|लगा|jod|जोड)\\S*|(?:rakh|रख|daal|dal|डाल|laga|लगा|jod|जोड)\\S*\\s+(?:mat|मत|nahi+n?|नहीं)|(?:ఉంచ|పెట్ట|చేర్చ)\\S*(?:కండి|ొద్దు|వద్దు)|(?:unch|pett|cherch)\\w*(?:akandi|[ao]d+h?u)|(?:ఉండ|పెట్ట)కూడదు|(?:und|pett)a ?ku+dad?h?u", "no"],
   ["(?:nahi+n?|nhi|नहीं|नही)(?:\\s+(?:cha+h?i\\w*|chahte|चाहि\\S*|चाहते|rakh\\w*|रख\\S*))?|va+dh?dh?u|voddu|వద్దు|అక్కర్లేదు|akkarledu", "no"],
-  ["hata\\w*|हटा\\S*|nika+l\\w*|निकाल\\S*|te+se\\w*|teeyandi|తీసే\\S*|తీసి\\S*|తీయం\\S*|tolag\\w*|తొలగి\\S*", "no"],
+  ["hata\\w*|हटा\\S*|nika+l\\w*|निकाल\\S*|t(?:e+|i+|h?ii?)s(?:e|i)\\w*|teeyandi|తీసే\\S*|తీసి\\S*|తీయం\\S*|tolag\\w*|తొలగి\\S*", "no"],
+  ["(?:is|are)\\s+(?:not (?:needed|required|necessary)|out|gone|off)", "no"], ["(?:is|are)\\s+(?:needed|required|necessary|a must|back(?: in)?|in)", "yes"],
   ["(?:should |must |can |will )?(?:stays?|remains?)(?: in| on)?", "yes"],
   ["reh?n[ea] (?:do|de|dena|dijiye)|रहने (?:दो|दें|दीजिए|देना)", "let"],
-  ["rakh\\w*|रख\\S*|uncha\\w*|ఉంచ\\S*|undali|ఉండాలి|undani\\w*|ఉండని\\S*|cha+h?i\\w*|चाहि\\S*|kavali|కావాలి|daal\\w*|डाल\\S*|jod\\w*|जोड\\S*|laga\\w*|लगा\\S*|pett\\w*|పెట్ట\\S*|cherch\\w*|చేర్చ\\S*", "yes"],
+  ["rakh\\w*|रख\\S*|v?unch\\w*|ఉంచ\\S*|v?undali|ఉండాలి|undani\\w*|ఉండని\\S*|cha+h?i\\w*|चाहि\\S*|kavali|కావాలి|daal\\w*|डाल\\S*|jod\\w*|जोड\\S*|laga\\w*|लगा\\S*|pett?(?:u|and|al|ey|es|i)\\w*|పెట్ట\\S*|జోడించ\\S*|jodinch\\w*|cherch\\w*|చేర్చ\\S*", "yes"],
 ] as [string, "no" | "yes" | "let"][]).map(([w, is]) => [new RegExp(`^\\s*${ALSO}(?:${w})${STOP}`, "iu"), is]);
 /** What may still change it, or makes the sentence more than an order. */
 const MORE_SAID = /(?<![\p{L}\p{M}])(?:it|them|both|all|everything|back|again|dono|sab|wapas|phir|rendu|malli|दोनों|सब|वापस|फिर|రెండూ|అన్నీ|మళ్ళీ|మళ్లీ)(?![\p{L}\p{M}])/iu;
-export function lastOrders(text: string): { name: string; re: RegExp; stays: boolean; at: number; len: number }[] {
-  const said: { m: Mention; at: number; is: "no" | "yes" | "let" | "" }[] = [];
+/** "No, keep it as it was", "put it back", "కాదు మళ్లీ పెట్టండి": an order that names nothing speaks about the sentence before it. */
+const LEAD = "^[\\s,.–—-]*(?:(?:no|wait|actually|sorry|oh|ok(?:ay)?|then|now|but|and|please|on second thoughts?|(?:i|we)(?: have|['’]ve)? changed (?:my|our) minds?|nahi+n?|arre?|ruko|ab|phir|lekin|ka+du|kani|ippudu|नहीं|रुको|अब|लेकिन|కాదు|కానీ|ఇప్పుడు)[\\s,.–—-]+)*", ENDS = "(?:\\s+(?:back|in|again|there|on|too|please|then|now|after all|as (?:it|they) (?:was|is|were|are)|the way it was|as before))*";
+const AGAIN = "(?:wapas|vapas|(?:phir|fir) se|dobara|वापस|फिर से|दोबारा|mall?[iy]+|mallee|th?irigi|మళ్[లళ]ీ|తిరిగి)", IT_TOO = "(?:(?:use|usko|isko|unko|adi|danni|vatini|उसे|उसको|उनको|అది|దాన్ని|వాటిని)\\s+)?";
+const IT_YES = new RegExp(`${LEAD}(?:(?:let['’]?s\\s+|we (?:will|should)\\s+)?(?:keep|put|add|bring|include|restore|retain|leave(?=\\s+\\w+\\s+(?:in|there|on|as)\\b))\\s+(?<it>it|that|them|both|(?:just |only )?one)${ENDS}|${IT_TOO}${AGAIN}\\s+(?:laga|jod|daal|dal|rakh|add|pett?|cherch|jodinch|लगा|जोड़|जोड|डाल|रख|ऐड|పెట్ట|చేర్చ|జోడించ|యాడ్)\\S*(?:\\s+(?:do|dena|dijiye|karo|kar do|cheyandi|दो|देना|दीजिए|करो|చేయండి))?)(?=[\\s,]*(?:$|(?:only |but only )?(?:if|when|once|unless|agar|अगर)(?![\\p{L}\\p{M}])))`, "iu");
+const IT_NO = new RegExp(`${LEAD}(?:(?:remove|drop|delete|scrap|cut|skip|cancel|exclude|omit)\\s+(?<it>it|that|them|both)|(?:take|leave)\\s+(?<it2>it|that|them|both)\\s+(?:out|off|away))(?:\\s+(?:again|after all|please|then|too|now))*[\\s,]*$`, "iu");
+type Order = "no" | "yes" | "let" | "if" | "open" | "";
+export function lastOrders(text: string): { name: string; re: RegExp; stays: boolean; open?: "if" | "open"; at: number; len: number }[] {
+  const said: { m: Mention; at: number; is: Order }[] = [], own: [number, number][] = [];
+  let before: typeof said = [];
   for (const l of lines(text)) {
-    const all = mentions(l.s), off = l.asks || IF.test(l.s) || MAYBE.test(l.s) || USES.test(l.s) || HYPO.test(l.s) || WAS.test(l.s);
-    const own = all.map((m, i): { front: "no" | "yes" | ""; back: "no" | "yes" | "let" | "" } => {
-      const head = l.s.slice(all[i - 1]?.end ?? 0, m.at), tail = l.s.slice(m.end, all[i + 1]?.at ?? l.s.length), f = TAKE_FRONT.exec(head), b = BEHIND.find(([re]) => re.test(tail));
-      return { front: f ? (GOES.test(f.groups!.verb) !== !!f.groups!.neg ? "no" : "yes") : "", back: b?.[1] ?? "" };
+    const all = mentions(l.s), if_ = IF.test(l.s), off = l.asks || if_ || MAYBE.test(l.s) || USES.test(l.s) || HYPO.test(l.s) || WAS.test(l.s);
+    const orders = all.map((m, i): { front: "no" | "yes" | ""; back: "no" | "yes" | "let" | "" } => {
+      const head = l.s.slice(all[i - 1]?.end ?? 0, m.at), tail = l.s.slice(m.end, all[i + 1]?.at ?? l.s.length), f = TAKE_FRONT.exec(head), b = BEHIND.find(([re]) => re.test(tail)), verb = f?.groups!.verb ?? "";
+      const small = PARTICLE.find(([v, after]) => v.test(verb) && after.test(tail)), way = /^(?:leave|take|bring)$/i.test(verb) ? small?.[2] ?? "" : f ? (GOES.test(verb) ? "no" : "yes") : "";
+      // "Put chat back", "add it again", "chat malli pettandi": this "back" belongs to the order that was just read.
+      const mine = f ? /^(?:\s+(?:back|again|in|out|off|after all|too|please))+(?![\p{L}\p{M}])/iu.exec(tail) : b?.[0].exec(tail); if (mine) own.push([l.at + m.end, l.at + m.end + mine[0].length]);
+      if (/\bback\s/i.test(f?.[0] ?? "")) own.push([l.at + m.at - f![0].length, l.at + m.at]);
+      return { front: way && f!.groups!.neg ? (way === "no" ? "yes" : "no") : way, back: b?.[1] === "no" && /(?<![\p{L}\p{M}])(?:abhi|ippudu|अभी|ఇప్పుడు)(?![\p{L}\p{M}])/iu.test(b[0].exec(tail)![0]) ? "" /* "not now" is later, not never */ : b?.[1] ?? "" };
     });
     // "Remove chat and forum", "chat aur forum hata do": names that hang together share the verb.
     const tied = (i: number) => { const gap = l.s.slice(all[i].end, all[i + 1]?.at ?? all[i].end); return !!all[i + 1] && LINKED.test(gap); };
-    for (let i = 1; i < all.length; i++) if (tied(i - 1) && !own[i].front && own[i - 1].front && !own[i].back) own[i].front = own[i - 1].front;
-    for (let i = all.length - 2; i >= 0; i--) if (tied(i) && !own[i].back && !own[i].front && !own[i + 1].front) own[i].back = own[i + 1].back;
+    for (let i = 1; i < all.length; i++) if (tied(i - 1) && !orders[i].front && orders[i - 1].front && !orders[i].back) orders[i].front = orders[i - 1].front;
+    for (let i = all.length - 2; i >= 0; i--) if (tied(i) && !orders[i].back && !orders[i].front && !orders[i + 1].front) orders[i].back = orders[i + 1].back;
     // A verb in front and another one behind: not sure whose it is.
-    all.forEach((m, i) => said.push({ m, at: l.at, is: off || own[i].front && own[i].back && own[i].front !== own[i].back ? "" : own[i].front || own[i].back }));
+    const here = all.map((m, i) => ({ m, at: l.at, is: (off || orders[i].front && orders[i].back && orders[i].front !== orders[i].back ? "" : orders[i].front || orders[i].back) as Order }));
+    said.push(...here); if (all.length) before = here;
+    // The order that says only "it": in its own sentence, or behind the last name after "but", "then" or a comma.
+    const end = all[all.length - 1]?.end ?? 0, cut = all.length ? /^[^,]{0,30}?(?:,|\s(?=(?:but|then|and|no|actually|wait|nahi+n?|ka+du|नहीं|కాదు)\s))/iu.exec(l.s.slice(end)) : null; if (all.length && !cut) continue;
+    const from = end + (cut?.[0].length ?? 0), rest = l.s.slice(from), y = IT_YES.exec(rest), n = y ? null : IT_NO.exec(rest); if (!y && !n || l.asks) continue;
+    const word = (y?.groups?.it ?? n?.groups?.it ?? n?.groups?.it2 ?? "it").toLowerCase(), named = before.some(x => x.is === (y ? "no" : "yes")), about = before.filter((x, i) => named && (x.is === (y ? "no" : "yes") || !x.is) /* a name without an order of its own can be meant too */ && before.findIndex(o => o.m.name === x.m.name) === i); if (!about.length) continue;
+    own.push([l.at + from, l.at + l.s.length]);
+    // "Remove chat and search. Put it back": which one?
+    const unsure: Order = if_ ? "if" : MAYBE.test(l.s) || about.length > 1 && !/^(?:them|both)$/.test(word) ? "open" : "";
+    before = about.map(x => ({ ...x, is: unsure || (y ? "yes" : "no") })); said.push(...before);
   }
   // Only where the message both takes something out and keeps something. A single wish or a single no is read elsewhere.
-  const goes = said.some(x => x.is === "no"); if (!goes || !said.some(x => x.is === "yes" || x.is === "let")) return [];
-  const out: ReturnType<typeof lastOrders> = [];
+  // "కాదు చాట్ పెట్టండి": the "no" in front answers what was said before, and the order behind the name is a yes.
+  const pair = said.some(x => x.is === "no") && said.some(x => x.is && x.is !== "no"), answers = (x: typeof said[number]) => x.is === "yes" && /(?:^|[.!?\n])[\s,]*(?:ka+du|కాదు)[\s,]+$/iu.test(text.slice(0, x.at + x.m.at)) && !/^\s*\S*\s*(?:kavali|కావాలి)/iu.test(text.slice(x.at + x.m.end));
+  if (!pair && !said.some(answers)) return [];
+  const others = own.reduce((t, [a, b]) => t.slice(0, a) + " ".repeat(b - a) + t.slice(b), text), out: ReturnType<typeof lastOrders> = [];
   for (const [i, x] of said.entries()) {
-    if (!x.is || said.slice(i + 1).some(y => y.m.name === x.m.name)) continue;
+    if (!x.is || !pair && !answers(x) || said.slice(i + 1).some(y => y.m.name === x.m.name)) continue;
     // "Rehne do" is "leave it": it stays only when something was taken out in so many words.
-    const rest = text.slice(x.at + x.m.end); if (MORE_SAID.test(rest)) continue;
-    out.push({ name: x.m.name, re: NAMED.find(([n]) => n === x.m.name)![1], stays: x.is !== "no", at: x.at + x.m.at, len: x.m.end - x.m.at });
+    if (MORE_SAID.test(others.slice(x.at + x.m.end).replace(/\b(?:after all|as it was)\b/gi, " "))) continue;
+    out.push({ name: x.m.name, re: NAMED.find(([n]) => n === x.m.name)![1], stays: x.is !== "no", ...(x.is === "if" || x.is === "open" ? { open: x.is } : {}), at: x.at + x.m.at, len: x.m.end - x.m.at });
   }
   return out;
 }
@@ -415,15 +447,57 @@ export function onlyDetail(text: string): { name: string; re: RegExp; at: number
 }
 
 const MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)", A_DAY = `(?:\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH}|${MONTH}\\s+\\d{1,2}(?:st|nd|rd|th)?)(?![\\p{L}\\d])`;
-const TWO_DAYS = new RegExp(`(?<![\\p{L}])(?:opening|inauguration|launch party|ceremony|event|function|wedding|shaadi|shadi|pelli|party|festival|fair|mela|exhibition|birthday|puja|pooja|show|concert|match|tournament|workshop|conference|expo|sale|race|marathon|camp|reunion|graduation|market|meetup|gala|celebration|anniversary|exam|play|premiere|tasting|screening|reading|contest|competition|drive|parade)(?:\\s+(?:ceremony|is|on|day|date|party|hai)){0,2}\\s+(${A_DAY})([^.?!\\n]{3,45}?)(${A_DAY})([^.?!\\n]{0,25})`, "iu");
+/** A book, an album or a product is launched too. "Website launch" is the work itself. */
+const LAUNCH = "(?<!(?:web ?site|site|app|page|portal|web ?shop|online (?:store|shop))\\s)(?:launch|release)";
+const FOR_EVENT = new RegExp(`(?:by|before)\\s+(${A_DAY})([^.?!\\n\\d]{0,12}(?<![\\p{L}])(?:for|as|because|since)\\s[^.?!\\n\\d]{0,30}?(?:opening|inauguration|ceremony|event|function|wedding|party|festival|fair|exhibition|show|concert|match|workshop|conference|expo|sale|anniversary|play|${LAUNCH})(?:\\s+(?:is|on|day|date|party)){0,2}\\s+)(${A_DAY})`, "iu");
+const TWO_DAYS = new RegExp(`(?<![\\p{L}])(?:opening|inauguration|launch party|ceremony|event|function|wedding|shaadi|shadi|pelli|party|festival|fair|mela|exhibition|birthday|puja|pooja|show|concert|match|tournament|workshop|conference|expo|sale|race|marathon|camp|reunion|graduation|market|meetup|gala|celebration|anniversary|exam|play|premiere|tasting|screening|reading|contest|competition|drive|parade|${LAUNCH})(?:\\s+(?:ceremony|is|on|day|date|party|hai)){0,2}\\s+(${A_DAY})([^.?!\\n]{3,60}?)(${A_DAY})([^.?!\\n]{0,25})`, "iu");
+const NATIVE_DAY = /(?<![\p{L}\p{M}\d])(?:\d{1,2}\s+(?:जनवरी|फरवरी|फ़रवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर)|(?:జనవరి|ఫిబ్రవరి|మార్చి|ఏప్రిల్|మే|జూన్|జూలై|జులై|ఆగస్టు|ఆగస్ట్|సెప్టెంబర్|అక్టోబర్|నవంబర్|డిసెంబర్)\s+\d{1,2})/gu;
+/** "లోగో ఆగస్టు 18 లోపు ఇవ్వండి ఎందుకంటే ఎగ్జిబిషన్ ఆగస్టు 25న": "by" one day and "on" the other. The day with the "by" is the delivery. */
+export function byAndOn(text: string): { event: { at: number; len: number }; due: { at: number; len: number } } | undefined {
+  const all = [...text.matchAll(NATIVE_DAY)]; if (all.length !== 2 || all[0][0].replace(/\s+/g, " ") === all[1][0].replace(/\s+/g, " ") || lines(text).some(l => (l.asks || IF.test(l.s) || MAYBE.test(l.s) || NOT.test(l.s)) && all.some(m => m.index! >= l.at && m.index! < l.at + l.s.length))) return;
+  const after = (m: RegExpMatchArray) => text.slice(m.index! + m[0].length), by = all.filter(m => /^\s*(?:తేదీ\s*)?(?:లోపు|లోగా|కల్లా|तक|से पहले)/u.test(after(m))), on = all.filter(m => /^\s*(?:న(?![\p{L}\p{M}])|को(?![\p{L}\p{M}]))/u.test(after(m)));
+  return by.length === 1 && on.length === 1 && by[0] !== on[0] ? { event: { at: on[0].index!, len: on[0][0].length }, due: { at: by[0].index!, len: by[0][0].length } } : undefined;
+}
 /** "Opening ceremony 12 March need the site live by 8 March": one day is the event, the other one the delivery. */
 export function eventAndDue(text: string): { event: { at: number; len: number }; due: { at: number; len: number } } | undefined {
+  const f = FOR_EVENT.exec(text);
+  // "The website is needed by 13 May for our book launch on 21 May"
+  if (f && [...text.matchAll(new RegExp(A_DAY, "giu"))].length === 2) { const l = lines(text).find(x => f.index >= x.at && f.index < x.at + x.s.length); if (l && !l.asks && !NOT.test(l.s) && !IF.test(l.s) && !MAYBE.test(l.s) && /\b(?:web ?site|site|app|logo|store|work|design|poster|everything)\b/i.test(text.slice(l.at, f.index))) { const due = f.index + f[0].indexOf(f[1]), ev = f.index + f[0].length - f[3].length; return { event: { at: ev, len: f[3].length }, due: { at: due, len: f[1].length } }; } }
   const m = TWO_DAYS.exec(text); if (!m || [...text.matchAll(new RegExp(A_DAY, "giu"))].length !== 2) return;
-  const said = m[2] + " | " + m[4]; if (!/\b(?:web ?site|site|app|logo|store|work|design|poster|everything)\b/i.test(m[2]) || !/\b(?:by|before|ready|live|deliver\w*|deadline|tak|lopu|lope|ki kavali|complete|done)\b/i.test(said) || NOT.test(said) || IF.test(said) || MAYBE.test(said) || /\b(?:or|to|ya|leda)\s*$/i.test(m[2])) return;
+  const said = m[2] + " | " + m[4]; if (!/\b(?:web ?site|site|app|logo|store|work|design|poster|page|video|banner|flyer|brochure|everything)\b/i.test(m[2]) || !/\b(?:by|before|ready|live|deliver\w*|deadline|tak|lopu|lope|ki kavali|complete|done)\b/i.test(said) || NOT.test(said) || IF.test(said) || MAYBE.test(said) || /\b(?:or|to|ya|leda)\s*$/i.test(m[2])) return;
   const due = m.index + m[0].length - m[4].length - m[3].length;
   return { event: { at: due - m[2].length - m[1].length, len: m[1].length }, due: { at: due, len: m[3].length } };
 }
 
 /** "The studio next door asked ₹55,000, our budget is not decided": whose amount it is. */
 const OTHERS = /(?<![\p{L}\p{M}])(?:other|another|different|dusr[aei]|doosr[aei]|vere|inko|next door|old|previous|दूसर\S*|पास वाले|बगल\S*|और एक|వేరే|ఇంకో|పక్క\S*|మరో)\s+(?:\S+\s+)?(?:studio|agency|company|freelancer|developer|designer|shop|team|firm|स्टूडियो|एजेंसी|कंपनी|फ्रीलांसर|डेवलपर|डिजाइनर|दुकान|స్టూడియో|ఏజెన్సీ|కంపెనీ|ఫ్రీలాన్సర్|డెవలపర్|డిజైనర్|షాప్)(?:\s+(?:ne|vallu|wale|वाले|ने|వాళ్ళు|వాళ్లు|వారు))*\s+(?:₹|rs\.?\s*)?[\d,.]*\s*$/iu, ASKED = /^\s*(?:k|lakh|hazaa?r|हजार|हज़ार|వేలు|rs|rupees|रुपये|రూపాయలు)?\s*(?:\S+\s+)?(?:asked|quoted|said|charg\w*|maang\w*|mang\w*|bola|bole|diya|adig\w*|chepp\w*|मांग\S*|माँग\S*|बोल\S*|बता\S*|कहा|అడిగ\S*|చెప్ప\S*|అన్నారు)/iu;
-export const othersPrice = (text: string, start: number, len: number) => { const digit = text.slice(start, start + len).search(/\d/), at = start + Math.max(0, digit), from = Math.max(text.lastIndexOf("\n", at - 1), text.lastIndexOf(". ", at - 1)) + 1; return OTHERS.test(text.slice(from, at)) && ASKED.test(text.slice(at).replace(/^\s*(?:₹|rs\.?)?\s*[\d,.]+/i, "")); };
+const SUM = /(?:₹\s*|(?<!\p{L})rs\.?\s*)?(?<![\d.,\p{L}])\d[\d,]*(?:\.\d+)?(?:\s*(?:k(?!\p{L})|thousand|lakhs?|lacs?|ha[zj]+a*r|velu|vela|हज़ार|हजार|हज़ार|लाख|వేలు|వేల|లక్షలు|లక్షల|లక్ష))?/giu;
+const EDGE = "(?<![\\p{L}\\p{M}])", Q = "(?![\\p{L}\\p{M}])";
+/** Somebody else who names prices: another company, the last freelancer, a competitor, "they". */
+const RIVAL = new RegExp(`${EDGE}(?:(?:an)?other|different|last|previous|old|earlier|former|dusr[aei]|doosr[aei]|pi[ck]?chh?l[aei]|purane|vere|inko|maro|patha|दूसर[\\p{L}\\p{M}]*|पिछल[\\p{L}\\p{M}]*|पुरान[\\p{L}\\p{M}]*|వేరే|ఇంకో|మరో|పాత)\\s+(?:[\\p{L}\\p{M}]+\\s+)?(?:studio|agency|company|freelancer|developer|designer|vendor|team|firm|guy|person|shop|editor|స్టూడియో|ఏజెన్సీ|కంపెనీ|ఫ్రీలాన్సర్|డెవలపర్|డిజైనర్|स्टूडियो|एजेंसी|कंपनी|कम्पनी|फ्रीलांसर|डेवलपर|डिजाइनर|डिज़ाइनर)[\\p{L}\\p{M}]*|${EDGE}(?:competitors?|rivals?|some(?:one|body)(?: else)?|kisi(?:\\s+(?:aur|dusre))?\\s+ne|evaro|किसी(?:\\s+(?:और|दूसरे))?\\s+ने|ఎవరో|they|vall?u|va+l?lu|unhone|unho+n ne|उन्होंने|వాళ్ల?ు|వాళ్ళు|వారు)${Q}`, "giu");
+const NAMES_IT = new RegExp(`${EDGE}(?:asked|asks|asking|quoted|quotes?|wanted|wants|said|says|told|charg\\w*|demand\\w*|ma+ng\\w*|bol[aei]|bata\\w*|adig\\w*|ann?a+ru|annadu|chep+\\w*|मांग\\S*|माँग\\S*|बोल\\S*|बता\\S*|कहा|అడిగ\\S*|అన్నా\\S*|చెప్ప\\S*|కోట్)${Q}`, "iu");
+const OUR_SUM = new RegExp(`${EDGE}(?:budget|we|i|my|our|ours|humara|hamara|mera|hum|maa|naa|ma|na|memu|nenu|बजट|हमारा|मेरा|हम|मैं|మా|నా|మేము|నేను|బడ్జెట్)${Q}`, "iu"), OUR_LIMIT = new RegExp(`${EDGE}(?:budget|(?:we|i|hum|main) (?:can|could|have|will|de|only)|spend|afford|ivva\\w*|istam\\w*|petta ?galam|de sakt\\w*|kharcha|बजट|दे सक\\S*|खर्च|బడ్జెట్|ఇవ్వగల\\S*|ఇస్తా\\S*|ఖర్చు)${Q}`, "iu");
+interface Priced { at: number; len: number; theirs: boolean; ours: boolean; /** the whole thought: "another company asked 46k" */ from: number; to: number }
+/** Every amount with its owner. The words between two amounts belong to the one that their verb or name points at, not to the nearest. */
+function owners(text: string): Priced[] {
+  const out: Priced[] = [];
+  for (const l of lines(text)) {
+    const all = [...l.s.matchAll(SUM)];
+    all.forEach((m, i) => {
+      const end = m.index! + m[0].length, head = l.s.slice(all[i - 1] ? all[i - 1].index! + all[i - 1][0].length : 0, m.index!), tail = l.s.slice(end, all[i + 1]?.index ?? l.s.length), who = [...head.matchAll(RIVAL)].pop(), near = who ? head.slice(who.index! + who[0].length) : "";
+      const theirs = !!who && !OUR_SUM.test(near) && (NAMES_IT.test(near) || NAMES_IT.test(tail.trim().split(/\s+/).slice(0, 2).join(" ")) && !OUR_SUM.test(tail.trim().split(/\s+/)[0] ?? ""));
+      const front = who ? near : head;
+      const verb = theirs ? /^\s*(?:\S+\s+)?\S+/.exec(tail)?.[0] ?? "" : "", said = verb.split(/(?<=\S)(?=\s)/).findIndex(w => NAMES_IT.test(w)), over = said < 0 ? 0 : verb.split(/(?<=\S)(?=\s)/).slice(0, said + 1).join("").length;
+      out.push({ at: l.at + m.index!, len: m[0].length, from: l.at + (theirs ? m.index! - head.length + who!.index! : m.index!), to: l.at + end + over, theirs, ours: !theirs && (OUR_LIMIT.test(front) || OUR_LIMIT.test(tail.trim().split(/\s+/).slice(0, 2).join(" ")) && !RIVAL.test(tail.trim().split(/\s+/).slice(0, 2).join(" "))) });
+      RIVAL.lastIndex = 0;
+    });
+  }
+  return out;
+}
+/** The text without the prices of others, when the client names an own amount next to them. All positions stay the same. */
+export function withoutTheirs(text: string): string {
+  const all = owners(text); if (!all.some(x => x.theirs) || !all.some(x => x.ours)) return text;
+  return all.filter(x => x.theirs && !/\b(?:accept\w*|agree\w*|approved?|match(?:ed|ing)?)\b/i.test(lines(text).find(l => x.at >= l.at && x.at < l.at + l.s.length)?.s ?? "")).reduce((t, x) => t.slice(0, x.from) + " ".repeat(x.to - x.from) + t.slice(x.to), text);
+}
+export const othersPrice = (text: string, start: number, len: number) => owners(text).some(x => x.theirs && x.at < start + len && x.at + x.len > start) || othersOld(text, start, len);
+const othersOld = (text: string, start: number, len: number) => { const digit = text.slice(start, start + len).search(/\d/), at = start + Math.max(0, digit), from = Math.max(text.lastIndexOf("\n", at - 1), text.lastIndexOf(". ", at - 1)) + 1; return OTHERS.test(text.slice(from, at)) && ASKED.test(text.slice(at).replace(/^\s*(?:₹|rs\.?)?\s*[\d,.]+/i, "")); };

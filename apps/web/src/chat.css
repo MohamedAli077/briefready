@@ -113,3 +113,5 @@ html:has(.ch){scroll-padding-top:134px}
 @media (max-width:760px){.inbox{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
 @media (max-width:360px){.chtop>.rbtn,.chtop .opts>summary{padding:8px 10px;font-size:var(--t2)}}
 @media print{.ch{display:none!important}}
+/* The steps slide in from the side. On a phone that must not leave the page wider than the screen. */
+@media (max-width:760px){.wsx .main{overflow-x:clip}}

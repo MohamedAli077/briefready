@@ -1,0 +1,59 @@
+right	en	Budget is 70k. Actually 62k. Stick to 58k.
+	C Budget: 58k
+right	en	I can do 30k. No, 33k. Fix it at 36k.
+	C Budget: 36k
+right	en	Price 80k. Then 75k. Perhaps 72k.
+	U Budget: 72k
+right	en	We were thinking about a chatbot. Skip it.
+	C Excluded: chatbot
+right	en	Considered a chatbot but no need to add it.
+	C Excluded: chatbot
+right	en	Photos will come Tuesday; the site should be live Saturday.
+	C Project objective: site ; U Deadline wording: “live Saturday”
+right	en	The sign in page is not working. Also add a sales dashboard.
+	U Page count ; C Repair: login ; C Sales dashboard
+right	en	Build a customer dashboard for my gym website.
+	C Project objective: website ; C Customer dashboard
+missed	en	Asha: Prices should be visible to all.\nRavi: No, only for members.\nAsha: I will ask him first.
+	
+	missing: U Not decided yet
+right	en	Total is 45k. I already paid 12, rest later.
+	C Budget: 45k ; U Paid already: 12
+right	hi	बजट 70 हजार है। नहीं, 65 हजार। 62 हजार फाइनल।
+	C Budget: 62 हजार
+right	hi	बजट 50 हजार। शायद 45 हजार।
+	U Budget: 45 हजार
+right	hi	चैटबॉट के बारे में सोचा था, मत लगाओ।
+	C Excluded: chatbot
+right	hi	लॉगिन खराब है, ठीक कर दो।
+	U User accounts
+right	hi	चैटबॉट चाहिए और ब्लॉग नहीं चाहिए।
+	C Excluded: blog ; C Chatbot
+right	te	బడ్జెట్ 70 వేలు. కాదు 65 వేలు. 62 వేలు ఫైనల్.
+	C Budget: 62 వేలు
+right	te	బడ్జెట్ 50 వేలు. బహుశా 45 వేలు.
+	U Budget: 45 వేలు
+right	te	చాట్‌బాట్ గురించి ఆలోచించాం, వద్దు.
+	C Excluded: chatbot
+right	te	లాగిన్ పని చేయట్లేదు, సరి చేయండి.
+	U User accounts
+right	te	చాట్‌బాట్ కావాలి, బ్లాగ్ వద్దు.
+	C Excluded: blog ; C Chatbot
+right	mix	budget 70k hai, nahi 65k. 62k final karo
+	C Budget: 62k
+right	mix	budget 50k. kaadu 48k. 46k fix cheyandi
+	C Budget: 46k
+right	mix	chatbot socha tha, mat lagao
+	C Excluded: chatbot
+right	mix	login kaam nahi kar raha, theek karo aur sales dashboard add karo
+	C Excluded: user accounts ; C Repair: login
+right	mix	photos Monday ko dunga, site ready Friday
+	C Project objective: site ; U Deadline wording: “ready Friday”
+right	mix	budget 60k. sayad 55k
+	U Budget: 55k
+missed	mix	Online payment nahi, booking chahiye, dashboard agar boss bole
+	U Online booking ; C Excluded: online payment ; U Only if: Dashboard
+	missing: C Online booking
+right	mix	50k total. 45k pe final
+	C Budget: 45k
+{"en":{"right":9,"missed":1,"serious":0},"all":{"right":26,"missed":2,"serious":0},"hi":{"right":5,"missed":0,"serious":0},"te":{"right":5,"missed":0,"serious":0},"mix":{"right":7,"missed":1,"serious":0}}

@@ -11,7 +11,7 @@ import { turnedDown } from "../src/refused";
 const seen = (m: string) => analyze(m).reqs.filter(r => r.status !== "Missing").map(r => `${r.status === "Confirmed" ? "!" : "?"}${r.text}`);
 describe("nothing said clearly disappears", () => {
   test.each([
-    ["Another firm asked 41000, we haven't decided our budget", "?Budget: 41000", "!Budget: 41000"],
+    ["Another firm asked 41000, we haven't decided our budget", "?Somebody else's price: 41000", "!Budget: 41000"],
     ["Another firm asked 50k, our budget is 35k", "!Budget: 35k", "!Budget: 50k"],
     ["Add a map. Actually skip that.", "!Excluded: map", "!Map"],
     ["మ్యాప్ తీసేయొద్దు", "!Map", "!Excluded: map"],

@@ -11,6 +11,8 @@ export function askFor(r: Requirement): string {
   const only = r.text.match(/^Only if: ([^]+)$/)?.[1];
   if (only && r.evidence) return `You wrote “${r.evidence.replace(/\s+/g, " ").trim().slice(0, 160)}”. Should I plan for this: ${only}?`;
   if (/^Approval still pending/.test(r.text)) return `You wrote “${(r.evidence ?? "").replace(/\s+/g, " ").trim().slice(0, 160)}”. Who has to approve this, and by when can I have the yes?`;
+  const waits = r.text.match(/^Not decided yet: “([^]+)”$/)?.[1]; if (waits) return `You wrote “${waits}”. What have you decided?`;
+  if (/^Paid already: /.test(r.text) && r.evidence) return `You wrote “${r.evidence.trim()}”. Is that in rupees or in thousands?`;
   if (r.doubt && r.evidence) return `You wrote “${r.evidence.replace(/\s+/g, " ").trim().slice(0, 160)}”. Should I plan for this: ${r.text}?`;
   const dates = r.why.match(/^The message gives (.+)\. Ask which/)?.[1];
   if (dates) return `You gave two dates: ${dates}. Which one is the delivery date?`;

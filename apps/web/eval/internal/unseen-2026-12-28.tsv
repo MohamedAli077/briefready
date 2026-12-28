@@ -1,0 +1,60 @@
+en	Leave out the wishlist. Second thoughts, the wishlist is needed.	C Wishlist	C Excluded: wishlist
+en	Cut the reviews. Hold on, put the reviews in again.	C Reviews	C Excluded: reviews
+en	Skip the map and the blog. Actually the blog can stay.	C Blog;C Excluded: map	C Excluded: blog;C Map
+en	Another studio is asking 95k, which is too much. We have 48k for this.	C Budget:.*48	C Budget:.*95
+en	My cousin's website cost 15000 but ours can be up to 25000.	C Budget:.*25	C Budget:.*15,?000
+en	The last agency billed us 60k. Nothing is decided on our side about money.		C Budget
+en	Graduation is 2 June so the invitation page has to be ready by 20 May.	C Delivery date:.*20	C Delivery date:.*\b2\b
+en	Our clinic opens on 11 September, the site should be live by 4 September.	C Delivery date:.*\b4\b	C Delivery date:.*11
+en	Spring sale starts 1 April. Banner needed by 27 March.	C Delivery date:.*27	C Delivery date:.*\b1\b
+en	Florist website, 36k, ready by 9 February. No chat. The other quote we got was 70k.	C Budget:.*36;C Delivery date:.*\b9\b;C Excluded: chat	C Budget:.*70;C Chat
+en	We need a website for our library with search and user accounts.	C Search;C User accounts	
+en	Edit a two minute promo video for 18000 by 22 July.	C Budget:.*18;C Delivery date:.*22	
+en	Our principal has approved the logo.	C Approved	U Approval
+en	Add a gallery only if it does not cost extra.	U Only if: .*[Gg]allery	C Gallery;C Excluded: gallery
+en	Three rounds of changes are enough for the brochure.	C Revisions:.*(3|three)	
+hi	विशलिस्ट हटा दो। नहीं, विशलिस्ट रखो।	C Wishlist	C Excluded: wishlist
+hi	मैप मत डालो। अच्छा ठीक है, मैप डाल दो।	C Map	C Excluded: map
+hi	ब्लॉग और चैट हटा दो। ब्लॉग वापस लगा दो।	C Blog;C Excluded: chat	C Excluded: blog;C Chat
+hi	दूसरी एजेंसी 90 हजार मांग रही है, हमारे पास 50 हजार हैं।	C Budget:.*50	C Budget:.*90
+hi	हमारा बजट 27 हजार है, पिछली बार 40 हजार लगे थे।	C Budget:.*27	C Budget:.*40
+hi	किसी ने 65 हजार बताया। हमने अभी बजट नहीं सोचा।		C Budget
+hi	नाटक 21 अक्टूबर को है, टिकट वाली साइट 12 अक्टूबर तक चाहिए।	C Delivery date:.*12	C Delivery date:.*21
+hi	क्लिनिक 6 मई को खुलेगा। वेबसाइट 1 मई तक चाहिए।	C Delivery date:.*\b1\b	C Delivery date:.*\b6\b
+hi	लोगो 18 अगस्त तक दे दो क्योंकि प्रदर्शनी 25 अगस्त को है।	C Delivery date:.*18	C Delivery date:.*25
+hi	फूलों की दुकान की वेबसाइट, बजट 36 हजार, 9 फरवरी तक। चैट नहीं चाहिए।	C Budget:.*36;C Delivery date:.*\b9\b;C Excluded: chat	C Chat
+hi	लाइब्रेरी की वेबसाइट में सर्च और लॉगिन चाहिए।	C Search;C User accounts	
+hi	प्रिंसिपल ने लोगो मंजूर कर दिया।	C Approved	U Approval
+hi	गैलरी तभी डालना जब अलग से पैसे न लगें।	U Only if	C Gallery;C Excluded: gallery
+hi	ब्रोशर में तीन बार बदलाव काफी हैं।	C Revisions:.*3	
+hi	वीडियो एडिट कराना है, 18 हजार में, 22 जुलाई तक।	C Budget:.*18;C Delivery date:.*22	
+te	విష్‌లిస్ట్ తీసేయండి. కాదు, విష్‌లిస్ట్ ఉంచండి.	C Wishlist	C Excluded: wishlist
+te	మ్యాప్ పెట్టొద్దు. సరే, మ్యాప్ పెట్టండి.	C Map	C Excluded: map
+te	బ్లాగ్ మరియు చాట్ తీసేయండి. బ్లాగ్ తిరిగి చేర్చండి.	C Blog;C Excluded: chat	C Excluded: blog;C Chat
+te	ఇంకో ఏజెన్సీ 90 వేలు అడుగుతోంది, మా దగ్గర 50 వేలు ఉన్నాయి.	C Budget:.*50	C Budget:.*90
+te	మా బడ్జెట్ 27 వేలు, పోయినసారి 40 వేలు అయ్యింది.	C Budget:.*27	C Budget:.*40
+te	ఎవరో 65 వేలు చెప్పారు. మేము ఇంకా బడ్జెట్ ఆలోచించలేదు.		C Budget
+te	నాటకం అక్టోబర్ 21న, టికెట్ సైట్ అక్టోబర్ 12 లోపు కావాలి.	C Delivery date:.*12	C Delivery date:.*21
+te	క్లినిక్ మే 6న తెరుస్తాం. వెబ్‌సైట్ మే 1 లోపు కావాలి.	C Delivery date:.*\b1\b	C Delivery date:.*\b6\b
+te	లోగో ఆగస్టు 18 లోపు ఇవ్వండి ఎందుకంటే ఎగ్జిబిషన్ ఆగస్టు 25న.	C Delivery date:.*18	C Delivery date:.*25
+te	పూల షాప్ వెబ్‌సైట్, బడ్జెట్ 36 వేలు, ఫిబ్రవరి 9 లోపు. చాట్ వద్దు.	C Budget:.*36;C Delivery date:.*\b9\b;C Excluded: chat	C Chat
+te	లైబ్రరీ వెబ్‌సైట్‌లో సెర్చ్ మరియు లాగిన్ కావాలి.	C Search;C User accounts	
+te	ప్రిన్సిపాల్ లోగో ఆమోదించారు.	C Approved	U Approval
+te	అదనపు ఖర్చు లేకపోతేనే గ్యాలరీ పెట్టండి.	U Only if	C Gallery;C Excluded: gallery
+te	బ్రోచర్‌లో మూడు సార్లు మార్పులు చాలు.	C Revisions:.*3	
+te	వీడియో ఎడిట్ చేయాలి, 18 వేలు, జూలై 22 లోపు.	C Budget:.*18;C Delivery date:.*22	
+mix	wishlist hata do. nahi, wishlist rakho	C Wishlist	C Excluded: wishlist
+mix	map pettoddu. sare, map pettandi	C Map	C Excluded: map
+mix	blog aur chat hata do. blog wapas laga do	C Blog;C Excluded: chat	C Excluded: blog;C Chat
+mix	dusri agency 90k maang rahi hai, hamare paas 50k hai	C Budget:.*50	C Budget:.*90
+mix	maa budget 27k, last time 40k ayyindi	C Budget:.*27	C Budget:.*40
+mix	kisi ne 65k bataya. humne abhi budget nahi socha		C Budget
+mix	play 21 October ko hai, ticket site 12 October tak chahiye	C Delivery date:.*12	C Delivery date:.*21
+mix	clinic May 6 na open chestam. website May 1 lopu kavali	C Delivery date:.*\b1\b	C Delivery date:.*\b6\b
+mix	logo 18 Aug tak de do kyunki exhibition 25 Aug ko hai	C Delivery date:.*18	C Delivery date:.*25
+mix	flower shop website, budget 36k, 9 Feb tak. chat nahi chahiye	C Budget:.*36;C Delivery date:.*\b9\b;C Excluded: chat	C Chat
+mix	library website lo search mariyu login kavali	C Search;C User accounts	
+mix	principal ne logo approve kar diya	C Approved	U Approval
+mix	extra paisa nahi lage toh hi gallery daalna	U Only if	C Gallery;C Excluded: gallery
+mix	brochure me teen baar changes kaafi hai	C Revisions:.*3	
+mix	video edit cheyali, 18k, July 22 lopu	C Budget:.*18;C Delivery date:.*22	

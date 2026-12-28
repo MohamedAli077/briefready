@@ -52,6 +52,7 @@ apps/web/          React + TypeScript (Vite) app – rules engine, UI, tests, ev
 services/api/      FastAPI service – AI (Gemini, Groq backup), accounts, projects and links in SQLite or PostgreSQL, tests
 docs/round3/       What is done, tests, limits, going live
 start.bat          One-click launcher for Windows
+verify.mjs         Runs every check with one command
 Dockerfile         Website and API as one service on one address
 render.yaml        Hosting settings for Render, uses the Dockerfile
 ```
@@ -65,18 +66,20 @@ render.yaml        Hosting settings for Render, uses the Dockerfile
 
 ## Checks
 
+All at once, after the packages are installed: `node verify.mjs` in the main folder. It runs the type check, the website tests, the rule cases, the build and the server tests, and ends with an error when one fails. It does not check code style, the live AI or the pages in a browser.
+
 | Where | Command | Result |
 |---|---|---|
-| `apps/web` | `npm test` | 3532 tests pass |
+| `apps/web` | `npm test` | 3733 tests pass |
 | `apps/web` | `npm run eval` | 43/43 cases, 6/6 change cases, 11/11 WhatsApp cases |
 | `apps/web` | `npm run eval:chats` | Made-up chats, rules only. First run on 20 unseen chats: 90% of clear points right, 78% found, with an older way of counting. [Details](docs/round3/TESTING_REPORT.md) |
 | `apps/web` | `npm run eval:compare` | Rules, AI, both, and the full app on 89 made-up chats, from saved answers of 25 December. [Short version](docs/round3/AI_EVALUATION_SUMMARY.md), [counted again on 27 December](apps/web/eval/ai-comparison/REPLAY-2026-12-27.md) |
 | `apps/web` | `npm run eval:cases -- file.csv` | Checks test chats written by people. [How](apps/web/eval/human/README.md) |
-| `services/api` | `.venv\Scripts\python -m pytest` | 239 tests pass |
+| `services/api` | `.venv\Scripts\python -m pytest` | 240 tests pass |
 
 ## Notes
 
-- **Read the agreement before you send it.** In the newest outside test 50 of 60 new, harder messages were read right. The mistakes and the open problems are listed in [the results](docs/round3/NEW_SENTENCES.md) and the [known limitations](docs/round3/KNOWN_LIMITATIONS.md).
+- **Read the agreement before you send it.** In the newest outside test 55 of 60 new messages were read right, and 4 had a serious mistake that is fixed since. The mistakes and the open problems are listed in [the results](docs/round3/NEW_SENTENCES.md) and the [known limitations](docs/round3/KNOWN_LIMITATIONS.md).
 - Sign-in is optional. On your own computer, accounts, projects and approval links live in a SQLite file, `services/api/data/briefready.db`. The live site uses PostgreSQL. Guests keep projects in the browser. To back up, run `python backup.py save my-backup.json` in `services/api`.
 - The live site sleeps when idle, so the first visit is slow. It keeps accounts, projects saved to them and client links in a PostgreSQL database. Your own copy on a free Render plan needs one too, or they are cleared when the service restarts: set `DATABASE_URL` ([how](docs/round3/DEPLOYMENT_CHECKLIST.md)), or add a disk and set `DATABASE_PATH` to a file on it. Guest projects stay in the visitor's own browser.
 - API keys stay on the server. On your own computer they come from the environment or from `services/api/.env`, which is never committed. On Render they are set in the service settings. Never share yours.

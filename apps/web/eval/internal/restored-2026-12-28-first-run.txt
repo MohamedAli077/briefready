@@ -1,0 +1,252 @@
+right	en	Take the wishlist out please. Hmm, on reflection the wishlist should stay.
+	C Wishlist
+right	en	Scrap the blog. Oh wait, my sister writes well, bring the blog back.
+	C Blog
+right	en	No reviews section. Okay fine, include reviews.
+	C Reviews
+right	en	Please delete the map from the plan. Forget what I said, keep the map.
+	C Map
+missed	en	We were going to have a chat box but drop it. The search box stays.
+	
+	missing: C Search
+right	en	My neighbour's web guy charged 62k. I can only afford 27k.
+	C Budget: 27k
+right	en	Budget 45k all in. The agency we used last year took 90k.
+	C Budget: 45k
+right	en	A rival firm offered to do it for 19000, honestly we planned 26000.
+	C Budget: 26000
+right	en	Someone quoted us 80k for the app. Our limit is 55k.
+	C Project objective: app ; C Budget: 55k
+right	en	Our food truck opens 14 March. Please have the menu site ready by 6 March.
+	C Project objective: site ; C Event date: 14 March. ; C Delivery date: 6 March.
+right	en	The film premiere is 3 November and the trailer page must be live by 25 October.
+	U Page count ; C Event date: 3 November ; C Delivery date: 25 October.
+right	en	Poster due 9 August, the dance show itself is 16 August.
+	C Event date: 16 August. ; C Delivery date: 9 August
+right	en	Need the logo before 20 February because the store launch is 28 February.
+	C Project objective: logo ; C Event date: 28 February ; C Delivery date: 20 February
+right	en	Bakery website, budget 33k, by 18 June. Remove the blog. Actually put the blog back.
+	C Project objective: website ; C Budget: 33k ; C Delivery date: 18 June. ; C Blog
+right	en	Previous designer wanted 70k, we can pay 41k. Need online booking, no chat.
+	C Online booking ; C Budget: 41k ; C Excluded: chat
+right	en	Our charity run is 10 May, site needed by 1 May. Budget is 22k. Skip payments.
+	C Project objective: site ; C Excluded: online payments ; C Budget: 22k ; C Event date: 10 May ; C Delivery date: 1 May.
+missed	en	Yoga studio website with a photo gallery and contact form, 30k, by 5 September.
+	C Project objective: website ; C Contact form ; C Gallery ; C Budget: 30k ; C Delivery date: 5 September.
+	missing: C Photo gallery
+right	en	We need an online shop for handmade candles with a cart and wishlist.
+	C Project objective: online shop ; C Shopping cart ; C Wishlist
+right	en	Can you edit five wedding reels for 15000?
+	C Project objective: wedding reels
+missed	en	Logo for my pet clinic. Two revisions included. Budget Rs 9000.
+	C Project objective: Logo ; C Revisions: Two revisions ; C Budget: Rs 9000
+	missing: C Revisions: 2
+right	en	The partners have not signed off on the homepage design yet.
+	U Approval still pending: homepage design
+right	en	The manager approved the logo this morning.
+	C Project objective: logo ; C Approved in the message: logo
+right	en	If sales go well we will add online payments later.
+	C Later: Online payments
+right	en	Budget is roughly 50k but nothing is final.
+	U Budget: 50k
+right	en	Mobile app for our tuition centre with user login and a class calendar.
+	C Project objective: app ; U Features: login and a class calendar ; C User accounts ; C Calendar
+right	en	Please write 12 articles about gardening for our blog, 24000 in total.
+	C Pieces: 12 articles ; C Blog ; C Budget: 24000
+missed	en	I want a portfolio website. No blog, no shop, just a gallery.
+	C Project objective: website ; C Excluded: blog ; C Gallery
+	missing: C Photo gallery
+right	en	We paid 5000 already, the full price we agreed is 20000.
+	
+right	en	Need a website for a dental clinic with appointment booking and a map.
+	C Project objective: website ; C Online booking ; C Map
+right	en	Deadline was 4 April, but we now need it by 28 March.
+	C Delivery date: 28 March.
+right	hi	रिव्यू हटा दो। अच्छा रुको, रिव्यू रहने दो।
+	C Reviews
+right	hi	ब्लॉग नहीं चाहिए। सोचा तो लगा ब्लॉग चाहिए।
+	C Blog
+missed	hi	गैलरी निकाल दीजिए। नहीं नहीं, गैलरी वापस जोड़ दीजिए।
+	C Gallery
+	missing: C Photo gallery
+right	hi	चैट लगा दो। नहीं यार, चैट मत लगाओ।
+	C Excluded: chat
+right	hi	पुराने डिजाइनर ने 60 हजार लिए थे, इस बार हमारा बजट 35 हजार है।
+	C Budget: ₹35 thousand
+right	hi	एक एजेंसी 75 हजार बोल रही है पर हम 40 हजार ही दे सकते हैं।
+	C Budget: 40 हजार
+right	hi	बजट ₹28000 है। पड़ोसी दुकान वाले ने ₹52000 दिए थे।
+	C Budget: ₹28000
+right	hi	दूसरी कंपनी ने 48 हजार बताया है, हमारा बजट अभी तय नहीं है।
+	U Somebody else's price: 48 हजार
+right	hi	मेला 15 नवंबर को है, पोस्टर 8 नवंबर तक चाहिए।
+	C Event date: 15 November ; C Delivery date: 8 November
+right	hi	वेबसाइट 20 जनवरी तक तैयार कर दो, दुकान 26 जनवरी को खुलेगी।
+	C Project objective: website ; C Event date: 26 January ; C Delivery date: 20 January
+right	hi	शादी 9 दिसंबर को है। वीडियो 5 दिसंबर तक दे देना।
+	C Event date: 9 December ; C Delivery date: 5 December
+right	hi	स्कूल का वार्षिक उत्सव 12 फरवरी को है साइट 3 फरवरी तक चाहिए।
+	C Project objective: website ; C Event date: 12 February ; C Delivery date: 3 February
+right	hi	कोचिंग की वेबसाइट चाहिए। बजट 32 हजार। चैट हटा दो। नहीं, चैट रहने दो।
+	C Project objective: website ; C Budget: ₹32 thousand ; C Chat
+right	hi	दूसरे डेवलपर ने 55 हजार मांगे, हमारा बजट 38 हजार है। ऑनलाइन बुकिंग चाहिए, ब्लॉग नहीं चाहिए।
+	C Excluded: blog ; C Budget: ₹38 thousand ; C Online booking
+right	hi	साइट 14 जून तक चाहिए। मैप हटा दो। बजट ₹25000।
+	C Budget: ₹25000 ; C Project objective: website ; C Delivery date: 14 June ; C Excluded: map
+missed	hi	ब्यूटी पार्लर के लिए वेबसाइट चाहिए जिसमें गैलरी और बुकिंग हो।
+	C Project objective: website ; C Online booking ; C Gallery
+	missing: C Photo gallery
+right	hi	साड़ी की दुकान के लिए ऑनलाइन स्टोर बनाना है, पेमेंट भी चाहिए।
+	C Project objective: online store ; C Online payments
+right	hi	लोगो में दो बार बदलाव चाहिए।
+	C Project objective: logo ; C Revisions: 2
+right	hi	पापा ने अभी डिजाइन को हाँ नहीं कहा है।
+	U Approval still pending: design
+right	hi	मालिक ने लोगो पास कर दिया है।
+	C Project objective: logo ; C Approved in the message: logo
+right	hi	अगर बजट बचा तो ब्लॉग भी डाल देंगे।
+	U Only if: Blog
+right	hi	शायद 30 हजार तक खर्च कर पाएंगे, पक्का नहीं है।
+	U Budget: ₹30 thousand
+right	hi	जिम के लिए ऐप चाहिए, लॉगिन जरूरी है।
+	C Project objective: app ; C User accounts
+right	hi	मुझे सिर्फ एक लोगो चाहिए, वेबसाइट नहीं।
+	C Project objective: logo ; C Concepts: 1
+right	hi	हमें संपर्क फॉर्म चाहिए और सर्च भी।
+	C Contact form ; C Search
+right	hi	10 रील एडिट करनी हैं, कुल 12 हजार रुपये।
+	C Budget: 12 हजार
+right	hi	पहले 5 मार्च कहा था, अब 12 मार्च तक चाहिए।
+	C Delivery date: 12 March
+right	hi	बजट 45 हजार है और डोमेन हमारे पास है।
+	C Budget: 45 हजार
+right	hi	ऑनलाइन पेमेंट अभी नहीं, बाद में देखेंगे।
+	C Later: Online payments
+right	hi	फोटोग्राफर की वेबसाइट ₹20000 में 30 अप्रैल तक।
+	C Budget: ₹20000 ; C Project objective: website ; C Delivery date: 30 April
+right	te	రివ్యూలు తీసేయండి. ఆగండి, రివ్యూలు ఉండనివ్వండి.
+	C Reviews
+right	te	బ్లాగ్ అవసరం లేదు. లేదు లేదు, బ్లాగ్ కావాలి.
+	C Blog
+missed	te	గ్యాలరీ వద్దు అన్నాను కదా, ఇప్పుడు గ్యాలరీ పెట్టండి.
+	C Gallery
+	missing: C Photo gallery
+right	te	సెర్చ్ పెట్టండి. వద్దు, సెర్చ్ తీసేయండి.
+	C Excluded: search
+right	te	మ్యాప్ తొలగించండి. సారీ, మ్యాప్ అలాగే ఉంచండి.
+	C Map
+right	te	పాత డిజైనర్ 70 వేలు తీసుకున్నాడు, ఈసారి మా బడ్జెట్ 40 వేలు.
+	C Budget: 40 వేలు
+right	te	వేరే ఏజెన్సీ 58 వేలు చెప్పింది కానీ మేము 36 వేలు మాత్రమే ఇవ్వగలం.
+	C Budget: 36 వేలు
+right	te	మా బడ్జెట్ ₹29000. పక్క షాప్ వాళ్లు ₹50000 పెట్టారు.
+	C Budget: ₹29000
+right	te	మరో కంపెనీ 44 వేలు అడిగింది. మా బడ్జెట్ ఇంకా అనుకోలేదు.
+	U Somebody else's price: 44 వేలు
+right	te	పెళ్లి డిసెంబర్ 18న, వీడియో డిసెంబర్ 10 లోపు కావాలి.
+	C Event date: 18 December ; C Delivery date: 10 December
+right	te	హోటల్ ఓపెనింగ్ మార్చి 22న వెబ్‌సైట్ మార్చి 15 లోపు ఇవ్వండి.
+	C Project objective: website ; C Event date: 22 March ; C Delivery date: 15 March
+right	te	లోగో జూలై 7 లోపు కావాలి, ఎగ్జిబిషన్ జూలై 14న ఉంది.
+	C Project objective: logo ; C Event date: 14 July ; C Delivery date: 7 July
+right	te	కాలేజీ ఫెస్ట్ ఫిబ్రవరి 25న. పోస్టర్ ఫిబ్రవరి 17 లోపు ఇవ్వండి.
+	C Event date: 25 February ; C Delivery date: 17 February
+right	te	బేకరీ వెబ్‌సైట్ కావాలి. బడ్జెట్ 31 వేలు. మ్యాప్ తీసేయండి. కాదు మ్యాప్ ఉంచండి.
+	C Project objective: website ; C Budget: ₹31 thousand ; C Map
+right	te	ఇంకో డెవలపర్ 60 వేలు అడిగాడు, మా బడ్జెట్ 42 వేలు. బుకింగ్ కావాలి, చాట్ వద్దు.
+	C Budget: ₹42 thousand ; C Online booking ; C Excluded: chat
+right	te	సైట్ మే 30 లోపు కావాలి. బ్లాగ్ తీసేయండి. బడ్జెట్ ₹24000.
+	C Budget: ₹24000 ; C Project objective: website ; C Delivery date: 30 May ; C Excluded: blog
+missed	te	మా జిమ్ కోసం వెబ్‌సైట్ కావాలి, గ్యాలరీ మరియు కాంటాక్ట్ ఫారం ఉండాలి.
+	C Project objective: website ; C Contact form ; C Gallery
+	missing: C Photo gallery
+right	te	చీరల షాప్ కోసం ఆన్‌లైన్ స్టోర్ కావాలి, ఆన్‌లైన్ పేమెంట్ కూడా కావాలి.
+	C Project objective: online store ; C Online payments
+right	te	లోగోలో మూడు సార్లు మార్పులు చేయాలి.
+	C Project objective: logo ; C Revisions: 3
+right	te	డిజైన్‌ని మా సార్ ఇంకా ఒప్పుకోలేదు.
+	
+right	te	లోగోని మేనేజర్ ఓకే చేశారు.
+	C Project objective: logo ; C Approved in the message: logo
+right	te	డబ్బు మిగిలితే బ్లాగ్ పెడదాం.
+	U Only if: Blog
+right	te	బహుశా 35 వేలు ఇవ్వగలం, ఇంకా ఖరారు కాలేదు.
+	U Budget: 35 వేలు
+right	te	ట్యూషన్ సెంటర్ కోసం యాప్ కావాలి, లాగిన్ ఉండాలి.
+	C Project objective: app ; C User accounts
+missed	te	రెస్టారెంట్ సైట్‌లో మెనూ మరియు మ్యాప్ కావాలి.
+	C Project objective: website ; C Map
+	missing: C .*menu
+right	te	నాకు లోగో మాత్రమే కావాలి, వెబ్‌సైట్ వద్దు.
+	C Project objective: logo
+right	te	ఎనిమిది రీల్స్ ఎడిట్ చేయాలి, మొత్తం 16 వేలు.
+	C Budget: 16 వేలు
+right	te	ముందు జూన్ 3 అన్నాం, ఇప్పుడు జూన్ 11 లోపు కావాలి.
+	C Delivery date: 11 June
+right	te	పేమెంట్స్ ఇప్పుడు వద్దు, తర్వాత చూద్దాం.
+	C Later: Online payments ; C Excluded: payments
+right	te	ఫోటోగ్రాఫర్ వెబ్‌సైట్ ₹21000 కి ఏప్రిల్ 28 లోపు కావాలి.
+	C Budget: ₹21000 ; C Project objective: website ; C Delivery date: 28 April
+right	mix	reviews hata dena. are nahi, reviews rehne dena
+	C Reviews
+right	mix	blog avasaram ledu. sorry blog kavali
+	C Blog
+right	mix	Map remove kar do. Nahi yaar map wapas daal do
+	C Map
+right	mix	wishlist teesey. kaadu ley, wishlist unchu
+	C Wishlist
+right	mix	search add karo. nahi search mat daalo
+	C Excluded: search
+right	mix	purane designer ne 65k liye the, is baar budget 37k hai
+	C Budget: 37k
+right	mix	ek agency 80k bol rahi hai but hum 45k hi de sakte hain
+	C Budget: 45k
+right	mix	maa budget 28k, pakka shop vallu 50k pettaru
+	C Budget: 28k
+right	mix	maro company 44k cheppindi, maa budget inka fix avvaledu
+	U Somebody else's price: 44k
+right	mix	mela 15 Nov ko hai, poster 8 Nov tak chahiye
+	C Event date: 15 Nov ; C Delivery date: 8 Nov
+right	mix	pelli December 18 na, video December 10 lopu kavali
+	C Project objective: video ; C Event date: December 18 ; C Delivery date: December 10
+right	mix	website 20 Jan tak ready karo, shop 26 Jan ko open hogi
+	C Project objective: website ; C Event date: 26 Jan ; C Delivery date: 20 Jan
+right	mix	album release 9 Sept hai, cover design 1 Sept tak de dena
+	C Event date: 9 Sept ; C Delivery date: 1 Sept
+right	mix	salon website chahiye budget 31k. chat hata do. nahi chat rakho
+	C Project objective: website ; C Budget: 31k ; C Chat
+right	mix	inko developer 60k adigadu, maa budget 42k. booking kavali, chat vaddu
+	C Online booking ; C Budget: 42k ; C Excluded: chat
+right	mix	site 14 June tak chahiye, map hata do, budget 25k
+	C Project objective: site ; C Budget: 25k ; C Delivery date: 14 June ; C Excluded: map
+missed	mix	gym ke liye website chahiye with gallery and contact form
+	C Project objective: website ; C Contact form ; C Gallery
+	missing: C Photo gallery
+right	mix	saree shop ki online store kavali, online payment kuda kavali
+	C Project objective: online store ; C Online payments
+right	mix	logo me 2 revisions chahiye
+	C Project objective: logo ; C Revisions: 2 revisions
+right	mix	boss ne abhi design approve nahi kiya
+	U Approval still pending: design
+right	mix	manager logo ok chesaru
+	C Project objective: logo ; C Approved in the message: logo
+right	mix	paise bache toh blog bhi daal denge
+	U Only if: Blog
+right	mix	shayad 35k de payenge, pakka nahi
+	U Budget: 35k
+right	mix	tuition centre ki app kavali, login must
+	C Project objective: app ; C User accounts
+missed	mix	restaurant site me menu aur map chahiye
+	C Project objective: site ; C Map
+	missing: C .*menu
+right	mix	naku logo matrame kavali, website vaddu
+	C Project objective: logo
+right	mix	8 reels edit karni hai total 16k
+	C Project objective: reels ; C Number of videos: 8 reels ; C Budget: 16k
+right	mix	pehle 3 June bola tha ab 11 June tak chahiye
+	C Delivery date: 11 June
+right	mix	online payment abhi nahi, baad me dekhenge
+	C Later: Online payments
+right	mix	photographer website 21k lo April 28 lopu kavali
+	C Project objective: website ; C Budget: 21k ; C Delivery date: April 28
+{"en":{"right":26,"missed":4,"serious":0},"all":{"right":109,"missed":11,"serious":0},"hi":{"right":28,"missed":2,"serious":0},"te":{"right":27,"missed":3,"serious":0},"mix":{"right":28,"missed":2,"serious":0}}

@@ -10,6 +10,13 @@ Online since 2026-12-25, with a permanent PostgreSQL database.
 - **A yes with a day in it** ("డిజైన్ నిన్న ఆమోదించారు") is shown, and three Hindi and Telugu lines about ad money, approving posts and working days now say the same as the English.
 - **A "no" stays with its own word:** "చాట్ వద్దు సెర్చ్ కావాలి", "no chat just search" and "chat hata do gallery jod do" leave out one thing and keep the other. "One round with three edits" is one round, a booking website is not asked about booking again, and "the director approved the brochure design" is shown.
 - **The last clear order counts:** "remove chat keep search" and "మ్యాప్ తీసేయండి. కాదు మ్యాప్ ఉంచండి." are read the same way in three languages. "No gallery unless …" is one condition, "could do 29k maybe" is asked about, and "भेज दो" can give a delivery day.
+- **Taken out, then asked for again:** "Take out the map. Actually leave the map in." and "చాట్ తీసేయండి. కాదు చాట్ మళ్లీ పెట్టండి." keep the feature. "Remove chat and search. Put it back." asks which one.
+- **Two amounts in one message:** "ఇంకో కంపెనీ 46 వేలు అడిగింది మా బడ్జెట్ 34 వేలు" gives the client's 34,000. A book launch is an event, and "website by 13 May" next to it is the delivery day.
+- **The sentence that closes the matter counts:** "₹60k. Actually ₹55k. Keep it at ₹45k." gives ₹45k, and "Maybe 45k" is a question. Also in Hindi, Telugu and mixed typing.
+- **More from a teammate's report:** "thought about a chatbot, don't include it" leaves it out, "fix the broken login" is a repair and no new login, a dashboard is shown, "website ready Friday" is asked about, and "I paid 15 already" asks if that is rupees or thousands. When two people disagree and the client still has to check, that is an open point.
+- **One command for all checks:** `node verify.mjs`.
+- **Without an AI key** a new installation no longer sends the example text from `.env.example` to Google as a key. It uses the built-in rules at once.
+- On a phone the page no longer moves a little sideways after going from the score to the message.
 - **A half answer gets the next question:** after "I have brand colours" the client is asked which ones. The score says what a complete answer can add.
 - **Forwarded approval links show less:** the client's name and note are only for the freelancer and the client. Four more Hindi and Telugu lines now say the same as the English.
 - **Phone screens:** all tabs are visible, the account menu opens fully and the menu words are larger. Money totals show at once.

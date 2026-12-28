@@ -36,12 +36,12 @@ const RULES: [RegExp, (m: RegExpMatchArray, from: string) => string | undefined]
   [/\b(?:today|tonight|aaj|aaj hi|ivala|ee ?roju)\b|आज|ఈరోజు/i, (_, f) => f],
   [new RegExp(`\\b(?:within|in|next)\\s+(${NUMS})\\s+(working|business)\\s+days?\\b|\\b(${NUMS})\\s+(?:working|business)\\s+days?\\b`, "i"), (m, f) => plusDays(f, num(m[1] ?? m[3]), true)],
   [new RegExp(`\\b(?:within|in)\\s+(?:the\\s+)?(?:next\\s+)?(${NUMS})\\s+(day|week|month)s?\\b|\\b(${NUMS})\\s+(din|roju\\w*|haft\\w*|vaar\\w*|mah?in\\w*|nel\\w*)\\s*(?:mein|me|lo|ke andar|lopu)\\b`, "i"), (m, f) => { const n = num(m[1] ?? m[3]), u = (m[2] ?? m[4]).toLowerCase(); if (/^(?:month|mah?in|nel)/.test(u)) { const d = new Date(f + "T00:00:00"), day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() !== day) d.setDate(0); return iso(d); } return plusDays(f, n * (/^(?:week|haft|vaar)/.test(u) ? 7 : 1)); }],
-  [new RegExp(`\\b(this|next|coming|by|before|on)\\s+(${DAYS.join("|")})\\b`, "i"), (m, f) => { const at = new Date(f + "T00:00:00").getDay(), ahead = (DAYS.indexOf(m[2].toLowerCase()) - at + 7) % 7 || 7; return /next/i.test(m[1]) ? undefined : plusDays(f, ahead); }],
+  [new RegExp(`\\b(this|next|coming|by|before|on|ready|done|finished|live|delivered)\\s+(${DAYS.join("|")})\\b`, "i"), (m, f) => { const at = new Date(f + "T00:00:00").getDay(), ahead = (DAYS.indexOf(m[2].toLowerCase()) - at + 7) % 7 || 7; return /next/i.test(m[1]) ? undefined : plusDays(f, ahead); }],
   [/\b(?:this|coming) weekend\b/i, (_, f) => plusDays(f, (6 - new Date(f + "T00:00:00").getDay() + 7) % 7)],
   [/\b(?:end of (?:the |this )?month|month[- ]end|mahine ke (?:end|aakhir)|nela(?:khari| chivar)\w*)\b/i, (_, f) => { const d = new Date(f + "T00:00:00"); return iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }],
   [/\bnext (?:week|month)\b|\bagle (?:hafte|mahine)\b/i, () => undefined],
 ];
-const MARKS = /\b(?:deliver\w*|need|want|finish\w*|complete\w*|ready|launch\w*|deadline|by|before|within|tak|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|give|send me|done|submit|urgent\w*|kar do|cheyyandi)\b|तक|चाहिए|కావాలి/i;
+const MARKS = /\b(?:live|deliver\w*|need|want|finish\w*|complete\w*|ready|launch\w*|deadline|by|before|within|tak|cha(?:hiye|hie|iye|hye|ie)|ka+[vw]a+li+|give|send me|done|submit|urgent\w*|kar do|cheyyandi)\b|तक|चाहिए|కావాలి/i;
 const NOT_WORK = /\b(?:advance|pay\w*|send you|i(?:'ll| will)|we(?:'ll| will)|call|meet\w*|talk|bhej\w*|discuss\w*|already|yesterday|free|available|busy)\b/i;
 const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 /** The delivery wording in a message that is not an exact date. The last one wins. */
