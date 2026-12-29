@@ -2,6 +2,7 @@ import { agreementOf, costText, isExcluded, isLater, payText, type Agreement } f
 import { assumptionsFrom, type Assumption, type Edits } from "./assume";
 import { METHOD, type Deal, type Method } from "./deal/book";
 import { fullText, isBudget, isDayAgain, thing } from "./details";
+import { turned } from "./lang";
 import type { Question, Requirement } from "./types";
 export { assumptionsFrom, type Assumption };
 const TBC = "To be confirmed";
@@ -51,7 +52,7 @@ export const reminders = (a: Agreement): string[] => [...(a.limits ?? []), ...(a
 export function signoffText(a: Agreement): string {
   const part = (title: string, xs: string[], sign: string) => (xs.length ? [title, ...xs.map(x => `${sign} ${x}`), ""] : []);
   const L = [a.who && a.who !== "the client" ? `Hi ${a.who}! Here is the plan for ${a.project || "the project"}. Please check it:` : `Hi! Here is the plan for ${a.project || "the project"}. Please check it:`,
-    ...a.confirmed.map(x => `✓ ${x}`), ...(a.limits ?? []).map(x => `✓ ${x}`), ...a.provides.map(x => `✓ You provide: ${thing(x)}`), "",
+    ...a.confirmed.map(x => `✓ ${turned(x, "I")}`), ...(a.limits ?? []).map(x => `✓ ${x}`), ...a.provides.map(x => `✓ You provide: ${thing(x)}`), "",
     ...(a.price ? [`Price: ${a.price}${a.total ? `, ${a.total} in total` : ""}`] : ["Price: to be agreed"]), ...(a.date ? [`Ready by: ${a.date}`] : ["Delivery date: to be agreed"]), "",
     ...part("Payments:", (a.pays ?? []).map(payText), "•"), ...part("Other costs:", (a.costs ?? []).map(costText), "•"), ...part("Also:", a.terms ?? [], "•"),
     ...part("Not included:", a.excluded ?? [], "✗"), ...part("For later, not in this price:", a.later ?? [], "•"),

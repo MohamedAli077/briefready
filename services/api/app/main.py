@@ -172,6 +172,15 @@ def read_file(request: Request, file: UploadFile = File(...), ai: bool = False, 
 
 
 # Online, one service does both jobs: when WEB_DIR holds the built website, it is served from the same address.
+class Website(StaticFiles):
+    """The page itself is asked for again on every visit, so nobody keeps an old version. The files it names have a new name in every version."""
+
+    async def get_response(self, path, scope):
+        r = await super().get_response(path, scope)
+        r.headers["Cache-Control"] = "public, max-age=31536000, immutable" if r.status_code == 200 and path.replace("\\", "/").startswith("assets/") else "no-cache"
+        return r
+
+
 WEB_DIR = os.environ.get("WEB_DIR", "")
 if WEB_DIR and os.path.isdir(WEB_DIR):
-    app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+    app.mount("/", Website(directory=WEB_DIR, html=True), name="web")

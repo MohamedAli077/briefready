@@ -54,6 +54,15 @@ function hues(t: string, lang: "hi" | "te"): string | undefined {
   return one.every(Boolean) ? one.join(", ") : undefined;
 }
 
+const PART = "(Hosting|Domain|Hosting and domain): (the client|you arrange (?:it|them))", WHO_HOSTS = new RegExp(`^${PART}(?:\\. ${PART})?$`);
+/** The app writes a few lines to the freelancer: "Hosting: you arrange it". The client reads the same line, and there "you" is the client. So it is turned round. */
+export function turned(line: string, me = "the freelancer", client = "you"): string {
+  const does = me === "I" ? "I arrange" : me + " arranges", m = line.trim().match(WHO_HOSTS);
+  const part = (what: string, who: string) => `${what}: ${who === "the client" ? (client === "you" ? "you take care of it" : client) : who.replace("you arrange", does)}`;
+  if (m) return part(m[1], m[2]) + (m[3] ? ". " + part(m[3], m[4]) : "");
+  return line.trim() === "Ad spend: paid by the client, separate from your fee" ? `Ad spend: paid by ${client}, separate from ${me === "I" ? "my" : me + "’s"} fee` : line;
+}
+
 /** A line in the client's language when every part of it is known. Undefined means it needs a translation. */
 export function known(line: string, lang: Lang): string | undefined {
   if (lang === "en") return line;

@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import { thing } from "../details";
 import { METHOD, type Method } from "../deal/book";
 import type { Agreement, CostLine } from "./agreement";
+import { turned } from "../lang";
 
 /** The agreement on paper (or saved as a PDF). Everything comes from the agreement itself, never from the project as it is now, so an old version always prints the same. */
 export default function Paper({ a, at, by, how, n }: { a: Agreement; at?: string; by?: string; how?: Method; n: number }) {
   const who = a.who || "the client", project = a.project, Who = who.charAt(0).toUpperCase() + who.slice(1), from = a.from || "The freelancer";
   const list = (title: string, xs: ReactNode[]) => xs.length > 0 && <section><h2>{title}</h2><ul>{xs.map((x, i) => <li key={i}>{x}</li>)}</ul></section>;
-  const line = (x: string, note = "", amount = "") => <><span>{x}{note && <small>{note}</small>}</span>{amount && <b>{amount}</b>}</>;
+  const line = (x: string, note = "", amount = "") => <><span>{turned(x, from.replace(/^The /, "the "), who)}{note && <small>{note}</small>}</span>{amount && <b>{amount}</b>}</>;
   const cost = (c: CostLine) => line(c.what, [c.included ? "Included in the price" : c.who === "client" ? `${Who} pays this separately` : c.who === "me" ? `${from} pays this` : "Who pays is still open", c.sure === "estimated" ? "an estimate" : ""].filter(Boolean).join(", "), c.amount ? c.amount + (c.every ? ` per ${c.every}` : "") : "Cost not known yet");
   return (<article className="agpdf">
     <h1>Scope agreement{n > 1 ? `, version ${n}` : ""}</h1>

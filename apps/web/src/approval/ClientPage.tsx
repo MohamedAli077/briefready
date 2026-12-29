@@ -1,6 +1,6 @@
 import { thing } from "../details";
 import { useEffect, useRef, useState } from "react";
-import { LANGS, say, type Lang } from "../lang";
+import { LANGS, say, turned, type Lang } from "../lang";
 import LangPick, { useLines } from "../lang/LangPick";
 import { linesOf, type Agreement } from "./agreement";
 import { answerLink, failed, keepOwn, readLink, withOwn, when, type Answer, type Part } from "./links";
@@ -39,7 +39,8 @@ export default function ClientPage({ token }: { token: string }) {
   const work = got && "delivery" in got ? (got as unknown as HandPayload) : undefined;
   const lang: Lang = picked ?? LANGS.find(l => l.id === got?.lang)?.id ?? "en";
   const t = (en: string, ...x: (string | number)[]) => say(lang, en, ...x);
-  const { line, byAi, loading, left, some } = useLines("approvals", token, lang, work ? work.own : got ? linesOf(got) : []);
+  const { line: inLang, byAi, loading, left, some } = useLines("approvals", token, lang, work ? work.own : got ? linesOf(got) : []);
+  const line = (x: string) => (lang === "en" ? turned(x) : inLang(x));
   /** A line of the agreement. A dot marks the ones the AI translated. */
   const L = (x: string) => <>{line(x)}{byAi(x) && <i className="aid" title={x}>•</i>}</>;
   useEffect(() => { document.documentElement.lang = lang; document.title = say(lang, work ? "Check the finished work" : "Approve the agreement"); }, [lang, !!work]);
