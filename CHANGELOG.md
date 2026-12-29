@@ -20,6 +20,7 @@ Online since 2026-12-25, with a permanent PostgreSQL database.
 - **On a computer the next button stands beside the heading** and covers no line of the list.
 - **Clear is not approved:** from 75% the score also says "not approved yet" until the client says yes.
 - The start page says in one sentence what BriefReady is for.
+- In dark mode the waiting line no longer stands in a white box while the AI reads.
 - **The demo says before you make a link** that it opens only in this browser.
 - **The sentence that closes the matter counts:** "₹60k. Actually ₹55k. Keep it at ₹45k." gives ₹45k, and "Maybe 45k" is a question. Also in Hindi, Telugu and mixed typing.
 - **More from a teammate's report:** "thought about a chatbot, don't include it" leaves it out, "fix the broken login" is a repair and no new login, a dashboard is shown, "website ready Friday" is asked about, and "I paid 15 already" asks if that is rupees or thousands. When two people disagree and the client still has to check, that is an open point.

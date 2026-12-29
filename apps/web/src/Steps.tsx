@@ -32,10 +32,10 @@ export function Ready({ approved, value, reqs, pid, open, left, ask }: { /** The
 /** What is really happening while a message is read. Each line changes only when that work starts or ends. */
 export function Reading({ busy, checking, points }: { busy: boolean; checking: boolean; points: number }) {
   if (!busy && !checking) return null;
-  const line = (state: "done" | "now" | "next", text: string) => <li className={state}><i aria-hidden="true" />{text}<span className="vh">{state === "done" ? ", done" : state === "now" ? ", in progress" : ", next"}</span></li>;
+  const line = (state: "done" | "now" | "soon", text: string) => <li className={state}><i aria-hidden="true" />{text}<span className="vh">{state === "done" ? ", done" : state === "now" ? ", in progress" : ", next"}</span></li>;
   return (<section className="reading" aria-label="Reading the message" role="status"><ol>
     {line("done", `The built-in rules found ${points} point${points === 1 ? "" : "s"}`)}
     {line(busy ? "now" : "done", "The AI reads it too")}
-    {line(busy ? "next" : "now", "The AI looks at the clear points a second time")}
+    {line(busy ? "soon" : "now", "The AI looks at the clear points a second time")}
   </ol><p>You can start working. Your own changes stay.</p></section>);
 }

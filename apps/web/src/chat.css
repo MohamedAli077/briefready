@@ -18,7 +18,7 @@
 /* What is happening while a message is read */
 .reading{margin-bottom:24px;padding:16px 20px;border:1px solid var(--line);border-radius:var(--r3);animation:paneIn var(--m4) var(--e-in) both}
 .reading ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px 28px;margin:0;padding:0;font-size:var(--t4);font-weight:600}.reading li{display:flex;align-items:center;gap:9px;transition:color var(--m3)}
-.reading .next{color:var(--ink2);font-weight:500}.reading li i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.reading .soon{color:var(--ink2);font-weight:500}.reading li i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
 .reading .done i{width:12px;height:7px;margin:0 2px;border:solid var(--ok);border-width:0 0 2.5px 2.5px;border-radius:0;transform:translateY(-2px) rotate(-45deg)}
 .reading .now i{border-color:var(--line);border-top-color:var(--accent);animation:turn .8s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
 .reading p{margin:8px 0 0;font-size:var(--t3);color:var(--ink2)}
